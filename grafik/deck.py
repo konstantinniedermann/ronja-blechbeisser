@@ -3,6 +3,7 @@
 grafik/blender.sh grafik/deck.py hunde [name ...] [ganz]    Ronja ganz, die anderen nur mit den Posen der Rufkarten (ganz: alle)
 grafik/blender.sh grafik/deck.py maschinen [name ...]
 grafik/blender.sh grafik/deck.py orte [name ...]
+grafik/blender.sh grafik/deck.py symbole [name ...]
 grafik/blender.sh grafik/deck.py titel icons
 grafik/blender.sh grafik/deck.py blatt [figuren karten]    Kontrollblätter nach docs/referenz/, Bilder in Spielgrösse (doppelte Auflösung)
 Die Module daneben stammen aus ronja-td und werden hier nur benutzt.
@@ -190,6 +191,37 @@ def orte(namen):
         print(ort, "fertig", flush=True)
 
 
+def symbole(namen):
+    """Ohne Namen alle; was dort nicht mehr vorkommt, fliegt aus dem Ordner."""
+    import deck_symbole as D
+
+    for name in namen or D.SYMBOLE:
+        speichern(D.rendern(name, LAGER / "symbole"), f"symbole/{name}", 86, 90)
+    if not namen:
+        for p in (ASSETS / "symbole").glob("*.webp"):
+            if p.stem not in D.SYMBOLE:
+                p.unlink()
+    print("Symbole fertig", flush=True)
+
+
+def symbolblatt():
+    """Je Symbol 96, 48 und 24 Bildpunkte auf dunklem und 24 auf hellem Grund."""
+    import deck_symbole as D
+
+    b, h, spalten = 150, 118, 12
+    aus = Image.new("RGB", (spalten * b, math.ceil(len(D.SYMBOLE) / spalten) * h), "#26323c")
+    z = ImageDraw.Draw(aus)
+    for i, name in enumerate(D.SYMBOLE):
+        im = Image.open(ASSETS / "symbole" / f"{name}.webp").convert("RGBA")
+        x, y = i % spalten * b, i // spalten * h
+        aus.paste("#e8dcc0", (x + 104, y + 74, x + 134, y + 104))
+        for g, dx, dy in ((96, 2, 4), (40, 100, 2), (24, 107, 46), (24, 107, 77)):
+            k = im.resize((g, g), Image.LANCZOS)
+            aus.paste(k, (x + dx, y + dy), k)
+        z.text((x + 3, y + h - 14), name[:24], fill="#c8d4dc")
+    return aus
+
+
 def blatt_schreiben(im, name):
     ziel = WURZEL / "docs" / "referenz" / f"{name}.webp"
     for q in (80, 65, 50, 35):
@@ -246,6 +278,7 @@ BLAETTER = {
     "buehnen": lambda: blatt_schreiben(buehnen(), "blatt_buehnen"),
     "figuren": lambda: blatt_schreiben(raster(vorhanden("figuren", "ronja_*"), (320, 250), 4, "#5d7f4a", 300), "blatt_figuren"),
     "maschinen": lambda: blatt_schreiben(raster([n for m in MASCHINEN for n in vorhanden("figuren", f"{m}_*")], (300, 280), 6, "#4a5a63", 300), "blatt_maschinen"),
+    "symbole": lambda: blatt_schreiben(symbolblatt(), "blatt_symbole"),
     "karten": lambda: blatt_schreiben(raster(vorhanden("karten"), (230, 230), 6, "#7a5a8c", 210), "blatt_karten"),
 }
 
@@ -258,4 +291,4 @@ def blatt(namen):
 if __name__ == "__main__":
     was, *rest = sys.argv[1:]
     LAGER.mkdir(parents=True, exist_ok=True)
-    {"hunde": hunde, "maschinen": maschinen, "orte": orte, "blatt": blatt}[was](rest)
+    {"hunde": hunde, "maschinen": maschinen, "orte": orte, "symbole": symbole, "blatt": blatt}[was](rest)
