@@ -1,0 +1,652 @@
+// Bühne: Ort, Maschinen, Ronja, ihre Anzeigen. Zeigt einzelne Ereignisse und gleicht sich danach dem Zustand an.
+// Was hier steht, darf dem echten Zustand hinterherlaufen; entschieden wird nie anhand der Anzeige.
+import { GRUPPEN, MASCHINEN } from '../../daten/index.ts'
+import { absichten, type AbsichtSchaden } from '../../sim/kampf.ts'
+import type { Ereignis, Gegner, HeldId, Lauf, Wer } from '../../sim/typen.ts'
+import {
+  bild,
+  heldenbild,
+  ladeVor,
+  maschinenbild,
+  ortsbild,
+  symbol,
+  symbolpfad,
+  tausche,
+  type Heldenbild,
+} from '../bild.ts'
+import { el, schreibe, setzeStil } from '../dom.ts'
+import { KAMPF } from '../texte.ts'
+import type { Bewegung } from './bewegung.ts'
+import type { Punkt } from './hand.ts'
+import { TAFEL_H, type Masse } from './masse.ts'
+import {
+  erstelleBalken,
+  erstelleSchwungleiste,
+  zeichneZustaende,
+  type Balken,
+  type Verlust,
+} from './teile.ts'
+
+interface Ansicht {
+  nr: number
+  id: string
+  phase: number
+  kraft: number
+  max: number
+  schutz: number
+  zustaende: Record<string, number>
+  e: HTMLButtonElement
+  stand: HTMLElement
+  bilder: Record<'0' | '1' | 'ko', HTMLImageElement>
+  tafel: HTMLElement
+  absicht: HTMLElement
+  balken: Balken
+  zeile: HTMLElement
+  /** Mitte und Masse der Figur */
+  x: number
+  oben: number
+  b: number
+  h: number
+}
+
+const RONJA: Heldenbild[] = [
+  ...(['ruhe', 'ausholen', 'angriff', 'treffer', 'muede'] as const),
+  ...(['dreh0', 'dreh1', 'dreh2', 'dreh3', 'dreh4', 'dreh5'] as const),
+]
+const ORTE = [
+  ['garten', 'obst'],
+  ['markt', 'gassen'],
+  ['berg', 'hof'],
+] as const
+export function kampfort(l: Lauf): string {
+  const g = GRUPPEN[l.kampf?.gruppe ?? '']
+  return g?.ort ?? ORTE[l.akt - 1]?.[g?.art === 'boss' ? 1 : 0] ?? 'garten'
+}
+
+/** Breite eines Zustands auf der Tafel */
+const MARKE = 27.5
+/** Schmalste Spalte je Maschine */
+const SPALTE = 84
+
+export function erstelleBuehne(
+  wohin: HTMLElement,
+  o: { held: HeldId; bewegung: Bewegung; masse(): Masse; tippGegner(nr: number): void; tippHeld(): void },
+) {
+  const { bewegung } = o
+  const ort = bild('', 'k-ort')
+  const reihe = el('div', { klasse: 'k-gegner', sagt: KAMPF.gegner, attr: { role: 'group' } })
+  const ronja = new Map<Heldenbild, HTMLImageElement>()
+  for (const b of RONJA) ronja.set(b, bild(heldenbild(o.held, b)))
+  const heldStand = el('span', 'stand', ...ronja.values())
+  const held = el(
+    'button',
+    { klasse: 'k-held blank', attr: { type: 'button', tabindex: -1 }, tipp: () => o.tippHeld() },
+    el('span', 'schatten'),
+    heldStand,
+  )
+  const heldBalken = erstelleBalken('gross')
+  const schwung = erstelleSchwungleiste()
+  const heldZustaende = el('span', 'zustaende')
+  const gewinn = el('span', { klasse: 'schutz-plus', attr: { hidden: true } })
+  const tafel = el(
+    'button',
+    { klasse: 'k-tafel blank', attr: { type: 'button' }, tipp: () => o.tippHeld() },
+    heldBalken.e,
+    gewinn,
+    schwung.e,
+    heldZustaende,
+  )
+  const schweben = el('div', { klasse: 'k-schweben', attr: { 'aria-hidden': true } })
+  wohin.append(ort, el('div', 'k-dunkel'), reihe, held, schweben, tafel)
+
+  let ansichten: Ansicht[] = []
+  let ich = { kraft: 0, max: 1, schutz: 0, zustaende: {} as Record<string, number>, schwung: 0 }
+  let pose: Heldenbild = 'ruhe'
+  /** Ziele des laufenden Angriffs, damit Ronja nicht für jede Maschine neu ausholt */
+  let imSprung = false
+  let letztesZiel: Wer | null = null
+  let dreht = false
+  let versatz = 0
+
+  const finde = (nr: number) => ansichten.find((a) => a.nr === nr)
+
+  // ---------- Aufbau ----------
+  function baue(g: Gegner): Ansicht {
+    const name = MASCHINEN[g.id]?.name ?? g.id
+    const bilder = {
+      '0': bild(maschinenbild(g, '0'), 'g0'),
+      '1': bild(maschinenbild(g, '1'), 'g1'),
+      ko: bild(maschinenbild(g, 'ko'), 'gko'),
+    }
+    const stand = el('span', 'stand', bilder['0'], bilder['1'], bilder.ko)
+    const absicht = el('span', 'absicht')
+    const balken = erstelleBalken()
+    const zeile = el('span', 'zustaende')
+    const tafelE = el('span', 'g-tafel', absicht, balken.e, zeile)
+    const e = el(
+      'button',
+      {
+        klasse: 'gegner blank',
+        sagt: name,
+        attr: { type: 'button', 'data-nr': g.nr },
+        tipp: () => o.tippGegner(g.nr),
+      },
+      el('span', 'g-figur', el('span', 'schatten'), stand),
+      tafelE,
+    )
+    for (const b of Object.values(bilder)) b.addEventListener('load', () => richte())
+    return {
+      nr: g.nr,
+      id: g.id,
+      phase: g.phase,
+      kraft: g.kraft,
+      max: g.maxKraft,
+      schutz: g.schutz,
+      zustaende: {},
+      e,
+      stand,
+      bilder,
+      tafel: tafelE,
+      absicht,
+      balken,
+      zeile,
+      x: 0,
+      oben: 0,
+      b: 0,
+      h: 0,
+    }
+  }
+
+  function richte() {
+    const m = o.masse()
+    const n = ansichten.length
+    const natur = ansichten.map((a) => ({
+      b: a.bilder['0'].naturalWidth || 300,
+      h: a.bilder['0'].naturalHeight || 280,
+    }))
+    const platz = m.b - 12
+    const hoch = m.boden * 1.03 - (m.kopf + TAFEL_H) + 8
+    const summe = natur.reduce((s, x) => s + x.b * m.skala * 0.9, 0)
+    const hoechste = Math.max(1, ...natur.map((x) => x.h * m.skala))
+    const s = m.skala * Math.min(1, platz / summe, hoch / hoechste)
+    const breiten = natur.map((x) => Math.max(SPALTE, x.b * s * 0.9))
+    const gesamt = breiten.reduce((a, b) => a + b, 0)
+    const enger = Math.min(1, platz / gesamt)
+    const luft = Math.min(26, Math.max(0, platz - gesamt) / (n + 1))
+    // Ein einzelner Gegner steht etwas rechts, gegenüber von Ronja.
+    let x = (m.b - gesamt * enger - luft * (n - 1)) / 2 + (n === 1 ? Math.min(26, (platz - gesamt) / 4) : 0)
+    ansichten.forEach((a, i) => {
+      const spalte = (breiten[i] as number) * enger
+      const { b, h } = natur[i] as { b: number; h: number }
+      a.b = b * s
+      a.h = h * s
+      a.x = x + spalte / 2
+      const boden = m.boden * (n > 2 && i % 2 ? 1.045 : 1.01)
+      a.oben = boden - a.h
+      const tafelUnten = Math.max(m.kopf + TAFEL_H, Math.min(a.oben + 4, m.tafelBis))
+      const oben = tafelUnten - TAFEL_H
+      setzeStil(a.e, {
+        left: `${x}px`,
+        top: `${oben}px`,
+        width: `${spalte}px`,
+        height: `${boden - oben + 6}px`,
+        '--fb': `${a.b}px`,
+        '--fh': `${a.h}px`,
+      })
+      a.e.style.zIndex = String(boden > m.boden * 1.02 ? 2 : 1)
+      x += spalte + luft
+    })
+    const hb = 664 * m.heldSkala
+    const hh = 454 * m.heldSkala
+    setzeStil(held, {
+      left: `${m.b * 0.36 - hb / 2}px`,
+      top: `${m.heldBoden - hh}px`,
+      width: `${hb}px`,
+      height: `${hh}px`,
+    })
+    setzeStil(tafel, {
+      left: `${m.seite + 8}px`,
+      top: `${m.zeile}px`,
+      width: `${m.b - 2 * m.seite - 16}px`,
+    })
+    for (const a of ansichten) zeichneGegner(a)
+    zeichneHeld()
+  }
+
+  // ---------- Anzeigen ----------
+  function zeichneGegner(a: Ansicht) {
+    a.balken.setze(a.kraft, a.max, a.schutz)
+    const spalte = Math.max(SPALTE, parseFloat(a.e.style.width) || SPALTE)
+    zeichneZustaende(a.zeile, a.zustaende, Math.floor(spalte / MARKE))
+    const aus = a.kraft <= 0
+    a.e.classList.toggle('aus', aus)
+    a.e.disabled = aus
+    const name = MASCHINEN[a.id]?.name ?? a.id
+    a.e.setAttribute(
+      'aria-label',
+      [
+        aus ? `${name}, ${KAMPF.ausgefallen}` : KAMPF.gegnerSagt(name, a.kraft, a.max),
+        a.schutz > 0 ? KAMPF.schutz(a.schutz) : '',
+        aus ? '' : (a.absicht.getAttribute('aria-label') ?? ''),
+      ]
+        .filter(Boolean)
+        .join('. '),
+    )
+  }
+  function zeichneHeld() {
+    heldBalken.setze(ich.kraft, ich.max, ich.schutz)
+    schwung.setze(ich.schwung)
+    const breite = parseFloat(tafel.style.width) || 200
+    zeichneZustaende(heldZustaende, ich.zustaende, Math.floor(breite / 32))
+    tafel.setAttribute('aria-label', `Ronja. ${KAMPF.kraft(ich.kraft, ich.max)}, ${KAMPF.schutz(ich.schutz)}`)
+  }
+  function zeichneAbsicht(a: Ansicht, g: Gegner, schaden: AbsichtSchaden | null) {
+    const zug = MASCHINEN[g.id]?.zuege[g.absicht.zug]
+    const arten = (zug?.absicht ?? []).slice(0, 2)
+    const zahl = schaden ? (schaden.mal > 1 ? `${schaden.mal}×${schaden.schaden}` : `${schaden.schaden}`) : ''
+    a.absicht.replaceChildren(
+      ...arten.map((art) => symbol(`absicht_${art}`)),
+      ...(zahl ? [el('b', '', zahl)] : []),
+    )
+    a.absicht.classList.toggle('angriff', Boolean(schaden))
+    a.absicht.classList.remove('vorbei')
+    a.absicht.hidden = arten.length === 0
+    a.absicht.setAttribute('aria-label', zug ? `${KAMPF.hatVor}: ${zug.name}${zahl ? ` ${zahl}` : ''}` : '')
+  }
+
+  function stelleHeld(b: Heldenbild) {
+    if (pose === b && ronja.get(b)?.classList.contains('an')) return
+    ronja.get(pose)?.classList.remove('an')
+    pose = b
+    ronja.get(b)?.classList.add('an')
+    heldStand.classList.toggle('atmet', b === 'ruhe')
+  }
+
+  // ---------- Bewegungen ----------
+  const mitte = (wer: Wer): Punkt => {
+    if (wer !== 'held') {
+      const a = finde(wer)
+      if (a) return { x: a.x, y: a.oben + a.h * 0.4 }
+    }
+    const m = o.masse()
+    return { x: m.b * 0.36, y: m.heldBoden - 454 * m.heldSkala * 0.5 }
+  }
+  /** Schwebende Zahl oder kurzes Wort über einer Figur */
+  function schwebe(wer: Wer, klasse: string, ...inhalt: (Node | string)[]) {
+    const p = mitte(wer)
+    versatz = (versatz + 1) % 3
+    const e = el('span', `schwebt ${klasse}`, ...inhalt)
+    const x = Math.max(34, Math.min(o.masse().b - 34, p.x + (versatz - 1) * 20))
+    schweben.append(e)
+    const bei = (y: number, s: number) => ({
+      transform: `translate(${x}px, ${p.y + y}px) translate(-50%, -50%) scale(${s})`,
+    })
+    const a = e.animate(
+      [
+        { ...bei(6, 0.6), opacity: 0 },
+        { ...bei(-14, 1.18), opacity: 1, offset: 0.14 },
+        { ...bei(-20, 1), opacity: 1, offset: 0.6 },
+        { ...bei(-44, 0.95), opacity: 0 },
+      ],
+      { duration: 850, easing: 'ease-out', fill: 'both' },
+    )
+    a.finished.then(
+      () => e.remove(),
+      () => e.remove(),
+    )
+  }
+  function wackle(e: Element, weite: number) {
+    bewegung.spiele(
+      e,
+      [0, 1, -0.8, 0.5, -0.3, 0].map((f) => ({ transform: `translateX(${f * weite}px)` })),
+      240,
+      { art: 'wackeln' },
+    )
+  }
+  function blitze(e: Element) {
+    bewegung.spiele(e, [{ opacity: 0.35 }, { opacity: 1 }, { opacity: 0.55 }, { opacity: 1 }], 200, {
+      art: 'blitz',
+    })
+  }
+  function springe(ziel: Wer) {
+    const von = mitte('held')
+    const nach = mitte(ziel)
+    const dx = (nach.x - von.x) * 0.3
+    const dy = (nach.y - von.y) * 0.3
+    stelleHeld('ausholen')
+    bewegung.spiele(
+      heldStand,
+      [
+        { transform: 'translate(0, 0)' },
+        { transform: 'translate(-12px, 4px)', offset: 0.22 },
+        { transform: `translate(${dx}px, ${dy}px)`, offset: 0.45 },
+        { transform: 'translate(0, 0)' },
+      ],
+      420,
+      {
+        danach: () => {
+          if (pose === 'angriff' || pose === 'ausholen') stelleHeld('ruhe')
+        },
+      },
+    )
+  }
+  function drehe() {
+    dreht = true
+    const schritte = bewegung.ruhig() ? 1 : 6
+    const bilder: Heldenbild[] = ['dreh0', 'dreh1', 'dreh2', 'dreh3', 'dreh4', 'dreh5']
+    stelleHeld('dreh1')
+    const a = bewegung.spiele(
+      heldStand,
+      [
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(-16px)', offset: 0.5 },
+        { transform: 'translateY(0)' },
+      ],
+      430,
+      {
+        danach: () => {
+          dreht = false
+          if (pose.startsWith('dreh')) stelleHeld('ruhe')
+        },
+      },
+    )
+    if (!a || schritte === 1) return
+    const lauf = () => {
+      if (a.playState !== 'running' && a.playState !== 'paused') return
+      const t = a.effect?.getComputedTiming().progress ?? 1
+      stelleHeld(bilder[Math.min(11, Math.floor(t * 12)) % 6] as Heldenbild)
+      requestAnimationFrame(lauf)
+    }
+    requestAnimationFrame(lauf)
+  }
+
+  /** Führt ein Ereignis vor und gibt an, wie lange (ms) das nächste warten soll. `nurEffekt`: Der Stand stimmt schon. */
+  function zeige(e: Ereignis, nurEffekt = false): number {
+    const rechne = (
+      wer: Wer,
+      tu: (s: { kraft: number; schutz: number; zustaende: Record<string, number> }) => void,
+    ) => {
+      if (nurEffekt) return
+      if (wer === 'held') {
+        tu(ich)
+        zeichneHeld()
+      } else {
+        const a = finde(wer)
+        if (!a) return
+        tu(a)
+        zeichneGegner(a)
+      }
+    }
+    switch (e.art) {
+      case 'gespielt':
+        imSprung = false
+        letztesZiel = null
+        return 60
+      case 'entladen':
+        if (dreht) return 0
+        drehe()
+        return 190
+      case 'gegnerZug': {
+        const a = finde(e.nr)
+        if (!a) return 0
+        letztesZiel = null
+        a.absicht.classList.add('vorbei')
+        bewegung.spiele(
+          a.stand,
+          [{ transform: 'none' }, { transform: 'translateY(-7px)' }, { transform: 'none' }],
+          200,
+        )
+        return 170
+      }
+      case 'angriff': {
+        if (e.wer === 'held') {
+          const nochmals = letztesZiel === e.ziel
+          letztesZiel = e.ziel
+          if (dreht) return 0
+          if (imSprung && !nochmals) return 0
+          imSprung = true
+          springe(e.ziel)
+          window.setTimeout(() => {
+            if (pose === 'ausholen') stelleHeld('angriff')
+          }, 90)
+          return nochmals ? 130 : 160
+        }
+        const a = finde(e.wer)
+        if (!a) return 0
+        const nochmals = letztesZiel === e.wer
+        letztesZiel = e.wer
+        const von = mitte(e.wer)
+        const nach = mitte('held')
+        const kurz = nochmals ? 0.6 : 1
+        bewegung.spiele(
+          a.stand,
+          [
+            { transform: 'translate(0, 0)' },
+            { transform: 'translate(6px, -8px)', offset: 0.25 },
+            {
+              transform: `translate(${(nach.x - von.x) * 0.2 * kurz}px, ${(nach.y - von.y) * 0.3 * kurz}px)`,
+              offset: 0.5,
+            },
+            { transform: 'translate(0, 0)' },
+          ],
+          nochmals ? 260 : 380,
+        )
+        return nochmals ? 120 : 180
+      }
+      case 'schaden': {
+        rechne(e.wer, (s) => {
+          s.kraft = Math.max(0, s.kraft - e.kraft)
+          s.schutz = Math.max(0, s.schutz - e.schutz)
+        })
+        if (e.schutz > 0) schwebe(e.wer, 'block', symbol('schutz'), `−${e.schutz}`)
+        if (e.kraft > 0) schwebe(e.wer, e.kraft >= 15 ? 'treffer viel' : 'treffer', `−${e.kraft}`)
+        if (e.kraft + e.schutz === 0) schwebe(e.wer, 'block', '0')
+        if (e.wer === 'held') {
+          if (e.kraft > 0 && !dreht) {
+            stelleHeld('treffer')
+            bewegung.spiele(
+              heldStand,
+              [
+                { transform: 'none' },
+                { transform: 'translate(-14px, 3px)', offset: 0.3 },
+                { transform: 'none' },
+              ],
+              260,
+              {
+                danach: () => {
+                  if (pose === 'treffer') stelleHeld('ruhe')
+                },
+              },
+            )
+            blitze(heldStand)
+            if (e.kraft >= 15) wackle(wohin, 7)
+          } else wackle(heldStand, 3)
+          return 200
+        }
+        const a = finde(e.wer)
+        if (a && e.kraft > 0) {
+          bewegung.spiele(
+            a.stand,
+            [
+              { transform: 'none' },
+              { transform: 'translate(10px, -5px) rotate(2deg)', offset: 0.3 },
+              { transform: 'none' },
+            ],
+            240,
+          )
+          blitze(a.stand)
+        } else if (a) wackle(a.stand, 3)
+        return dreht || (imSprung && letztesZiel !== e.wer) ? 70 : 110
+      }
+      case 'schutz':
+        rechne(e.wer, (s) => (s.schutz += e.n))
+        if (e.n <= 0) return 0
+        schwebe(e.wer, 'schutz', symbol('schutz'), `+${e.n}`)
+        return 130
+      case 'schutzWeg':
+        rechne(e.wer, (s) => (s.schutz = Math.max(0, s.schutz - e.n)))
+        return 30
+      case 'heilen':
+        rechne(e.wer, (s) => (s.kraft += e.n))
+        if (e.n <= 0) return 0
+        schwebe(e.wer, 'heil', symbol('kraft'), `+${e.n}`)
+        return 130
+      case 'maxKraft':
+        if (!nurEffekt) ich.max = e.jetzt
+        return 0
+      case 'zustand':
+        rechne(e.wer, (s) => (s.zustaende = { ...s.zustaende, [e.z]: e.jetzt }))
+        if (e.n <= 0) return 0
+        schwebe(e.wer, 'zust', symbol(`zustand_${e.z}`), `+${e.n}`)
+        return 140
+      case 'abgewehrt':
+        schwebe(e.wer, 'wort', symbol('zustand_blech'), KAMPF.abgewehrt)
+        return 160
+      case 'schwung':
+        if (!nurEffekt) {
+          ich.schwung = e.jetzt
+          schwung.setze(e.jetzt)
+        }
+        return 0
+      case 'gegnerPhase': {
+        const a = finde(e.nr)
+        if (!a) return 0
+        a.phase = e.phase
+        tausche(a.bilder['0'], maschinenbild(a, '0'))
+        tausche(a.bilder['1'], maschinenbild(a, '1'))
+        wackle(a.stand, 9)
+        blitze(a.stand)
+        return 420
+      }
+      case 'abgebrochen': {
+        const a = finde(e.nr)
+        a?.absicht.classList.add('vorbei')
+        schwebe(e.nr, 'wort', KAMPF.abgebrochen)
+        return 260
+      }
+      case 'geplatzt':
+        schwebe(e.nr, 'treffer viel', symbol('wucht'), KAMPF.geplatzt)
+        wackle(wohin, 6)
+        return 260
+      case 'besiegt': {
+        const a = finde(e.nr)
+        if (!a) return 0
+        if (!nurEffekt) {
+          a.kraft = 0
+          a.schutz = 0
+          zeichneGegner(a)
+        }
+        bewegung.spiele(
+          a.stand,
+          [
+            { transform: 'translateY(-16px) rotate(-6deg)', opacity: 1 },
+            { transform: 'translateY(0) rotate(3deg)', opacity: 1, offset: 0.6 },
+            { transform: 'none', opacity: 1 },
+          ],
+          360,
+          { kurve: 'ease-in' },
+        )
+        return 240
+      }
+      case 'eingesaugt':
+        schwebe(e.nr, 'wort', KAMPF.eingesaugt(e.karten.length))
+        return 420
+      case 'aufgestanden':
+        if (!nurEffekt) ich.kraft = e.kraft
+        zeichneHeld()
+        return 500
+      default:
+        return 0
+    }
+  }
+
+  stelleHeld('ruhe')
+  return {
+    tafel,
+    richte,
+    zeige,
+    mitte,
+    /** Alle Bilder dieses Kampfs, damit beim Schlag nichts nachlädt */
+    laden: (l: Lauf) =>
+      ladeVor([
+        ...RONJA.map((b) => heldenbild(o.held, b)),
+        ...(l.kampf?.gegner ?? []).flatMap((g) =>
+          (['0', '1', 'ko'] as const).map((b) => maschinenbild(g, b)),
+        ),
+        ...['kraft', 'schutz', 'wucht'].map(symbolpfad),
+      ]),
+    gleicheAn(l: Lauf) {
+      ich = {
+        kraft: l.kraft,
+        max: l.maxKraft,
+        schutz: l.kampf?.schutz ?? 0,
+        zustaende: { ...l.kampf?.zustaende },
+        schwung: l.kampf?.schwung ?? 0,
+      }
+      imSprung = false
+      const { kampf } = l
+      if (kampf) {
+        tausche(ort, ortsbild(kampfort(l)))
+        const alt = new Map(ansichten.map((a) => [a.nr, a]))
+        const zahlen = absichten(l)
+        const neu: Ansicht[] = []
+        ansichten = kampf.gegner.map((g) => {
+          let a = alt.get(g.nr)
+          alt.delete(g.nr)
+          if (!a) neu.push((a = baue(g)))
+          a.kraft = g.kraft
+          a.max = g.maxKraft
+          a.schutz = g.schutz
+          a.zustaende = { ...g.zustaende }
+          if (a.phase !== g.phase) {
+            a.phase = g.phase
+            tausche(a.bilder['0'], maschinenbild(g, '0'))
+            tausche(a.bilder['1'], maschinenbild(g, '1'))
+          }
+          if (g.kraft > 0) zeichneAbsicht(a, g, zahlen.get(g.nr) ?? null)
+          return a
+        })
+        for (const a of alt.values()) a.e.remove()
+        for (const a of neu) reihe.append(a.e)
+        for (const a of neu) {
+          bewegung.spiele(
+            a.stand,
+            [
+              { transform: 'translate(70px, 0)', opacity: 0 },
+              { transform: 'none', opacity: 1 },
+            ],
+            320,
+          )
+        }
+      }
+      richte()
+    },
+    pose: stelleHeld,
+    /** Kommender Verlust je Maschine und eigener Zuwachs an Schutz; null räumt alles weg. */
+    zeigeVorschau(v: { gegner: Map<number, Verlust>; schutz: number } | null) {
+      for (const a of ansichten) a.balken.vorschau((a.kraft > 0 && v?.gegner.get(a.nr)) || null)
+      gewinn.hidden = !v?.schutz
+      schreibe(gewinn, `+${v?.schutz ?? 0}`)
+    },
+    /** `waehlbar`: Jede Maschine lässt sich als Ziel antippen. `nr`: das gerade gewählte Ziel. */
+    zeigeZiele(waehlbar: boolean, nr: number | null) {
+      reihe.classList.toggle('waehlbar', waehlbar)
+      for (const a of ansichten) a.e.classList.toggle('ziel', a.nr === nr)
+    },
+    /** Maschine an dieser Stelle, mit etwas Spielraum; `lebt` prüft am echten Zustand. */
+    gegnerBei(x: number, y: number, lebt: (nr: number) => boolean): number | null {
+      if (y > o.masse().boden * 1.05 + 34) return null
+      let beste: Ansicht | null = null
+      for (const a of ansichten) {
+        if (!lebt(a.nr)) continue
+        if (!beste || Math.abs(a.x - x) < Math.abs(beste.x - x)) beste = a
+      }
+      if (!beste) return null
+      const halb = Math.max(SPALTE, beste.b) / 2 + 24
+      return Math.abs(beste.x - x) <= halb ? beste.nr : null
+    },
+    /** Stehende Maschinen von links nach rechts */
+    element: (nr: number) => finde(nr)?.e ?? null,
+  }
+}
+export type Buehne = ReturnType<typeof erstelleBuehne>

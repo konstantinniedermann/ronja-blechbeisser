@@ -1,0 +1,849 @@
+/* Kampfschirm. Orte und Grössen, die von der Bildschirmgrösse abhängen, setzt masse.ts als Variablen. */
+.kampf {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+.k-rand {
+  position: absolute;
+  visibility: hidden;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.k-ort {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+/* Oben und unten dunkler, damit Schrift und Karten stehen */
+.k-dunkel {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgb(11 15 28 / 0.82), rgb(11 15 28 / 0.5) 80px, transparent 150px),
+    linear-gradient(transparent calc(var(--zeile) - 60px), rgb(11 15 28 / 0.78) var(--hand));
+}
+
+/* ---------- Kopf ---------- */
+.k-kopf {
+  position: absolute;
+  inset: env(safe-area-inset-top) 0 auto;
+  z-index: 5;
+  height: 88px;
+}
+.k-leiste,
+.k-taschen {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 4px 0 10px;
+}
+.k-leiste {
+  gap: 16px;
+  font-size: 1.08rem;
+}
+.k-leiste > :nth-child(2) {
+  margin-right: auto;
+}
+.k-leiste .marke:first-child {
+  font-size: 1.25rem;
+}
+.tippbar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  height: 44px;
+}
+.k-leiste .tippbar img {
+  width: 28px;
+  height: 28px;
+}
+.k-taschen {
+  padding: 0 4px 0 6px;
+}
+.k-relikte {
+  display: flex;
+  flex: 1;
+  height: 44px;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+}
+.k-relikte .tippbar {
+  position: relative;
+  flex: none;
+  width: 44px;
+}
+.k-relikte img {
+  width: 32px;
+  height: 32px;
+}
+.k-relikte .leer img {
+  opacity: 0.35;
+}
+.k-relikte b {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  min-width: 17px;
+  padding: 0 3px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 9px;
+  background: var(--papier);
+  color: var(--tinte);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.k-leckerli {
+  display: flex;
+  flex: none;
+}
+.fach {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.fach::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border: 2px dashed rgb(247 236 213 / 0.35);
+  border-radius: 10px;
+  background: rgb(11 15 28 / 0.45);
+}
+.fach.voll::before {
+  border: 2px solid var(--umriss);
+  background: var(--blech-hell);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.fach img {
+  width: 30px;
+  height: 30px;
+}
+
+/* ---------- Balken ---------- */
+.balken {
+  position: relative;
+  display: block;
+  height: 17px;
+}
+.rille {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 2px solid var(--umriss);
+  border-radius: 9px;
+  background: #3a1620;
+}
+.spur,
+.fuell {
+  position: absolute;
+  inset: 0;
+  transition: transform 200ms ease-out;
+}
+.fuell {
+  background: linear-gradient(#ff7079, var(--kraft) 45%, #b82336);
+}
+.spur {
+  background: #ffe2a8;
+  transition: transform 500ms ease-in 220ms;
+}
+.verlust {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: repeating-linear-gradient(120deg, #ffd98a 0 5px, #7a1c2b 5px 10px);
+  animation: pochen 700ms ease-in-out infinite alternate;
+}
+.balken-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 2px #000;
+  white-space: nowrap;
+}
+.vorschau .balken-text {
+  color: var(--licht-hell);
+}
+.balken-schutz {
+  position: absolute;
+  top: 50%;
+  left: -7px;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  transform: translateY(-50%);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.balken-schutz img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  filter: brightness(0.72) saturate(1.3);
+}
+.balken-schutz span {
+  text-shadow:
+    0 0 3px #04101f,
+    0 0 2px #04101f;
+}
+.mit-schutz .rille {
+  border-color: #0d2a4d;
+  box-shadow: 0 0 0 2px var(--schutz);
+}
+.mit-schutz .balken-text {
+  padding-left: 16px;
+}
+.zustaende {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.zustand {
+  display: inline-flex;
+  align-items: center;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 2px #000;
+}
+.zustand img {
+  width: 18px;
+  height: 18px;
+}
+
+.zustand.mehr {
+  padding: 2px 4px;
+  border-radius: 7px;
+  background: rgb(11 15 28 / 0.8);
+  font-size: 0.72rem;
+}
+
+/* ---------- Maschinen ---------- */
+.gegner {
+  position: absolute;
+  display: block;
+  color: var(--text);
+}
+.g-tafel {
+  position: absolute;
+  inset: 0 1px auto;
+  display: grid;
+  grid-template-rows: 25px 17px 18px;
+  gap: 1px;
+  justify-items: center;
+  height: 62px;
+}
+.g-tafel .balken {
+  width: 100%;
+  max-width: 132px;
+}
+.absicht {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 25px;
+  padding: 0 7px 0 4px;
+  border: 1.5px solid rgb(247 236 213 / 0.3);
+  border-radius: 13px;
+  background: rgb(11 15 28 / 0.86);
+  transition: opacity 160ms;
+}
+.absicht.angriff {
+  border-color: #ff7a5c;
+}
+.absicht img {
+  width: 22px;
+  height: 22px;
+}
+.absicht b {
+  font-size: 1.12rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+.absicht.vorbei {
+  opacity: 0;
+}
+.g-figur {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  width: var(--fb);
+  height: var(--fh);
+  margin-left: calc(var(--fb) / -2);
+  pointer-events: none;
+}
+.stand {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+.stand img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.schatten {
+  position: absolute;
+  bottom: -4%;
+  left: 12%;
+  width: 76%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(5 8 18 / 0.55), transparent);
+}
+.g1 {
+  opacity: 0;
+}
+.gko {
+  visibility: hidden;
+}
+.gegner.aus {
+  cursor: default;
+}
+.gegner.aus .g-tafel {
+  visibility: hidden;
+}
+.gegner.aus .g0,
+.gegner.aus .g1 {
+  visibility: hidden;
+}
+.gegner.aus .gko {
+  visibility: visible;
+  filter: brightness(0.62) saturate(0.7);
+}
+.waehlbar .gegner:not(.aus) .absicht {
+  outline: 2px solid var(--licht);
+  outline-offset: 1px;
+}
+.gegner.ziel:not(.aus) .g-figur {
+  filter: drop-shadow(0 0 3px var(--licht-hell)) drop-shadow(0 0 10px var(--licht));
+}
+.gegner.ziel:not(.aus) .absicht {
+  outline: 3px solid var(--licht-hell);
+}
+
+/* ---------- Ronja ---------- */
+.k-held {
+  position: absolute;
+  z-index: 3;
+  /* Das Bild hat breite Ränder: Nur die Mitte ist antippbar. */
+  clip-path: inset(-80px -200px);
+  pointer-events: none;
+}
+.k-held .schatten {
+  left: 24%;
+  width: 56%;
+  bottom: -5%;
+}
+.k-held .stand img {
+  visibility: hidden;
+}
+.k-held .stand img.an {
+  visibility: visible;
+}
+.k-schweben {
+  position: absolute;
+  inset: 0;
+  z-index: 38;
+  pointer-events: none;
+}
+.schwebt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow:
+    -2px -2px 0 var(--umriss),
+    2px -2px 0 var(--umriss),
+    -2px 2px 0 var(--umriss),
+    2px 2px 0 var(--umriss),
+    0 3px 6px rgb(0 0 0 / 0.6);
+  will-change: transform, opacity;
+}
+.schwebt img {
+  width: 1.1em;
+  height: 1.1em;
+}
+.schwebt.treffer {
+  color: #ffe08a;
+  font-size: 2rem;
+}
+.schwebt.viel {
+  color: #ff9d5c;
+  font-size: 2.7rem;
+}
+.schwebt.block {
+  color: #bfe0ff;
+}
+.schwebt.schutz {
+  color: #a9d6ff;
+}
+.schwebt.heil {
+  color: #9ff0a8;
+}
+.schwebt.wort {
+  font-size: 1.1rem;
+}
+
+/* ---------- Zeile über der Hand ---------- */
+.k-tafel {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  grid-template-rows: 18px 13px 18px;
+  gap: 1px;
+  height: 52px;
+  color: var(--text);
+}
+.balken.gross {
+  height: 18px;
+}
+.balken.gross .balken-text {
+  font-size: 0.9rem;
+}
+.balken.gross .balken-schutz {
+  left: -5px;
+  width: 32px;
+  height: 32px;
+  font-size: 0.95rem;
+}
+.schutz-plus {
+  position: absolute;
+  top: -20px;
+  left: -2px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: #123a66;
+  color: #cfe8ff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.schwungleiste {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 26px;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+.schwungleiste img {
+  width: 16px;
+  height: 16px;
+}
+.schwungleiste b {
+  min-width: 1.2em;
+  font-weight: 800;
+  text-shadow: 0 1px 2px #000;
+}
+.striche {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+}
+.striche i {
+  flex: 1;
+  height: 9px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 3px;
+  background: rgb(247 236 213 / 0.2);
+}
+.striche i.an {
+  background: var(--schwung);
+}
+/* Ab hier ist Ronja in Fahrt. */
+.striche i.schwelle {
+  height: 13px;
+}
+.fahrt .striche i.an {
+  background: linear-gradient(#ffe08a, var(--schwung));
+}
+.fahrt b {
+  color: var(--licht-hell);
+}
+.k-tafel .zustaende {
+  justify-content: center;
+  gap: 6px;
+}
+.k-puste {
+  position: absolute;
+  top: calc(var(--zeile) - 1px);
+  left: calc((var(--seite) - 46px) / 2 + 3px);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+}
+.k-puste img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: brightness(0.62) saturate(1.2);
+}
+.k-puste b {
+  position: relative;
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow:
+    -2px 0 0 #06363b,
+    2px 0 0 #06363b,
+    0 -2px 0 #06363b,
+    0 2px 0 #06363b,
+    0 3px 5px #000;
+}
+.k-puste.leer img {
+  filter: grayscale(1) brightness(0.5);
+}
+.k-zugende {
+  position: absolute;
+  top: var(--zeile);
+  right: 4px;
+  z-index: 4;
+  flex-direction: column;
+  gap: 0;
+  width: var(--seite);
+  height: 52px;
+  min-width: 0;
+  padding: 0 0 4px;
+  font-size: min(0.9rem, calc(var(--seite) * 0.215));
+}
+.k-zugende.haupt::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  z-index: -1;
+  border-radius: 18px;
+  background: radial-gradient(closest-side, rgb(247 183 66 / 0.9), transparent);
+  animation: pochen 900ms ease-in-out infinite alternate;
+}
+.gegner-dran .k-zugende {
+  opacity: 0.35;
+}
+
+/* ---------- Hand ---------- */
+.k-hand,
+.k-flug {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.k-flug {
+  z-index: 11;
+}
+.k-huelle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--kb);
+  height: calc(var(--kb) * 1.4);
+  transform-origin: 50% 100%;
+  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.k-hand .k-huelle {
+  pointer-events: auto;
+  touch-action: none;
+}
+.k-huelle.folgt {
+  transition: none;
+}
+.k-huelle .karte {
+  touch-action: none;
+}
+.k-stapel {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 1px);
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.k-stapel img {
+  width: 34px;
+  height: 34px;
+}
+.k-stapel b {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  min-width: 20px;
+  padding: 1px 4px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 10px;
+  background: var(--papier);
+  color: var(--tinte);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+}
+.k-stapel.leer img {
+  opacity: 0.4;
+}
+.k-stapel.zug {
+  left: 5px;
+}
+.k-stapel.ablage {
+  right: 5px;
+}
+.k-stapel.verbraucht {
+  right: 55px;
+}
+.k-lese {
+  position: absolute;
+  z-index: 35;
+}
+.k-linie {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.k-linie[hidden] {
+  display: none;
+}
+.k-linie path,
+.k-linie circle {
+  fill: none;
+  stroke-linecap: round;
+}
+.k-linie .rand {
+  stroke: var(--umriss);
+  stroke-width: 11;
+}
+.k-linie .strich {
+  stroke: var(--papier);
+  stroke-width: 6;
+  stroke-dasharray: 1 12;
+}
+.k-linie .ring {
+  stroke: var(--papier);
+  stroke-width: 5;
+}
+.k-linie.trifft .strich,
+.k-linie.trifft .ring {
+  stroke: var(--licht);
+}
+.k-linie.trifft .strich {
+  stroke-dasharray: none;
+}
+.k-meldung {
+  position: absolute;
+  top: calc(var(--zeile) - 46px);
+  left: 50%;
+  z-index: 42;
+  max-width: 90%;
+  padding: 7px 14px;
+  border: 2px solid var(--umriss);
+  border-radius: 20px;
+  background: var(--papier);
+  color: var(--tinte);
+  font-weight: 800;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+  width: max-content;
+}
+
+/* ---------- Fenster im Kampf ---------- */
+.kampf .fenster {
+  max-height: 86%;
+}
+.kampf .fenster.hoch {
+  height: 100%;
+  max-height: 100%;
+}
+.leise {
+  color: var(--text-leise);
+  font-size: 0.95rem;
+}
+.kartenliste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 14px 8px;
+  padding: 8px 4px 12px;
+}
+.kartenliste .karte {
+  --kb: 92px;
+  justify-self: center;
+}
+.eintrag {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  align-items: start;
+  margin-top: 10px;
+}
+.eintrag strong {
+  display: block;
+  color: var(--licht-hell);
+}
+.eintrag.gross {
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  margin: 0;
+  font-size: 1.08rem;
+}
+.fenster .begriff {
+  font-weight: 800;
+}
+.fenster.nur-karte {
+  width: auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.nur-karte .karte {
+  --kb: 264px;
+  --kh: 350px;
+  align-self: center;
+}
+.wahltext {
+  display: grid;
+  align-content: center;
+  min-height: 84px;
+  padding: 8px 12px;
+  border: 2px solid var(--umriss);
+  border-radius: 10px;
+  background: var(--papier);
+  color: var(--tinte);
+  text-align: center;
+}
+.wahltext .begriff {
+  text-decoration: underline;
+  text-decoration-color: var(--licht-dunkel);
+}
+.k-zurueck {
+  position: absolute;
+  top: calc(var(--zeile) - 62px);
+  left: 50%;
+  z-index: 49;
+  transform: translateX(-50%);
+}
+.k-zurueck:active:not(:disabled) {
+  transform: translateX(-50%) translateY(2px);
+}
+
+/* ---------- Einführung ---------- */
+.k-hinweis {
+  --pfeil: 11px;
+  position: absolute;
+  z-index: 36;
+  padding: 11px 8px 6px 14px;
+  border: 3px solid var(--umriss);
+  border-radius: 14px;
+  background: var(--licht);
+  box-shadow: var(--schatten);
+  color: var(--tinte);
+  font-weight: 800;
+}
+.k-hinweis::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--zeiger) - 3px);
+  width: calc(2 * var(--pfeil));
+  height: var(--pfeil);
+  margin-left: calc(-1 * var(--pfeil));
+  background: var(--licht);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.k-hinweis.darueber::after {
+  top: 100%;
+  bottom: auto;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.k-hinweis > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.k-hinweis .knopf {
+  min-height: 44px;
+  font-size: 0.95rem;
+}
+.k-hinweis .leise {
+  padding-left: 0;
+  color: var(--tinte);
+}
+
+/* ---------- Bewegung ---------- */
+.kampf:not(.ruhig) .atmet {
+  animation: atmen 2.6s ease-in-out infinite;
+}
+.kampf:not(.ruhig) .gegner:not(.aus) .g1 {
+  animation: wechsel 1.3s steps(1) infinite;
+}
+.kampf:not(.ruhig) .gegner:not(.aus) .g0 {
+  animation: wechsel 1.3s steps(1) -0.65s infinite;
+}
+.kampf.ruhig .verlust,
+.kampf.ruhig .haupt::before {
+  animation: none;
+}
+@keyframes atmen {
+  50% {
+    transform: scale(1.012, 0.982);
+  }
+}
+@keyframes wechsel {
+  0% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes pochen {
+  from {
+    opacity: 0.5;
+  }
+}
