@@ -116,6 +116,10 @@ AKT1 = ("toaster", "waschmaschine", "drohne", "tumbler", "maehroboter", "mikrowe
 MASCHINEN = (*AKT1, "geschirrspueler", "boiler", "backofen", "kuehlschrank", "kehrmaschine", "laufband", "presse", "werk")
 
 
+# Alle schauen nach links unten zu Ronja. Der Tumbler ist ein Rad: Erst quer gestellt rollt er dorthin.
+BLICK = {"tumbler": -100}
+
+
 def maschinenbild(name, t=0.0, ko=None, licht=1.0, blick=-22, leinwand=520, unten=150, masse=2, **mehr):
     import bosse
     import deck_maschinen
@@ -156,6 +160,7 @@ def maschinen(namen):
 
     for name in namen or MASCHINEN:
         kw = {"leinwand": 760, "unten": 230} if name in bosse.BAU else {}
+        kw["blick"] = BLICK.get(name, -22)
         bilder = {}
         for phase in range(3 if name == "werk" else 1):
             mehr = {"phase": phase} if name == "werk" else {}

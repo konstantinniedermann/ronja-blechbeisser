@@ -186,7 +186,7 @@ def titel():
     r = random.Random(4)
     streuen(lambda i: ku.schneehaufen(0.9, 0.22, i % 4), [(x, y, r.uniform(0.7, 1.1)) for x, y in ((r.uniform(-4, 4), r.uniform(-6, 6)) for _ in range(26)) if abs(x) > 1.9])
     stelle(lambda: ku.laterne(1.05, True, stil_="haken"), (-1.65, -0.6, 0), 0, 1.5)
-    tier("ronja", "stand", (-0.15, -2.0, 0.08), 62, 1.95, 0.2, schau=-38, kopf=(0, 10, 0))
+    tier("ronja", "stand", (-0.15, -2.0, 0.08), 62, 1.95, 0.2, schau=-12, kopf=(0, 10, 0))
 
 
 def titelhimmel(b, h):

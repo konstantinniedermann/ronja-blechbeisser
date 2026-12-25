@@ -85,9 +85,25 @@ def zahn(x=0.0, z=0.0, g=1.0):
 
 
 def matt():
-    """Zahn, davor ein Pfeil nach unten."""
-    zahn(-0.08, 0.02, 1.05)
-    pfeil(0.15, -0.09, 1.1, LILA, 180)
+    """Müder Hundekopf: Ohren und Zunge hängen, die Augen fallen zu."""
+    for s in (-1, 1):
+        form([(s * x, z) for x, z in ((0.1, 0.21), (0.2, 0.2), (0.3, 0.02), (0.31, -0.16), (0.23, -0.22), (0.16, -0.08))][::s], "#6f4bb0", 0.06, y=-0.09, rund=0.02)
+    kugel((0, 0, 0.03), (0.215, 0.08, 0.2), stoff("#c3a6f0", schatten=0.85), linie=L)
+    form([(-0.055, -0.1), (-0.055, -0.27), (0, -0.31), (0.055, -0.27), (0.055, -0.1)], "#f0708a", 0.05, y=-0.08, rund=0.015)
+    kugel((0, -0.1, -0.075), (0.125, 0.05, 0.075), stoff("#efe4ff", schatten=0.9), linie=L * 0.7)
+    kugel((0, -0.17, -0.045), (0.055, 0.02, 0.036), flach("#2a1d2c"), linie=0)
+    for s in (-1, 1):
+        strich(bogen(s * 0.095, 0.085, 0.052, 200, 340, 6), 0.017, "#2a1d2c", -0.2, 0)
+
+
+def leitwoelfin():
+    """Heulender Wolfskopf vor dem Vollmond."""
+    kugel((0, 0.1, 0), (0.3, 0.03, 0.3), flach("#ffd95e"), linie=L)
+    form([(-0.08, -0.27), (0.08, -0.29), (0.23, -0.19), (0.24, -0.02), (0.3, 0.17), (0.12, 0.14), (0.03, 0.2), (-0.07, 0.31), (-0.15, 0.32), (-0.16, 0.25),
+          (-0.05, 0.11), (-0.17, 0.1), (-0.2, 0.05), (-0.1, -0.03), (-0.06, -0.12)], "#5a62a8", 0.07, y=-0.05, rund=0.012, schatten=0.85)
+    belag([(0.16, 0.02), (0.2, 0.0), (0.255, 0.13), (0.15, 0.1)], "#343a70", y=-0.1)
+    kugel((-0.125, -0.12, 0.29), 0.034, flach("#1c1b30"), linie=0)
+    strich(bogen(0.045, 0.1, 0.035, 215, 355, 6), 0.012, "#ffffff", -0.13, 0)
 
 
 def zerzaust():
@@ -438,14 +454,12 @@ def magnet():
 
 
 def kauknochen():
-    """Gewickelter Knochen aus Büffelhaut mit Knoten."""
-    m = stoff("#d98f4e", schatten=0.76)
+    """Geflochtene Kaurolle: dicker Zopf mit stumpfen Enden."""
     with gruppe((0, 0, 0), (0, -35, 0)):
-        for s in (-1, 1):
-            for q in (-1, 1):
-                kugel((s * 0.225, 0, q * 0.075), (0.085, 0.07, 0.08), m, linie=L)
+        klumpen([(-0.24 + 0.096 * i, 0, 0, (0.075, 0.08, 0.125)) for i in range(6)], stoff("#d98f4e", schatten=0.78), koernung=0.013, linie=L)
         for i in range(5):
-            kugel((-0.14 + 0.07 * i, -0.02, 0), (0.05, 0.075, 0.09), stoff(("#e8ae72", "#d98f4e")[i % 2]), dreh=(0, 18, 0), linie=L * 0.8)
+            x = -0.17 + 0.096 * i
+            strich([(x - 0.055, 0.088), (x + 0.025, 0), (x - 0.055, -0.088)], 0.017, "#7a3f1c", -0.1, 0)
 
 
 def quietschente():
@@ -734,9 +748,13 @@ def art_schrott():
 
 
 def art_fluch():
-    """Gewitterwolke."""
-    klumpen([(-0.15, 0, 0.09, 0.115), (-0.02, 0, 0.16, 0.145), (0.14, 0, 0.1, 0.125), (0.0, 0, 0.06, (0.24, 0.09, 0.08))], stoff("#5a4a78", schatten=0.72), koernung=0.013, linie=L)
-    blitz(0, -0.12, 1.15, -0.2, "#c8f04a")
+    """Verfilztes Fell: ein Knäuel, aus dem lose Strähnen stehen."""
+    for w, l in ((100, 0.32), (62, 0.29), (20, 0.33), (-28, 0.29), (-75, 0.33), (-118, 0.29), (-160, 0.33), (145, 0.29)):
+        c, d = math.cos(math.radians(w)), math.sin(math.radians(w))
+        form([(0.17 * c + 0.075 * d, 0.17 * d - 0.075 * c), (l * c - 0.05 * d, l * d + 0.05 * c), (0.17 * c - 0.075 * d, 0.17 * d + 0.075 * c)], "#8a5cc4", 0.05, rund=0, spitz=True)
+    kugel((0, -0.03, 0), (0.225, 0.08, 0.215), stoff("#7646b4", schatten=0.8), linie=L * 0.6)
+    for p in ([(-0.17, 0.04), (-0.03, 0.14), (0.14, 0.08)], [(-0.16, -0.07), (0.0, 0.04), (0.17, -0.01)], [(-0.07, -0.16), (0.03, -0.07), (0.13, -0.12)]):
+        strich(p, 0.026, "#d3b0fa", -0.13, 0, je=4)
 
 
 def flocke():
@@ -748,7 +766,7 @@ SYMBOLE = {
     "zustand_biss": F.biss, "zustand_flink": flink, "zustand_matt": matt, "zustand_markiert": S.markiert, "zustand_zerzaust": zerzaust,
     "zustand_struppig": struppig, "zustand_erholung": erholung, "zustand_decke": S.decke, "zustand_blech": S.gepanzert,
     "zustand_vorrat": vorrat, "zustand_taeuschung": taeuschung, "zustand_doppelt": doppelt,
-    "zustand_leitwoelfin": F.ava_gesang, "zustand_dauerdreher": S.pirouette, "zustand_nichtZuBremsen": nicht_zu_bremsen,
+    "zustand_leitwoelfin": leitwoelfin, "zustand_dauerdreher": S.pirouette, "zustand_nichtZuBremsen": nicht_zu_bremsen,
     "zustand_zugluft": zugluft, "zustand_kuschelkoenigin": kuschelkoenigin,
     "zustand_tarnung": S.getarnt, "zustand_ausweichen": ausweichen, "zustand_eisfach": F.ivy_tiefkuehler, "zustand_druck": druck,
     "zustand_blechpanzer": blechpanzer, "zustand_bund": bund, "zustand_schnell": F.flinkheit,
