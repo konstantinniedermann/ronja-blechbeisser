@@ -30,7 +30,7 @@ export interface Ablage {
   /** Datei → so oft antwortet der Server noch mit 503 */
   ausfall: Record<string, number>
   /** Pfade, die der Server vorerst hängen lässt, bis das Versprechen erfüllt ist */
-  warte: { muster: RegExp; bis: Promise<void> } | null
+  warte: { trifft(pfad: string): boolean; bis: Promise<void> } | null
   stoppe(): Promise<void>
 }
 
@@ -71,7 +71,7 @@ export const test = basis.extend<{ ablage: Ablage; konsole: string[] }>({
         ablage.ausfall[pfad]--
         return void antwort.writeHead(503).end()
       }
-      if (ablage.warte?.muster.test(pfad)) await ablage.warte.bis
+      if (ablage.warte?.trifft(pfad)) await ablage.warte.bis
       readFile(join(ablage.ordner, pfad)).then(
         (inhalt) => {
           antwort.writeHead(200, {

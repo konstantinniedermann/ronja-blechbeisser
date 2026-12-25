@@ -80,11 +80,15 @@ test('nach dem ersten Laden geht alles ohne Netz', async ({ page, ablage, konsol
 
 test('der Start wartet nicht auf Bilder und Musik, auch nicht ohne Netz', async ({ page, ablage }) => {
   let weiter = () => {}
-  ablage.warte = { muster: /^assets\/(orte|symbole|musik)\//, bis: new Promise<void>((ok) => (weiter = ok)) }
+  // Alles ausser dem Kern hängt. Die Titelbilder gehören zum Kern.
+  const { kern, rest } = await standIn(ablage.ordner)
+  const haengt = new Set(rest.map(([p]) => p))
+  expect(haengt).toContain(BILD)
+  expect(haengt).toContain(LIED)
+  ablage.warte = { trifft: (p) => haengt.has(p), bis: new Promise<void>((ok) => (weiter = ok)) }
   await page.goto(ablage.url)
   await titel(page)
   await uebernommen(page)
-  const { kern } = await standIn(ablage.ordner)
   expect(await gesichert(page, ablage.ordner)).toEqual(expect.arrayContaining(kern.map(([p]) => p)))
   expect(await gesichert(page, ablage.ordner)).not.toContain(BILD)
   await page.reload()
