@@ -11,22 +11,36 @@ import type {
   SpurDef,
   ZustandDef,
 } from '../sim/typen.ts'
+import { GRUPPENLISTE } from './gruppen.ts'
+import { HELDENLISTE } from './helden.ts'
+import { LAST, NEUTRAL } from './karten/andere.ts'
+import { RONJA } from './karten/ronja.ts'
+import { LECKERLILISTE } from './leckerli.ts'
+import { AKT1 } from './maschinen/akt1.ts'
+import { AKT2 } from './maschinen/akt2.ts'
+import { AKT3 } from './maschinen/akt3.ts'
+import { PAKETLISTE } from './pakete.ts'
+import { RELIKTLISTE } from './relikte.ts'
+import { SPURENLISTE } from './spuren.ts'
 import { ZUSTANDSLISTE } from './zustaende.ts'
 
-export const KARTEN: Record<string, KarteDef> = {}
-export const RELIKTE: Record<string, ReliktDef> = {}
-export const LECKERLI: Record<string, LeckerliDef> = {}
-export const ZUSTAENDE: Record<string, ZustandDef> = Object.fromEntries(ZUSTANDSLISTE.map((z) => [z.id, z]))
-export const MASCHINEN: Record<string, MaschineDef> = {}
-export const GRUPPEN: Record<string, GruppeDef> = {}
-export const SPUREN: Record<string, SpurDef> = {}
-export const HELDEN: Partial<Record<HeldId, HeldDef>> = {}
-export const PAKETE: PaketDef[] = []
+const tafel = <T extends { id: string }>(...listen: (readonly T[])[]): Record<string, T> =>
+  Object.fromEntries(listen.flat().map((d) => [d.id, d]))
+
+export const KARTEN: Record<string, KarteDef> = tafel(RONJA, NEUTRAL, LAST)
+export const RELIKTE: Record<string, ReliktDef> = tafel(RELIKTLISTE)
+export const LECKERLI: Record<string, LeckerliDef> = tafel(LECKERLILISTE)
+export const ZUSTAENDE: Record<string, ZustandDef> = tafel(ZUSTANDSLISTE)
+export const MASCHINEN: Record<string, MaschineDef> = tafel(AKT1, AKT2, AKT3)
+export const GRUPPEN: Record<string, GruppeDef> = tafel(GRUPPENLISTE)
+export const SPUREN: Record<string, SpurDef> = tafel(SPURENLISTE)
+export const HELDEN: Partial<Record<HeldId, HeldDef>> = tafel(HELDENLISTE)
+export const PAKETE: PaketDef[] = [...PAKETLISTE]
 
 const hol =
-  <T>(tafel: Record<string, T | undefined>, was: string) =>
+  <T>(liste: Record<string, T | undefined>, was: string) =>
   (id: string): T => {
-    const d = tafel[id]
+    const d = liste[id]
     if (!d) throw new Error(`${was} «${id}» gibt es nicht`)
     return d
   }

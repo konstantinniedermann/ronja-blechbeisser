@@ -1,4 +1,5 @@
-// Alle Zustände: am Helden, an Maschinen und Talente. {n} ist die Höhe. Was ein Zustand tut, steht nur hier.
+// Alle Zustände: am Helden, an Maschinen und Talente. Was ein Zustand tut, steht nur hier.
+// Den Text setzt zustandstext in kartentext.ts zusammen; ohne `erklaerung` entsteht er aus Haken und Regeln.
 import type { Zahl, ZustandDef } from '../sim/typen.ts'
 
 const JE_STAPEL: Zahl = { n: 0, je: 'stapel', mal: 1 }
@@ -24,21 +25,21 @@ const GRUND: ZustandDef[] = [
   {
     id: 'matt',
     name: 'Matt',
-    erklaerung: 'Macht 25 % weniger Schaden. Dauer: {n}.',
+    erklaerung: 'Macht 25 % weniger Schaden. Noch {n} [Zug|Züge].',
     art: 'schlecht',
     abbau: 'zugEnde',
   },
   {
     id: 'markiert',
     name: 'Markiert',
-    erklaerung: 'Nimmt aus Angriffen 50 % mehr Schaden. Dauer: {n}.',
+    erklaerung: 'Nimmt aus Angriffen 50 % mehr Schaden. Noch {n} [Zug|Züge].',
     art: 'schlecht',
     abbau: 'zugEnde',
   },
   {
     id: 'zerzaust',
     name: 'Zerzaust',
-    erklaerung: 'Karten geben 25 % weniger Schutz. Dauer: {n}.',
+    erklaerung: 'Karten geben 25 % weniger Schutz. Noch {n} [Zug|Züge].',
     art: 'schlecht',
     abbau: 'zugEnde',
   },
@@ -61,7 +62,7 @@ const GRUND: ZustandDef[] = [
   {
     id: 'decke',
     name: 'Kuscheldecke',
-    erklaerung: 'Schutz verfällt nicht. Dauer: {n}.',
+    erklaerung: 'Schutz verfällt nicht. Noch {n} [Zug|Züge].',
     art: 'gut',
     abbau: 'zugBeginn',
     regeln: { behaeltSchutz: 1 },
@@ -70,7 +71,7 @@ const GRUND: ZustandDef[] = [
     // Die Abwehr selbst steht in treffer.ts
     id: 'blech',
     name: 'Dickes Blech',
-    erklaerung: 'Wehrt die nächsten {n} schlechten Zustände ab.',
+    erklaerung: 'Wehrt [den nächsten schlechten Zustand|die nächsten {n} schlechten Zustände] ab.',
     art: 'gut',
     abbau: 'nie',
   },
@@ -80,7 +81,6 @@ const KARTENFOLGEN: ZustandDef[] = [
   {
     id: 'vorrat',
     name: 'Vorrat',
-    erklaerung: 'Nächster Zug: {n} Puste mehr.',
     art: 'gut',
     abbau: 'ganzZugBeginn',
     haken: [{ wann: 'zugBeginn', tu: [{ t: 'puste', wert: JE_STAPEL }] }],
@@ -88,7 +88,7 @@ const KARTENFOLGEN: ZustandDef[] = [
   {
     id: 'nachschub',
     name: 'Nachschub',
-    erklaerung: 'Nächster Zug: {n} Karten mehr.',
+    bild: 'vorrat',
     art: 'gut',
     abbau: 'ganzZugBeginn',
     haken: [{ wann: 'zugBeginn', tu: [{ t: 'ziehen', wert: JE_STAPEL }] }],
@@ -96,7 +96,6 @@ const KARTENFOLGEN: ZustandDef[] = [
   {
     id: 'taeuschung',
     name: 'Angetäuscht',
-    erklaerung: 'Die nächste Pirouette behält die Hälfte des Schwungs.',
     art: 'gut',
     abbau: 'nie',
     regeln: { halberSchwungBleibt: 1 },
@@ -104,7 +103,6 @@ const KARTENFOLGEN: ZustandDef[] = [
   {
     id: 'doppelt',
     name: 'Doppelt',
-    erklaerung: 'Die nächste Karte wirkt zweimal. Noch {n} Mal.',
     art: 'gut',
     abbau: 'nie',
     regeln: { naechsteDoppelt: 1 },
@@ -114,7 +112,7 @@ const KARTENFOLGEN: ZustandDef[] = [
 const zugluft = (id: string, jede: number): ZustandDef => ({
   id,
   name: 'Zugluft',
-  erklaerung: `Jede ${jede}. gespielte Karte: Schaden an alle, 4 je Zugluft (jetzt {n}).`,
+  bild: 'zugluft',
   art: 'talent',
   abbau: 'nie',
   haken: [
@@ -126,12 +124,11 @@ const zugluft = (id: string, jede: number): ZustandDef => ({
   ],
 })
 
-/** Die Höhe trägt die Zahl der Karte: Leitwölfin und Kuschelkönigin geben {n} Schutz. */
+/** Die Höhe trägt die Zahl der Karte: So viel Schutz geben Leitwölfin und Kuschelkönigin. */
 const TALENTE: ZustandDef[] = [
   {
     id: 'leitwoelfin',
     name: 'Leitwölfin',
-    erklaerung: 'Je verbrauchte Karte {n} Schutz und 1 Schwung.',
     art: 'talent',
     abbau: 'nie',
     haken: [
@@ -147,7 +144,6 @@ const TALENTE: ZustandDef[] = [
   {
     id: 'dauerdreher',
     name: 'Dauerdreher',
-    erklaerung: 'Pirouetten setzen den Schwung auf 3 statt 0.',
     art: 'talent',
     abbau: 'nie',
     regeln: { schwungRest: 3 },
@@ -156,7 +152,6 @@ const TALENTE: ZustandDef[] = [
   {
     id: 'nichtZuBremsen',
     name: 'Nicht zu bremsen',
-    erklaerung: 'In Fahrt zu Zugbeginn: {n} Puste mehr.',
     art: 'talent',
     abbau: 'nie',
     haken: [
@@ -171,7 +166,6 @@ const TALENTE: ZustandDef[] = [
   {
     id: 'kuschelkoenigin',
     name: 'Kuschelkönigin',
-    erklaerung: 'Zugende: {n} Schutz. Bis zu 10 Schutz verfallen nie.',
     art: 'talent',
     abbau: 'nie',
     haken: [{ wann: 'zugEnde', tu: [{ t: 'schutz', wert: JE_STAPEL }] }],
@@ -184,7 +178,7 @@ const MASCHINEN: ZustandDef[] = [
   {
     id: 'tarnung',
     name: 'Tarnung',
-    erklaerung: 'Verliert je Karte höchstens {n} Kraft, bis sie angreift.',
+    erklaerung: 'Verliert je Karte höchstens {n} Kraft. Endet mit dem eigenen Angriff.',
     art: 'gut',
     abbau: 'nie',
     regeln: { hoechstensJeKarte: 1 },
@@ -192,7 +186,7 @@ const MASCHINEN: ZustandDef[] = [
   {
     id: 'ausweichen',
     name: 'Ausweichen',
-    erklaerung: 'Nimmt bis zu ihrem nächsten Zug nur halben Schaden.',
+    erklaerung: 'Nimmt bis zum nächsten eigenen Zug nur halben Schaden.',
     art: 'gut',
     abbau: 'ganzZugBeginn',
     regeln: { halberSchaden: 1 },
@@ -208,14 +202,14 @@ const MASCHINEN: ZustandDef[] = [
   {
     id: 'druck',
     name: 'Unter Druck',
-    erklaerung: 'Platzt, wenn sie jetzt ausfällt.',
+    erklaerung: 'Platzt beim Ausfallen.',
     art: 'gut',
     abbau: 'nie',
   },
   {
     id: 'blechpanzer',
     name: 'Blechpanzer',
-    erklaerung: 'Ihr Schutz verfällt nicht.',
+    erklaerung: 'Der Schutz verfällt nicht.',
     art: 'gut',
     abbau: 'nie',
     regeln: { behaeltSchutz: 1 },
@@ -224,14 +218,14 @@ const MASCHINEN: ZustandDef[] = [
     // Nur Anzeige, die Wirkung steht bei der Maschine unter wennAndereFaellt
     id: 'bund',
     name: 'Doppelschicht',
-    erklaerung: 'Fällt die andere Maschine aus, bekommt diese {n} Biss.',
+    erklaerung: 'Fällt die andere Maschine aus, bekommt diese hier {n} Biss.',
     art: 'gut',
     abbau: 'nie',
   },
   {
     id: 'schnell',
     name: 'Schnell',
-    erklaerung: 'Jeder Treffer macht {n} mehr Schaden, bis die Maschine Pause macht.',
+    erklaerung: 'Jeder Treffer macht {n} mehr Schaden. Nur eine Pause beendet das.',
     art: 'gut',
     abbau: 'nie',
     regeln: { schadenPlus: 1 },

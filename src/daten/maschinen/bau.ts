@@ -1,0 +1,61 @@
+// Kurzschreibweisen für Maschinen. Kein eigener Inhalt.
+import type { AbsichtArt, MaschineDef, MaschinenBaustein, Muster, Zustand } from '../../sim/typen.ts'
+
+/** Zug: Name, Art der Absicht (eine oder zwei), was geschieht */
+type Zug = [name: string, absicht: AbsichtArt | [AbsichtArt, AbsichtArt], ...tu: MaschinenBaustein[]]
+
+export function maschine(
+  id: string,
+  name: string,
+  kraft: number | [number, number],
+  groesse: MaschineDef['groesse'],
+  tipp: string,
+  zuege: Record<string, Zug>,
+  muster: Muster,
+  mehr: Partial<MaschineDef> = {},
+): MaschineDef {
+  return {
+    id,
+    name,
+    kraft: typeof kraft === 'number' ? [kraft, kraft] : kraft,
+    groesse,
+    tipp,
+    zuege: Object.fromEntries(
+      Object.entries(zuege).map(([zug, [zugname, absicht, ...tu]]) => [
+        zug,
+        { id: zug, name: zugname, absicht: Array.isArray(absicht) ? absicht : [absicht], tu },
+      ]),
+    ),
+    muster,
+    ...mehr,
+  }
+}
+
+export const folge = (...zuege: string[]): Muster => ({ art: 'folge', zuege })
+export const hau = (schaden: number, mal?: number): MaschinenBaustein =>
+  mal ? { t: 'angriff', schaden, mal } : { t: 'angriff', schaden }
+export const panzer = (n: number, ziel: 'selbst' | 'andere' = 'selbst'): MaschinenBaustein => ({
+  t: 'schutz',
+  n,
+  ziel,
+})
+export const setz = (
+  z: Zustand,
+  n: number,
+  ziel: 'selbst' | 'held' | 'andere' = 'selbst',
+): MaschinenBaustein => ({ t: 'zustand', z, n, ziel })
+/** Nimmt der Maschine einen Zustand ganz weg. */
+export const loese = (z: Zustand): MaschinenBaustein => setz(z, -99)
+export const wirf = (id: string, anzahl: number): MaschinenBaustein => ({
+  t: 'karte',
+  id,
+  anzahl,
+  nach: 'ablage',
+})
+export const ruf = (maschine: string, anzahl: number): MaschinenBaustein => ({ t: 'ruf', maschine, anzahl })
+/** Angriff, der mit den Ölflecken im Kampf wächst */
+export const jeOelfleck = (schaden: number): MaschinenBaustein => ({
+  t: 'angriff',
+  schaden: 0,
+  je: { zaehler: 'oelfleck', schaden },
+})

@@ -148,8 +148,11 @@ export type Regeln = Partial<Record<Regel, number>>
 export interface ZustandDef {
   id: string
   name: string
-  /** Ein Satz, {n} ist die Höhe */
-  erklaerung: string
+  /** Bildname symbole/zustand_<bild>, falls anders als id */
+  bild?: string
+  /** Ein Satz. {n} ist die Höhe, [eins|viele] wählt nach der Höhe; zustandstext in kartentext.ts setzt ein.
+   * Fehlt er (Talente, Folgen von Karten), entsteht der Text aus Haken und Regeln. */
+  erklaerung?: string
   art: 'gut' | 'schlecht' | 'talent'
   /** Wann er um 1 sinkt; `ganzZugBeginn` / `ganzZugEnde`: verschwindet dann vollständig (nach seinen Haken) */
   abbau: 'nie' | 'zugEnde' | 'zugBeginn' | 'ganzZugBeginn' | 'ganzZugEnde'
