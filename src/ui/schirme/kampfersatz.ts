@@ -16,16 +16,16 @@ export const kampfersatz =
       greifEin?.(wie(lauf))
       beendet()
     }
-    wurzel.append(
-      el(
-        'main',
-        'schirm kampfersatz',
-        ueberschrift([...new Set(ids)].map((id) => maschine(id).name).join(', ')),
-        el('div', 'ersatzbilder', ...ids.map((id) => bild(maschinenbild({ id, phase: 0 }, '0')))),
-        el('p', '', KAMPFERSATZ.text),
-        greifEin ? knopf(KAMPFERSATZ.gewinnen, ende(gewonnen), { klasse: 'knopf haupt' }) : null,
-        greifEin ? knopf(KAMPFERSATZ.verlieren, ende(verloren)) : null,
-        menue ? knopf(KOPF.menue, menue) : null,
-      ),
+    const e = el(
+      'main',
+      'schirm kampfersatz',
+      ueberschrift([...new Set(ids)].map((id) => maschine(id).name).join(', ')),
+      el('div', 'ersatzbilder', ...ids.map((id) => bild(maschinenbild({ id, phase: 0 }, '0')))),
+      el('p', '', KAMPFERSATZ.text),
+      greifEin ? knopf(KAMPFERSATZ.gewinnen, ende(gewonnen), { klasse: 'knopf haupt' }) : null,
+      greifEin ? knopf(KAMPFERSATZ.verlieren, ende(verloren)) : null,
+      menue ? knopf(KOPF.menue, menue) : null,
     )
+    wurzel.append(e)
+    return { schliesse: () => e.remove() }
   }

@@ -54,7 +54,7 @@ export function starteApp(wurzel: HTMLElement): void {
   let lauf: Lauf | null = null
   let geschehen: Ereignis[] = []
   let schluessel = ''
-  let raeumeKampf: (() => void) | null = null
+  let kampf: ReturnType<ZeigeKampf> | null = null
   const fenster: Fenster[] = []
 
   let letzterWechsel = -Infinity
@@ -189,22 +189,21 @@ export function starteApp(wurzel: HTMLElement): void {
     zeigeHintergrund({ ort: aktortVon(l), dunkel: 'kaum' })
     ton.musik(boss ? 'boss' : aktmusik(l.akt))
     const einfuehrung = !speicher.fortschritt().einfuehrung
-    raeumeKampf =
-      zeigeKampf(platz, {
-        lauf: l,
-        fuehreAus,
-        einstellungen: speicher.einstellungen(),
-        ton,
-        ...(einfuehrung
-          ? { hinweise: { fertig: () => void speicher.aendereFortschritt(einfuehrungGesehen) } }
-          : {}),
-        menue: () => menueFenster(app),
-        beendet: () => {
-          geschehen = []
-          letzterWechsel = performance.now()
-          zeichne()
-        },
-      }) ?? null
+    kampf = zeigeKampf(platz, {
+      lauf: l,
+      fuehreAus,
+      einstellungen: speicher.einstellungen(),
+      ton,
+      ...(einfuehrung
+        ? { hinweise: { erledigt: () => void speicher.aendereFortschritt(einfuehrungGesehen) } }
+        : {}),
+      menue: () => menueFenster(app),
+      beendet: () => {
+        geschehen = []
+        letzterWechsel = performance.now()
+        zeichne()
+      },
+    })
   }
   const aktortVon = (l: Lauf) => GRUPPEN[l.kampf?.gruppe ?? '']?.ort ?? 'garten'
 
@@ -259,8 +258,8 @@ export function starteApp(wurzel: HTMLElement): void {
     const fokus = platz.contains(document.activeElement)
       ? (document.activeElement as HTMLElement).dataset.f
       : undefined
-    raeumeKampf?.()
-    raeumeKampf = null
+    kampf?.schliesse()
+    kampf = null
     if (ansicht === 'lauf' && lauf?.phase === 'kampf') {
       platz.replaceChildren()
       kampfSchirm(lauf)

@@ -57,15 +57,14 @@ export interface Kampfwahl {
   fuehreAus(b: Befehl): { lauf: Lauf; ereignisse: Ereignis[] }
   einstellungen: Einstellungen
   ton?: Ton
-  /** Einführung zeigen; `fertig` rufen, sobald sie durch oder übersprungen ist */
-  hinweise?: { fertig(): void }
+  /** Einführung zeigen; `erledigt` rufen, sobald sie durch oder übersprungen ist */
+  hinweise?: { erledigt(): void }
   /** Pausenmenü öffnen */
   menue?(): void
   /** Der Kampf ist vorbei und fertig gezeigt. */
   beendet(): void
 }
-/** Darf eine Funktion zum Aufräumen zurückgeben. */
-export type ZeigeKampf = (wurzel: HTMLElement, o: Kampfwahl) => void | (() => void)
+export type ZeigeKampf = (wurzel: HTMLElement, o: Kampfwahl) => { schliesse(): void }
 
 // ---------- Bauteile ----------
 export const aktort = (akt: number) => ['garten', 'markt', 'berg'][akt - 1] ?? 'garten'
