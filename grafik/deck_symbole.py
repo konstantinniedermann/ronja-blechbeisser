@@ -608,6 +608,14 @@ def ort_kiste():
         F.blechkiste(False)
 
 
+def kiste_offen():
+    """Leergeräumt: ohne den goldenen Schein, den volle Kisten in ronja-td haben."""
+    schein, F.schein = F.schein, lambda *_: None
+    with gruppe((0, 0, -0.12), (0, 0, 0), 0.68):
+        F.blechkiste(True)
+    F.schein = schein
+
+
 def ort_spur():
     """Fragezeichen über einer Pfotenspur."""
     kugel((0, 0.05, 0), (0.3, 0.03, 0.3), stoff("#4a9a8a", schatten=0.8), linie=L)
@@ -785,7 +793,7 @@ SYMBOLE = {
     "leckerli_buerste": buerste, "leckerli_klette": klette,
     # Weg
     "ort_kampf": ort_kampf, "ort_hart": ort_hart, "ort_rast": ort_rast, "ort_stand": ort_stand, "ort_kiste": ort_kiste, "ort_spur": ort_spur,
-    "ort_boss": F.bosskenner,
+    "ort_boss": F.bosskenner, "kiste_offen": kiste_offen,
     # Absichten
     "absicht_angriff": S.wucht, "absicht_schutz": absicht_schutz, "absicht_staerken": staerken, "absicht_schwaechen": schwaechen,
     "absicht_schrott": schrott, "absicht_ruf": S.schall, "absicht_laden": laden, "absicht_pause": pause,
@@ -800,7 +808,7 @@ SYMBOLE = {
     "mauer": F.gaius_kreuz, "handschuh": F.gaius_rempler, "baelle": F.hera_doppelwurf, "nase": F.tschiggi_spuernase, "schaufel": F.tschiggi_schaufel,
     "gewitter": F.yuki_gewitter, "seife": F.yuki_seife, "flocke": flocke, "betaeubt": S.betaeubt, "zahn": zahn,
 }
-KIPPEN = {"relikt_werkzeugkasten": 24, "ort_kiste": 24}  # räumlich gebaut, von schräg oben gesehen
+KIPPEN = {"relikt_werkzeugkasten": 24, "ort_kiste": 24, "kiste_offen": 24}  # räumlich gebaut, von schräg oben gesehen
 FELD, FEIN = 300, 2
 
 
