@@ -11,7 +11,8 @@ import { ganz, gewichtet } from './zufall.ts'
 /** Wirkungen von Maschinen, für die es keinen Baustein gibt. Etappe 1 braucht keine. */
 export const EIGEN_MASCHINE: Record<string, (x: Lage, g: Gegner, n: number) => void> = {}
 
-export function stelleAuf(x: Lage, id: string): Gegner {
+/** `versatz`: Stelle im Muster, an der sie beginnt */
+export function stelleAuf(x: Lage, id: string, versatz = 0): Gegner {
   const { k, l } = x
   const def = maschine(id)
   const kraft = maschinenKraft(l, ganz(l, 'kampf', ...def.kraft))
@@ -30,7 +31,7 @@ export function stelleAuf(x: Lage, id: string): Gegner {
   }
   const biss = regel(l, 'maschinenBiss')
   if (biss > 0) g.zustaende.biss = (g.zustaende.biss ?? 0) + biss
-  neuesMuster(l, g)
+  neuesMuster(l, g, versatz)
   k.gegner.push(g)
   return g
 }
@@ -54,11 +55,11 @@ export function beginneMuster(x: Lage, g: Gegner): void {
   else neuesMuster(x.l, g)
 }
 
-/** Die Absicht steht am Anfang des Musters, das jetzt gilt. */
-function neuesMuster(l: Lauf, g: Gegner): void {
+/** Die Absicht steht am Anfang des Musters, das jetzt gilt, oder an der Stelle `versatz`. */
+function neuesMuster(l: Lauf, g: Gegner, versatz = 0): void {
   const m = muster(g)
-  g.stelle = 0
-  setzeAbsicht(g, m.art === 'folge' ? (m.zuege[0] ?? '') : (m.erst ?? waehleZug(l, g, m)))
+  g.stelle = m.art === 'folge' ? versatz % m.zuege.length : 0
+  setzeAbsicht(g, m.art === 'folge' ? (m.zuege[g.stelle] ?? '') : (m.erst ?? waehleZug(l, g, m)))
 }
 
 function naechsteAbsicht(l: Lauf, g: Gegner): void {

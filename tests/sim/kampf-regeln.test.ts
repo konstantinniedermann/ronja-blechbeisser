@@ -27,14 +27,18 @@ describe('Zug', () => {
     expect(p.arten()).toContain('gemischt')
     expect(p.k.hand).toHaveLength(2)
     expect([...p.ids('zug'), ...p.ids('hand')].sort()).toEqual(['ducken', 'schnapper', 'schraube'])
-    expect(p.ids('ablage')).toEqual(['schwanzjagd'])
+    expect([p.ids('ablage'), p.ids('verbraucht')]).toEqual([[], ['schwanzjagd']])
   })
 
   it('hört bei 10 Handkarten auf zu ziehen', () => {
-    const p = probe({ leckerli: ['traubenzucker'], hand: [...acht], zug: ['ducken', 'ducken', 'ducken'] })
+    const p = probe({
+      leckerli: ['traubenzucker'],
+      hand: [...acht, 'ducken'],
+      zug: ['ducken', 'ducken', 'ducken'],
+    })
     p.tu({ art: 'leckerli', platz: 0 })
-    expect([p.k.hand.length, p.k.zug.length]).toEqual([10, 1])
-    expect(p.arten().at(-1)).toBe('handVoll')
+    expect([p.k.hand.length, p.k.zug.length]).toEqual([10, 2])
+    expect(p.arten()).toContain('handVoll')
   })
 
   it('zieht nichts, wenn beide Stapel leer sind', () => {
@@ -55,7 +59,7 @@ describe('Zug', () => {
     expect(p.ids('hand')).toEqual(['bleibtHier', ...Array<string>(5).fill('ducken')])
     expect(p.ids('verbraucht')).toEqual(['russ', 'ausreisser'])
     expect(p.ids('ablage')).toEqual(['ducken'])
-    expect(p.g0.kraft).toBe(94)
+    expect(p.g0.kraft).toBe(96)
   })
 
   it('Schutz verfällt erst zu Beginn des nächsten eigenen Zugs', () => {

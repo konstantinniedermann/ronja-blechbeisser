@@ -10,7 +10,7 @@ const LISTE: readonly Begriff[] = [
   {
     id: 'puste',
     name: 'Puste',
-    text: 'Damit bezahlst du Karten. Du bekommst jeden Zug 3, übrige verfällt.',
+    text: 'Damit bezahlst du Karten. Du bekommst sie jeden Zug neu, meist 3. Was übrig bleibt, verfällt.',
     muster: 'Puste',
   },
   {
@@ -65,7 +65,7 @@ const LISTE: readonly Begriff[] = [
   {
     id: 'ruf',
     name: 'Ruf',
-    text: 'Einer aus dem Rudel hilft, einmal je Kampf. Danach ist die Karte verbraucht.',
+    text: 'Einer aus dem Rudel hilft. Meist ist die Karte danach verbraucht.',
     muster: 'Ruf-Karten',
   },
   {
@@ -89,19 +89,27 @@ const LISTE: readonly Begriff[] = [
   {
     id: 'nachziehstapel',
     name: 'Nachziehstapel',
-    text: 'Von hier ziehst du jeden Zug 5 Karten.',
+    text: 'Von hier ziehst du deine Karten.',
     muster: 'Nachziehstapel',
   },
   { id: 'kraft', name: 'Kraft', text: 'Fällt sie auf 0, legt sich der Hund hin und schläft ein.' },
   { id: 'knochen', name: 'Knochen', text: 'Damit bezahlst du am Marktstand.' },
   { id: 'angriff', name: 'Angriff', text: 'Karte, die Schaden macht. Biss, Matt und Markiert zählen mit.' },
-  { id: 'trick', name: 'Trick', text: 'Karte, die schützt, zieht oder vorbereitet.' },
-  { id: 'talent', name: 'Talent', text: 'Wirkt bis zum Ende des Kampfs und verlässt das Deck so lange.' },
+  {
+    id: 'trick',
+    name: 'Trick',
+    text: 'Karte, mit der du dich schützt, Karten ziehst oder etwas vorbereitest.',
+  },
+  {
+    id: 'talent',
+    name: 'Talent',
+    text: 'Wirkt bis zum Ende des Kampfs. Erst danach kommt die Karte zurück.',
+  },
   { id: 'schrott', name: 'Schrott', text: 'Stört nur und ist nach dem Kampf wieder weg.' },
   { id: 'fluch', name: 'Fluch', text: 'Stört und bleibt im Deck, bis du ihn loswirst.' },
   // Zustände allgemein, ohne Höhe. Die laufende Höhe beschreibt zustandstext.
-  { id: 'biss', name: 'Biss', text: 'Jeder Treffer aus Angriffen macht je Biss 1 mehr Schaden.' },
-  { id: 'flink', name: 'Flink', text: 'Karten geben je Flink 1 mehr Schutz.' },
+  { id: 'biss', name: 'Biss', text: 'Jeder Treffer aus Angriffen macht je Biss 1 Schaden mehr.' },
+  { id: 'flink', name: 'Flink', text: 'Karten geben je Flink 1 Schutz mehr.' },
   { id: 'matt', name: 'Matt', text: 'Macht 25 % weniger Schaden. Sinkt jeden Zug um 1.' },
   {
     id: 'markiert',
@@ -109,7 +117,7 @@ const LISTE: readonly Begriff[] = [
     text: 'Nimmt aus Angriffen 50 % mehr Schaden. Sinkt jeden Zug um 1.',
   },
   { id: 'zerzaust', name: 'Zerzaust', text: 'Karten geben 25 % weniger Schutz. Sinkt jeden Zug um 1.' },
-  { id: 'struppig', name: 'Struppig', text: 'Wer angreift, nimmt je Treffer so viel Schaden.' },
+  { id: 'struppig', name: 'Struppig', text: 'Wer angreift, nimmt je Treffer 1 Schaden pro Struppig.' },
   { id: 'erholung', name: 'Erholung', text: 'Heilt am Zugende so viel Kraft und sinkt dann um 1.' },
   {
     id: 'decke',

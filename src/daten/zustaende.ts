@@ -8,7 +8,7 @@ const GRUND: ZustandDef[] = [
   {
     id: 'biss',
     name: 'Biss',
-    erklaerung: 'Jeder Treffer macht {n} mehr Schaden.',
+    erklaerung: 'Jeder Treffer macht {n} Schaden mehr.',
     art: 'gut',
     abbau: 'nie',
     regeln: { schadenPlus: 1 },
@@ -16,7 +16,7 @@ const GRUND: ZustandDef[] = [
   {
     id: 'flink',
     name: 'Flink',
-    erklaerung: 'Karten geben {n} mehr Schutz.',
+    erklaerung: 'Karten geben {n} Schutz mehr.',
     art: 'gut',
     abbau: 'nie',
     regeln: { schutzPlus: 1 },
@@ -202,7 +202,7 @@ const MASCHINEN: ZustandDef[] = [
   {
     id: 'druck',
     name: 'Unter Druck',
-    erklaerung: 'Platzt beim Ausfallen.',
+    erklaerung: 'Fällt er jetzt aus, platzt er und macht dir {platzen} Schaden.',
     art: 'gut',
     abbau: 'nie',
   },
@@ -225,7 +225,7 @@ const MASCHINEN: ZustandDef[] = [
   {
     id: 'schnell',
     name: 'Schnell',
-    erklaerung: 'Jeder Treffer macht {n} mehr Schaden. Nur eine Pause beendet das.',
+    erklaerung: 'Jeder Treffer macht {n} Schaden mehr. Nur eine Pause beendet das.',
     art: 'gut',
     abbau: 'nie',
     regeln: { schadenPlus: 1 },

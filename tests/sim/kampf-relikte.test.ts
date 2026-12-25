@@ -13,9 +13,8 @@ const zehn = (id: string) => Array<string>(10).fill(id)
 
 describe('Kampfbeginn', () => {
   it.each([
-    ['halsband', { flink: 1 }],
     ['zeckenzange', { blech: 1 }],
-    ['klettenkranz', { struppig: 3 }],
+    ['klettenkranz', { struppig: 2 }],
     ['kirschkernkissen', { decke: 2 }],
     ['napfgold', { biss: 1, flink: 1 }],
   ])('%s', (id, zustaende) => {
@@ -31,13 +30,23 @@ describe('Kampfbeginn', () => {
   })
 
   it('Quietschball, Thermosflasche, Discokugel, Hundepfeife', () => {
-    expect(mit('quietschball').k.hand).toHaveLength(7)
-    expect(mit('thermosflasche').k.puste).toBe(4)
-    expect(mit('thermosflasche').zugEnde().k.puste).toBe(3)
+    expect([mit('quietschball').k.hand.length, mit('quietschball').k.schutz]).toEqual([6, 3])
+    const t = mit('thermosflasche')
+    const zuege = [1, 2, 3].map((n) => {
+      if (n > 1) t.zugEnde()
+      return [t.k.puste, t.k.hand.length]
+    })
+    expect(zuege).toEqual([
+      ...[
+        [3, 5],
+        [4, 6],
+        [3, 5],
+      ],
+    ])
     expect(mit('discokugel').k.schwung).toBe(3)
     expect(mit('hundepfeife', { gegner: ['puppe', 'puppe'] }).g.map((g) => g.zustaende)).toEqual([
-      { markiert: 1 },
-      { markiert: 1 },
+      { matt: 1 },
+      { matt: 1 },
     ])
   })
 
@@ -45,7 +54,10 @@ describe('Kampfbeginn', () => {
     expect(mit('werkzeugkasten').k.puste).toBe(4)
     const kette = mit('kette')
     expect([kette.k.puste, kette.k.hand.length]).toEqual([4, 4])
-    expect(mit('alarmanlage').g0.zustaende).toEqual({ biss: 1 })
+    expect(mit('alarmanlage').g0.zustaende).toEqual({ struppig: 2 })
+    expect(mit('strenge').g0.zustaende).toEqual({ biss: 1 })
+    const w = mit('werkzeugkasten')
+    expect([...w.ids('zug'), ...w.ids('hand')].filter((id) => id === 'schraube')).toHaveLength(2)
     const b = mit('batterie', { seed: 'B' })
     expect([...b.ids('zug'), ...b.ids('hand')].filter((id) => id === 'kurzschluss')).toHaveLength(1)
   })
@@ -72,6 +84,13 @@ describe('Haken mit Zähler', () => {
     expect(p.spiele('anlauf').k.zustaende).toEqual({ decke: 1 })
   })
 
+  it('Geflochtenes Halsband: jeder 5. Trick, auch über mehrere Züge', () => {
+    const p = mit('halsband', { hand: ['anlauf', 'anlauf', 'anlauf', 'schnapper'], zug: zehn('anlauf') })
+    p.spiele('anlauf').spiele('anlauf').spiele('anlauf').spiele('schnapper').zugEnde().spiele('anlauf')
+    expect(p.k.zustaende).toEqual({})
+    expect(p.spiele('anlauf').k.zustaende).toEqual({ flink: 1 })
+  })
+
   it('Adressbuch: einmal je Zug', () => {
     const p = mit('adressbuch', { hand: ['anknurren', 'anknurren'], zug: zehn('anknurren') })
     p.spiele('anknurren').spiele('anknurren')
@@ -94,7 +113,7 @@ describe('Zugende und Zugbeginn', () => {
   it('Wärmflasche nur ohne Schutz, Flickendecke nur mit Schutz', () => {
     const o = { gegner: ['hammer'], deck: [...zehn('ducken'), ...zehn('ducken')] }
     const ohne = probe({ ...o, relikte: ['waermflasche'] }).zugEnde()
-    expect(ohne.l.kraft).toBe(67)
+    expect([ohne.l.kraft, ohne.k.schwung]).toEqual([65, 1])
     const mitSchutz = probe({ ...o, relikte: ['waermflasche', 'flickendecke'], schutz: 1 }).zugEnde()
     expect([mitSchutz.l.kraft, mitSchutz.k.hand.length]).toEqual([63, 6])
     expect(mitSchutz.k.zustaende).toEqual({})
@@ -110,17 +129,17 @@ describe('Zugende und Zugbeginn', () => {
 })
 
 describe('Regeln', () => {
-  it('Tennisball: 8 mehr, nur beim ersten Treffer des ersten Angriffs', () => {
+  it('Tennisball: 10 mehr, nur beim ersten Treffer des ersten Angriffs', () => {
     const p = mit('tennisball', { hand: ['ducken', 'doppelschnapper', 'schnapper'] })
     p.spiele('ducken').spiele('doppelschnapper')
-    expect(p.g0.kraft).toBe(100 - 12 - 4)
-    expect(p.spiele('schnapper').g0.kraft).toBe(78)
+    expect(p.g0.kraft).toBe(100 - 14 - 4)
+    expect(p.spiele('schnapper').g0.kraft).toBe(76)
   })
 
   it('Tennisball: Schaden aus Relikten verbraucht den Zuschlag nicht', () => {
     const p = probe({ relikte: ['tennisball', 'rudelfoto'], hand: ['anknurren', 'schnapper'] })
     p.spiele('anknurren').spiele('schnapper')
-    expect(p.g0.kraft).toBe(100 - 3 - 14)
+    expect(p.g0.kraft).toBe(100 - 2 - 16)
   })
 
   it('Megafon senkt nur Rufkarten, nie unter 0', () => {
@@ -136,7 +155,7 @@ describe('Regeln', () => {
   it('Rudelfoto: kein Biss, kein Markiert', () => {
     const p = mit('rudelfoto', { hand: ['anknurren'], zustaende: { biss: 5 } })
     p.g0.zustaende.markiert = 1
-    expect(p.spiele('anknurren').g0.kraft).toBe(97)
+    expect(p.spiele('anknurren').g0.kraft).toBe(98)
   })
 
   it('Notfallkeks: einmal je Lauf aufstehen', () => {
@@ -157,12 +176,12 @@ describe('Leckerli', () => {
   it.each([
     ['kauknochen', (p: ReturnType<typeof probe>) => p.k.schutz, 10],
     ['quietschente', (p: ReturnType<typeof probe>) => p.g0.zustaende.matt, 3],
-    ['rinderohr', (p: ReturnType<typeof probe>) => p.k.puste, 5],
+    ['rinderohr', (p: ReturnType<typeof probe>) => p.k.puste, 4],
     ['wurstzipfel', (p: ReturnType<typeof probe>) => p.l.kraft, 55],
     ['knallerbse', (p: ReturnType<typeof probe>) => p.g0.kraft, 88],
-    ['traubenzucker', (p: ReturnType<typeof probe>) => p.k.hand.length, 8],
+    ['traubenzucker', (p: ReturnType<typeof probe>) => p.k.hand.length, 7],
     ['drehwurm', (p: ReturnType<typeof probe>) => p.k.schwung, 6],
-    ['pfefferkeks', (p: ReturnType<typeof probe>) => p.k.zustaende.biss, 2],
+    ['pfefferkeks', (p: ReturnType<typeof probe>) => p.k.zustaende.biss, 1],
     ['buerste', (p: ReturnType<typeof probe>) => p.k.zustaende.blech, 2],
     ['klette', (p: ReturnType<typeof probe>) => p.k.zustaende.struppig, 4],
     ['stock', (p: ReturnType<typeof probe>) => p.g0.kraft, 95],

@@ -1,36 +1,41 @@
 // Maschinen im Werk (Spec §8). Dazu kommen verstärkte Fassungen aus Akt 1 und 2, siehe gruppen.ts.
 import type { MaschineDef } from '../../sim/typen.ts'
-import { folge, hau, jeOelfleck, loese, maschine, panzer, ruf, setz, wirf } from './bau.ts'
+import { folge, hau, jeOelfleck, loese, maschine, panzer, ruf, setz, VERSTAERKT, wirf } from './bau.ts'
 
 const SCHICHT: Partial<MaschineDef> = {
   start: { zustaende: { bund: 5 } },
   wennAndereFaellt: [loese('bund'), setz('biss', 5)],
 }
 
+// Laufband und Presse treten nur in verstärkten Gruppen auf. Die Zahlen hier sind die, die man dort sieht.
+const kraftImWerk = (n: number) => Math.round(n / VERSTAERKT)
+/** Vom Zuschlag auf die Kraft gilt für den Schaden die Hälfte (maschinenSchaden). */
+const hauImWerk = (n: number) => hau(n / (1 + (VERSTAERKT - 1) / 2))
+
 export const AKT3: readonly MaschineDef[] = [
   maschine(
     'laufband',
     'Laufband',
-    80,
+    kraftImWerk(80),
     'mittel',
     'Macht alle anderen schneller, und das bleibt. Zuerst abschalten.',
     {
       tempo: ['Tempo erhöhen', 'staerken', setz('schnell', 3, 'andere')],
-      band: ['Bandriss', 'angriff', hau(9)],
-      steigung: ['Steigung', ['angriff', 'schwaechen'], hau(6), setz('matt', 1, 'held')],
+      band: ['Bandriss', 'angriff', hauImWerk(9)],
+      steigung: ['Steigung', ['angriff', 'schwaechen'], hauImWerk(6), setz('matt', 1, 'held')],
     },
     folge('tempo', 'band', 'steigung'),
   ),
   maschine(
     'presse',
     'Presse',
-    110,
+    kraftImWerk(110),
     'gross',
     'Droht zwei Runden lang, dann kommt sie herunter. Bis dahin hast du Zeit.',
     {
       hoch: ['Hochfahren', 'laden'],
       hoeher: ['Noch höher', 'laden'],
-      runter: ['Herunter', 'angriff', hau(32)],
+      runter: ['Herunter', 'angriff', hauImWerk(32)],
     },
     folge('hoch', 'hoeher', 'runter'),
   ),
@@ -39,7 +44,7 @@ export const AKT3: readonly MaschineDef[] = [
     'Backofen, Frühschicht',
     105,
     'mittel',
-    'Fällt die Spätschicht aus, wird er wütend. Am besten beide gleichzeitig müde machen.',
+    'Fällt die Spätschicht aus, wird er wütend. Am besten fallen beide kurz nacheinander aus.',
     {
       tropfen: ['Tropfen', ['schrott', 'angriff'], hau(6), wirf('oelfleck', 1)],
       backen: ['Oberhitze', 'angriff', jeOelfleck(8)],
@@ -53,7 +58,7 @@ export const AKT3: readonly MaschineDef[] = [
     'Boiler, Spätschicht',
     105,
     'mittel',
-    'Fällt die Frühschicht aus, wird er wütend. Am besten beide gleichzeitig müde machen.',
+    'Fällt die Frühschicht aus, wird er wütend. Am besten fallen beide kurz nacheinander aus.',
     {
       dampf: ['Dampf ablassen', 'angriff', hau(12)],
       abdichten: ['Abdichten', 'schutz', panzer(12), panzer(12, 'andere')],

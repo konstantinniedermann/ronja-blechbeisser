@@ -31,6 +31,9 @@ export function maschine(
   }
 }
 
+/** `staerke` der verstärkten Gruppen in Akt 3 */
+export const VERSTAERKT = 1.6
+
 export const folge = (...zuege: string[]): Muster => ({ art: 'folge', zuege })
 export const hau = (schaden: number, mal?: number): MaschinenBaustein =>
   mal ? { t: 'angriff', schaden, mal } : { t: 'angriff', schaden }

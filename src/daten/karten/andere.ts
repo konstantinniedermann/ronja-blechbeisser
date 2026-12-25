@@ -1,6 +1,6 @@
 // Neutrale Karten, Schrott und Flüche (Spec §5, docs/inhalt.md)
 import type { KarteDef } from '../../sim/typen.ts'
-import { gib, heilen, puste, schaden, z } from '../bausteine.ts'
+import { gib, heilen, puste, schaden, z, ziehen } from '../bausteine.ts'
 
 type Rest = Omit<KarteDef, 'held'>
 const neutral = (d: Rest): KarteDef => ({ ...d, held: 'neutral' })
@@ -19,7 +19,7 @@ export const NEUTRAL: readonly KarteDef[] = [
     art: 'trick',
     selten: 'klein',
     kosten: 0,
-    tu: [heilen(z(3, 2))],
+    tu: [heilen(z(2, 1)), ziehen(z(1))],
     verbraucht: true,
     bild: { pose: 'sitz', symbol: 'kraft' },
   }),
@@ -102,7 +102,8 @@ export const LAST: readonly KarteDef[] = [
     'oelfleck',
     'Ölfleck',
     { pose: 'fall', symbol: 'art_schrott' },
-    { zugEndeHand: [{ t: 'selbstschaden', wert: z(2) }] },
+    // Spielbar: Für Puste wird man ihn los.
+    { kosten: 1, verbraucht: true, zugEndeHand: [{ t: 'selbstschaden', wert: z(2) }] },
   ),
   last(
     'schrott',

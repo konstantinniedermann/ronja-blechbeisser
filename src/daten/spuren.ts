@@ -94,6 +94,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
         'Eine alte Knochenkasse. Tschiggi hat es immer gewusst.',
         'Unten wohnte schon jemand. Mit sechs Beinen.',
       ),
+      wahl('Im Loch Schatten suchen', [kraft(8)], 'Unten ist es kühl. Tschiggi gräbt nebenan weiter.'),
     ],
   },
   {
@@ -114,8 +115,8 @@ export const SPURENLISTE: readonly SpurDef[] = [
   },
   {
     id: 'warmerToaster',
-    name: 'Ein Toaster stellt sich tot',
-    text: 'Ein Toaster liegt im Gras. Er ist noch warm, und unter ihm glänzt etwas.',
+    name: 'Ein Toaster im Gras',
+    text: 'Er liegt auf dem Rücken und rührt sich nicht. Er ist noch warm, und unter ihm glänzt etwas.',
     akte: [1],
     bild: 'toaster_ko',
     wahl: [
@@ -149,11 +150,11 @@ export const SPURENLISTE: readonly SpurDef[] = [
     wahl: [
       wahl(
         'Das Tor eindrücken',
-        [relikt('mittel'), { t: 'kampf', gruppe: 'trockenraum' }],
+        [kraft(-12), relikt('mittel'), { t: 'kampf', gruppe: 'trockenraum' }],
         'Das Surren hört auf. Dann kommt es näher.',
       ),
-      wahl('Draussen an der Werkbank üben', [kraft(-6), deck('ausbauen')], 'Die Werkbank hat verloren.'),
-      wahl('Den Briefkasten leeren', [knochen(30)], 'Lauter Rechnungen. Und Knochen.'),
+      wahl('Draussen an der Werkbank üben', [kraft(-10), deck('ausbauen', 2)], 'Die Werkbank hat verloren.'),
+      wahl('Den Briefkasten leeren', [knochen(50)], 'Lauter Rechnungen. Und Knochen.'),
     ],
   },
   {
@@ -163,7 +164,11 @@ export const SPURENLISTE: readonly SpurDef[] = [
     akte: [2],
     bild: 'ronja_wache',
     wahl: [
-      wahl('Sich etwas wünschen', [knochen(-80), relikt('mittel')], 'Der Wunsch war ungenau. Das hier kam.'),
+      wahl(
+        'Sich etwas wünschen',
+        [knochen(-150), relikt('mittel')],
+        'Der Wunsch war ungenau. Gekommen ist das hier.',
+      ),
       wahl('Fremde Wünsche herausfischen', [knochen(90), fluch('verfilzt')], 'Nass, reich, verfilzt.'),
       wahl('Nur trinken', [kraft(10)], 'Auch gut.'),
     ],
@@ -214,10 +219,14 @@ export const SPURENLISTE: readonly SpurDef[] = [
     wahl: [
       wahl(
         'Die mit dem Leder',
-        [kraft(-10), { t: 'zufallskarte', selten: 'selten', anzahl: 1 }],
+        [kraft(-14), { t: 'zufallskarte', selten: 'selten', anzahl: 1 }],
         'Darin lag ein guter Einfall.',
       ),
-      wahl('Die mit dem Ärger', [relikt('mittel'), fluch('verfilzt')], 'Der Ärger war klebrig.'),
+      wahl(
+        'Die mit dem Ärger',
+        [relikt('mittel'), fluch('schlechtesGewissen')],
+        'Auf dem Lieferschein steht Gaius.',
+      ),
       wahl('Mitfahren und dösen', [kraft(14)], 'Die Fahrt war kurz, der Schlaf auch.'),
     ],
   },

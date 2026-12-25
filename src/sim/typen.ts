@@ -150,7 +150,7 @@ export interface ZustandDef {
   name: string
   /** Bildname symbole/zustand_<bild>, falls anders als id */
   bild?: string
-  /** Ein Satz. {n} ist die Höhe, [eins|viele] wählt nach der Höhe; zustandstext in kartentext.ts setzt ein.
+  /** Ein Satz. {n} ist die Höhe, {platzen} der Schaden beim Ausfallen, [eins|viele] wählt nach der Höhe; zustandstext in kartentext.ts setzt ein.
    * Fehlt er (Talente, Folgen von Karten), entsteht der Text aus Haken und Regeln. */
   erklaerung?: string
   art: 'gut' | 'schlecht' | 'talent'
@@ -239,6 +239,8 @@ export interface GruppeDef {
   akt: number
   art: Kampfart
   maschinen: string[]
+  /** Startstelle im Muster je Maschine (nur `folge`), damit gleiche Maschinen nicht im Gleichschritt handeln */
+  versatz?: number[]
   /** Nur in den ersten drei Kämpfen des Akts */
   leicht?: boolean
   gewicht?: number

@@ -91,13 +91,15 @@ it('ganze Läufe über Weg, Lohn, Orte und Spuren mit den echten Inhalten', () =
   for (const d of LECKERLILISTE) delete LECKERLI[d.id]
   for (const d of MASCHINENLISTE) delete MASCHINEN[d.id]
   for (const d of GRUPPENLISTE) delete GRUPPEN[d.id]
+  // Legt probe() an; sie käme sonst als gewöhnliche Gruppe in Akt 1 vor.
+  delete GRUPPEN.probe
   const w = { zufall: stroeme('WEGE') }
   const gesehen = new Set<string>()
   const spuren = new Set<string>()
   for (let i = 0; i < 6; i++) {
     const ende = spiele(
       // Zäh genug für alle drei Akte
-      { ...neuerLauf({ seed: `W${i}`, held: 'ronja', stufe: 0, frei: [] }), kraft: 9000, maxKraft: 9000 },
+      { ...neuerLauf({ seed: `W${i}`, held: 'ronja', stufe: 0, frei: [] }), kraft: 20_000, maxKraft: 20_000 },
       (liste) => {
         // Im Kampf stark spielen, damit die Läufe weit kommen
         const karten = liste.filter((b) => ['spiele', 'waehle'].includes((b as { art: string }).art))

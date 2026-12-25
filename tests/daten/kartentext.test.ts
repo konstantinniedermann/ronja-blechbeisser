@@ -122,7 +122,8 @@ describe('Wortlaut', () => {
 
   it('Einzahl und Mehrzahl', () => {
     expect(text('schnueffeln')).toBe('Ziehe 2 Karten, wirf 1 ab.')
-    expect(text('schwanzjagd')).toBe('Ziehe 1 Karte, dazu 1 Schwung.')
+    expect(text('schnueffeln', true)).toBe('Ziehe 3 Karten, wirf 1 ab.')
+    expect(text('schwanzjagd')).toBe('Ziehe 1 Karte, dazu 1 Schwung. Verbraucht.')
     expect(alsText(zustandstext('matt', 1))).toBe('Macht 25 % weniger Schaden. Noch 1 Zug.')
     expect(alsText(zustandstext('matt', 2))).toBe('Macht 25 % weniger Schaden. Noch 2 Züge.')
     expect(alsText(zustandstext('doppelt', 1))).toBe('Die nächste Karte wirkt zweimal.')
@@ -163,10 +164,11 @@ describe('Teile', () => {
     expect(mitBegriffen('Matt und Matt', 'matt')).toEqual([{ art: 'text', text: 'Matt und Matt' }])
   })
 
-  it('jeder Begriff kommt mit Name und höchstens zwei Sätzen', () => {
+  it('jeder Begriff kommt mit Name und höchstens drei kurzen Sätzen', () => {
     for (const b of Object.values(BEGRIFFE)) {
       expect(b.name.length).toBeGreaterThan(1)
-      expect(b.text.match(/\.(\s|$)/g)!.length, b.id).toBeLessThanOrEqual(2)
+      expect(b.text.match(/\.(\s|$)/g)!.length, b.id).toBeLessThanOrEqual(3)
+      expect(b.text.length, b.id).toBeLessThanOrEqual(110)
     }
     for (const id of 'puste schwung inFahrt entladen verbraucht fluechtig angeboren bleibt schutz ruf'.split(
       ' ',
@@ -207,9 +209,9 @@ describe('Zahlen', () => {
     expect(text('schnapper', false, p.l, b!.nr)).toBe('12 Schaden.')
     // Ohne Ziel zählt nur, was am Helden hängt.
     expect(text('schnapper', false, p.l)).toBe('8 Schaden.')
-    expect(text('imVorbeirennen', false, p.l, a!.nr)).toBe('7 Schaden und 6 Schutz.')
+    expect(text('imVorbeirennen', false, p.l, a!.nr)).toBe('7 Schaden, 4 Schutz und 1 Schwung.')
     p.k.zustaende = { matt: 1, zerzaust: 1 }
-    expect(text('imVorbeirennen', false, p.l, a!.nr)).toBe('3 Schaden und 3 Schutz.')
+    expect(text('imVorbeirennen', false, p.l, a!.nr)).toBe('3 Schaden, 2 Schutz und 1 Schwung.')
   })
 
   it('Pirouetten zeigen im Kampf die Summe', () => {
@@ -217,15 +219,16 @@ describe('Zahlen', () => {
     expect(text('pirouette', false, p.l)).toBe('Entladen: 2 Schaden je Schwung an alle (jetzt 12).')
     expect(text('rueckwaertsdreh', true, p.l)).toBe('Entladen: 3 Schutz je Schwung (jetzt 18).')
     expect(text('freudentanz', false, p.l)).toBe('Entladen: Ziehe 1 Karte je 2 Schwung (jetzt 3).')
+    expect(text('freudentanz', true, p.l)).toBe('Entladen: Ziehe 1 Karte je 2 Schwung und 1 mehr (jetzt 4).')
     expect(text('wirbelwind', false, p.l)).toBe(
       'Entladen: Je Schwung 3 Schaden an zufällige Gegner (jetzt 18).',
     )
-    expect(text('deckenwurf', false, p.l)).toBe('Schaden so hoch wie dein Schutz (jetzt 7).')
+    expect(text('deckenwurf', false, p.l)).toBe('3 Schaden und dazu dein halber Schutz, an alle (jetzt 6).')
   })
 
   it('der Tennisball zählt beim ersten Angriff mit, danach nicht mehr', () => {
     const p = probe({ relikte: ['tennisball'], hand: ['schnapper', 'schnapper'] })
-    expect(text('schnapper', false, p.l)).toBe('14 Schaden.')
+    expect(text('schnapper', false, p.l)).toBe('16 Schaden.')
     p.spiele('schnapper')
     expect(text('schnapper', false, p.l)).toBe('6 Schaden.')
   })
@@ -243,8 +246,29 @@ describe('Zahlen', () => {
     const { l } = probe({ schwung: 6, schutz: 7, zustaende: { biss: 1 } })
     expect(k('pirouette', false, l)).toEqual({ art: 'schaden', wert: 13, basis: 12, mal: 1 })
     expect(k('wirbelwind', false, l)).toEqual({ art: 'schaden', wert: 4, basis: 3, mal: 6 })
-    expect(k('deckenwurf', false, l)).toMatchObject({ wert: 8, basis: 7 })
+    expect(k('deckenwurf', false, l)).toMatchObject({ wert: 7, basis: 6 })
     expect(k('hakenSchlagen', false, l)).toMatchObject({ wert: 10 })
+  })
+
+  it('Boiler: Die Zahl beim Platzen ist so verstärkt wie der wirkliche Schaden', () => {
+    expect(alsText(zustandstext('druck', 1))).toBe('Fällt er jetzt aus, platzt er und macht dir 10 Schaden.')
+    const p = probe({ gruppe: 'kesselhaus' })
+    expect(alsText(absichttext(p.l, p.g0.nr))).toBe(
+      'Druck aufbauen: setzt sich unter Druck (platzt beim Ausfallen: 13 Schaden).',
+    )
+    expect(alsText(zustandstext('druck', 1, p.l, p.g0.nr))).toContain('13 Schaden')
+    expect(begriff('druck', p.l, p.g0.nr).text).toContain('13 Schaden')
+  })
+
+  it('«den anderen» steht nur da, solange eine andere Maschine steht', () => {
+    const p = probe({ gegner: ['schichtboiler', 'zwerg'] })
+    const sagt = () => alsText(absichttext(p.l, p.g0.nr))
+    p.g0.absicht = { zug: 'abdichten' }
+    expect(sagt()).toBe('Abdichten: bekommt 12 Schutz und gibt den anderen 12 Schutz.')
+    p.k.gegner[1]!.kraft = 0
+    expect(sagt()).toBe('Abdichten: bekommt 12 Schutz.')
+    const l = probe({ gegner: ['laufband'] })
+    expect(alsText(absichttext(l.l, l.g0.nr))).toBe('Tempo erhöhen: läuft ins Leere.')
   })
 
   it('absichttext nennt den gerechneten Schaden, auch bei verstärkten Gruppen', () => {

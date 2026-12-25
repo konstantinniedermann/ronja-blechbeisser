@@ -19,6 +19,8 @@ import {
   zustand,
 } from '../../src/daten/index.ts'
 import { BEGRIFFE } from '../../src/daten/begriffe.ts'
+import { absichtSchaden, starteKampf } from '../../src/sim/kampf.ts'
+import { neuerLauf } from '../../src/sim/lauf.ts'
 import type { Baustein, Folge, MaschineDef, MaschinenBaustein, Muster } from '../../src/sim/typen.ts'
 
 const karten = Object.values(KARTEN)
@@ -300,6 +302,28 @@ describe('Maschinen', () => {
       })
   })
 
+  it('gleiche Maschinen mit fester Folge beginnen an verschiedenen Stellen', () => {
+    for (const g of gruppen) {
+      const stellen = g.maschinen.flatMap((id, i) =>
+        maschine(id).muster.art === 'folge' ? [`${id} ${g.versatz?.[i] ?? 0}`] : [],
+      )
+      expect(new Set(stellen).size, g.id).toBe(stellen.length)
+      if (g.versatz) expect(g.versatz).toHaveLength(g.maschinen.length)
+    }
+  })
+
+  it('Laufband und Presse nur verstärkt, mit den Zahlen aus der Spec', () => {
+    for (const g of gruppen)
+      if (g.maschinen.some((id) => ['laufband', 'presse'].includes(id))) expect(g.staerke, g.id).toBe(1.6)
+    const l = neuerLauf({ seed: 'WERK', held: 'ronja', stufe: 0, frei: [] })
+    starteKampf(l, 'presswerk', [])
+    const g = l.kampf!.gegner
+    expect(g.map((x) => x.maxKraft)).toEqual([110, 80])
+    g[0]!.absicht = { zug: 'runter' }
+    g[1]!.absicht = { zug: 'band' }
+    expect(g.map((x) => absichtSchaden(l, x.nr)?.schaden)).toEqual([32, 9])
+  })
+
   it('Schutz, der nie verfällt, wächst nicht nach: Sonst endet der Kampf nie', () => {
     for (const m of maschinen.filter((x) => x.start?.zustaende?.blechpanzer))
       expect(handlungen(m).filter((b) => b.t === 'schutz' && b.ziel === 'selbst')).toEqual([])
@@ -307,7 +331,11 @@ describe('Maschinen', () => {
 
   it('jede hat einen Tipp; nennt er eine Zahl, stimmt sie', () => {
     for (const m of maschinen) expect(m.tipp?.length ?? 0, m.id).toBeGreaterThan(10)
-    expect(maschinen.filter((m) => /\d/.test(m.tipp ?? '')).map((m) => m.id)).toEqual(['mikrowelle'])
+    expect(maschinen.filter((m) => /\d/.test(m.tipp ?? '')).map((m) => m.id)).toEqual([
+      'mikrowelle',
+      'kehrmaschine',
+    ])
+    expect(MASCHINEN.kehrmaschine!.tipp).toContain('25 Kraft')
     expect(MASCHINEN.mikrowelle!.tipp).toContain(`${MASCHINEN.mikrowelle!.abbruchAb} Schaden`)
   })
 })

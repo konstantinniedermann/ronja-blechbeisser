@@ -66,7 +66,7 @@ export const AKT1: readonly MaschineDef[] = [
     'Mähroboter',
     78,
     'mittel',
-    'Getarnt verliert er je Karte nur wenig Kraft. Viele kleine Bisse helfen, oder warten, bis er mäht.',
+    'Getarnt verliert er je Karte nur wenig Kraft. Viele kleine Treffer helfen. Oder du wartest, bis er mäht.',
     {
       maehen: ['Mähen', 'angriff', loese('tarnung'), hau(16)],
       lauern: ['Ins Gras ducken', 'laden', setz('tarnung', 9)],
@@ -94,7 +94,7 @@ export const AKT1: readonly MaschineDef[] = [
     'Der Schnitter',
     150,
     'gross',
-    'Lässt an, mäht, sprintet. Bei halber Kraft wirft er den Plan weg und wird schneller.',
+    'Wirft den Motor an, mäht, sprintet. Bei halber Kraft wirft er den Plan weg und wird schneller.',
     {
       anlassen: ['Anlassen', ['schutz', 'staerken'], panzer(12), setz('biss', 2)],
       maehen: ['Mähen', 'angriff', hau(5, 3)],

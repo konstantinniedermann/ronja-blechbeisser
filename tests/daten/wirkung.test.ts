@@ -19,6 +19,7 @@ import {
   kurzzahl,
   leckerlitext,
   moeglichkeitstext,
+  zustandstext,
 } from '../../src/daten/kartentext.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import type { Ereignis, Lauf } from '../../src/sim/typen.ts'
@@ -38,6 +39,7 @@ function zahlVor(text: string, wort: string): number {
 }
 /** Lässt weg, was gerade nicht gilt. */
 function gueltig(text: string, inFahrt: boolean): string {
+  text = text.replace(/Zugende auf der Hand: [^.]*\./, '')
   const haken = /^(\d+) Schutz, in Fahrt (\d+)\.$/.exec(text)
   if (haken) return `${inFahrt ? haken[2] : haken[1]} Schutz.`
   return inFahrt ? text.replace('In Fahrt: ', '') : text.replace(/In Fahrt: [^.]*\./, '')
@@ -112,11 +114,11 @@ describe('Karten', () => {
           if (kurz?.art === 'schaden') expect(kurz.wert * kurz.mal, wo).toBe(soll)
 
           const schutz = summe(p.finde('schutz').map((e) => e.n))
-          const sollSchutz = talent || text.includes('so hoch wie') ? 0 : zahlVor(text, 'Schutz')
+          const sollSchutz = talent || text.includes('halber Schutz') ? 0 : zahlVor(text, 'Schutz')
           expect(schutz, wo).toBe(sollSchutz)
           if (kurz?.art === 'schutz') expect(kurz.wert, wo).toBe(sollSchutz)
 
-          expect(gezogen, wo).toBe(/Ziehe/.test(text) ? zahlVor(text, 'Karten?') : 0)
+          expect(gezogen, wo).toBe(/ziehe/i.test(text) ? zahlVor(text, 'Karten?') : 0)
           expect(summe(p.finde('heilen').map((e) => e.n)), wo).toBe(zahlVor(text, 'Kraft'))
           const puste = summe(p.finde('puste').map((e) => Math.max(0, e.n)))
           expect(puste, wo).toBe(talent ? 0 : zahlVor(text, 'Puste\\.'))
@@ -153,7 +155,7 @@ describe('Karten', () => {
       const text = kartentext(k, false, p.l).map(alsText).join(' ')
       p.spiele(k.id)
       // Feste Treffer nennen die Zahl je Treffer, der Zuschlag gilt nur für den ersten.
-      const mehr = /^\d+× /.test(text) ? 8 : 0
+      const mehr = /^\d+× /.test(text) ? 10 : 0
       expect(verlust(p, p.g0.nr), text).toBe(zahlVor(text, 'Schaden') + mehr)
     }
   })
@@ -176,7 +178,7 @@ describe('Karten', () => {
 
   it('Schrott und Flüche: unspielbar, mit ihrer Wirkung', () => {
     const last = echte(KARTEN).filter((k) => k.kosten === null)
-    expect(last).toHaveLength(7)
+    expect(last).toHaveLength(6)
     for (const k of last) {
       const p = grosse({ hand: [k.id], zug: Array<string>(8).fill('ducken') })
       expect(
@@ -242,24 +244,30 @@ describe('Relikte', () => {
     kuscheldecke: () => expect(mit('kuscheldecke').k).toMatchObject({ schutz: 6, zustaende: { decke: 1 } }),
     tennisball: () => {
       const p = mit('tennisball', { hand: ['schnapper', 'schnapper'] }).spiele('schnapper')
-      expect(p.g0.kraft).toBe(1000 - 14)
-      expect(p.spiele('schnapper').g0.kraft).toBe(1000 - 20)
+      expect(p.g0.kraft).toBe(1000 - 16)
+      expect(p.spiele('schnapper').g0.kraft).toBe(1000 - 22)
     },
     trinknapf: () => expect(nachKampf('trinknapf').kraft).toBe(44),
-    quietschball: () => expect(mit('quietschball').k.hand).toHaveLength(7),
-    halsband: () => expect(mit('halsband').k.zustaende).toEqual({ flink: 1 }),
-    zeckenzange: () => expect(mit('zeckenzange').k.zustaende).toEqual({ blech: 1 }),
+    quietschball: () => expect(mit('quietschball').k).toMatchObject({ schutz: 3, hand: { length: 6 } }),
+    halsband: () => {
+      const p = mit('halsband', { hand: Array<string>(5).fill('anlauf') })
+      for (let i = 0; i < 5; i++) p.spiele('anlauf')
+      expect(p.k.zustaende).toEqual({ flink: 1 })
+    },
+    zeckenzange: () => expect(mit('zeckenzange').k).toMatchObject({ schutz: 3, zustaende: { blech: 1 } }),
     knochenbeutel: () => expect(knochen(nachKampf('knochenbeutel'))).toBe(knochen(nachKampf('halsband')) + 8),
-    klettenkranz: () => expect(mit('klettenkranz').k.zustaende).toEqual({ struppig: 3 }),
+    klettenkranz: () =>
+      expect(mit('klettenkranz').k).toMatchObject({ schutz: 4, zustaende: { struppig: 2 } }),
     futtersack: () => expect(ausKiste('futtersack')).toMatchObject({ kraft: 80, maxKraft: 80 }),
-    thermosflasche: () => expect(mit('thermosflasche').k.puste).toBe(4),
+    thermosflasche: () =>
+      expect(mit('thermosflasche').zugEnde().k).toMatchObject({ puste: 4, hand: { length: 6 } }),
     waermflasche: () => {
-      expect(mit('waermflasche').zugEnde().finde('schutz')).toEqual([{ art: 'schutz', wer: 'held', n: 5 }])
+      expect(mit('waermflasche').zugEnde().finde('schutz')).toEqual([{ art: 'schutz', wer: 'held', n: 3 }])
       expect(mit('waermflasche', { schutz: 1 }).zugEnde().finde('schutz')).toEqual([])
     },
     hundepfeife: () => {
       const p = mit('hundepfeife', { gegner: ['puppe', 'puppe'] })
-      expect(p.g.map((g) => g.zustaende)).toEqual([{ markiert: 1 }, { markiert: 1 }])
+      expect(p.g.map((g) => g.zustaende)).toEqual([{ matt: 1 }, { matt: 1 }])
     },
     kauseil: () => {
       const p = mit('kauseil', { hand: Array<string>(6).fill('pfotenhieb') })
@@ -282,7 +290,10 @@ describe('Relikte', () => {
       expect(p.k.zustaende).toEqual({ decke: 1 })
     },
     megafon: () => expect(mit('megafon', { hand: ['rufGaius'] }).spiele('rufGaius').k.puste).toBe(2),
-    rudelfoto: () => expect(mit('rudelfoto', { hand: ['anknurren'] }).spiele('anknurren').g0.kraft).toBe(997),
+    rudelfoto: () => {
+      const p = mit('rudelfoto', { hand: ['anknurren'] }).spiele('anknurren')
+      expect([p.g0.kraft, p.k.schutz]).toEqual([998, 1])
+    },
     adressbuch: () => {
       const p = mit('adressbuch', { hand: ['anknurren', 'anknurren'], zug: ['ducken', 'ducken'] })
       p.spiele('anknurren')
@@ -302,8 +313,8 @@ describe('Relikte', () => {
     },
     werkzeugkasten: () => {
       expect(mit('werkzeugkasten').k.puste).toBe(4)
-      const l: Lauf = { ...ausKiste('werkzeugkasten'), phase: 'rast', rast: { getan: false } }
-      expect(erlaubt(l).filter((b) => b.art === 'rast')).toEqual([{ art: 'rast', tat: 'schlafen' }])
+      const p = mit('werkzeugkasten')
+      expect([...p.ids('zug'), ...p.ids('hand')].filter((id) => id === 'schraube')).toHaveLength(2)
     },
     batterie: () => {
       const p = mit('batterie', { seed: 'B' })
@@ -313,11 +324,11 @@ describe('Relikte', () => {
     kette: () => expect([mit('kette').k.puste, mit('kette').k.hand.length]).toEqual([4, 4]),
     alarmanlage: () => {
       const p = mit('alarmanlage', { gegner: ['puppe', 'puppe'] })
-      expect([p.k.puste, ...p.g.map((g) => g.zustaende.biss)]).toEqual([4, 1, 1])
+      expect([p.k.puste, ...p.g.map((g) => g.zustaende.struppig)]).toEqual([4, 2, 2])
     },
     magnet: () => {
       expect(mit('magnet').k.puste).toBe(4)
-      expect(knochen(nachKampf('magnet'))).toBe(0)
+      expect(ausKiste('magnet')).toMatchObject({ kraft: 62, maxKraft: 62 })
     },
   }
 
@@ -356,6 +367,21 @@ describe('Maschinen', () => {
       const treffer = p.finde('schaden').filter((e) => e.wer === 'held' && e.quelle === 'angriff')
       return expect(summe(treffer.map((e) => e.kraft + e.schutz)), wo).toBe(zahlVor(`${angabe}.`, 'Schaden'))
     }
+    if (verb === 'weicht') return expect(angelegt(p, nr, 'ausweichen'), wo).toBe(1)
+    if (verb === 'setzt') {
+      expect(angelegt(p, nr, 'druck'), wo).toBe(1)
+      const g = p.k.gegner.find((o) => o.nr === nr)!
+      expect(alsText(zustandstext('druck', 1, p.l, nr))).toContain(` ${zahlVor(angabe, 'Schaden')} Schaden`)
+      g.kraft = 1
+      p.k.hand.push({ nr: 998, id: 'pfotenhieb', plus: false })
+      p.k.schutz = 0
+      p.spiele('pfotenhieb', g)
+      return expect(verlustHeld(p), wo).toBe(zahlVor(angabe, 'Schaden'))
+    }
+    if (verb === 'bis') {
+      expect(p.k.gegner.find((g) => g.nr === nr)?.eingesaugt?.rest, wo).toBe(Number(/\d+/.exec(angabe)![0]))
+      return
+    }
     if (verb === 'holt') return expect(p.finde('angriff'), wo).toEqual([])
     if (name === 'Schutz') {
       const schutz = p.finde('schutz').filter((e) => e.wer === wer)
@@ -369,7 +395,7 @@ describe('Maschinen', () => {
       ).toEqual(Array(n).fill(id))
     }
     if (verb === 'ruft') {
-      const id = maschinen.find((m) => m.name === name)?.id
+      const id = maschinen.find((m) => name.startsWith(m.name))?.id
       return expect(
         p.finde('gegnerNeu').filter((e) => e.id === id),
         wo,
@@ -398,7 +424,10 @@ describe('Maschinen', () => {
       expect(p.finde('gegnerZug').find((e) => e.nr === nr)?.zug).toBe(zug)
       let verb = ''
       for (const teil of text.slice(def.name.length + 2, -1).split(/, | und /)) {
-        const m = /^(gibt den anderen|gibt dir|macht|bekommt|legt|ruft|saugt|verliert|holt) (.*)$/.exec(teil)
+        const m =
+          /^(gibt den anderen|gibt dir|macht|bekommt|legt|ruft|saugt|verliert|holt|weicht|setzt|bis) (.*)$/.exec(
+            teil,
+          )
         verb = m?.[1] ?? verb
         pruefeAngabe(p, nr, andere, verb, m?.[2] ?? teil, wo)
       }
@@ -478,9 +507,10 @@ describe('Spuren', () => {
       const weg = e.filter((x) => x.art === 'schaden')
       return expect(summe(weg.map((x) => x.kraft))).toBe(n)
     }
-    if (m === 'Kraft heilen') return expect(neu.kraft - l.kraft).toBe(n)
-    if (m === '% Kraft heilen') return expect(neu.kraft - l.kraft).toBe(Math.trunc((l.maxKraft * n) / 100))
-    if (m === 'Kraft mehr im Ganzen') return expect(neu.maxKraft - l.maxKraft).toBe(n)
+    if (m === 'Kraft zurück') return expect(neu.kraft - l.kraft).toBe(n)
+    if (m === '% Kraft zurück') return expect(neu.kraft - l.kraft).toBe(Math.trunc((l.maxKraft * n) / 100))
+    const volle = /^volle Kraft steigt um (\d+)$/.exec(m)
+    if (volle) return expect(neu.maxKraft - l.maxKraft).toBe(Number(volle[1]))
     if (m === 'Knochen') return expect(neu.knochen - l.knochen).toBe(n)
     if (m === 'Knochen bezahlen') return expect(l.knochen - neu.knochen).toBe(n)
     if (m === 'Leckerli') return expect(neu.leckerli.filter(Boolean)).toHaveLength(n)
@@ -506,7 +536,7 @@ describe('Spuren', () => {
       expect(los.phase).toBe('kampf')
       const wer = los.kampf!.gegner.map((g) => MASCHINEN[g.id]!.name)
       const genannt = kampf[1]!.split(' und ').flatMap((x) => {
-        const [, mal, name] = /^(?:(\d+)× )?(.*)$/.exec(x)!
+        const [, mal, name] = /^(?:(\d+) )?(.*)$/.exec(x)!
         return Array<string>(Number(mal ?? 1)).fill(name!)
       })
       return expect(wer).toEqual(genannt)

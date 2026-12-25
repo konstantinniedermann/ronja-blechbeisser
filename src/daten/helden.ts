@@ -10,7 +10,7 @@ export const HELDENLISTE: readonly HeldDef[] = [
     kraft: 72,
     deck: [...mal(4, 'schnapper'), ...mal(4, 'ducken'), 'pirouette', 'anlauf'],
     relikt: 'kuscheldecke',
-    spruch: 'Dreht sich dreimal um, bevor sie sich hinlegt. Oder jemanden umwirft.',
+    spruch: 'Dreht sich dreimal im Kreis, bevor sie sich hinlegt. Oder jemanden umwirft.',
     mechanik: 'Jede Karte gibt 1 Schwung. Pirouetten entladen ihn auf einen Schlag.',
   },
 ]

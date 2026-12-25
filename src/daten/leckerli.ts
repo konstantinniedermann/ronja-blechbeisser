@@ -6,19 +6,19 @@ const leckerli = (
   selten: LeckerliDef['selten'],
   id: string,
   name: string,
-  tu: Baustein,
+  tu: Baustein | Baustein[],
   mehr: Partial<LeckerliDef> = {},
-): LeckerliDef => ({ id, name, tu: [tu], selten, ...mehr })
+): LeckerliDef => ({ id, name, tu: Array.isArray(tu) ? tu : [tu], selten, ...mehr })
 
 export const LECKERLILISTE: readonly LeckerliDef[] = [
   leckerli('klein', 'kauknochen', 'Kauknochen', schutz(z(10))),
   leckerli('klein', 'knallerbse', 'Knallerbse', schaden(z(12), 'alle')),
   leckerli('klein', 'quietschente', 'Quietschente', gib('matt', z(3), 'alle')),
-  leckerli('klein', 'traubenzucker', 'Traubenzucker', ziehen(z(3))),
+  leckerli('klein', 'traubenzucker', 'Traubenzucker', [ziehen(z(2)), puste(z(1))]),
   leckerli('klein', 'klette', 'Klette', gib('struppig', z(4))),
-  leckerli('mittel', 'rinderohr', 'Rinderohr', puste(z(2))),
+  leckerli('mittel', 'rinderohr', 'Rinderohr', [puste(z(1)), schutz(z(8))]),
   leckerli('mittel', 'wurstzipfel', 'Wurstzipfel', heilen(z(15)), { ueberall: true }),
   leckerli('mittel', 'drehwurm', 'Drehwurm', schwung(z(6)), { held: 'ronja' }),
-  leckerli('selten', 'pfefferkeks', 'Pfefferkeks', gib('biss', z(2))),
+  leckerli('selten', 'pfefferkeks', 'Pfefferkeks', [gib('biss', z(1)), gib('struppig', z(3))]),
   leckerli('selten', 'buerste', 'Bürste', gib('blech', z(2))),
 ]

@@ -75,23 +75,23 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Pfotenhieb K | Angriff | 0 | 4 (6) Schaden |
 | Wadenbeisser K | Angriff | 1 | 6 (8) Schaden, 1 (2) Matt |
 | Aus vollem Lauf K | Angriff | 1 | 7 (9) Schaden. In Fahrt: 1 Karte ziehen |
-| Im Vorbeirennen K | Angriff | 1 | 5 (7) Schaden, 5 (7) Schutz |
+| Im Vorbeirennen K | Angriff | 1 | 5 (7) Schaden, 3 (5) Schutz, 1 Schwung |
 | Schütteln K | Angriff | 1 | 6 (9) Schaden an alle |
 | Zerren K | Angriff | 1 | 8 (11) Schaden, Schutz des Ziels zuerst entfernen |
 | Haken schlagen K | Trick | 1 | 7 (10) Schutz. In Fahrt: 3 mehr |
-| Schnüffeln K | Trick | 1/0 | 2 Karten ziehen, 1 abwerfen |
-| Schwanzjagd K | Trick | 0 | 1 Karte ziehen, 1 (2) Schwung |
+| Schnüffeln K | Trick | 1 | 2 (3) Karten ziehen, 1 abwerfen |
+| Schwanzjagd K | Trick | 0 | 1 Karte ziehen, 1 (2) Schwung, Verbraucht |
 | Einrollen K | Trick | 2 | 12 (16) Schutz, nächster Zug +1 Puste |
 | Unter die Decke K | Trick | 1 | 6 (9) Schutz, 1 Kuscheldecke |
 | Anknurren K | Trick | 0 | 1 (2) Matt, Verbraucht |
 | Rückwärtsdreh M | Trick | 1 | Entladen: 2 (3) Schutz je Schwung |
-| Freudentanz M | Trick | 1/0 | Entladen: 1 Karte ziehen je 2 Schwung |
+| Freudentanz M | Trick | 1 | Entladen: 1 Karte ziehen je 2 Schwung (ausgebaut: 1 mehr) |
 | Wirbelwind M | Angriff | 2 | Entladen: je Schwung 3 (4) Schaden an zufälligen Gegner |
 | Kurz antäuschen M | Trick | 1 | 5 (7) Schutz. Nächste Pirouette behält die Hälfte des Schwungs |
 | Überschlag M | Angriff | 1 | 9 (12) Schaden. In Fahrt: 2 Puste, Verbraucht |
-| Deckenwurf M | Angriff | 1/0 | Schaden so hoch wie dein Schutz |
+| Deckenwurf M | Angriff | 1 | 3 (6) Schaden und dazu dein halber Schutz, an alle |
 | Deckenburg M | Trick | 2 | 14 (18) Schutz, 2 Kuscheldecke |
-| Zottelfell M | Talent | 1 | 3 (5) Struppig |
+| Zottelfell M | Talent | 1 | 2 (3) Struppig, 1 Kuscheldecke |
 | Ruf: Hera M | Angriff | 1 | 3× 5 (7) Schaden an zufällige Gegner, Verbraucht |
 | Ruf: Gaius M | Trick | 2 | 20 (26) Schutz, Verbraucht |
 | Ruf: Yuki M | Angriff | 1 | 8 (12) Schaden, 2 Markiert an alle, Verbraucht |
@@ -106,7 +106,7 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Letzte Runde S | Angriff | 3 | Entladen: 5 (7) Schaden je Schwung an ein Ziel, Verbraucht |
 
 Dazu **8 neutrale Karten** (jeder Hund): Leckerli teilen, Bellen, Tief durchatmen, Alter Knochen, Gute Nase, Sturkopf, Mittagsschlaf, Ausreisser. Wirkung legt Task 2 fest, einfach gehalten.
-**Schrott und Flüche:** Schraube (unspielbar), Russ (unspielbar, Flüchtig), Ölfleck (Zugende auf der Hand: 2 Schaden), Kurzschluss (beim Ziehen −1 Puste); Flohstich (Zugende: 1 Kraft), Verfilzt (unspielbar), Schlechtes Gewissen (unspielbar, nicht entfernbar im Laden).
+**Schrott und Flüche:** Schraube (unspielbar), Russ (unspielbar, Flüchtig), Ölfleck (für 1 Puste spielbar, Verbraucht; Zugende auf der Hand: 2 Schaden), Kurzschluss (beim Ziehen −1 Puste); Flohstich (Zugende: 1 Kraft), Verfilzt (unspielbar), Schlechtes Gewissen (unspielbar, nicht entfernbar im Laden).
 
 ## 6. Weg durch den Akt
 Drei Akte zu 9 Reihen plus Boss, 4 bis 5 Spalten, verzweigte Wege ohne Kreuzungen. Der ganze Akt ist von Anfang an sichtbar.
@@ -122,20 +122,20 @@ Drei Akte zu 9 Reihen plus Boss, 4 bis 5 Spalten, verzweigte Wege ohne Kreuzunge
 
 Anteile ohne feste Reihen: Kampf 45, Spur 22, harter Kampf 14, Schlafplatz 12, Marktstand 7. Nie zwei gleiche besondere Orte hintereinander. Jeder Akt hat mindestens einen Weg mit einem Marktstand.
 **Nach dem Boss:** volle Kraft, 1 von 3 seltenen Karten, 1 von 3 Bossrelikten. Karten erscheinen mit 60 % K, 34 % M, 6 % S; jede nicht seltene Karte hebt die Chance auf S um 1 Punkt, eine seltene setzt sie zurück.
-**Leckerli** (Einmalhilfe, 3 Plätze): 10 Sorten in Etappe 1, zum Beispiel Kauknochen (10 Schutz), Quietschente (3 Matt an alle), Rinderohr (2 Puste), Wurstzipfel (15 Kraft), Knallerbse (12 Schaden an alle).
+**Leckerli** (Einmalhilfe, 3 Plätze): 10 Sorten in Etappe 1, zum Beispiel Kauknochen (10 Schutz), Quietschente (3 Matt an alle), Rinderohr (1 Puste, 8 Schutz), Wurstzipfel (15 Kraft), Knallerbse (12 Schaden an alle).
 
 ## 7. Relikte
 Etappe 1: Startrelikt, 12 kleine, 8 mittlere, 5 seltene, 5 vom Boss. Jedes hat einen Auslöser und einen Satz Text. Leitlinie: Kleine helfen immer, mittlere belohnen eine Spielweise, Bossrelikte geben +1 Puste gegen einen spürbaren Nachteil. Beispiele:
 
 | Relikt | Wirkung |
 |---|---|
-| Tennisball | erster Angriff je Kampf +8 Schaden |
+| Tennisball | erster Angriff je Kampf +10 Schaden |
 | Trinknapf | nach jedem Kampf 4 Kraft |
 | Discokugel | Kampfbeginn: 3 Schwung |
 | Trillerpfeife | jede 3. Pirouette im Kampf gibt 1 Puste |
 | Flickendecke | bleibt am Zugende Schutz übrig: nächster Zug 1 Karte mehr |
 | Megafon | Ruf-Karten kosten 1 weniger |
-| Werkzeugkasten (Boss) | +1 Puste, am Schlafplatz kein Üben |
+| Werkzeugkasten (Boss) | +1 Puste, Kampfbeginn 2 Schrauben im Nachziehstapel |
 | Batterie (Boss) | +1 Puste, Kampfbeginn 1 Kurzschluss im Nachziehstapel |
 
 Jede Spielweise von Ronja hat mindestens drei passende Relikte.

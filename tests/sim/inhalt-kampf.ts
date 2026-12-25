@@ -81,6 +81,7 @@ export const RELIKTLISTE: ReliktDef[] = [
     },
     { wann: 'verbraucht', tu: [{ t: 'waehlen', aus: 'hand', anzahl: z(9), tat: 'verbrauchen' }] },
   ]),
+  relikt('strenge', undefined, { maschinenBiss: 1 }),
   relikt('buch', [
     { wann: 'getroffen', nurErste: true, tu: [einfach('heilen', z(1))] },
     { wann: 'gegnerBesiegt', tu: [einfach('heilen', z(2))] },

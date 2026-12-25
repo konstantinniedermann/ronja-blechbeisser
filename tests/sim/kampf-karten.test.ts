@@ -66,7 +66,7 @@ describe('Angriffe', () => {
     ['zerren', 8, 11],
     ['wirbelwind', 9, 12],
     ['ueberschlag', 9, 12],
-    ['deckenwurf', 7, 7],
+    ['deckenwurf', 6, 9],
     ['rufHera', 15, 21],
     ['rufYuki', 8, 12],
     ['letzteRunde', 15, 21],
@@ -174,7 +174,7 @@ describe('Tricks', () => {
       .spiele('tiefDurchatmen')
       .spiele('sturkopf')
       .spiele('mittagsschlaf')
-    expect([p.l.kraft, p.k.puste]).toEqual([53, 1])
+    expect([p.l.kraft, p.k.puste]).toEqual([52, 1])
     expect(p.g0.zustaende).toEqual({ matt: 2, markiert: 2 })
     expect(p.k.zustaende).toEqual({ blech: 2, erholung: 4 })
     expect(p.ids('verbraucht')).toEqual(['leckerliTeilen', 'tiefDurchatmen', 'mittagsschlaf'])
@@ -222,7 +222,7 @@ describe('Ruf: Ava', () => {
 describe('Talente', () => {
   it('verschwinden beim Spielen und gelten bis zum Schluss', () => {
     const p = probe({ hand: ['zottelfell+'] }).spiele('zottelfell')
-    expect([p.ids('ablage'), p.ids('verbraucht'), p.k.zustaende]).toEqual([[], [], { struppig: 5 }])
+    expect([p.ids('ablage'), p.ids('verbraucht'), p.k.zustaende]).toEqual([[], [], { struppig: 3, decke: 1 }])
   })
 
   it('Leitwölfin: je verbrauchte Karte Schutz und Schwung, auch bei flüchtigen am Zugende', () => {
@@ -277,6 +277,12 @@ describe('Schrott und Flüche', () => {
       [1, 1],
       [1, 0],
     ])
+  })
+
+  it('Ölfleck: für 1 Puste wird man ihn los', () => {
+    const p = probe({ hand: ['oelfleck'] }).spiele('oelfleck')
+    expect([p.k.puste, p.ids('verbraucht')]).toEqual([2, ['oelfleck']])
+    expect(p.zugEnde().l.kraft).toBe(72)
   })
 
   it('Kurzschluss kostet beim Ziehen Puste, nie unter 0', () => {

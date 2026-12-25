@@ -305,14 +305,14 @@ describe('Akt 3', () => {
     expect(p.g.map((g) => g.zustaende)).toEqual([{}, { schnell: 3 }])
     expect(presse()).toBeNull()
     p.zugEnde()
-    expect(presse()).toEqual({ schaden: 32 + 3, mal: 1 })
+    expect(presse()).toEqual({ schaden: 25 + 3, mal: 1 })
     p.l.kraft = 72
     expect(
       p
         .zugEnde()
         .finde('schaden')
         .map((e) => e.kraft),
-    ).toEqual([6, 35])
+    ).toEqual([5, 28])
   })
 
   it('Doppelschicht: Fällt eine aus, bekommt die andere 5 Biss', () => {
@@ -342,6 +342,17 @@ describe('Akt 3', () => {
     triff(p, 300)
     expect([p.g0.phase, p.g0.absicht.zug, p.finde('gegnerPhase').length]).toEqual([2, 'gluehen', 2])
   })
+})
+
+it('Versatz: Gleiche Maschinen handeln nicht im Gleichschritt und laufen danach im Muster weiter', () => {
+  const p = probe({ gruppe: 'luftraum' })
+  const drohnen = () => p.g.slice(0, 3).map((g) => g.absicht.zug)
+  expect(drohnen()).toEqual(['anpeilen', 'stoss', 'ausweichen'])
+  p.l.kraft = p.l.maxKraft = 5000
+  p.zugEnde()
+  expect(drohnen()).toEqual(['stoss', 'ausweichen', 'anpeilen'])
+  // Ohne Angabe beginnt jede vorne, auch gerufene.
+  expect(probe({ gegner: ['drohne', 'drohne'] }).g.map((g) => g.stelle)).toEqual([0, 0])
 })
 
 describe('Vorschau', () => {
@@ -379,7 +390,7 @@ describe('Vorschau', () => {
     expect(vorschau(q.l, q.nr('wirbelwind')).gegner.map((g) => g.kraft)).toEqual([0, 0])
     expect(vorschau(q.l, q.nr('imVorbeirennen'), q.g[1]!.nr)).toMatchObject({
       gegner: [{ kraft: 0 }, { kraft: 5 }],
-      schutz: 5,
+      schutz: 3,
     })
   })
 })

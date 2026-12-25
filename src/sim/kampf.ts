@@ -53,7 +53,7 @@ export function starteKampf(l: Lauf, id: string, e: Ereignis[]): void {
   l.phase = 'kampf'
   for (const r of l.relikte) if (r.stand > 0) r.stand = 0
   const x = neueLage(l, e)
-  for (const m of g.maschinen) stelleAuf(x, m)
+  g.maschinen.forEach((m, i) => stelleAuf(x, m, g.versatz?.[i]))
   melde(x, { art: 'kampfBeginn', gruppe: id })
   loeseAus(x, 'kampfBeginn')
   zugBeginn(x)

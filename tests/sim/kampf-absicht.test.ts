@@ -44,9 +44,9 @@ describe('Anzeige gleich Treffer', () => {
     // Aus der ersten Runde hat die Presse 3 Schnell. Was das Laufband jetzt gleich tut, entscheidet über den Rest.
     expect(p.g[1]!.zustaende).toEqual({ schnell: 3 })
     p.g0.absicht = { zug: 'band' }
-    expect(angezeigt(p)).toEqual([9, 35])
+    expect(angezeigt(p)).toEqual([7, 28])
     p.g0.absicht = { zug: 'tempo' }
-    expect(angezeigt(p)).toEqual([null, 38])
+    expect(angezeigt(p)).toEqual([null, 31])
     pruefeRunde(p, 'Laufband vor Presse')
   })
 
@@ -156,7 +156,7 @@ describe('Die Anzeige verrät nichts Verdecktes', () => {
     MASCHINEN.nest = {
       ...grund,
       id: 'nest',
-      kraft: [3, 3],
+      kraft: [2, 2],
       muster: { art: 'folge', zuege: ['ausweichen'] },
       beimKo: { tu: [{ t: 'ruf', maschine: 'zufallsdrohne', anzahl: 2 }] },
     }
@@ -208,7 +208,8 @@ describe('Die Anzeige verrät nichts Verdecktes', () => {
     oben.forEach((karte, i) => {
       const rest = oben.filter((id) => id !== karte)
       const p = probe({ zug: [...rest, karte], ablage: [karte, ...rest], hand: [], ...o })
-      if (p.g0.id === 'drohne') p.g0.kraft = 5
+      // Ein Rudelfoto übersteht sie, zwei nicht.
+      if (p.g0.id === 'drohne') p.g0.kraft = 3
       for (let w = 0; w < 8; w++) {
         p.l.zufall.kampf = (i * 8 + w) * 99_991
         expect(angezeigt(p)).toEqual(erwartet)

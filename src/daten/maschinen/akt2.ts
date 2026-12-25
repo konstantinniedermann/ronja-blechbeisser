@@ -2,13 +2,16 @@
 import type { MaschineDef } from '../../sim/typen.ts'
 import { folge, hau, jeOelfleck, loese, maschine, panzer, ruf, setz, wirf } from './bau.ts'
 
+/** So viel Kraft muss die Kehrmaschine verlieren, bis sie die Karten hergibt. */
+const AUSSPUCKEN = 25
+
 export const AKT2: readonly MaschineDef[] = [
   maschine(
     'geschirrspueler',
     'Geschirrspüler',
     58,
     'mittel',
-    'Sein Schutz verfällt nicht. Er wirft Schrauben in dein Deck, sie verstopfen nur die Hand.',
+    'Sein Schutz verfällt nicht. Er wirft dir Schrauben in die Karten. Sie tun nichts, nehmen aber Platz weg.',
     {
       schrauben: ['Besteck auswerfen', 'schrott', wirf('schraube', 2)],
       spuelen: ['Hauptwäsche', 'angriff', hau(12)],
@@ -36,7 +39,7 @@ export const AKT2: readonly MaschineDef[] = [
     'Backofen',
     70,
     'mittel',
-    'Trifft mit jedem Ölfleck in deinen Karten härter. Lange Kämpfe werden heiss.',
+    'Trifft mit jedem Ölfleck in deinen Karten härter. Spiel sie weg, bevor er heizt.',
     {
       tropfen: ['Tropfen', 'schrott', wirf('oelfleck', 2)],
       backen: ['Oberhitze', 'angriff', jeOelfleck(6)],
@@ -63,9 +66,9 @@ export const AKT2: readonly MaschineDef[] = [
     'Die Kehrmaschine',
     270,
     'gross',
-    'Saugt jede dritte Runde Karten von deiner Hand. Genug Schaden, und sie spuckt sie wieder aus.',
+    `Saugt jede dritte Runde Karten von deiner Hand. Hat sie danach ${AUSSPUCKEN} Kraft verloren, spuckt sie sie wieder aus.`,
     {
-      saugen: ['Ansaugen', ['schwaechen', 'angriff'], hau(8), { t: 'einsaugen', anzahl: 2, bis: 25 }],
+      saugen: ['Ansaugen', ['schwaechen', 'angriff'], hau(8), { t: 'einsaugen', anzahl: 2, bis: AUSSPUCKEN }],
       kehren: ['Kehren', 'angriff', hau(17)],
       buersten: ['Bürsten', 'angriff', hau(5, 4)],
       rufen: ['Kleinkram ausleeren', ['ruf', 'staerken'], ruf('toaster', 1), setz('biss', 1)],

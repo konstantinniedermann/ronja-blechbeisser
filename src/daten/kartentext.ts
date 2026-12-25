@@ -4,7 +4,6 @@
 // Zahlen: Ausserhalb des Kampfs ist `basis` der Wert der nicht ausgebauten Karte, im Kampf der Wert dieser Karte ohne
 // Biss, Flink, Matt und so weiter. Weicht `wert` ab, gehört die Zahl hervorgehoben.
 import { absichtSchaden } from '../sim/kampf.ts'
-
 import { IN_FAHRT, maschinenSchaden, schadenGerechnet, schutzGerechnet, zahlWert } from '../sim/rechnen.ts'
 import type {
   Baustein,
@@ -25,7 +24,16 @@ import type {
   Zustand,
 } from '../sim/typen.ts'
 import { BEGRIFFE } from './begriffe.ts'
-import { gruppe, karte as karteDef, leckerli, maschine, relikt, ZUSTAENDE, zustand } from './index.ts'
+import {
+  gruppe,
+  karte as karteDef,
+  leckerli,
+  MASCHINEN,
+  maschine,
+  relikt,
+  ZUSTAENDE,
+  zustand,
+} from './index.ts'
 
 export { BEGRIFFE, type Begriff } from './begriffe.ts'
 
@@ -39,6 +47,16 @@ const fest = (n: number): Wert => ({ wert: n, basis: n })
 const mehrzahl = (n: number, eins: string, viele: string) => (n === 1 ? eins : viele)
 const zahlwort = (w: Wert, eins: string, viele = eins) => `${marke(w)} ${mehrzahl(w.wert, eins, viele)}`
 const karten = (w: Wert) => zahlwort(w, 'Karte', 'Karten')
+/** Nur wo die Mehrzahl anders lautet als die Einzahl */
+const VIELE: Record<string, string> = {
+  schraube: 'Schrauben',
+  oelfleck: 'Ölflecke',
+  drohne: 'Drohnen',
+  waschmaschine: 'Waschmaschinen',
+  mikrowelle: 'Mikrowellen',
+}
+/** «1 Drohne», «2 Schrauben» */
+const stueck = (w: Wert, { id, name }: { id: string; name: string }) => zahlwort(w, name, VIELE[id] ?? name)
 const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** «a, b und c» */
@@ -72,6 +90,11 @@ function jeEinheit(u: Umfeld, z: Zahl): Wert {
   const basis = z.mal ?? 1
   const wert = basis + (u.plus ? (z.malPlus ?? 0) : 0)
   return u.l ? fest(wert) : { wert, basis }
+}
+/** Der feste Teil einer Zahl mit Zähler: die 3 in «3 Schaden und dazu dein halber Schutz» */
+function grundzahl(u: Umfeld, z: Zahl): Wert {
+  const wert = z.n + (u.plus ? (z.plus ?? 0) : 0)
+  return u.l ? fest(wert) : { wert, basis: z.n }
 }
 const schadenWert = (u: Umfeld, w: Wert, ersterTreffer: boolean): Wert =>
   u.l && u.karte ? { wert: schadenGerechnet(u.l, w.wert, u.ziel, ersterTreffer), basis: w.wert } : w
@@ -126,8 +149,12 @@ function schadenTeil(b: Extract<Baustein, { t: 'schaden' }>, u: Umfeld): Teil {
         : ''
   if (zaehlt(b.wert)) {
     const summe = schadenWert(u, zahl(u, b.wert), !mehrere)
-    if (b.wert.je === 'schutz' && b.wert.mal === 1)
-      return nomen('Schaden so hoch wie dein Schutz', wen, jetzt(u, summe))
+    if (b.wert.je === 'schutz' && b.wert.teiler === 2)
+      return nomen(
+        `${marke(grundzahl(u, b.wert))} Schaden und dazu dein halber Schutz`,
+        `,${wen}`,
+        jetzt(u, summe),
+      )
     return nomen(`${marke(jeEinheit(u, b.wert))} Schaden ${jeZaehler(b.wert)}`, wen, jetzt(u, summe))
   }
   const grund = zahl(u, b.wert)
@@ -146,13 +173,13 @@ function schadenTeil(b: Extract<Baustein, { t: 'schaden' }>, u: Umfeld): Teil {
   )
 }
 
-/** Zustände wie «nächster Zug 1 Puste mehr»: ein Haken zu Zugbeginn, dann verschwinden sie. */
+/** Zustände wie Vorrat: ein Haken zu Zugbeginn, dann verschwinden sie. Gibt «1 Puste» zurück. */
 function naechsterZug(z: Zustand, u: Umfeld): string | null {
   const d = zustand(z)
   const b = d.haken?.[0]?.tu[0]
   if (d.abbau !== 'ganzZugBeginn' || d.erklaerung || !b) return null
-  if (b.t === 'puste') return `${marke(zahl(u, b.wert))} Puste mehr im nächsten Zug`
-  if (b.t === 'ziehen') return `${karten(zahl(u, b.wert))} mehr im nächsten Zug`
+  if (b.t === 'puste') return `${marke(zahl(u, b.wert))} Puste`
+  if (b.t === 'ziehen') return karten(zahl(u, b.wert))
   return null
 }
 
@@ -189,17 +216,21 @@ function teil(b: Baustein, u: Umfeld, davor: Baustein | undefined): Teil[] {
       ]
     }
     case 'schutzWeg':
-      return [tat(b.ziel === 'alle' ? 'reiss allen den Schutz weg' : 'reiss den Schutz weg', 'dann')]
+      return [tat(b.ziel === 'alle' ? 'reiss allen den Schutz weg' : 'reiss dem Ziel den Schutz weg', 'dann')]
     case 'zustand': {
       const w = zahl(u, b.wert)
       const d = zustand(b.z)
       if (d.erklaerung) return [nomen(`${marke(w)} ${d.name}`, b.ziel === 'alle' ? ' an alle' : '')]
       const spaeter = naechsterZug(b.z, { ...u, stapel: w })
-      return spaeter ? [nomen(spaeter)] : zustandssaetze(b.z, w).map(satz)
+      return spaeter ? [satz(`Im nächsten Zug ${spaeter} mehr.`)] : zustandssaetze(b.z, w).map(satz)
     }
     case 'ziehen': {
       if (!zaehlt(b.wert)) return [tat(`ziehe ${karten(zahl(u, b.wert))}`)]
-      return [tat(`ziehe ${karten(jeEinheit(u, b.wert))} ${jeZaehler(b.wert)}${jetzt(u, zahl(u, b.wert))}`)]
+      const fix = grundzahl(u, b.wert)
+      const dazu = fix.wert ? ` und ${marke(fix)} mehr` : ''
+      return [
+        tat(`ziehe ${karten(jeEinheit(u, b.wert))} ${jeZaehler(b.wert)}${dazu}${jetzt(u, zahl(u, b.wert))}`),
+      ]
     }
     case 'puste': {
       const w = zahl(u, b.wert)
@@ -215,7 +246,7 @@ function teil(b: Baustein, u: Umfeld, davor: Baustein | undefined): Teil[] {
     case 'karte': {
       const wohin = { hand: 'auf die Hand', ablage: 'in die Ablage', zug: 'in den Nachziehstapel' }[b.nach]
       const n = zahl(u, b.anzahl)
-      return [nomen(`${marke(n)}${n.wert === 1 ? '' : '×'} ${karteDef(b.id).name} ${wohin}`)]
+      return [nomen(`${stueck(n, karteDef(b.id))} ${wohin}`)]
     }
     case 'waehlen':
       return [waehlenTeil(b, u, davor?.t === 'ziehen')]
@@ -336,20 +367,30 @@ const ANHANG: Partial<Record<Bedingung['art'], string>> = {
 function hakensatz(h: Haken, stapel: Wert): string {
   const u: Umfeld = { ...OHNE, stapel }
   const [b] = h.tu
+  // Was am Ende des ersten Zugs für den nächsten angelegt wird: «Im 2. Zug: 1 Puste und 1 Karte mehr.»
+  if (h.wann === 'zugEnde' && h.nurErste) {
+    const spaeter = h.tu.map((x) =>
+      x.t === 'zustand' ? naechsterZug(x.z, { ...u, stapel: zahl(u, x.wert) }) : null,
+    )
+    if (spaeter.every((x) => x !== null)) return `Im 2. Zug: ${reihe(spaeter)} mehr.`
+  }
   // «Zugende ohne Schutz: 5 Schutz.»
   const anhang = h.tu.length === 1 && b?.t === 'wenn' && !b.sonst ? ANHANG[b.bed.art] : undefined
   const tu = anhang && b?.t === 'wenn' ? b.dann : h.tu
+  if (h.wann === 'zugBeginn' && anhang && b?.t === 'wenn' && b.bed.art === 'inFahrt')
+    return `Beginnt dein Zug in Fahrt: ${zeilen(tu, u).join(' ')}`
   return `${anlass(h)}${anhang ?? ''}: ${zeilen(tu, u).join(' ')}`
 }
 
 const mehrOderWeniger = (w: Wert) => (w.wert < 0 ? 'weniger' : 'mehr')
+const steigt = (n: number) => (n < 0 ? 'sinkt' : 'steigt')
 const betrag = (w: Wert): Wert => ({ wert: Math.abs(w.wert), basis: Math.abs(w.basis) })
 /** Nur Regeln, die an Relikten, Talenten und Kartenfolgen stehen. Die übrigen Zustände haben eine Erklärung. */
 const REGELTEXT: Record<string, (w: Wert) => string> = {
   pusteJeZug: (w) => `${marke(betrag(w))} Puste ${mehrOderWeniger(w)} je Zug.`,
   kartenJeZug: (w) => `${karten(betrag(w))} ${mehrOderWeniger(w)} je Zug.`,
   rufRabatt: (w) => `Ruf-Karten kosten ${marke(w)} weniger.`,
-  ersterAngriff: (w) => `Der erste Angriff je Kampf macht ${marke(w)} mehr Schaden.`,
+  ersterAngriff: (w) => `Der erste Angriff je Kampf macht ${marke(w)} Schaden mehr.`,
   schwungRest: (w) => `Pirouetten setzen den Schwung auf ${marke(w)} statt 0.`,
   halberSchwungBleibt: (w) =>
     w.wert === 1
@@ -358,14 +399,14 @@ const REGELTEXT: Record<string, (w: Wert) => string> = {
   naechsteDoppelt: (w) =>
     w.wert === 1 ? 'Die nächste Karte wirkt zweimal.' : `Die nächsten ${marke(w)} Karten wirken zweimal.`,
   schutzBleibt: (w) => `Bis zu ${marke(w)} Schutz verfallen nie.`,
-  maxKraft: (w) => `${marke(betrag(w))} Kraft ${mehrOderWeniger(w)} im Ganzen.`,
+  maxKraft: (w) => `Deine volle Kraft ${steigt(w.wert)} um ${marke(betrag(w))}.`,
   knochenNachKampf: (w) => `Nach jedem Kampf ${marke(w)} Knochen mehr.`,
   heilenNachKampf: (w) => `Nach jedem Kampf: Heile ${marke(w)} Kraft.`,
   keineKnochen: () => 'Nach Kämpfen gibt es keine Knochen.',
   keinUeben: () => 'Am Schlafplatz kein Üben.',
   keinSchlafen: () => 'Am Schlafplatz kein Schlafen.',
   maschinenBiss: (w) => `Maschinen beginnen mit ${marke(w)} Biss.`,
-  aufstehen: (w) => `Einmal je Lauf statt einschlafen: ${marke(w)} % Kraft.`,
+  aufstehen: (w) => `Einmal je Lauf: Statt einzuschlafen, stehst du mit ${marke(w)} % Kraft auf.`,
   ladenRabatt: (w) => `Der Marktstand ist ${marke(w)} % billiger.`,
 }
 function regelsaetze(regeln: Regeln | undefined, stapel: Wert): string[] {
@@ -376,8 +417,15 @@ function regelsaetze(regeln: Regeln | undefined, stapel: Wert): string[] {
   })
 }
 
-/** Zustand mit Höhe als Sätze */
-function zustandssaetze(id: Zustand, hoehe: Wert): string[] {
+/** Schaden beim Ausfallen, im Kampf so verstärkt wie die Maschine; sonst der Grundwert der Art, die diesen Zustand trägt */
+function platzen(id: Zustand, lauf?: Lauf | null, maschinenart?: string): Wert {
+  const d = maschinenart ? maschine(maschinenart) : Object.values(MASCHINEN).find((m) => m.beimKo?.z === id)
+  const n = d?.beimKo?.schaden ?? 0
+  return { wert: lauf?.kampf && d ? maschinenSchaden(lauf, d.id, n) : n, basis: n }
+}
+
+/** Zustand mit Höhe als Sätze. `lauf` und `maschinenart`: an welcher Maschine er hängt */
+function zustandssaetze(id: Zustand, hoehe: Wert, lauf?: Lauf | null, maschinenart?: string): string[] {
   const d = zustand(id)
   if (d.erklaerung) {
     return [
@@ -385,11 +433,12 @@ function zustandssaetze(id: Zustand, hoehe: Wert): string[] {
         .replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, eins: string, viele: string) =>
           mehrzahl(hoehe.wert, eins, viele),
         )
-        .replaceAll('{n}', marke(hoehe)),
+        .replaceAll('{n}', marke(hoehe))
+        .replaceAll('{platzen}', marke(platzen(id, lauf, maschinenart))),
     ]
   }
   const spaeter = naechsterZug(id, { ...OHNE, stapel: hoehe })
-  if (spaeter) return [`${spaeter}.`]
+  if (spaeter) return [`Im nächsten Zug ${spaeter} mehr.`]
   return [
     ...(d.haken ?? []).map((h) => hakensatz(h, hoehe)),
     ...regelsaetze(d.regeln, d.fest ? fest(1) : hoehe),
@@ -440,10 +489,13 @@ export function mitBegriffen(text: string, ohne?: string, gesehen = new Set<stri
 export const alsText = (zeile: Textzeile): string =>
   zeile.map((t) => (t.art === 'zahl' ? `${t.wert}` : t.text)).join('')
 
-/** Name und ein Satz zu einem Fachwort oder Zustand, für das Antippen */
-export function begriff(id: string): { name: string; text: string } {
+/** Name und ein Satz zu einem Fachwort oder Zustand, für das Antippen. Im Kampf an einer Maschine: `lauf` und ihre
+ * Nummer mitgeben, dann stimmen auch verstärkte Zahlen. */
+export function begriff(id: string, lauf?: Lauf | null, gegnerNr?: number): { name: string; text: string } {
   const b = BEGRIFFE[id]
-  return b ? { name: b.name, text: b.text } : { name: zustand(id).name, text: alsText(zustandstext(id, 1)) }
+  return b
+    ? { name: b.name, text: b.text }
+    : { name: zustand(id).name, text: alsText(zustandstext(id, 1, lauf, gegnerNr)) }
 }
 
 // ---------- Karten ----------
@@ -552,17 +604,20 @@ export function leckerlitext(id: string): Textzeile {
   return mitBegriffen([...zeilen(d.tu, OHNE), ...ueberall].join(' '))
 }
 
-/** Was ein Zustand mit Höhe `n` gerade tut */
-export function zustandstext(id: Zustand, n: number): Textzeile {
-  return mitBegriffen(zustandssaetze(id, fest(n)).join(' '), id)
+/** Was ein Zustand mit Höhe `n` gerade tut. Hängt er an einer Maschine, gehören `lauf` und ihre Nummer dazu. */
+export function zustandstext(id: Zustand, n: number, lauf?: Lauf | null, gegnerNr?: number): Textzeile {
+  const art = lauf?.kampf?.gegner.find((g) => g.nr === gegnerNr)?.id
+  return mitBegriffen(zustandssaetze(id, fest(n), lauf, art).join(' '), id)
 }
 
 // ---------- Absicht ----------
-/** «1 Drohne», «2× Toaster» */
-const stueck = (n: number, name: string) => `${marke(fest(n))}${n === 1 ? '' : '×'} ${name}`
-
 /** Was sie tut, als Verb und Rest: Gleiche Verben hintereinander fallen zusammen. */
-function handelt(b: MaschinenBaustein, schaden: string): [verb: string, rest: string] {
+function handelt(
+  b: MaschinenBaustein,
+  schaden: string,
+  lauf: Lauf,
+  art: string,
+): [verb: string, rest: string] {
   switch (b.t) {
     case 'angriff':
       return ['macht', `${schaden} Schaden${b.je ? ' (mehr mit jedem Ölfleck)' : ''}`]
@@ -571,20 +626,29 @@ function handelt(b: MaschinenBaustein, schaden: string): [verb: string, rest: st
     case 'zustand': {
       const { name, erklaerung = '' } = zustand(b.z)
       if (b.n < 0) return ['verliert', `«${name}»`]
+      if (b.z === 'ausweichen' && b.ziel === 'selbst') return ['weicht', 'aus']
+      if (b.z === 'druck' && b.ziel === 'selbst')
+        return [
+          'setzt',
+          `sich unter Druck (platzt beim Ausfallen: ${marke(platzen(b.z, lauf, art))} Schaden)`,
+        ]
       const verb = { selbst: 'bekommt', held: 'gibt dir', andere: 'gibt den anderen' }[b.ziel]
       // Bei Zuständen ohne Höhe sagt die Zahl nichts.
       return [verb, erklaerung.includes('{n}') ? `${marke(fest(b.n))} ${name}` : `«${name}»`]
     }
     case 'karte': {
       const wohin = { hand: 'auf deine Hand', ablage: 'in deine Ablage', zug: 'in deinen Nachziehstapel' }
-      return ['legt', `${stueck(b.anzahl, karteDef(b.id).name)} ${wohin[b.nach]}`]
+      return ['legt', `${stueck(fest(b.anzahl), karteDef(b.id))} ${wohin[b.nach]}`]
     }
     case 'ruf':
-      return ['ruft', stueck(b.anzahl, maschine(b.maschine).name)]
+      return ['ruft', stueck(fest(b.anzahl), maschine(b.maschine))]
     case 'heilen':
       return ['heilt', `${marke(fest(b.n))} Kraft`]
     case 'einsaugen':
-      return ['saugt', `${zahlwort(fest(b.anzahl), 'Handkarte', 'Handkarten')} ein`]
+      return [
+        'saugt',
+        `${zahlwort(fest(b.anzahl), 'Handkarte', 'Handkarten')} ein, bis sie ${marke(fest(b.bis))} Kraft verliert`,
+      ]
     case 'eigen':
       throw new Error(`Eigene Wirkung «${b.id}» hat keinen Text`)
   }
@@ -604,12 +668,18 @@ export function absichttext(lauf: Lauf, gegnerNr: number): Textzeile {
     const basis = angriff.je ? kommt.schaden : maschinenSchaden(lauf, g.id, angriff.schaden)
     schaden = `${kommt.mal > 1 ? `${marke(fest(kommt.mal))}× ` : ''}${marke({ wert: kommt.schaden, basis })}`
   }
+  const allein = !lauf.kampf?.gegner.some((o) => o.kraft > 0 && o.nr !== gegnerNr)
   const taten = zug.tu
+    // Steht sonst niemand mehr, geht es ins Leere.
+    .filter((b) => !(allein && 'ziel' in b && b.ziel === 'andere'))
     // Was sie gar nicht hat, verliert sie auch nicht.
     .filter((b) => b.t !== 'zustand' || b.n > 0 || (g.zustaende[b.z] ?? 0) > 0)
-    .map((b) => handelt(b, schaden))
+    .map((b) => handelt(b, schaden, lauf, g.id))
     .map(([verb, rest], i, alle) => (alle[i - 1]?.[0] === verb ? rest : `${verb} ${rest}`))
-  if (taten.length === 0) taten.push(zug.absicht.includes('laden') ? 'holt aus' : 'macht Pause')
+  if (taten.length === 0) {
+    const leer = zug.absicht.includes('pause') ? 'macht Pause' : 'läuft ins Leere'
+    taten.push(zug.absicht.includes('laden') ? 'holt aus' : leer)
+  }
   return mitBegriffen(`${zug.name}: ${reihe(taten)}.`)
 }
 
@@ -627,17 +697,17 @@ const TAT = {
   verwandeln: 'verwandeln',
   verdoppeln: 'verdoppeln',
 }
-const heiltOderNicht = (n: number, was: string) =>
-  `${marke(fest(Math.abs(n)))}${was} ${n < 0 ? 'verlieren' : 'heilen'}`
+const zurueckOderNicht = (n: number, was: string) =>
+  `${marke(fest(Math.abs(n)))}${was} ${n < 0 ? 'verlieren' : 'zurück'}`
 
 function folgensatz(f: Folge): string {
   switch (f.t) {
     case 'kraft':
-      return heiltOderNicht(f.n, ' Kraft')
+      return zurueckOderNicht(f.n, ' Kraft')
     case 'kraftAnteil':
-      return heiltOderNicht(f.prozent, ' % Kraft')
+      return zurueckOderNicht(f.prozent, ' % Kraft')
     case 'maxKraft':
-      return `${marke(fest(Math.abs(f.n)))} Kraft ${f.n < 0 ? 'weniger' : 'mehr'} im Ganzen`
+      return `volle Kraft ${steigt(f.n)} um ${marke(fest(Math.abs(f.n)))}`
     case 'knochen':
       return `${marke(fest(Math.abs(f.n)))} Knochen${f.n < 0 ? ' bezahlen' : ''}`
     case 'karte': {
@@ -664,8 +734,7 @@ function folgensatz(f: Folge): string {
       const ids = [...new Set(maschinen)]
       const wer = ids.map((id) => {
         const n = maschinen.filter((m) => m === id).length
-        const { name } = maschine(id)
-        return n === 1 ? name : stueck(n, name)
+        return n === 1 ? maschine(id).name : stueck(fest(n), maschine(id))
       })
       return `${art === 'normal' ? 'Kampf' : 'harter Kampf'} gegen ${reihe(wer)}`
     }

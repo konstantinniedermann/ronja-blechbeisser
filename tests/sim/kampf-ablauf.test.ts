@@ -61,8 +61,8 @@ describe('Offene Wahl', () => {
     expect(r.l).toEqual(p.l)
     expect(r.e).toEqual(p.e)
     expect([p.k.wahl, p.k.rest, p.ids('ablage')]).toEqual([null, [], ['aufraeumen']])
-    // Viermal Leitwölfin, zweimal 3 oder 1 aus der Karte je nach Schwung
-    expect([p.k.schutz, p.g0.kraft, p.k.verbrauchtImKampf]).toEqual([20 + 3 + 3, 88, 4])
+    // Viermal Leitwölfin, viermal 1 aus dem Rudelfoto, zweimal 3 oder 1 aus der Karte je nach Schwung
+    expect([p.k.schutz, p.g0.kraft, p.k.verbrauchtImKampf]).toEqual([30, 92, 4])
   })
 
   it('gibt es höchstens so viele Karten wie verlangt, fragt sie nicht', () => {
@@ -156,7 +156,7 @@ describe('Ende', () => {
 
   it('Sieg am Zugende durch einen Haken: Die Maschinen handeln nicht mehr', () => {
     const p = probe({ gegner: ['zwerg'], hand: ['russ'], relikte: ['rudelfoto'], kraft: 1 })
-    p.g0.kraft = 3
+    p.g0.kraft = 2
     expect(p.zugEnde().l.phase).toBe('lohn')
   })
 })
@@ -227,7 +227,7 @@ describe('Zahlen für Kartentexte', () => {
       schadenGerechnet(p.l, 6),
       schadenGerechnet(p.l, 6, undefined, true),
       schutzGerechnet(p.l, 5),
-    ]).toEqual([...[8, 16, 6]])
+    ]).toEqual([...[8, 18, 6]])
     p.g0.zustaende.markiert = 1
     expect(schadenGerechnet(p.l, 6, p.g0)).toBe(12)
   })
