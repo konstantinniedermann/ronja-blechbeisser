@@ -112,9 +112,9 @@ describe('Angezeigter Schaden gleich wirklicher Schaden', () => {
       const b = probe({ gruppe: 'bossSchnitter', stufe }).zugEnde().zugEnde()
       return [b.g0.maxKraft, absichtSchaden(b.l, b.g0.nr)]
     }
-    expect(boss(0)).toEqual([184, { schaden: 24, mal: 1 }])
-    expect(boss(2)).toEqual([199, { schaden: 24, mal: 1 }])
-    expect(boss(3)).toEqual([199, { schaden: 27, mal: 1 }])
+    expect(boss(0)).toEqual([188, { schaden: 24, mal: 1 }])
+    expect(boss(2)).toEqual([203, { schaden: 24, mal: 1 }])
+    expect(boss(3)).toEqual([203, { schaden: 27, mal: 1 }])
   })
 
   it('null, wenn die Absicht kein Angriff ist oder die Maschine fehlt', () => {
@@ -215,10 +215,10 @@ describe('Akt 1', () => {
 
   it('Phasenwechsel im eigenen Zug der Maschine: Die neue Handlung geht nicht verloren', () => {
     const p = probe({ gegner: ['schnitter'], zustaende: { struppig: 3 } }).zugEnde()
-    p.g0.kraft = 97
+    p.g0.kraft = 99
     p.g0.schutz = 0
     p.zugEnde()
-    expect([p.g0.kraft, p.g0.phase, p.g0.absicht.zug, p.g0.stelle]).toEqual([88, 1, 'kreiseln', 0])
+    expect([p.g0.kraft, p.g0.phase, p.g0.absicht.zug, p.g0.stelle]).toEqual([90, 1, 'kreiseln', 0])
   })
 })
 

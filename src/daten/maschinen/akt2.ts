@@ -64,11 +64,16 @@ export const AKT2: readonly MaschineDef[] = [
   maschine(
     'kehrmaschine',
     'Die Kehrmaschine',
-    355,
+    350,
     'gross',
     `Saugt jede dritte Runde Karten von deiner Hand. Hat sie danach ${AUSSPUCKEN} Kraft verloren, gibt sie die Karten wieder her.`,
     {
-      saugen: ['Ansaugen', ['schwaechen', 'angriff'], hau(10), { t: 'einsaugen', anzahl: 2, bis: AUSSPUCKEN }],
+      saugen: [
+        'Ansaugen',
+        ['schwaechen', 'angriff'],
+        hau(10),
+        { t: 'einsaugen', anzahl: 2, bis: AUSSPUCKEN },
+      ],
       kehren: ['Kehren', 'angriff', hau(21)],
       buersten: ['Bürsten', 'angriff', hau(6, 4)],
       rufen: ['Kleinkram ausleeren', ['ruf', 'staerken'], ruf('toaster', 1), setz('biss', 1)],
