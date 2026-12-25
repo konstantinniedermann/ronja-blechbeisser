@@ -1,4 +1,4 @@
-# Ronja: Rudel gegen Maschinen – Spezifikation
+# Ronja: Blechbeisser – Spezifikation
 Stand 2026-12-25. «Vorgabe» stammt vom Auftraggeber oder wurde von ihm bestätigt, alles andere ist Entscheid des Planers. Alle Spielzahlen sind Startwerte; die Balance-Task darf sie ändern, die Regeln nicht.
 
 ## 1. Ziel
@@ -222,9 +222,9 @@ Die Zeichen stehen für Symbole aus `public/assets/symbole/`.
 Entscheid und Alternativen: `docs/adr/0001-techstack.md`.
 - `src/sim/` und `src/daten/` kennen weder DOM noch `Date` noch `Math.random`. Zustand ist reines JSON. Ein Befehl hinein, neuer Zustand und Ereignisse für die Darstellung heraus.
 - Karten, Relikte und Gegner sind Daten aus wenigen Bausteinen. **Kartentexte entstehen aus denselben Bausteinen**, damit Text und Wirkung nie auseinanderlaufen.
-- Keine Laufzeit-Abhängigkeiten. Alle Pfade relativ, Speicherschlüssel und Caches beginnen mit `ronja-deck`: Die Domain wird mit den anderen Spielen geteilt.
+- Keine Laufzeit-Abhängigkeiten. Alle Pfade relativ, Speicherschlüssel und Caches beginnen mit `ronja-blechbeisser`: Die Domain wird mit den anderen Spielen geteilt.
 - Offline nach dem ersten Laden, auf den Startbildschirm legbar. Titel ≤ 2 MB vor der Musik, gesamt ≤ 25 MB.
-- **Freigegeben:** Pakete in `package.json`, Blender über `grafik/blender.sh`, öffentliches Repo `konstantinniedermann/ronja-deck`, Push auf `main` und Veröffentlichung auf GitHub Pages in beiden Etappen.
+- **Freigegeben:** Pakete in `package.json`, Blender über `grafik/blender.sh`, öffentliches Repo `konstantinniedermann/ronja-blechbeisser`, Push auf `main` und Veröffentlichung auf GitHub Pages in beiden Etappen.
 - **Privates bleibt draussen:** keine Fotos, Adressen, echten Personen.
 
 ## 13. Nachweise

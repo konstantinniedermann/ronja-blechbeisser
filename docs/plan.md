@@ -1,4 +1,4 @@
-# Ronja: Rudel gegen Maschinen – Umsetzungsplan
+# Ronja: Blechbeisser – Umsetzungsplan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 - Nur die Pakete in `package.json`, installiert mit `npm ci --ignore-scripts`. Schlägt `dep-guard` an: nicht umgehen, sondern ohne das Paket lösen.
 - `src/sim/` und `src/daten/` ohne DOM, `Date`, `Math.random`. ESLint erzwingt es.
-- Alle Pfade relativ, das Spiel läuft unter `/ronja-deck/`. Speicherschlüssel und Caches beginnen mit `ronja-deck`.
+- Alle Pfade relativ, das Spiel läuft unter `/ronja-blechbeisser/`. Speicherschlüssel und Caches beginnen mit `ronja-blechbeisser`.
 - Texte Hochdeutsch mit «ss», keine Emojis. Kartentexte aus den Bausteinen, alles andere in `src/ui/texte.ts`.
 - `public/assets/` nie von Hand ändern. Commit-Präfixe `feat:` `fix:` `docs:` `refactor:` `test:`.
 - Titel ≤ 2 MB vor der Musik, gesamt ≤ 25 MB.
@@ -154,8 +154,8 @@ export function erlaubt(l: Lauf): Befehl[]
 - [ ] README mit Spielanleitung, `docs/entwicklung.md` nach arc42 (nur aussagekräftige Kapitel), `merge-reviewer`
 
 ### Task 11: Etappe 1 veröffentlichen
-- [ ] Verlauf auf Fotos, Schlüssel und Privates prüfen, dann `gh repo create konstantinniedermann/ronja-deck --public`, Pages auf GitHub Actions stellen, `main` pushen
-- [ ] E2E und Offline-Prüfung gegen `https://konstantinniedermann.github.io/ronja-deck/`; die anderen beiden Spiele laufen unverändert
+- [ ] Verlauf auf Fotos, Schlüssel und Privates prüfen, dann `gh repo create konstantinniedermann/ronja-blechbeisser --public`, Pages auf GitHub Actions stellen, `main` pushen
+- [ ] E2E und Offline-Prüfung gegen `https://konstantinniedermann.github.io/ronja-blechbeisser/`; die anderen beiden Spiele laufen unverändert
 - [ ] Markierung `etappe-1` setzen, `docs/stand.md`, Adresse und Bilder an den Nutzer
 
 ---

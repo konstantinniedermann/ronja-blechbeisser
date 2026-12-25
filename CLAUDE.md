@@ -1,4 +1,4 @@
-# Ronja: Rudel gegen Maschinen – Deckbuilder
+# Ronja: Blechbeisser – Deckbuilder
 Handyspiel im Browser, Hochformat. Spezifikation: `docs/spec.md`, Umsetzungsplan: `docs/plan.md`. Beide liegen bewusst im Repo.
 
 ## Regeln
@@ -7,7 +7,7 @@ Handyspiel im Browser, Hochformat. Spezifikation: `docs/spec.md`, Umsetzungsplan
 - Übernommen wird von Slay the Spire nur das Prinzip: keine Namen, Texte, Bilder oder ganze Karten.
 - Alle übrigen Texte im Spiel auf Hochdeutsch mit «ss», gesammelt in `src/ui/texte.ts`.
 - Grafik entsteht ausschliesslich aus Skripten in `grafik/`; erzeugte Dateien in `public/assets/` nie von Hand ändern.
-- Speicherschlüssel und Caches beginnen mit `ronja-deck`: Die Domain wird mit den anderen Spielen geteilt.
+- Speicherschlüssel und Caches beginnen mit `ronja-blechbeisser`: Die Domain wird mit den anderen Spielen geteilt.
 - Das Repo ist öffentlich: keine Fotos, keine Adresse, keine privaten Angaben. Ein Push auf `main` veröffentlicht.
 - `~/projekte/hobby/ronja-jr/` und `~/projekte/hobby/ronja-td/` sind Vorlagen: nur lesen.
 

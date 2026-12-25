@@ -1,4 +1,4 @@
-# Ronja: Rudel gegen Maschinen
+# Ronja: Blechbeisser
 
 Ein Deckbuilding-Roguelite fürs Handy, in Arbeit. Die Hündin Ronja zieht zum alten Werk am Pass hinauf und legt sich mit seinen Maschinen an. Es ist das dritte Spiel mit Ronja, nach dem [Jump'n'Run](https://konstantinniedermann.github.io/ronja-jr/) und der [Verteidigung](https://konstantinniedermann.github.io/ronja-td/).
 
