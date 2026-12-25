@@ -70,40 +70,40 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Ducken (Start) | Trick | 1 | 5 (8) Schutz |
 | Pirouette (Start) | Angriff | 1 | Entladen: 2 (3) Schaden je Schwung an alle |
 | Anlauf (Start) | Trick | 0 | 2 (3) Schwung |
-| Doppelschnapper K | Angriff | 1 | 2× 4 (5) Schaden |
+| Doppelschnapper K | Angriff | 1 | 2× 5 (6) Schaden |
 | Rempler K | Angriff | 2 | 13 (17) Schaden, 1 (2) Markiert |
 | Pfotenhieb K | Angriff | 0 | 4 (6) Schaden |
 | Wadenbeisser K | Angriff | 1 | 6 (8) Schaden, 1 (2) Matt |
-| Aus vollem Lauf K | Angriff | 1 | 7 (9) Schaden. In Fahrt: 1 Karte ziehen |
-| Im Vorbeirennen K | Angriff | 1 | 5 (7) Schaden, 3 (5) Schutz, 1 Schwung |
-| Schütteln K | Angriff | 1 | 6 (9) Schaden an alle |
+| Aus vollem Lauf K | Angriff | 1 | 8 (11) Schaden. In Fahrt: 1 Karte ziehen |
+| Im Vorbeirennen K | Angriff | 1 | 4 (6) Schaden, 3 (5) Schutz, 3 Schwung |
+| Schütteln K | Angriff | 1 | 7 (10) Schaden an alle |
 | Zerren K | Angriff | 1 | 8 (11) Schaden, Schutz des Ziels zuerst entfernen |
 | Haken schlagen K | Trick | 1 | 7 (10) Schutz. In Fahrt: 3 mehr |
-| Schnüffeln K | Trick | 1 | 2 (3) Karten ziehen, 1 abwerfen |
-| Schwanzjagd K | Trick | 0 | 1 Karte ziehen, 1 (2) Schwung, Verbraucht |
+| Schnüffeln K | Trick | 1 | 3 (4) Karten ziehen, 1 abwerfen |
+| Schwanzjagd K | Trick | 0 | 1 Karte ziehen, 3 (4) Schwung, Verbraucht |
 | Einrollen K | Trick | 2 | 12 (16) Schutz, nächster Zug +1 Puste |
-| Unter die Decke K | Trick | 1 | 6 (9) Schutz, 1 Kuscheldecke |
+| Unter die Decke K | Trick | 1 | 5 (8) Schutz, 1 Kuscheldecke |
 | Anknurren K | Trick | 0 | 1 (2) Matt, Verbraucht |
-| Rückwärtsdreh M | Trick | 1 | Entladen: 2 (3) Schutz je Schwung |
+| Rückwärtsdreh M | Trick | 1 | Entladen: 4 (5) Schutz je Schwung |
 | Freudentanz M | Trick | 1 | Entladen: 1 Karte ziehen je 2 Schwung (ausgebaut: 1 mehr) |
-| Wirbelwind M | Angriff | 2 | Entladen: je Schwung 3 (4) Schaden an zufälligen Gegner |
-| Kurz antäuschen M | Trick | 1 | 5 (7) Schutz. Nächste Pirouette behält die Hälfte des Schwungs |
+| Wirbelwind M | Angriff | 2 | Entladen: je Schwung 6 (7) Schaden an zufälligen Gegner |
+| Kurz antäuschen M | Trick | 1 | 4 (7) Schutz. Nächste Pirouette behält die Hälfte des Schwungs |
 | Überschlag M | Angriff | 1 | 9 (12) Schaden. In Fahrt: 2 Puste, Verbraucht |
-| Deckenwurf M | Angriff | 1 | 3 (6) Schaden und dazu dein halber Schutz, an alle |
-| Deckenburg M | Trick | 2 | 14 (18) Schutz, 2 Kuscheldecke |
+| Deckenwurf M | Angriff | 1 | 2 (4) Schaden und dazu dein halber Schutz, an alle |
+| Deckenburg M | Trick | 2 | 7 (10) Schutz, 2 Kuscheldecke |
 | Zottelfell M | Talent | 1 | 2 (3) Struppig, 1 Kuscheldecke |
 | Ruf: Hera M | Angriff | 1 | 3× 5 (7) Schaden an zufällige Gegner, Verbraucht |
-| Ruf: Gaius M | Trick | 2 | 20 (26) Schutz, Verbraucht |
-| Ruf: Yuki M | Angriff | 1 | 8 (12) Schaden, 2 Markiert an alle, Verbraucht |
+| Ruf: Gaius M | Trick | 2 | 16 (21) Schutz, Verbraucht |
+| Ruf: Yuki M | Angriff | 1 | 5 (8) Schaden, 2 Markiert an alle, Verbraucht |
 | Ruf: Ivy M | Trick | 1 | 3 (4) Matt an alle, Verbraucht |
 | Ruf: Tschiggi M | Trick | 1/0 | 1 Karte aus der Ablage auf die Hand, sie kostet 0, Verbraucht |
 | Ruf: Ava S | Trick | 1 | Die nächste Karte wirkt (ausgebaut: die nächsten 2 Karten wirken) zweimal, Verbraucht |
-| Leitwölfin S | Talent | 2 | Je verbrauchte Karte 5 (7) Schutz und 1 Schwung |
+| Leitwölfin S | Talent | 1 | Je verbrauchte Karte 3 (5) Schutz und 1 Schwung |
 | Dauerdreher S | Talent | 2/1 | Pirouetten setzen Schwung auf 3 statt 0 |
-| Nicht zu bremsen S | Talent | 3/2 | In Fahrt zu Zugbeginn: +1 Puste |
-| Zugluft M | Talent | 1 | Je 4 (3) gespielte Karten: 4 Schaden an alle |
-| Kuschelkönigin S | Talent | 2 | Zugende: 4 (6) Schutz. Bis zu 10 Schutz verfallen nie |
-| Letzte Runde S | Angriff | 3 | Entladen: 5 (7) Schaden je Schwung an ein Ziel, Verbraucht |
+| Nicht zu bremsen S | Talent | 2/1 | In Fahrt zu Zugbeginn: +1 Puste |
+| Zugluft M | Talent | 1 | Je 4 (3) gespielte Karten: 3 Schaden an alle |
+| Kuschelkönigin S | Talent | 2 | Zugende: 2 (3) Schutz. Bis zu 8 Schutz verfallen nie |
+| Letzte Runde S | Angriff | 3 | Entladen: 7 (9) Schaden je Schwung an ein Ziel, Verbraucht |
 
 Dazu **8 neutrale Karten** (jeder Hund): Leckerli teilen, Bellen, Tief durchatmen, Alter Knochen, Gute Nase, Sturkopf, Mittagsschlaf, Ausreisser. Wirkung legt Task 2 fest, einfach gehalten.
 **Schrott und Flüche:** Schraube (unspielbar), Russ (unspielbar, Flüchtig), Ölfleck (für 1 Puste spielbar, Verbraucht; Zugende auf der Hand: 2 Schaden), Kurzschluss (beim Ziehen −1 Puste); Flohstich (Zugende: 1 Kraft), Verfilzt (unspielbar), Schlechtes Gewissen (unspielbar, nicht entfernbar im Laden).
@@ -131,7 +131,7 @@ Etappe 1: Startrelikt, 12 kleine, 8 mittlere, 5 seltene, 5 vom Boss. Jedes hat e
 |---|---|
 | Tennisball | erster Angriff je Kampf +10 Schaden |
 | Trinknapf | nach jedem Kampf 4 Kraft |
-| Discokugel | Kampfbeginn: 3 Schwung |
+| Discokugel | Kampfbeginn: 5 Schwung |
 | Trillerpfeife | jede 3. Pirouette im Kampf gibt 1 Puste |
 | Flickendecke | bleibt am Zugende Schutz übrig: nächster Zug 1 Karte mehr |
 | Megafon | Ruf-Karten kosten 1 weniger |
@@ -145,22 +145,22 @@ Feste oder leicht zufällige Muster, die man lernen kann, nie dreimal dieselbe H
 
 | Akt | Art | Kraft | Verhalten |
 |---|---|---|---|
-| 1 | Toaster (2 bis 4) | 11–15 | 5 Schaden; Aufheizen: +2 Biss |
-| 1 | Waschmaschine | 42–46 | Schleudern 3× 3; Einweichen: 8 Schutz, 2 Zerzaust |
-| 1 | Drohne | 26–30 | 7 Schaden; Anpeilen: 2 Markiert; Ausweichen: halber Schaden im nächsten Zug |
-| 1 | Tumbler | 36–40 | wird jede Runde schneller: 4, 7, 10, 13, dann Pause |
-| 1 hart | Mähroboter | 78 | getarnt: nimmt je Karte höchstens 9 Schaden, bis er angreift (16) |
-| 1 hart | Mikrowelle | 72 | zählt 3 Runden herunter, dann 28; ab 24 Schaden in einem Zug bricht sie ab |
-| 1 Boss | Der Schnitter | 150 | Muster Anlassen (12 Schutz, +2 Biss), Mähen 3× 5, Sprint 20; bei halber Kraft neues, schnelleres Muster |
-| 2 | Geschirrspüler | 58 | beginnt mit 20 Schutz, der nicht verfällt; wirft Schrauben ins Deck |
-| 2 | Boiler | 64 | 11 Schaden; platzt beim k.o.: 10 Schaden, wenn er unter Druck steht (sichtbar angezeigt) |
-| 2 | Backofen | 70 | legt Ölflecke, danach 6 Schaden je Ölfleck im Kampf |
+| 1 | Toaster (2 bis 4) | 15–19 | 10 Schaden; Aufheizen: +2 Biss |
+| 1 | Waschmaschine | 52–56 | Schleudern 3× 5; Einweichen: 8 Schutz, 2 Zerzaust |
+| 1 | Drohne | 35–39 | 14 Schaden; Anpeilen: 2 Markiert; Ausweichen: halber Schaden im nächsten Zug |
+| 1 | Tumbler | 48–52 | wird jede Runde schneller: 8, 13, 18, 23, dann Pause |
+| 1 hart | Mähroboter | 94 | getarnt: nimmt je Karte höchstens 9 Schaden, bis er angreift (21) |
+| 1 hart | Mikrowelle | 100 | zählt 3 Runden herunter, dann 44; ab 36 Schaden in einem Zug bricht sie ab |
+| 1 Boss | Der Schnitter | 188 | Muster Anlassen (14 Schutz, +2 Biss), Mähen 3× 5, Sprint 22; bei halber Kraft neues, schnelleres Muster |
+| 2 | Geschirrspüler | 80 | beginnt mit 20 Schutz, der nicht verfällt; wirft Schrauben ins Deck |
+| 2 | Boiler | 86 | 17 Schaden; platzt beim k.o.: 14 Schaden, wenn er unter Druck steht (sichtbar angezeigt) |
+| 2 | Backofen | 96 | legt Ölflecke, danach 9 Schaden je Ölfleck im Kampf |
 | 2 | dazu Drohnen mit Mikrowelle | | Mikrowelle gibt anderen 8 Schutz |
-| 2 hart | Kühlschrank | 135 | Eisfach: erste Karte jedes Zugs kostet +1; wirft 2 Toaster aus |
-| 2 Boss | Die Kehrmaschine | 270 | saugt jede 3. Runde 2 Handkarten ein, sie kommen zurück, wenn sie 25 Schaden nimmt; ruft Toaster |
-| 3 | verstärkte Fassungen und neue Gruppen | ×1.6 | dazu Laufband (beschleunigt andere) und Presse (droht zwei Runden, dann 32) |
-| 3 hart | Doppelschicht (Backofen und Boiler) | 2× 105 | stirbt einer, bekommt der andere 5 Biss |
-| 3 Boss | Das Werk | 420 | Phase 1 Schild (30 Schutz je Runde), Phase 2 wirft Maschinen aus, Phase 3 ohne Schutz, steigender Biss |
+| 2 hart | Kühlschrank | 160 | Eisfach: erste Karte jedes Zugs kostet +1; wirft 2 Toaster aus |
+| 2 Boss | Die Kehrmaschine | 350 | saugt jede 3. Runde 2 Handkarten ein, sie kommen zurück, wenn sie 25 Schaden nimmt; ruft Toaster |
+| 3 | verstärkte Fassungen und neue Gruppen | ×1.6 | dazu Laufband (beschleunigt andere) und Presse (droht zwei Runden, dann 40) |
+| 3 hart | Doppelschicht (Backofen und Boiler) | 2× 130 | stirbt einer, bekommt der andere 5 Biss |
+| 3 Boss | Das Werk | 380 | Phase 1 Schild (24 Schutz je Runde), Phase 2 wirft Maschinen aus, Phase 3 ohne Schutz, steigender Biss |
 
 Laufband und Presse sind neue Modelle; bis sie stehen, kommen in Akt 3 nur verstärkte Fassungen vor.
 **Stufen (Etappe 1: 0 bis 5, Etappe 2: bis 10):** Jede gewonnene Stufe öffnet die nächste. 1 mehr harte Kämpfe, 2 Gegner +8 % Kraft, 3 Bosse +12 % Schaden, 4 Schlafen heilt 25 %, 5 Start mit einem Fluch; 6 bis 10 legt Etappe 2 fest.
