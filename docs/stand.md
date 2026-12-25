@@ -1,6 +1,6 @@
 # Stand
-**Fertig:** Konzept, Spezifikation, Plan. Task 0: Gerüst, Typen, Zufall, Offline-Betrieb, Prüfwerkzeuge.
+**Fertig auf `main`:** Task 0 Gerüst, 1 Kampfregeln, 3 Weg und Orte, 4 Bilder Etappe 1, 5 Speicher und Fortschritt, 8 Ton.
 
-**In Arbeit:** Welle B, je ein Worktree unter `.claude/worktrees/`: Task 1 Kampfregeln (t1), Task 3 Weg und Orte (t3), Task 4 Bilder (t4), Task 8 Ton (t8).
+**In Arbeit**, je ein Worktree unter `.claude/worktrees/`: Task 2 Karten, Relikte, Maschinen (t2), Task 6 Kampfbildschirm (t6).
 
-**Nächster Schritt:** Welle B prüfen und zusammenführen, dann Welle C (Tasks 2 und 5).
+**Nächster Schritt:** Task 2 prüfen und zusammenführen, dann Task 7 (übrige Schirme) und Task 9 (Bots und Balance).
