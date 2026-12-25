@@ -112,9 +112,9 @@ describe('Angezeigter Schaden gleich wirklicher Schaden', () => {
       const b = probe({ gruppe: 'bossSchnitter', stufe }).zugEnde().zugEnde()
       return [b.g0.maxKraft, absichtSchaden(b.l, b.g0.nr)]
     }
-    expect(boss(0)).toEqual([188, { schaden: 24, mal: 1 }])
-    expect(boss(2)).toEqual([203, { schaden: 24, mal: 1 }])
-    expect(boss(3)).toEqual([203, { schaden: 27, mal: 1 }])
+    expect(boss(0)).toEqual([180, { schaden: 24, mal: 1 }])
+    expect(boss(2)).toEqual([194, { schaden: 24, mal: 1 }])
+    expect(boss(3)).toEqual([194, { schaden: 27, mal: 1 }])
   })
 
   it('null, wenn die Absicht kein Angriff ist oder die Maschine fehlt', () => {
@@ -165,25 +165,25 @@ describe('Akt 1', () => {
       hand: ['wucht', 'doppelschnapper+', 'wucht'],
       zustaende: { biss: 2 },
     })
-    expect(p.spiele('wucht').g0.kraft).toBe(85)
-    expect(p.spiele('doppelschnapper').g0.kraft).toBe(76)
+    expect(p.spiele('wucht').g0.kraft).toBe(97)
+    expect(p.spiele('doppelschnapper').g0.kraft).toBe(88)
     expect(p.l.kraft).toBe(72)
     p.zugEnde()
-    expect([p.l.kraft, p.g0.zustaende]).toEqual([51, {}])
+    expect([p.l.kraft, p.g0.zustaende]).toEqual([47, {}])
     p.k.zustaende = {}
     p.k.hand.push({ nr: 900, id: 'rempler', plus: false })
-    expect(p.spiele('rempler').g0.kraft).toBe(63)
+    expect(p.spiele('rempler').g0.kraft).toBe(75)
     expect(p.zugEnde().g0.zustaende).toEqual({ tarnung: 9 })
   })
 
-  it('Mikrowelle zählt herunter, 36 Schaden in einem Zug beginnen den Countdown neu', () => {
+  it('Mikrowelle zählt herunter, 45 Schaden in einem Zug beginnen den Countdown neu', () => {
     const p = probe({ gegner: ['mikrowelle'] })
     expect(handlungen(p, 4)).toEqual(['drei', 'zwei', 'eins', 'bing'])
     expect(p.l.kraft).toBe(28)
     const q = probe({ gegner: ['mikrowelle'] })
       .zugEnde()
       .zugEnde()
-    triff(q, 35)
+    triff(q, 44)
     expect([q.g0.absicht.zug, q.arten().includes('abgebrochen')]).toEqual(['eins', false])
     triff(q, 4)
     expect([q.g0.absicht.zug, q.arten().includes('abgebrochen')]).toEqual(['drei', true])
@@ -194,17 +194,17 @@ describe('Akt 1', () => {
     const p = probe({ gegner: ['mikrowelle', 'puppe'] })
       .zugEnde()
       .zugEnde()
-    triff(p, 20)
+    triff(p, 24)
     p.zugEnde()
     expect(p.g.map((g) => g.schutz)).toEqual([0, 8])
-    triff(p, 20)
+    triff(p, 24)
     expect(p.g0.absicht.zug).toBe('bing')
   })
 
   it('Schnitter: bei halber Kraft sofort das neue Muster, mitten in deinem Zug', () => {
     const p = probe({ gegner: ['schnitter'], art: 'boss' }).zugEnde()
     expect([p.g0.schutz, p.g0.zustaende, p.g0.absicht.zug]).toEqual([14, { biss: 2 }, 'maehen'])
-    triff(p, 90)
+    triff(p, 86)
     expect(p.g0.phase).toBe(0)
     triff(p, 4)
     expect([p.g0.phase, p.g0.absicht.zug, p.g0.zustaende]).toEqual([1, 'kreiseln', { biss: 3 }])
@@ -215,10 +215,10 @@ describe('Akt 1', () => {
 
   it('Phasenwechsel im eigenen Zug der Maschine: Die neue Handlung geht nicht verloren', () => {
     const p = probe({ gegner: ['schnitter'], zustaende: { struppig: 3 } }).zugEnde()
-    p.g0.kraft = 99
+    p.g0.kraft = 95
     p.g0.schutz = 0
     p.zugEnde()
-    expect([p.g0.kraft, p.g0.phase, p.g0.absicht.zug, p.g0.stelle]).toEqual([90, 1, 'kreiseln', 0])
+    expect([p.g0.kraft, p.g0.phase, p.g0.absicht.zug, p.g0.stelle]).toEqual([86, 1, 'kreiseln', 0])
   })
 })
 

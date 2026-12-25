@@ -149,9 +149,9 @@ Feste oder leicht zufällige Muster, die man lernen kann, nie dreimal dieselbe H
 | 1 | Waschmaschine | 52–56 | Schleudern 3× 5; Einweichen: 8 Schutz, 2 Zerzaust |
 | 1 | Drohne | 35–39 | 14 Schaden; Anpeilen: 2 Markiert; Ausweichen: halber Schaden im nächsten Zug |
 | 1 | Tumbler | 48–52 | wird jede Runde schneller: 8, 13, 18, 23, dann Pause |
-| 1 hart | Mähroboter | 94 | getarnt: nimmt je Karte höchstens 9 Schaden, bis er angreift (21) |
-| 1 hart | Mikrowelle | 100 | zählt 3 Runden herunter, dann 44; ab 36 Schaden in einem Zug bricht sie ab |
-| 1 Boss | Der Schnitter | 188 | Muster Anlassen (14 Schutz, +2 Biss), Mähen 3× 5, Sprint 22; bei halber Kraft neues, schnelleres Muster |
+| 1 hart | Mähroboter | 106 | getarnt: nimmt je Karte höchstens 9 Schaden, bis er angreift (25) |
+| 1 hart | Mikrowelle | 112 | zählt 3 Runden herunter, dann 44; ab 45 Schaden in einem Zug bricht sie ab |
+| 1 Boss | Der Schnitter | 180 | Muster Anlassen (14 Schutz, +2 Biss), Mähen 3× 5, Sprint 22; bei halber Kraft neues, schnelleres Muster |
 | 2 | Geschirrspüler | 80 | beginnt mit 20 Schutz, der nicht verfällt; wirft Schrauben ins Deck |
 | 2 | Boiler | 86 | 17 Schaden; platzt beim k.o.: 14 Schaden, wenn er unter Druck steht (sichtbar angezeigt) |
 | 2 | Backofen | 96 | legt Ölflecke, danach 9 Schaden je Ölfleck im Kampf |

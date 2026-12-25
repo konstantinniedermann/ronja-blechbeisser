@@ -3,7 +3,7 @@ import type { MaschineDef } from '../../sim/typen.ts'
 import { folge, hau, loese, maschine, panzer, setz } from './bau.ts'
 
 /** So viel Schaden in einem Zug, und die Mikrowelle zählt von vorne. */
-const ABBRUCH = 36
+const ABBRUCH = 45
 
 export const AKT1: readonly MaschineDef[] = [
   maschine(
@@ -67,11 +67,11 @@ export const AKT1: readonly MaschineDef[] = [
   maschine(
     'maehroboter',
     'Mähroboter',
-    94,
+    106,
     'mittel',
     'Getarnt verliert er je Karte nur wenig Kraft. Viele kleine Treffer helfen. Oder du wartest, bis er mäht.',
     {
-      maehen: ['Mähen', 'angriff', loese('tarnung'), hau(21)],
+      maehen: ['Mähen', 'angriff', loese('tarnung'), hau(25)],
       lauern: ['Ins Gras ducken', 'laden', setz('tarnung', 9)],
     },
     folge('maehen', 'lauern'),
@@ -80,7 +80,7 @@ export const AKT1: readonly MaschineDef[] = [
   maschine(
     'mikrowelle',
     'Mikrowelle',
-    100,
+    112,
     'mittel',
     `Zählt drei Runden herunter, dann knallt es. ${ABBRUCH} Schaden in einem Zug, und sie fängt von vorne an.`,
     {
@@ -95,7 +95,7 @@ export const AKT1: readonly MaschineDef[] = [
   maschine(
     'schnitter',
     'Der Schnitter',
-    188,
+    180,
     'gross',
     'Wirft den Motor an, mäht, sprintet. Bei halber Kraft wirft er den Plan weg und wird schneller.',
     {
