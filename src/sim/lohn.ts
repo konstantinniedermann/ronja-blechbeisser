@@ -112,10 +112,20 @@ export function heile(l: Lauf, n: number, e: Ereignis[]): void {
   e.push({ art: 'heilen', wer: 'held', n: wirklich })
 }
 
+/** Verlust ausserhalb des Kampfs, nie unter 1 */
+export function verliereKraft(l: Lauf, n: number, e: Ereignis[]): void {
+  const verlust = Math.min(n, l.kraft - 1)
+  if (verlust <= 0) return
+  l.kraft -= verlust
+  e.push({ art: 'schaden', wer: 'held', kraft: verlust, schutz: 0, quelle: 'sonst' })
+}
+
 /** Mehr Kraft im Ganzen heilt um gleich viel. */
 export function aendereMaxKraft(l: Lauf, n: number, e: Ereignis[]): void {
-  l.maxKraft = Math.max(1, l.maxKraft + n)
-  l.kraft = Math.min(l.kraft, l.maxKraft)
+  const vorher = l.maxKraft
+  l.maxKraft = Math.max(1, vorher + n)
+  if (l.maxKraft !== vorher) e.push({ art: 'maxKraft', n: l.maxKraft - vorher, jetzt: l.maxKraft })
+  verliereKraft(l, l.kraft - l.maxKraft, e)
   heile(l, n, e)
 }
 

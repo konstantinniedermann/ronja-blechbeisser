@@ -70,7 +70,7 @@ describe.each([1, 2, 3])('Wegkarten in Akt %i', (akt) => {
         if (fest[k.reihe]) expect(k.art).toBe(fest[k.reihe])
         if (k.art === 'hart' || k.art === 'rast') expect(k.reihe).toBeGreaterThanOrEqual(4)
         if (k.reihe === 8) expect(k.art).not.toBe('rast')
-        if (k.art !== 'kampf' && k.art !== 'spur') for (const n of folger(w, k)) expect(n.art).not.toBe(k.art)
+        if (k.art !== 'kampf') for (const n of folger(w, k)) expect(n.art).not.toBe(k.art)
       }
       expect(w.knoten.some((k) => k.art === 'stand')).toBe(true)
       expect(kommtDurch(w, (k) => k.art !== 'hart')).toBe(true)

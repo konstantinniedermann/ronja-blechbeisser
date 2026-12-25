@@ -80,9 +80,18 @@ describe('Lohn', () => {
 
   it('ohne erreichbare seltene Karten steigt nichts und kleine bleiben häufig', () => {
     for (const k of Object.values(KARTEN)) if (k.selten === 'selten') delete KARTEN[k.id]
-    const l = lauf()
-    for (let i = 0; i < 50; i++) siege(l, 'normal')
-    expect(l.seltenPlus).toBe(0)
+    let klein = 0
+    viele(100, (l) => {
+      // Zuschlag aus der Zeit, als es noch seltene gab
+      l.seltenPlus = 50
+      for (let i = 0; i < 20; i++) {
+        siege(l, 'normal')
+        if (KARTEN[posten(l, 'karte')!.wahl[0]!.id]!.selten === 'klein') klein += 1 / 20
+      }
+      expect(l.seltenPlus).toBe(50)
+    })
+    // 60 zu 34 ohne die seltenen
+    expect(Math.abs(klein - 63.8)).toBeLessThan(4)
   })
 
   it('ausgebaute Karten: Akt 1 nie, Akt 2 20 %, Akt 3 35 %', () => {

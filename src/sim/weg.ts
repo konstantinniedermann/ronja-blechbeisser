@@ -93,7 +93,6 @@ function gehtOhneHart(knoten: Knoten[], sperre: Knoten): boolean {
 }
 
 function darf(knoten: Knoten[], k: Knoten, art: Ortsart): boolean {
-  if (art === 'spur') return true
   if ((art === 'hart' || art === 'rast') && k.reihe < 4) return false
   if (knoten.some((n) => n.art === art && verbunden(n, k))) return false
   return art !== 'hart' || gehtOhneHart(knoten, k)

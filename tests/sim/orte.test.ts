@@ -305,6 +305,18 @@ describe('Spur', () => {
     expect(nach([{ t: 'maxKraft', n: 5 }], { kraft: 60 })).toMatchObject({ kraft: 65, maxKraft: 77 })
     expect(nach([{ t: 'maxKraft', n: -5 }])).toMatchObject({ kraft: 67, maxKraft: 67 })
   })
+  it('jede Änderung an Kraft und maxKraft meldet ein Ereignis', () => {
+    const meldet = (f: Folge, kraft: number) =>
+      tu(ereignis([moeglichkeit([f])], { kraft }), { art: 'option', nr: 0 }).ereignisse
+    const schaden = (n: number) => ({ art: 'schaden', wer: 'held', kraft: n, schutz: 0, quelle: 'sonst' })
+    const heilen = (n: number) => ({ art: 'heilen', wer: 'held', n })
+    expect(meldet({ t: 'kraft', n: -9 }, 72)).toEqual([schaden(9)])
+    expect(meldet({ t: 'kraftAnteil', prozent: -25 }, 72)).toEqual([schaden(18)])
+    expect(meldet({ t: 'kraft', n: 9 }, 60)).toEqual([heilen(9)])
+    expect(meldet({ t: 'maxKraft', n: -5 }, 70)).toEqual([{ art: 'maxKraft', n: -5, jetzt: 67 }, schaden(3)])
+    expect(meldet({ t: 'maxKraft', n: -5 }, 50)).toEqual([{ art: 'maxKraft', n: -5, jetzt: 67 }])
+    expect(meldet({ t: 'maxKraft', n: 5 }, 50)).toEqual([{ art: 'maxKraft', n: 5, jetzt: 77 }, heilen(5)])
+  })
   it('knochen, nie unter 0', () => {
     expect(nach([{ t: 'knochen', n: 30 }]).knochen).toBe(90)
     expect(nach([{ t: 'knochen', n: -100 }]).knochen).toBe(0)
@@ -347,6 +359,24 @@ describe('Spur', () => {
     if (tat === 'ausbauen') expect(l.deck.filter((k) => k.plus).map((k) => k.nr)).toEqual([2, 5])
     if (tat === 'verwandeln') expect(l.deck.filter((k) => k.id !== 'start')).toHaveLength(2)
     expect(erlaubt(l)).toEqual([weiter])
+  })
+  it('deck: die Wahl öffnet erst nach allen anderen Folgen, auch aus einer chance', () => {
+    const wahl: Folge = { t: 'deck', tat: 'entfernen', anzahl: 1 }
+    const chance: Folge = { t: 'chance', prozent: 100, dann: [wahl], sonst: [] }
+    for (const f of [wahl, chance]) {
+      const l = nach([f, { t: 'karte', id: 'fluch' }])
+      expect(l.wahl!.nrn).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+    }
+    const deck = [{ nr: 1, id: 'start', plus: false }]
+    const ausbauen: Folge = { t: 'deck', tat: 'ausbauen', anzahl: 1 }
+    const l = nach(
+      [
+        { ...chance, dann: [ausbauen] },
+        { t: 'ausbauenZufall', anzahl: 1 },
+      ],
+      { deck },
+    )
+    expect(l.wahl).toBeNull()
   })
   it('deck: weniger passende Karten als verlangt, oder gar keine', () => {
     const deck = [
@@ -401,6 +431,11 @@ describe('Spur', () => {
 })
 
 describe('Leckerli ausserhalb des Kampfs', () => {
+  it('bei voller Kraft bleibt es liegen', () => {
+    const l = Object.assign(lauf(), { leckerli: ['wurst', null, null] })
+    nein(l, { art: 'leckerli', platz: 0 })
+    expect(arten(l)).not.toContain('leckerli')
+  })
   it('nur essbar, wenn überall erlaubt; wegwerfen geht immer', () => {
     let l = lauf()
     Object.assign(l, { kraft: 60, leckerli: ['wurst', 'keks', null] })

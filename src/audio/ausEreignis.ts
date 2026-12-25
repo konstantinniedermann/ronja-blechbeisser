@@ -73,6 +73,8 @@ const KLAENGE: Tafel = {
   schutz: (e) => (e.n > 0 ? 'schutz' : null),
   schutzWeg: () => 'schutzBruch',
   heilen: (e) => (e.n > 0 ? 'heilen' : null),
+  // Der Klang kommt von `heilen` oder `schaden`, die mitfolgen.
+  maxKraft: stumm,
   // Aus Sicht des Spielers: Eine geschwächte Maschine ist gut.
   zustand: (e, lage) => {
     if (e.n <= 0) return null

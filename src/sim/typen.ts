@@ -492,6 +492,8 @@ export type Ereignis =
   | { art: 'schutz'; wer: Wer; n: number }
   | { art: 'schutzWeg'; wer: Wer; n: number }
   | { art: 'heilen'; wer: Wer; n: number }
+  /** Kraft im Ganzen, nur Held; sinkt oder steigt die Kraft mit, folgt `schaden` oder `heilen` */
+  | { art: 'maxKraft'; n: number; jetzt: number }
   | { art: 'zustand'; wer: Wer; z: Zustand; n: number; jetzt: number }
   | { art: 'abgewehrt'; wer: Wer; z: Zustand }
   | { art: 'ausgeloest'; quelle: 'relikt' | 'zustand'; id: string }

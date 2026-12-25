@@ -10,6 +10,7 @@ import {
   heile,
   reliktRegel,
   sieheRelikt,
+  verliereKraft,
   ziehKarte,
   ziehLeckerli,
   ziehRelikt,
@@ -233,15 +234,14 @@ function erlaubtSpur(l: Lauf): Befehl[] {
 }
 
 function aendereKraft(l: Lauf, n: number, e: Ereignis[]): void {
-  if (n >= 0) return heile(l, n, e)
-  const verlust = Math.min(-n, l.kraft - 1)
-  if (verlust <= 0) return
-  l.kraft -= verlust
-  e.push({ art: 'schaden', wer: 'held', kraft: verlust, schutz: 0, quelle: 'sonst' })
+  if (n >= 0) heile(l, n, e)
+  else verliereKraft(l, -n, e)
 }
 
-/** Führt eine Folge aus. false: Eine Chance ging schief. */
-function folge(l: Lauf, f: Folge, e: Ereignis[]): boolean {
+type DeckFolge = Extract<Folge, { t: 'deck' }>
+
+/** Führt eine Folge aus, Deckwahlen kommen nach `spaeter`. false: Eine Chance ging schief. */
+function folge(l: Lauf, f: Folge, spaeter: DeckFolge[], e: Ereignis[]): boolean {
   switch (f.t) {
     case 'kraft':
       aendereKraft(l, f.n, e)
@@ -280,29 +280,30 @@ function folge(l: Lauf, f: Folge, e: Ereignis[]): boolean {
       for (const k of mische(l, 'orte', passende(l, 'ausbauen')).slice(0, f.anzahl)) baueAus(k, e)
       break
     case 'deck':
-      if (l.wahl) throw new Error('Nur eine Folge «deck» je Möglichkeit')
-      oeffneWahl(l, f.tat, f.anzahl, false)
+      spaeter.push(f)
       break
     case 'kampf':
       l.spur!.kampf = f.gruppe
       break
     case 'chance': {
       const gut = wuerfel(l, 'orte') * 100 < f.prozent
-      return folgen(l, gut ? f.dann : f.sonst, e) && gut
+      return folgen(l, gut ? f.dann : f.sonst, spaeter, e) && gut
     }
   }
   return true
 }
 
-/** Die Wahl aus dem Deck kommt zuletzt, damit sie das fertige Deck zeigt. */
-function folgen(l: Lauf, liste: Folge[], e: Ereignis[]): boolean {
-  const sortiert = [...liste.filter((f) => f.t !== 'deck'), ...liste.filter((f) => f.t === 'deck')]
-  return sortiert.map((f) => folge(l, f, e)).every(Boolean)
+function folgen(l: Lauf, liste: Folge[], spaeter: DeckFolge[], e: Ereignis[]): boolean {
+  return liste.map((f) => folge(l, f, spaeter, e)).every(Boolean)
 }
 
 function option(l: Lauf, nr: number, e: Ereignis[]): void {
   const m = spur(l.spur!.id).wahl[nr]!
-  const gut = folgen(l, m.folgen, e)
+  const spaeter: DeckFolge[] = []
+  const gut = folgen(l, m.folgen, spaeter, e)
+  // Die Wahl kommt zuletzt, damit sie das fertige Deck zeigt.
+  if (spaeter.length > 1) throw new Error('Nur eine Folge «deck» je Möglichkeit')
+  for (const f of spaeter) oeffneWahl(l, f.tat, f.anzahl, false)
   l.spur!.ergebnis = gut ? m.danach : (m.danachSonst ?? m.danach)
 }
 
@@ -400,7 +401,7 @@ function erlaubtLeckerli(l: Lauf): Befehl[] {
   return l.leckerli.flatMap((id, platz): Befehl[] => {
     if (id === null) return []
     const weg: Befehl = { art: 'leckerliWeg', platz }
-    return essbar(id) ? [{ art: 'leckerli', platz }, weg] : [weg]
+    return essbar(id) && l.kraft < l.maxKraft ? [{ art: 'leckerli', platz }, weg] : [weg]
   })
 }
 

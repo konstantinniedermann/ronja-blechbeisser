@@ -31,6 +31,7 @@ const BEISPIELE: { [A in Ereignis['art']]: Extract<Ereignis, { art: A }> } = {
   schutz: { art: 'schutz', wer: 'held', n: 5 },
   schutzWeg: { art: 'schutzWeg', wer: 1, n: 5 },
   heilen: { art: 'heilen', wer: 'held', n: 4 },
+  maxKraft: { art: 'maxKraft', n: -5, jetzt: 67 },
   zustand: { art: 'zustand', wer: 'held', z: 'biss', n: 1, jetzt: 1 },
   abgewehrt: { art: 'abgewehrt', wer: 'held', z: 'matt' },
   ausgeloest: { art: 'ausgeloest', quelle: 'relikt', id: 'x' },
