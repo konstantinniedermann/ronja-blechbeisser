@@ -10,3 +10,4 @@ Je Zeile ein Entscheid während der Umsetzung. Grundsätzliches steht in `docs/a
 - Startknochen: 60. Die Spec nennt keinen Wert.
 - Je Spielweise ist eine seltene Karte von Anfang an offen, sonst gäbe es vor dem ersten Paket nie eine.
 - Ein Spur-Kampf steht als `spur.kampf` im Zustand, damit er Speichern und Laden übersteht.
+- Auch zwei Spuren folgen sich auf dem Weg nie. Was sich hinter einer Spur verbirgt, zählt dabei nicht mit: Man sieht es vorher nicht.

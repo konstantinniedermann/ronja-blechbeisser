@@ -62,6 +62,6 @@ kauknochen (10 Schutz) · quietschente (3 Matt an alle) · rinderohr (2 Puste) �
 | ausreisser | Ausreisser K | Angriff | 0 | 8 (11) Schaden, Flüchtig, Verbraucht |
 
 ## Pakete (5)
-1. Zugluft, Kurz antäuschen, Brummkreisel · 2. Deckenburg, Zottelfell, Daunenjacke · 3. Leitwölfin, Ruf: Tschiggi, Adressbuch · 4. Freudentanz, Dauerdreher, Windrad · 5. Nicht zu bremsen, Überschlag, Notfallkeks
+1. Zugluft, Kurz antäuschen, Brummkreisel · 2. Deckenburg, Zottelfell, Daunenjacke · 3. Leitwölfin, Ruf: Tschiggi, Adressbuch · 4. Freudentanz, Dauerdreher, Windrad · 5. Nicht zu bremsen, Überschlag, Trillerpfeife
 
 Von Anfang an offen bleibt je Spielweise eine seltene Karte: Letzte Runde (Wirbel), Kuschelkönigin (Decke), Ruf: Ava (Ruf).
