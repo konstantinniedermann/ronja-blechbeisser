@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MASCHINEN, ZUSTAENDE } from '../../src/daten/index.ts'
 import { FASSUNG } from '../../src/sim/lauf.ts'
+import { EIGEN } from '../../src/sim/wirkung.ts'
 import type { Kampf, Lauf, MaschineDef, ZustandDef } from '../../src/sim/typen.ts'
 import { einfuehrungGesehen, merkeGesehen } from '../../src/ui/fortschritt.ts'
 import { SCHLUESSEL, erstelleSpeicher, type Ablage } from '../../src/ui/speicher.ts'
@@ -30,7 +31,7 @@ class Geraet {
             if (t !== fenster) t.dispatchEvent(Object.assign(new Event('storage'), { key: k }))
       },
     }
-    return Object.assign(erstelleSpeicher({ ablage: () => ablage, fenster, beiUeberholt, eigene: ['x'] }), {
+    return Object.assign(erstelleSpeicher({ ablage: () => ablage, fenster, beiUeberholt }), {
       fenster,
     })
   }
@@ -52,6 +53,7 @@ beforeEach(() => {
   } satisfies MaschineDef
   for (const id of ['biss', 'decke'])
     ZUSTAENDE[id] = { id, name: id, erklaerung: '', art: 'gut', abbau: 'nie' } satisfies ZustandDef
+  EIGEN.x = () => {}
   g = new Geraet()
 })
 

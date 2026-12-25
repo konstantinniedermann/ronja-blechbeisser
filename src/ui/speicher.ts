@@ -84,8 +84,6 @@ export interface SpeicherWahl {
   fenster?: Pick<EventTarget, 'addEventListener'>
   /** Einmal, sobald ein anderer Tab weitergespielt hat, bis zum nächsten `ladeLauf` */
   beiUeberholt?: () => void
-  /** Kennungen der Bausteine `eigen`, die der Kampf kennt */
-  eigene?: readonly string[]
 }
 
 const neueKennung = () =>
@@ -249,7 +247,7 @@ export function erstelleSpeicher(o: SpeicherWahl = {}): Speicher {
     const ganz = Number.isSafeInteger(z)
     if (ganz) zaehler = z as number
     if (ganz && lauf === null) return null
-    const grund = ganz ? pruefeLauf(lauf, o.eigene) : 'beschaedigt'
+    const grund = ganz ? pruefeLauf(lauf) : 'beschaedigt'
     if (grund === null) return { lauf: lauf as Lauf }
     if (grund === 'beschaedigt' || grund === 'aelter') lege(null)
     return { verworfen: grund }

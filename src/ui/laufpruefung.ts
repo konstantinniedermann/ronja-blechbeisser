@@ -1,6 +1,7 @@
 // Strenge Formprüfung eines gespeicherten Laufs: Beschädigtes und Fremdes fällt hier auf, nicht erst im Spiel.
 import { GRUPPEN, HELDEN, KARTEN, LECKERLI, MASCHINEN, RELIKTE, SPUREN, ZUSTAENDE } from '../daten/index.ts'
 import { FASSUNG } from '../sim/lauf.ts'
+import { EIGEN } from '../sim/wirkung.ts'
 import type {
   Auftrag,
   Baustein,
@@ -153,7 +154,7 @@ const BAUSTEIN: Pruefer = fall<Baustein, 't'>('t', {
   karte: { id: id(KARTEN), anzahl: ZAHL, nach: STAPEL },
   waehlen: { aus: STAPEL, anzahl: ZAHL, tat: TAT, gratis: darf(janein) },
   wenn: { bed: BEDINGUNG, dann: BAUSTEINE, sonst: darf(BAUSTEINE) },
-  eigen: { id: text, wert: darf(ZAHL) },
+  eigen: { id: id(EIGEN), wert: darf(ZAHL) },
 })
 const AUFTRAG = objekt<Auftrag>({
   tu: BAUSTEINE,
@@ -161,6 +162,7 @@ const AUFTRAG = objekt<Auftrag>({
   ziel: oderNull(nummer),
   schwung: oderNull(zahl),
   stapel: zahl,
+  karte: darf(janein),
   abschluss: darf(objekt<NonNullable<Auftrag['abschluss']>>({ karte: KARTE, pirouette: janein })),
 })
 const GEGNER_FORM = objekt<Gegner>({
@@ -175,7 +177,10 @@ const GEGNER_FORM = objekt<Gegner>({
   verlauf: liste(text),
   phase: nummer,
   schadenImZug: zahl,
-  eingesaugt: darf(objekt<NonNullable<Gegner['eingesaugt']>>({ karten: KARTEN_LISTE, rest: zahl })),
+  schadenJeKarte: darf(zahl),
+  eingesaugt: darf(
+    objekt<NonNullable<Gegner['eingesaugt']>>({ karten: KARTEN_LISTE, rest: zahl, offen: darf(zahl) }),
+  ),
 })
 const GEGNER: Pruefer = (x) => {
   GEGNER_FORM(x)
@@ -291,15 +296,8 @@ const LAUF = objekt<Lauf>({
 })
 const BRAUCHT = ['kampf', 'lohn', 'stand', 'kiste', 'spur', 'rast'] as const
 
-const eigeneIn = (tu: Baustein[]): string[] =>
-  tu.flatMap((b) => {
-    if (b.t === 'eigen') return [b.id]
-    if (b.t === 'entladen') return eigeneIn(b.tu)
-    return b.t === 'wenn' ? eigeneIn([...b.dann, ...(b.sonst ?? [])]) : []
-  })
-
-/** null: in Ordnung. `eigene`: Kennungen der Bausteine `eigen`, die der Kampf kennt */
-export function pruefeLauf(x: unknown, eigene: readonly string[] = []): Grund | null {
+/** null: in Ordnung */
+export function pruefeLauf(x: unknown): Grund | null {
   try {
     if (!istObjekt(x)) nein('beschaedigt')
     nummer(x.v)
@@ -308,7 +306,6 @@ export function pruefeLauf(x: unknown, eigene: readonly string[] = []): Grund | 
     const l = x as unknown as Lauf
     if (BRAUCHT.some((p) => l.phase === p && l[p] === null)) nein('beschaedigt')
     if (l.wahl?.nrn.some((nr) => !l.deck.some((k) => k.nr === nr))) nein('beschaedigt')
-    if (l.kampf?.rest.some((a) => eigeneIn(a.tu).some((e) => !eigene.includes(e)))) nein('unbekannt')
     return null
   } catch (f) {
     return f instanceof Verworfen ? f.grund : 'beschaedigt'
