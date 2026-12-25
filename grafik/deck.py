@@ -115,10 +115,11 @@ MASCHINEN = (*AKT1, "geschirrspueler", "boiler", "backofen", "kuehlschrank", "ke
 
 def maschinenbild(name, t=0.0, ko=None, licht=1.0, blick=-22, leinwand=520, unten=150, masse=2, **mehr):
     import bosse
+    import deck_maschinen
     import maschinen as M
     from formen import gruppe, szene, stimmung
 
-    bau, groesse = {**M.BAU, **bosse.BAU}[name]
+    bau, groesse = {**M.BAU, **bosse.BAU, **deck_maschinen.BAU}[name]
     szene(40)
     stimmung(tinte="#12141c")
     M._lage.update(ko=ko, licht=licht, nr=0, still=None, gross=groesse, blick=blick)
@@ -131,13 +132,27 @@ def maschinenbild(name, t=0.0, ko=None, licht=1.0, blick=-22, leinwand=520, unte
     return Image.open(pfad).convert("RGBA")
 
 
+def ko_einpassen(bilder, luft=1.3, unten=150):
+    """Trümmer liegen weit herum. Damit ihretwegen nicht jedes Bild breite leere Ränder bekommt, werden sie um den Standpunkt kleiner."""
+    def halb(im):
+        x0, _, x1, _ = im.getchannel("A").getbbox()
+        return max(im.width / 2 - x0, x1 - im.width / 2)
+
+    ko = bilder["ko"]
+    g = max(0.7, min(1.0, luft * max(halb(im) for n, im in bilder.items() if n != "ko") / halb(ko)))
+    klein = ko.resize((round(ko.width * g), round(ko.height * g)), Image.LANCZOS)
+    stand = ko.height - 2 * unten
+    aus = Image.new("RGBA", ko.size)
+    aus.paste(klein, ((ko.width - klein.width) // 2, round(stand - stand * g)))
+    return {**bilder, "ko": aus}
+
+
 def maschinen(namen):
+    """Alle im gleichen Massstab: Bildgrösse mal ein fester Wert gibt im Spiel die richtigen Grössenverhältnisse."""
     import bosse
-    import maschinen as M
 
     for name in namen or MASCHINEN:
-        gross = name in bosse.BAU
-        kw = {"leinwand": 760, "unten": 230} if gross else {}
+        kw = {"leinwand": 760, "unten": 230} if name in bosse.BAU else {}
         bilder = {}
         for phase in range(3 if name == "werk" else 1):
             mehr = {"phase": phase} if name == "werk" else {}
@@ -146,10 +161,8 @@ def maschinen(namen):
             bilder[f"{vor}1"] = maschinenbild(name, 0.5, **kw, **mehr)
         mehr = {"phase": 2} if name == "werk" else {}
         bilder["ko"] = maschinenbild(name, 0.0, ko=0.55, licht=0.1, **kw, **mehr)
-        for art, im in zusammen_schneiden(bilder).items():
-            if gross:
-                im = im.resize((round(im.width * 0.8), round(im.height * 0.8)), Image.LANCZOS)
-            speichern(im, f"figuren/{name}_{art}", 76)
+        for art, im in zusammen_schneiden(ko_einpassen(bilder, unten=kw.get("unten", 150))).items():
+            speichern(im, f"figuren/{name}_{art}", 80)
         print(name, "fertig", flush=True)
 
 
@@ -205,8 +218,34 @@ def vorhanden(ordner, muster="*"):
     return sorted(f"{ordner}/{p.stem}" for p in (ASSETS / ordner).glob(f"{muster}.webp"))
 
 
+BESETZUNG = {
+    "garten": ("toaster_0", "waschmaschine_1"), "obst": ("schnitter_0",), "markt": ("geschirrspueler_0", "boiler_1"),
+    "gassen": ("kehrmaschine_0",), "berg": ("laufband_0", "presse_0"), "hof": ("werk_p1_0",),
+}
+
+
+def buehnen():
+    """Ausschnitt eines Handys (390 x 844), Gegner auf 45 %, Hund auf 60 % der Höhe. Dunkel: der Kartenfächer."""
+    b, h = 600, 1300
+    aus = Image.new("RGB", (6 * 400, 867))
+    for i, (ort, gegner) in enumerate(BESETZUNG.items()):
+        im = Image.open(ASSETS / "orte" / f"{ort}.webp").convert("RGBA").crop((150, 0, 750, h))
+        for k, name in enumerate([*gegner, "ronja_ruhe"]):
+            f = Image.open(ASSETS / "figuren" / f"{name}.webp").convert("RGBA")
+            f = f.resize((round(f.width * 0.69), round(f.height * 0.69)), Image.LANCZOS)
+            x, y = (160, 0.62) if name == "ronja_ruhe" else ((300 if len(gegner) == 1 else 270 + 200 * k), 0.47)
+            if name.startswith("ronja"):
+                f = f.resize((round(f.width * 0.85), round(f.height * 0.85)), Image.LANCZOS)
+            im.alpha_composite(f, (max(0, x - f.width // 2), round(h * y) - f.height))
+        im.alpha_composite(Image.new("RGBA", (b, round(h * 0.28)), (10, 12, 24, 130)), (0, round(h * 0.72)))
+        aus.paste(im.convert("RGB").resize((400, 867), Image.LANCZOS), (i * 400, 0))
+    return aus
+
+
 BLAETTER = {
+    "buehnen": lambda: blatt_schreiben(buehnen(), "blatt_buehnen"),
     "figuren": lambda: blatt_schreiben(raster(vorhanden("figuren", "ronja_*"), (320, 250), 4, "#5d7f4a", 300), "blatt_figuren"),
+    "maschinen": lambda: blatt_schreiben(raster([n for m in MASCHINEN for n in vorhanden("figuren", f"{m}_*")], (300, 280), 6, "#4a5a63", 300), "blatt_maschinen"),
     "karten": lambda: blatt_schreiben(raster(vorhanden("karten"), (230, 230), 6, "#7a5a8c", 210), "blatt_karten"),
 }
 
