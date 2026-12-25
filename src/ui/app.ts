@@ -314,6 +314,7 @@ export function starteApp(wurzel: HTMLElement): void {
     if (!gleich) s.e.classList.add('neu')
     zeigeMehrUnten(s.e)
     platz.replaceChildren(s.e)
+    s.gezeigt?.()
     for (const e of platz.querySelectorAll<HTMLElement>('[data-scroll]')) {
       const [x, y] = (gleich && rollen.get(e.dataset.scroll)) || [0, 0]
       if (gleich) e.scrollTo(x, y)

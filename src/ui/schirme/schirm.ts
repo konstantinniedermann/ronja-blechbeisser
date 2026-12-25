@@ -49,6 +49,8 @@ export interface Schirmbau {
   /** Wie dunkel es über dem Bild ist */
   dunkel?: 'kaum' | 'halb' | 'stark'
   musik: Stueck
+  /** Kommt, sobald der Schirm im Dokument hängt; nie, wenn er vorher verworfen wurde */
+  gezeigt?(): void
 }
 
 // ---------- Der Kampf (Task 6) ----------

@@ -380,3 +380,46 @@ test('mit offener Tastatur bittet niemand ums Drehen', async ({ page, konsole })
   const grob = await page.evaluate(() => matchMedia('(pointer: coarse)').matches)
   if (grob) await expect(page.getByText(ALLG.drehen)).toBeVisible()
 })
+
+test('nach dem Schlussbild läuft keine Schleife weiter', async ({ page, konsole }) => {
+  void konsole
+  await page.addInitScript(() => {
+    const w = window as unknown as { __bilder: number }
+    w.__bilder = 0
+    const echt = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (f) => {
+      w.__bilder++
+      return echt(f)
+    }
+  })
+  /** Angeforderte Bilder in einer halben Sekunde, wenn sich nichts mehr bewegt */
+  const unruhe = async () => {
+    await page.waitForTimeout(1200)
+    const zahl = () => page.evaluate(() => (window as unknown as { __bilder: number }).__bilder)
+    const vorher = await zahl()
+    await page.waitForTimeout(500)
+    return (await zahl()) - vorher
+  }
+  for (const eigenerSeed of [true, false]) {
+    await an(page, 'kampf', { eigenerSeed })
+    await tippe(knopf(page, KAMPFERSATZ.verlieren))
+    await expect(titel(page)).toHaveText(ENDE.schlaf)
+    expect(await unruhe()).toBe(0)
+    if (!eigenerSeed) {
+      // Die Leiste hat sich gefüllt.
+      const breite = await page.locator('.fuell').evaluate((e) => e.getBoundingClientRect().width)
+      expect(breite).toBeGreaterThan(0)
+    }
+    await tippe(knopf(page, ENDE.zumTitel))
+    await expect(titel(page)).toContainText(TITEL.name)
+    expect(await unruhe()).toBe(0)
+  }
+  // Ein Schlussbild, das verworfen wird, bevor es zu sehen war
+  await an(page, 'kampf')
+  await page.evaluate(() => {
+    window.__blech!.verliere()
+    window.__blech!.neu({ seed: 'ORTE1' })
+  })
+  await expect(page.locator('.aktbild')).toBeVisible()
+  expect(await unruhe()).toBe(0)
+})

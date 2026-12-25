@@ -59,15 +59,7 @@ export function endeSchirm(app: App): Schirmbau {
   const vorher = schluss && !pakete.length ? leiste({ ...f, punkte: schluss.vorher }) : null
   const fuell = el('span', { klasse: 'fuell' })
   const setze = (anteil: number) => fuell.style.setProperty('transform', `scaleX(${anteil})`)
-  if (naechste) {
-    setze(vorher?.anteil ?? 0)
-    // Der Schirm wartet vielleicht noch auf Bilder. Die Leiste füllt sich erst, wenn man sie sieht.
-    const fuelle = (): void =>
-      void requestAnimationFrame(() =>
-        fuell.isConnected ? requestAnimationFrame(() => setze(naechste.anteil)) : fuelle(),
-      )
-    fuelle()
-  }
+  setze(vorher?.anteil ?? 0)
   const fortgang: Kind[] = l.eigenerSeed
     ? [el('p', 'fortgang', ENDE.eigenerSeed)]
     : [
@@ -113,6 +105,11 @@ export function endeSchirm(app: App): Schirmbau {
     ort: sieg ? 'ende_sieg' : 'ende_schlaf',
     dunkel: 'kaum',
     musik: 'menue',
+    // Die Leiste füllt sich erst, wenn man sie sieht: einmal mit dem alten Stand zeichnen, dann der neue.
+    gezeigt() {
+      if (naechste && fuell.isConnected)
+        requestAnimationFrame(() => requestAnimationFrame(() => setze(naechste.anteil)))
+    },
     e: el(
       'main',
       'schirm endeschirm',
