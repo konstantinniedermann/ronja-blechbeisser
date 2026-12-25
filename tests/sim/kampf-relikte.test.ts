@@ -57,7 +57,7 @@ describe('Kampfbeginn', () => {
     expect(mit('alarmanlage').g0.zustaende).toEqual({ struppig: 2 })
     expect(mit('strenge').g0.zustaende).toEqual({ biss: 1 })
     const w = mit('werkzeugkasten')
-    expect([...w.ids('zug'), ...w.ids('hand')].filter((id) => id === 'schraube')).toHaveLength(2)
+    expect([...w.ids('zug'), ...w.ids('hand')].filter((id) => id === 'oelfleck')).toHaveLength(2)
     const b = mit('batterie', { seed: 'B' })
     expect([...b.ids('zug'), ...b.ids('hand')].filter((id) => id === 'kurzschluss')).toHaveLength(1)
   })

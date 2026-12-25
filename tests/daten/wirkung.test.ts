@@ -314,7 +314,7 @@ describe('Relikte', () => {
     werkzeugkasten: () => {
       expect(mit('werkzeugkasten').k.puste).toBe(4)
       const p = mit('werkzeugkasten')
-      expect([...p.ids('zug'), ...p.ids('hand')].filter((id) => id === 'schraube')).toHaveLength(2)
+      expect([...p.ids('zug'), ...p.ids('hand')].filter((id) => id === 'oelfleck')).toHaveLength(2)
     },
     batterie: () => {
       const p = mit('batterie', { seed: 'B' })

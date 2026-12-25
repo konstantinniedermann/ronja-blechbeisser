@@ -61,7 +61,7 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
   boss(
     'werkzeugkasten',
     'Werkzeugkasten',
-    beginn({ t: 'karte', id: 'schraube', anzahl: z(2), nach: 'zug' }),
+    beginn({ t: 'karte', id: 'oelfleck', anzahl: z(2), nach: 'zug' }),
     {
       pusteJeZug: 1,
     },

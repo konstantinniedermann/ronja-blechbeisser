@@ -40,7 +40,7 @@ biss flink matt markiert zerzaust struppig erholung decke blech; für Karten: vo
 | daunenjacke | Daunenjacke | selten, Decke | bis zu 8 Schutz verfallen nie |
 | napfgold | Goldener Napf | selten | Kampfbeginn: 1 Biss, 1 Flink |
 | notfallkeks | Notfallkeks | selten | einmal je Lauf statt einschlafen: 30 % Kraft |
-| werkzeugkasten | Werkzeugkasten | Boss | +1 Puste, Kampfbeginn: 2 Schrauben im Nachziehstapel |
+| werkzeugkasten | Werkzeugkasten | Boss | +1 Puste, Kampfbeginn: 2 Ölflecke im Nachziehstapel |
 | batterie | Batterie | Boss | +1 Puste, Kampfbeginn: 1 Kurzschluss im Nachziehstapel |
 | kette | Schwere Kette | Boss | +1 Puste, 1 Karte weniger je Zug |
 | alarmanlage | Alarmanlage | Boss | +1 Puste, Kampfbeginn: 2 Struppig an alle Maschinen |

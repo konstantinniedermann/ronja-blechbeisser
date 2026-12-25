@@ -135,7 +135,7 @@ Etappe 1: Startrelikt, 12 kleine, 8 mittlere, 5 seltene, 5 vom Boss. Jedes hat e
 | Trillerpfeife | jede 3. Pirouette im Kampf gibt 1 Puste |
 | Flickendecke | bleibt am Zugende Schutz übrig: nächster Zug 1 Karte mehr |
 | Megafon | Ruf-Karten kosten 1 weniger |
-| Werkzeugkasten (Boss) | +1 Puste, Kampfbeginn 2 Schrauben im Nachziehstapel |
+| Werkzeugkasten (Boss) | +1 Puste, Kampfbeginn 2 Ölflecke im Nachziehstapel |
 | Batterie (Boss) | +1 Puste, Kampfbeginn 1 Kurzschluss im Nachziehstapel |
 
 Jede Spielweise von Ronja hat mindestens drei passende Relikte.
