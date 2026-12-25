@@ -50,6 +50,7 @@ export function neuerLauf(o: LaufWahl): Lauf {
     rast: null,
     wahl: null,
     seltenPlus: 0,
+    leckerliChance: 40,
     entfernPreis: 75,
     gesehen: { gruppen: [], spuren: [], relikte: [] },
     zaehler: { karten: 0, reihen: 0, harte: 0, bosse: 0, kaempfeImAkt: 0, zuege: 0 },

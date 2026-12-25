@@ -430,11 +430,14 @@ export interface Lauf {
   lohn: Lohn | null
   stand: Stand | null
   kiste: { relikt: string | null } | null
-  spur: { id: string; ergebnis: string | null } | null
+  /** `kampf`: Gruppe, gegen die es beim Weitergehen losgeht */
+  spur: { id: string; ergebnis: string | null; kampf?: string } | null
   rast: { getan: boolean } | null
   wahl: DeckWahl | null
   /** Zuschlag auf die Chance für seltene Karten in Punkten */
   seltenPlus: number
+  /** Chance auf ein Leckerli nach dem nächsten Kampf in Prozent */
+  leckerliChance: number
   /** Preis für das nächste Entfernen */
   entfernPreis: number
   gesehen: { gruppen: string[]; spuren: string[]; relikte: string[] }

@@ -1,13 +1,492 @@
-// Weg gehen, Lohn, Marktstand, Schlafplatz, Kiste, Spur. Task 3.
-import type { Befehl, Ereignis, Lauf } from './typen.ts'
+// Weg gehen, Lohn, Marktstand, Schlafplatz, Kiste, Spur.
+import { SPUREN, karte, leckerli, relikt, spur } from '../daten/index.ts'
+import { starteKampf } from './kampf.ts'
+import {
+  RELIKT_ERSATZ,
+  aendereMaxKraft,
+  bucheKnochen,
+  erhalteKarte,
+  erhalteLeckerli,
+  heile,
+  reliktRegel,
+  sieheRelikt,
+  ziehKarte,
+  ziehLeckerli,
+  ziehRelikt,
+} from './lohn.ts'
+import type {
+  Befehl,
+  DeckWahl,
+  Ereignis,
+  Folge,
+  Karte,
+  Knoten,
+  Lauf,
+  LohnPosten,
+  Moeglichkeit,
+  Ortsart,
+  Ware,
+} from './typen.ts'
+import { baueWeg, merke, reihum, waehleGruppe } from './weg.ts'
+import { ganz, gewichtet, mische, waehleAus, wuerfel } from './zufall.ts'
 
-export function befehlOrt(_l: Lauf, _b: Befehl, _e: Ereignis[]): boolean {
-  throw new Error('Task 3')
+// ---------- Zahlen ----------
+type Spanne = readonly [number, number]
+const PREISE = {
+  karte: { start: [45, 55], klein: [45, 55], mittel: [68, 82], selten: [135, 165] },
+  relikt: { klein: [140, 160], mittel: [230, 270], selten: [280, 320] },
+  leckerli: { klein: [48, 56], mittel: [60, 68], selten: [72, 80] },
+} satisfies Record<string, Record<string, Spanne>>
+const NEUTRAL_AUFSCHLAG = 1.2
+const ENTFERNEN_AUFSCHLAG = 25
+const ANGEBOT = { karten: 5, relikte: 3, leckerli: 3 }
+
+const schlafProzent = (l: Lauf) => (l.stufe >= 4 ? 25 : 30)
+
+const SPUR_ORTE = [
+  { ort: 'spur', gewicht: 75 },
+  { ort: 'kampf', gewicht: 12 },
+  { ort: 'stand', gewicht: 6 },
+  { ort: 'kiste', gewicht: 7 },
+] as const
+
+// ---------- Deck ----------
+const istLast = (k: Karte) => ['schrott', 'fluch'].includes(karte(k.id).art)
+const PASST: Record<DeckWahl['tat'], (k: Karte) => boolean> = {
+  entfernen: (k) => !karte(k.id).fest,
+  verwandeln: (k) => !karte(k.id).fest,
+  ausbauen: (k) => !k.plus && !istLast(k),
+  verdoppeln: (k) => !istLast(k),
 }
-export function erlaubtOrt(_l: Lauf): Befehl[] {
-  throw new Error('Task 3')
+const passende = (l: Lauf, tat: DeckWahl['tat']) => l.deck.filter(PASST[tat])
+
+/** Ohne passende Karte bleibt die Wahl zu. */
+function oeffneWahl(l: Lauf, tat: DeckWahl['tat'], anzahl: number, abbrechbar: boolean): void {
+  const nrn = passende(l, tat).map((k) => k.nr)
+  if (nrn.length > 0) l.wahl = { tat, nrn, anzahl: Math.min(anzahl, nrn.length), abbrechbar }
 }
+
+function baueAus(k: Karte, e: Ereignis[]): void {
+  k.plus = true
+  e.push({ art: 'ausgebaut', id: k.id })
+}
+
+function wendeAn(l: Lauf, tat: DeckWahl['tat'], nr: number, e: Ereignis[]): void {
+  const i = l.deck.findIndex((k) => k.nr === nr)
+  const k = l.deck[i]!
+  if (tat === 'ausbauen') return baueAus(k, e)
+  if (tat === 'verdoppeln') return void erhalteKarte(l, k.id, k.plus, e)
+  const neu = tat === 'verwandeln' ? ziehKarte(l, 'orte', { ohne: [k.id] }) : null
+  if (tat === 'verwandeln' && !neu) return
+  l.deck.splice(i, 1)
+  e.push({ art: 'entfernt', id: k.id })
+  if (neu) erhalteKarte(l, neu.id, false, e)
+}
+
+function gueltigeWahl(w: DeckWahl, nrn: number[]): boolean {
+  return nrn.length === w.anzahl && new Set(nrn).size === nrn.length && nrn.every((n) => w.nrn.includes(n))
+}
+
+/** Je Karte ein Beispiel mit der verlangten Anzahl */
+const wahlBeispiele = (w: DeckWahl): Befehl[] =>
+  w.nrn.map((_, i) => ({
+    art: 'waehle',
+    nrn: Array.from({ length: w.anzahl }, (_, j) => w.nrn[(i + j) % w.nrn.length]!),
+  }))
+
+function waehle(l: Lauf, nrn: number[], e: Ereignis[]): void {
+  const { tat } = l.wahl!
+  l.wahl = null
+  if (l.phase === 'stand') {
+    bucheKnochen(l, -entfernKosten(l), e)
+    l.entfernPreis += ENTFERNEN_AUFSCHLAG
+    l.stand!.entfernt = true
+  }
+  if (l.phase === 'rast') l.rast!.getan = true
+  for (const nr of nrn) wendeAn(l, tat, nr, e)
+}
+
+// ---------- Relikte ----------
 /** Relikt anlegen samt Wirkung beim Erhalt (maxKraft, Karten) */
-export function erhalteRelikt(_l: Lauf, _id: string, _e: Ereignis[]): void {
-  throw new Error('Task 3')
+export function erhalteRelikt(l: Lauf, id: string, e: Ereignis[]): void {
+  if (l.relikte.some((r) => r.id === id)) return
+  const d = relikt(id)
+  l.relikte.push({ id, stand: 0 })
+  sieheRelikt(l, id)
+  e.push({ art: 'erhalten', was: 'relikt', id })
+  if (d.regeln?.maxKraft) aendereMaxKraft(l, d.regeln.maxKraft, e)
+  for (const k of d.karten ?? []) erhalteKarte(l, k, false, e)
+  const rabatt = d.regeln?.ladenRabatt ?? 0
+  for (const w of l.stand?.waren ?? []) w.preis = mitRabatt(w.preis, rabatt)
+}
+
+/** null: keines mehr da, dafür Knochen */
+function reliktOderKnochen(l: Lauf, id: string | null, e: Ereignis[]): void {
+  if (id !== null && !l.relikte.some((r) => r.id === id)) erhalteRelikt(l, id, e)
+  else bucheKnochen(l, RELIKT_ERSATZ, e)
+}
+
+// ---------- Marktstand ----------
+const mitRabatt = (preis: number, prozent: number) =>
+  Math.round((preis * (100 - Math.min(100, prozent))) / 100)
+
+/** Was das nächste Entfernen kostet, mit Rabatt */
+export const entfernKosten = (l: Lauf): number => mitRabatt(l.entfernPreis, reliktRegel(l, 'ladenRabatt'))
+
+function baueStand(l: Lauf): Ware[] {
+  const preis = ([von, bis]: Spanne) => ganz(l, 'orte', von, bis)
+  const waren: Ware[] = []
+  const ids: string[] = []
+  const lege = (w: Ware) => {
+    waren.push(w)
+    ids.push(w.id)
+  }
+  const legeKarte = (von: Lauf['held'] | 'neutral', aufschlag: number) => {
+    const k = ziehKarte(l, 'orte', { von, ohne: ids })
+    if (!k) return
+    const p = Math.round(preis(PREISE.karte[k.selten]) * aufschlag)
+    lege({ art: 'karte', id: k.id, plus: false, preis: p, verkauft: false })
+  }
+  for (let i = 0; i < ANGEBOT.karten; i++) legeKarte(l.held, 1)
+  if (waren.length > 0) {
+    const billig = waehleAus(l, 'orte', waren)
+    billig.preis = Math.round(billig.preis / 2)
+  }
+  legeKarte('neutral', NEUTRAL_AUFSCHLAG)
+  for (let i = 0; i < ANGEBOT.relikte; i++) {
+    const id = ziehRelikt(l, 'orte', { ohne: ids })
+    if (id === null) break
+    const stufe = relikt(id).stufe as keyof typeof PREISE.relikt
+    lege({ art: 'relikt', id, preis: preis(PREISE.relikt[stufe]), verkauft: false })
+  }
+  for (let i = 0; i < ANGEBOT.leckerli; i++) {
+    const d = ziehLeckerli(l, 'orte', ids)
+    if (!d) break
+    lege({ art: 'leckerli', id: d.id, preis: preis(PREISE.leckerli[d.selten]), verkauft: false })
+  }
+  const rabatt = reliktRegel(l, 'ladenRabatt')
+  for (const w of waren) w.preis = mitRabatt(w.preis, rabatt)
+  return waren
+}
+
+const hatPlatz = (l: Lauf) => l.leckerli.includes(null)
+
+function erlaubtStand(l: Lauf): Befehl[] {
+  const { waren, entfernt } = l.stand!
+  const b: Befehl[] = []
+  waren.forEach((w, i) => {
+    if (!w.verkauft && w.preis <= l.knochen && (w.art !== 'leckerli' || hatPlatz(l)))
+      b.push({ art: 'kaufe', was: `${i}` })
+  })
+  if (!entfernt && entfernKosten(l) <= l.knochen && passende(l, 'entfernen').length > 0)
+    b.push({ art: 'kaufe', was: 'entfernen' })
+  return [...b, { art: 'weiter' }]
+}
+
+function kaufe(l: Lauf, was: string, e: Ereignis[]): void {
+  if (was === 'entfernen') return oeffneWahl(l, 'entfernen', 1, true)
+  const w = l.stand!.waren[Number(was)]!
+  w.verkauft = true
+  bucheKnochen(l, -w.preis, e)
+  if (w.art === 'karte') erhalteKarte(l, w.id, w.plus, e)
+  else if (w.art === 'relikt') erhalteRelikt(l, w.id, e)
+  else erhalteLeckerli(l, w.id, e)
+}
+
+// ---------- Lohn und Kiste ----------
+function erlaubtLohn(l: Lauf): Befehl[] {
+  const b = l.lohn!.posten.flatMap((p, i): Befehl[] => {
+    if (!p || (p.art === 'leckerli' && !hatPlatz(l))) return []
+    if ('wahl' in p) return p.wahl.map((_, j) => ({ art: 'nimm', was: `${i}:${j}` }))
+    return [{ art: 'nimm', was: `${i}` }]
+  })
+  return [...b, { art: 'weiter' }]
+}
+
+function nimm(l: Lauf, was: string, e: Ereignis[]): void {
+  if (l.phase === 'kiste') {
+    erhalteRelikt(l, l.kiste!.relikt!, e)
+    l.kiste!.relikt = null
+    return
+  }
+  const [stelle = 0, auswahl = 0] = was.split(':').map(Number)
+  const p = l.lohn!.posten[stelle] as LohnPosten
+  l.lohn!.posten[stelle] = null
+  if (p.art === 'knochen') bucheKnochen(l, p.n, e)
+  else if (p.art === 'relikt') erhalteRelikt(l, p.id, e)
+  else if (p.art === 'leckerli') erhalteLeckerli(l, p.id, e)
+  else if (p.art === 'reliktWahl') erhalteRelikt(l, p.wahl[auswahl]!, e)
+  else erhalteKarte(l, p.wahl[auswahl]!.id, p.wahl[auswahl]!.plus, e)
+}
+
+// ---------- Spur ----------
+function erfuellt(l: Lauf, m: Moeglichkeit): boolean {
+  const { knochen = 0, kraft = 0, leckerliplatz = false } = m.braucht ?? {}
+  return l.knochen >= knochen && l.kraft >= kraft && (!leckerliplatz || hatPlatz(l))
+}
+
+function erlaubtSpur(l: Lauf): Befehl[] {
+  const { id, ergebnis } = l.spur!
+  if (ergebnis !== null) return [{ art: 'weiter' }]
+  const b = spur(id).wahl.flatMap((m, nr): Befehl[] => (erfuellt(l, m) ? [{ art: 'option', nr }] : []))
+  return b.length > 0 ? b : [{ art: 'weiter' }]
+}
+
+function aendereKraft(l: Lauf, n: number, e: Ereignis[]): void {
+  if (n >= 0) return heile(l, n, e)
+  const verlust = Math.min(-n, l.kraft - 1)
+  if (verlust <= 0) return
+  l.kraft -= verlust
+  e.push({ art: 'schaden', wer: 'held', kraft: verlust, schutz: 0, quelle: 'sonst' })
+}
+
+/** Führt eine Folge aus. false: Eine Chance ging schief. */
+function folge(l: Lauf, f: Folge, e: Ereignis[]): boolean {
+  switch (f.t) {
+    case 'kraft':
+      aendereKraft(l, f.n, e)
+      break
+    case 'kraftAnteil':
+      aendereKraft(l, Math.trunc((l.maxKraft * f.prozent) / 100), e)
+      break
+    case 'maxKraft':
+      aendereMaxKraft(l, f.n, e)
+      break
+    case 'knochen':
+      bucheKnochen(l, f.n, e)
+      break
+    case 'karte':
+      erhalteKarte(l, f.id, f.plus ?? false, e)
+      break
+    case 'zufallskarte': {
+      const ohne: string[] = []
+      for (let i = 0; i < f.anzahl; i++) {
+        const k = ziehKarte(l, 'orte', { ohne, nur: f.selten })
+        if (!k) break
+        ohne.push(k.id)
+        erhalteKarte(l, k.id, f.plus ?? false, e)
+      }
+      break
+    }
+    case 'relikt':
+      reliktOderKnochen(l, f.id ?? ziehRelikt(l, 'orte', { stufe: f.stufe }), e)
+      break
+    case 'leckerli': {
+      const id = f.id ?? ziehLeckerli(l, 'orte')?.id
+      if (id !== undefined) erhalteLeckerli(l, id, e)
+      break
+    }
+    case 'ausbauenZufall':
+      for (const k of mische(l, 'orte', passende(l, 'ausbauen')).slice(0, f.anzahl)) baueAus(k, e)
+      break
+    case 'deck':
+      if (l.wahl) throw new Error('Nur eine Folge «deck» je Möglichkeit')
+      oeffneWahl(l, f.tat, f.anzahl, false)
+      break
+    case 'kampf':
+      l.spur!.kampf = f.gruppe
+      break
+    case 'chance': {
+      const gut = wuerfel(l, 'orte') * 100 < f.prozent
+      return folgen(l, gut ? f.dann : f.sonst, e) && gut
+    }
+  }
+  return true
+}
+
+/** Die Wahl aus dem Deck kommt zuletzt, damit sie das fertige Deck zeigt. */
+function folgen(l: Lauf, liste: Folge[], e: Ereignis[]): boolean {
+  const sortiert = [...liste.filter((f) => f.t !== 'deck'), ...liste.filter((f) => f.t === 'deck')]
+  return sortiert.map((f) => folge(l, f, e)).every(Boolean)
+}
+
+function option(l: Lauf, nr: number, e: Ereignis[]): void {
+  const m = spur(l.spur!.id).wahl[nr]!
+  const gut = folgen(l, m.folgen, e)
+  l.spur!.ergebnis = gut ? m.danach : (m.danachSonst ?? m.danach)
+}
+
+// ---------- Orte betreten und verlassen ----------
+function kaempfe(l: Lauf, gruppe: string, e: Ereignis[]): void {
+  l.phase = 'kampf'
+  starteKampf(l, gruppe, e)
+}
+
+function betrete(l: Lauf, ort: Ortsart, e: Ereignis[]): void {
+  switch (ort) {
+    case 'kampf':
+      return kaempfe(l, waehleGruppe(l, 'normal'), e)
+    case 'hart':
+      return kaempfe(l, waehleGruppe(l, 'hart'), e)
+    case 'boss':
+      return kaempfe(l, l.weg.boss, e)
+    case 'rast':
+      l.rast = { getan: false }
+      break
+    case 'stand':
+      l.stand = { waren: baueStand(l), entfernt: false }
+      break
+    case 'kiste': {
+      const id = ziehRelikt(l, 'orte')
+      if (id === null) bucheKnochen(l, RELIKT_ERSATZ, e)
+      else sieheRelikt(l, id)
+      l.kiste = { relikt: id }
+      break
+    }
+    case 'spur': {
+      const { ort: was } = gewichtet(l, 'orte', SPUR_ORTE)
+      if (was !== 'spur') return betrete(l, was, e)
+      const passend = Object.values(SPUREN).filter((s) => s.akte.includes(l.akt))
+      if (passend.length === 0) return betrete(l, 'kampf', e)
+      const { id } = waehleAus(l, 'orte', reihum(passend, l.gesehen.spuren))
+      merke(l.gesehen.spuren, id)
+      l.spur = { id, ergebnis: null }
+      break
+    }
+  }
+  l.phase = ort
+}
+
+function naechsteKnoten(l: Lauf): Knoten[] {
+  const hier = l.weg.knoten.find((k) => k.reihe === l.reihe && k.spalte === l.spalte)
+  return l.weg.knoten.filter(
+    (k) => k.reihe === l.reihe + 1 && (l.reihe === 0 || hier?.nach.includes(k.spalte)),
+  )
+}
+
+function gehe(l: Lauf, reihe: number, spalte: number, e: Ereignis[]): void {
+  const ziel = naechsteKnoten(l).find((k) => k.reihe === reihe && k.spalte === spalte)!
+  l.reihe = reihe
+  l.spalte = spalte
+  l.zaehler.reihen++
+  e.push({ art: 'gegangen', reihe, spalte, ort: ziel.art })
+  betrete(l, ziel.art, e)
+}
+
+function naechsterAkt(l: Lauf, e: Ereignis[]): void {
+  l.akt++
+  l.reihe = 0
+  l.spalte = 0
+  l.zaehler.kaempfeImAkt = 0
+  l.gesehen.gruppen = []
+  l.weg = baueWeg(l)
+  e.push({ art: 'aktBeginn', akt: l.akt })
+}
+
+function weiter(l: Lauf, e: Ereignis[]): void {
+  if (l.wahl) {
+    l.wahl = null
+    return
+  }
+  const kampf = l.spur?.kampf
+  const boss = l.lohn?.boss ?? false
+  l.lohn = l.stand = l.kiste = l.spur = l.rast = null
+  l.phase = 'weg'
+  if (boss) naechsterAkt(l, e)
+  if (kampf !== undefined) {
+    merke(l.gesehen.gruppen, kampf)
+    kaempfe(l, kampf, e)
+  }
+}
+
+// ---------- Leckerli ----------
+/** Ausserhalb des Kampfs wirken nur Leckerli, die heilen. */
+function essbar(id: string): boolean {
+  const d = leckerli(id)
+  return !!d.ueberall && d.tu.every((b) => b.t === 'heilen')
+}
+
+function erlaubtLeckerli(l: Lauf): Befehl[] {
+  return l.leckerli.flatMap((id, platz): Befehl[] => {
+    if (id === null) return []
+    const weg: Befehl = { art: 'leckerliWeg', platz }
+    return essbar(id) ? [{ art: 'leckerli', platz }, weg] : [weg]
+  })
+}
+
+function iss(l: Lauf, platz: number, e: Ereignis[]): void {
+  const d = leckerli(l.leckerli[platz]!)
+  l.leckerli[platz] = null
+  for (const b of d.tu) if (b.t === 'heilen') heile(l, b.wert.n, e)
+}
+
+// ---------- Eingang ----------
+function erlaubtHier(l: Lauf): Befehl[] {
+  if (l.wahl) return [...wahlBeispiele(l.wahl), ...(l.wahl.abbrechbar ? [{ art: 'weiter' } as const] : [])]
+  switch (l.phase) {
+    case 'weg':
+      return naechsteKnoten(l).map(({ reihe, spalte }) => ({ art: 'gehe', reihe, spalte }))
+    case 'lohn':
+      return erlaubtLohn(l)
+    case 'stand':
+      return erlaubtStand(l)
+    case 'spur':
+      return erlaubtSpur(l)
+    case 'kiste':
+      return [...(l.kiste!.relikt ? [{ art: 'nimm', was: '0' } as const] : []), { art: 'weiter' }]
+    case 'rast': {
+      const b: Befehl[] = []
+      if (!l.rast!.getan) {
+        if (reliktRegel(l, 'keinSchlafen') === 0) b.push({ art: 'rast', tat: 'schlafen' })
+        if (reliktRegel(l, 'keinUeben') === 0 && passende(l, 'ausbauen').length > 0)
+          b.push({ art: 'rast', tat: 'ueben' })
+      }
+      return [...b, { art: 'weiter' }]
+    }
+    default:
+      return []
+  }
+}
+
+export function erlaubtOrt(l: Lauf): Befehl[] {
+  if (l.phase === 'sieg' || l.phase === 'niederlage' || l.phase === 'kampf') return []
+  return [...erlaubtHier(l), ...erlaubtLeckerli(l)]
+}
+
+/** Erlaubt ist genau, was erlaubtOrt nennt; nur Wahlen mit mehreren Karten dürfen anders zusammengesetzt sein. */
+function istErlaubt(l: Lauf, b: Befehl): boolean {
+  if (b.art === 'waehle') return l.wahl !== null && gueltigeWahl(l.wahl, b.nrn)
+  const felder = b as Record<string, unknown>
+  return erlaubtOrt(l).some((x) => Object.entries(x).every(([feld, wert]) => felder[feld] === wert))
+}
+
+/** false: unerlaubt, nichts ist verändert */
+export function befehlOrt(l: Lauf, b: Befehl, e: Ereignis[]): boolean {
+  if (!istErlaubt(l, b)) return false
+  switch (b.art) {
+    case 'gehe':
+      gehe(l, b.reihe, b.spalte, e)
+      break
+    case 'nimm':
+      nimm(l, b.was, e)
+      break
+    case 'kaufe':
+      kaufe(l, b.was, e)
+      break
+    case 'waehle':
+      waehle(l, b.nrn, e)
+      break
+    case 'option':
+      option(l, b.nr, e)
+      break
+    case 'rast':
+      if (b.tat === 'ueben') oeffneWahl(l, 'ausbauen', 1, true)
+      else {
+        l.rast!.getan = true
+        heile(l, Math.floor((l.maxKraft * schlafProzent(l)) / 100), e)
+      }
+      break
+    case 'leckerli':
+      iss(l, b.platz, e)
+      break
+    case 'leckerliWeg':
+      l.leckerli[b.platz] = null
+      break
+    case 'weiter':
+      weiter(l, e)
+      break
+    default:
+      return false
+  }
+  return true
 }
