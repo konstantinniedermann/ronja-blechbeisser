@@ -18,7 +18,7 @@ export function beginneEinfuehrung(
   wohin: HTMLElement,
   o: {
     /** Worauf der Hinweis zeigt: Mitte der Kante, und ob die Blase darüber oder darunter steht */
-    stelle(h: Hinweis): { x: number; y: number; darueber: boolean }
+    stelle(h: Hinweis): { x: number; y: number; darueber: boolean; breite?: number }
     erledigt(): void
   },
 ): Einfuehrung {
@@ -59,8 +59,8 @@ export function beginneEinfuehrung(
     text.textContent = KAMPF.hinweise[h]
     zaehler.textContent = `${FOLGE.length - offen.length + 1}/${FOLGE.length}`
     blase.dataset.hinweis = h
-    const { x, y, darueber } = o.stelle(h)
-    const breite = Math.min(290, wohin.clientWidth - 16)
+    const { x, y, darueber, breite: hoechstens = 290 } = o.stelle(h)
+    const breite = Math.min(hoechstens, wohin.clientWidth - 16)
     const links = Math.max(8, Math.min(wohin.clientWidth - breite - 8, x - breite / 2))
     blase.classList.toggle('darueber', darueber)
     blase.style.width = `${breite}px`

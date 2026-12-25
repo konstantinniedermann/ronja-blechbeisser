@@ -3,7 +3,14 @@ import { karte as karteDef, leckerli, MASCHINEN, relikt, ZUSTAENDE } from '../..
 import type { Gegner, Karte, Lauf, OffeneWahl } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, oeffneFenster, type Fenster, type Kind } from '../dom.ts'
-import { inhalt } from '../inhalt.ts'
+import {
+  absichttext,
+  begriff,
+  kartentext,
+  leckerlitext,
+  relikttext,
+  zustandstext,
+} from '../../daten/kartentext.ts'
 import { grosseKarte, kartenname, kleineKarte, textzeile, type Kartenwahl } from '../karte.ts'
 import { KAMPF } from '../texte.ts'
 
@@ -53,7 +60,8 @@ export function zeigeGross(wohin: HTMLElement, o: Kartenwahl): Fenster {
   })
 }
 
-function zustandsliste(zustaende: Record<string, number>): Kind[] {
+/** An einer Maschine mit ihrer Nummer: Verstärkte Gruppen haben andere Zahlen. */
+function zustandsliste(zustaende: Record<string, number>, lauf: Lauf, gegnerNr?: number): Kind[] {
   const alle = Object.entries(zustaende).filter(([, n]) => n > 0)
   if (!alle.length) return [el('p', 'leise', KAMPF.keineZustaende)]
   return alle.map(([id, n]) => {
@@ -66,7 +74,7 @@ function zustandsliste(zustaende: Record<string, number>): Kind[] {
         'p',
         {},
         el('strong', {}, `${d?.name ?? id}${d?.fest ? '' : ` ${n}`}`),
-        ...textzeile(inhalt().zustandstext(id, n)),
+        ...textzeile(zustandstext(id, n, lauf, gegnerNr)),
       ),
     )
   })
@@ -95,15 +103,10 @@ export function zeigeGegner(wohin: HTMLElement, lauf: Lauf, g: Gegner): Fenster 
               'div',
               'eintrag',
               symbol(`absicht_${zug.absicht[0]}`),
-              el(
-                'p',
-                {},
-                el('strong', {}, `${KAMPF.hatVor}: ${zug.name}`),
-                ...textzeile(inhalt().absichttext(lauf, g.nr)),
-              ),
+              el('p', {}, el('strong', {}, KAMPF.hatVor), ...textzeile(absichttext(lauf, g.nr))),
             )
           : null,
-        ...zustandsliste(g.zustaende),
+        ...zustandsliste(g.zustaende, lauf, g.nr),
       ),
     ],
   })
@@ -132,11 +135,11 @@ export function zeigeHeld(wohin: HTMLElement, lauf: Lauf): Fenster {
           el(
             'p',
             {},
-            el('strong', {}, `${inhalt().begriff('schwung').name} ${k?.schwung ?? 0}`),
-            inhalt().begriff('schwung').text,
+            el('strong', {}, `${begriff('schwung').name} ${k?.schwung ?? 0}`),
+            begriff('schwung').text,
           ),
         ),
-        ...zustandsliste(k?.zustaende ?? {}),
+        ...zustandsliste(k?.zustaende ?? {}, lauf),
       ),
     ],
   })
@@ -146,9 +149,7 @@ export function zeigeRelikt(wohin: HTMLElement, id: string): Fenster {
   return oeffneFenster(wohin, {
     titel: relikt(id).name,
     zu,
-    inhalt: [
-      el('div', 'eintrag gross', symbol(`relikt_${id}`), el('p', {}, ...textzeile(inhalt().relikttext(id)))),
-    ],
+    inhalt: [el('div', 'eintrag gross', symbol(`relikt_${id}`), el('p', {}, ...textzeile(relikttext(id))))],
   })
 }
 
@@ -157,12 +158,7 @@ export function zeigeLeckerli(wohin: HTMLElement, id: string, o: { iss(): void; 
     titel: leckerli(id).name,
     zu,
     inhalt: [
-      el(
-        'div',
-        'eintrag gross',
-        symbol(`leckerli_${id}`),
-        el('p', {}, ...textzeile(inhalt().leckerlitext(id))),
-      ),
+      el('div', 'eintrag gross', symbol(`leckerli_${id}`), el('p', {}, ...textzeile(leckerlitext(id)))),
     ],
     fuss: [
       knopf(KAMPF.wegwerfen, () => {
@@ -232,9 +228,7 @@ export function zeigeWahl(
           }
           text.replaceChildren(
             el('strong', {}, kartenname(karte)),
-            ...inhalt()
-              .kartentext(karte, karte.plus, lauf, null)
-              .map((z) => el('p', {}, ...textzeile(z))),
+            ...kartentext(karte, karte.plus, lauf, null).map((z) => el('p', {}, ...textzeile(z))),
           )
           fertig.disabled = gewaehlt.length !== wahl.anzahl
         },

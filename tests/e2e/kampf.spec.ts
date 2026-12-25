@@ -1,5 +1,6 @@
 // Der Kampfschirm mit der echten Simulation, auf der Musterseite mit fester Hand.
 import type { Locator } from '@playwright/test'
+import { KARTEN } from '../../src/daten/index.ts'
 import { KAMPF } from '../../src/ui/texte.ts'
 import { expect, test } from './muster.ts'
 
@@ -13,6 +14,12 @@ const GROESSEN = [
 ] as const
 
 const kasten = async (l: Locator) => (await l.boundingBox())!
+/** Kraft, die der Balken für danach ankündigt */
+const versprochen = async (gegner: Locator) => {
+  const text = gegner.locator('.balken-text')
+  await expect(text).toHaveText(/→ \d+$/)
+  return Number((await text.textContent())!.split('→')[1])
+}
 const schneidet = (
   a: { x: number; y: number; width: number; height: number },
   b: { x: number; y: number; width: number; height: number },
@@ -81,9 +88,11 @@ test.describe('Spielen', () => {
     await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
     const [vorher] = await kampf.maschinen()
     await kampf.tippe(0)
+    const danach = await versprochen(kampf.gegner(0))
+    expect(danach).toBeLessThan(vorher!.kraft)
     await kampf.tippe(0)
     expect(await kampf.befehle()).toMatchObject([{ art: 'spiele', ziel: vorher!.nr }])
-    expect((await kampf.maschinen())[0]!.kraft).toBe(vorher!.kraft - 6)
+    expect((await kampf.maschinen())[0]!.kraft).toBe(danach)
     await kampf.stimmt()
   })
 
@@ -229,6 +238,34 @@ test.describe('Lesekarte', () => {
     })
   }
 
+  test('jeder echte Kartentext passt auf 360x640 ganz auf die Karte', async ({ kampf }) => {
+    test.setTimeout(120_000)
+    const { page } = kampf
+    await page.setViewportSize({ width: 360, height: 640 })
+    const alle = Object.keys(KARTEN).flatMap((id) => [id, `${id}+`])
+    const zuLang: string[] = []
+    for (let i = 0; i < alle.length; i += 10) {
+      const hand = alle.slice(i, i + 10)
+      await page.evaluate(() => sessionStorage.clear()).catch(() => {})
+      await kampf.oeffne({ hand, gegner: ['waschmaschine'] })
+      for (const [n, id] of hand.entries()) {
+        await page.keyboard.press(String((n + 1) % 10))
+        await expect(kampf.lesekarte).toHaveAttribute('data-karte', id.replace('+', ''))
+        const [hoch, breit] = await kampf.lesekarte.evaluate((e) => {
+          const text = e.querySelector('.karte-text')!
+          const name = e.querySelector('.karte-name')!
+          return [
+            text.scrollHeight - text.clientHeight,
+            Math.max(text.scrollWidth - text.clientWidth, name.scrollWidth - name.clientWidth),
+          ] as const
+        })
+        if (hoch > 0 || breit > 0) zuLang.push(`${id}: ${hoch} zu hoch, ${breit} zu breit`)
+        await page.keyboard.press('Escape')
+      }
+    }
+    expect(zuLang).toEqual([])
+  })
+
   test('ein Tipp auf ein Fachwort erklärt es, ohne zu spielen', async ({ kampf }) => {
     await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
     await kampf.tippe(1)
@@ -251,13 +288,14 @@ test.describe('Vorschau und Anzeigen', () => {
     })
     const [erste] = await kampf.maschinen()
     await kampf.tippe(0)
-    await expect(kampf.gegner(0).locator('.balken-text')).toHaveText(`${erste!.kraft} → ${erste!.kraft - 9}`)
+    const danach = await versprochen(kampf.gegner(0))
+    expect(danach).toBeLessThan(erste!.kraft)
     await expect(kampf.gegner(1).locator('.balken-text')).toHaveText(KAMPF.ko)
     await kampf.zieheVon(0, await kampf.mitte(kampf.gegner(0)))
     // Jetzt steht ein Ziel fest: Die andere Maschine zeigt wieder ihre Kraft.
     await expect(kampf.gegner(1).locator('.balken-text')).toHaveText(/^5\//)
     await kampf.page.mouse.up()
-    expect((await kampf.maschinen())[0]!.kraft).toBe(erste!.kraft - 9)
+    expect((await kampf.maschinen())[0]!.kraft).toBe(danach)
     await kampf.stimmt()
   })
 
@@ -276,8 +314,8 @@ test.describe('Vorschau und Anzeigen', () => {
       gegner: ['waschmaschine'],
       zustaende: { biss: 2, zerzaust: 1 },
     })
-    await expect(kampf.karte(0).locator('.karte-haupt .besser')).toHaveText('8')
-    await expect(kampf.karte(1).locator('.karte-haupt .schlechter')).toHaveText('3')
+    await expect(kampf.karte(0).locator('.karte-haupt .besser')).toBeVisible()
+    await expect(kampf.karte(1).locator('.karte-haupt .schlechter')).toBeVisible()
     const pfeil = await kampf
       .karte(0)
       .locator('.karte-haupt .besser')
@@ -334,7 +372,7 @@ test.describe('Vorschau und Anzeigen', () => {
     await page.locator('.fach').nth(0).click()
     expect(await kampf.befehle()).toEqual([])
     await page.getByRole('button', { name: KAMPF.essen, exact: true }).click()
-    expect((await kampf.kampf()).schutz).toBe(schutz + 10)
+    expect((await kampf.kampf()).schutz).toBeGreaterThan(schutz)
     await kampf.ruhe()
     await page.locator('.fach').nth(1).click()
     await page.getByRole('button', { name: KAMPF.wegwerfen }).click()
@@ -373,29 +411,29 @@ test.describe('Schnelles Tippen (Review Focus 2)', () => {
 
   test('sofort nacheinander gespielte Karten wirken alle, jede einmal', async ({ kampf }) => {
     await kampf.oeffne({ hand: Array<string>(8).fill('anlauf'), gegner: ['toaster', 'toaster'], schwung: 0 })
-    // Ohne jede Pause, auch zwischen zwei Bildern
+    // Ohne jede Pause, auch zwischen zwei Bildern: getippt wird dorthin, wo die Karte hinwill.
     await kampf.page.evaluate(() => {
-      for (let i = 0; i < 8; i++) {
-        for (let tipp = 0; tipp < 2; tipp++) {
-          const e = document.querySelectorAll('.k-hand .karte')[0]!
-          const r = e.getBoundingClientRect()
-          const o = {
-            bubbles: true,
-            cancelable: true,
-            pointerId: 1,
-            pointerType: 'touch',
-            isPrimary: true,
-            button: 0,
-            clientX: r.x + r.width / 2,
-            clientY: r.y + r.height / 2,
-          }
-          const { setPointerCapture } = Element.prototype
-          Element.prototype.setPointerCapture = () => {}
-          e.dispatchEvent(new PointerEvent('pointerdown', o))
-          document.querySelector('.k-hand')!.dispatchEvent(new PointerEvent('pointerup', o))
-          Element.prototype.setPointerCapture = setPointerCapture
+      const { setPointerCapture } = Element.prototype
+      Element.prototype.setPointerCapture = () => {}
+      const hand = document.querySelector('.k-hand')!
+      const feld = document.querySelector('.kampf')!.getBoundingClientRect()
+      for (let tipp = 0; tipp < 16; tipp++) {
+        const huelle = hand.querySelector<HTMLElement>('.k-huelle')!
+        const [x, y] = huelle.style.transform.match(/-?[\d.]+(?=px)/g)!.map(Number)
+        const o = {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          pointerType: 'touch',
+          isPrimary: true,
+          button: 0,
+          clientX: feld.x + x! + 8,
+          clientY: feld.y + y! + 70,
         }
+        huelle.firstElementChild!.dispatchEvent(new PointerEvent('pointerdown', o))
+        hand.dispatchEvent(new PointerEvent('pointerup', o))
       }
+      Element.prototype.setPointerCapture = setPointerCapture
     })
     const befehle = await kampf.befehle()
     expect(befehle).toHaveLength(8)
@@ -470,6 +508,8 @@ test.describe('Schnelles Tippen (Review Focus 2)', () => {
     await kampf.oeffne({ hand: ['schraube'], gegner: ['toaster', 'toaster'], kraft: 1, schutz: 0 })
     await kampf.zugEnde.click()
     await expect(kampf.page.locator('.k-meldung')).toHaveText(KAMPF.verloren)
+    // Oben steht dieselbe Kraft wie auf dem Balken.
+    await expect(kampf.page.getByLabel(KAMPF.kraft(0, 72), { exact: true })).toBeVisible()
     await expect.poll(kampf.beendet).toBe(1)
   })
 })

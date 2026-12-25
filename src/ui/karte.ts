@@ -1,9 +1,9 @@
 // Karten in zwei Grössen: klein für Hand und Listen, gross zum Lesen. Masse kommen aus der Breite `--kb` (karte.css).
 import { karte as karteDef } from '../daten/index.ts'
+import { alsText, begriff, kartentext, kurzzahl, type Kurzzahl } from '../daten/kartentext.ts'
 import type { Kartenart, KarteDef, Lauf, Seltenheit, Textzeile } from '../sim/typen.ts'
 import { bild, kartenbild, symbol } from './bild.ts'
 import { el, type Kind } from './dom.ts'
-import { inhalt, type Kurzzahl } from './inhalt.ts'
 import { KARTE } from './texte.ts'
 
 export interface Kartenwahl {
@@ -48,12 +48,10 @@ export function textzeile(zeile: Textzeile, beiBegriff?: (id: string, wort: HTML
     return wort
   })
 }
-export const alsText = (z: Textzeile): string =>
-  z.map((t) => (t.art === 'zahl' ? String(t.wert) : t.text)).join('')
 
 const def = (k: Kartenwahl['karte']): KarteDef => karteDef(k.id, k.plus)
-const kartentext = ({ karte, lauf, ziel }: Kartenwahl) =>
-  inhalt().kartentext(def(karte), karte.plus, lauf ?? null, ziel ?? null)
+const zeilen = ({ karte, lauf, ziel }: Kartenwahl) =>
+  kartentext(def(karte), karte.plus, lauf ?? null, ziel ?? null)
 
 export const kartenname = (k: Kartenwahl['karte']) => def(k).name + (k.plus ? '+' : '')
 
@@ -64,7 +62,7 @@ export function kartensatz(o: Kartenwahl): string {
   return [
     kartenname(o.karte),
     `${KARTE.art[d.art]}, ${kosten === null ? KARTE.unspielbar : KARTE.kosten(kosten)}`,
-    ...kartentext(o).map(alsText),
+    ...zeilen(o).map(alsText),
   ]
     .map((s) => s.replace(/\.$/, ''))
     .join('. ')
@@ -90,7 +88,7 @@ function malerei(d: KarteDef): HTMLElement {
 
 function namensschild(d: KarteDef, plus: boolean): HTMLElement {
   const laengstes = Math.max(...d.name.split(/[ -]/).map((w) => w.length))
-  const klasse = laengstes > 12 ? 'karte-name eng' : 'karte-name'
+  const klasse = laengstes > 11 ? 'karte-name eng' : 'karte-name'
   return el('span', klasse, el('span', {}, d.name, plus ? el('b', 'karte-plus', '+') : null))
 }
 
@@ -115,7 +113,7 @@ function hauptzahl(k: Kurzzahl): HTMLElement {
  */
 export function kleineKarte(o: Kartenwahl & { tipp?: (e: MouseEvent) => void }): HTMLElement {
   const d = def(o.karte)
-  const kurz = inhalt().kurzzahl(d, o.karte.plus, o.lauf ?? null, o.ziel ?? null)
+  const kurz = kurzzahl(d, o.karte.plus, o.lauf ?? null, o.ziel ?? null)
   const angaben = {
     klasse: klassen(d, o.karte.plus, 'klein'),
     sagt: kartensatz(o),
@@ -147,7 +145,7 @@ export function grosseKarte(o: Kartenwahl): HTMLElement {
     erklaerung.hidden = true
   })
   const erklaere = (id: string) => {
-    const b = inhalt().begriff(id)
+    const b = begriff(id, o.lauf)
     erklaerung.replaceChildren(el('strong', {}, b.name), ' ', b.text)
     erklaerung.hidden = false
   }
@@ -165,7 +163,7 @@ export function grosseKarte(o: Kartenwahl): HTMLElement {
       el('div', 'karte-kopf', namensschild(d, plus)),
       malerei(d),
       el('div', 'karte-leiste', zeichen(d.art), KARTE.art[d.art] + selten, seltenheit(d.selten)),
-      el('div', 'karte-text auf-papier', ...kartentext(o).map((z) => el('p', {}, ...textzeile(z, erklaere)))),
+      el('div', 'karte-text auf-papier', ...zeilen(o).map((z) => el('p', {}, ...textzeile(z, erklaere)))),
       erklaerung,
     ),
     kostenmarke(d, o.kosten),

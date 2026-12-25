@@ -55,8 +55,9 @@ export class Kampfseite {
   /** Punkt auf dem sichtbaren Streifen einer Handkarte, sobald sie an ihrem Platz liegt */
   async punkt(stelle: number): Promise<{ x: number; y: number }> {
     const p = await this.karte(stelle).evaluate(async (karte) => {
-      const huelle = karte.parentElement!
-      await Promise.allSettled(huelle.getAnimations().map((a) => a.finished))
+      // Auch die Nachbarinnen müssen liegen, sonst verdecken sie den Streifen noch.
+      const hand = karte.closest('.k-hand')!
+      await Promise.allSettled(hand.getAnimations({ subtree: true }).map((a) => a.finished))
       const r = karte.getBoundingClientRect()
       const y = r.y + r.height * 0.55
       const frei: number[] = []

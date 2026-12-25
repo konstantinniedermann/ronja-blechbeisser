@@ -370,6 +370,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       else if (e.art === 'zugObergrenze') melde(KAMPF.zugObergrenze)
       else if (e.art === 'aufgestanden') melde(KAMPF.aufgestanden)
       else if (e.art === 'kampfEnde') {
+        zeichneKopf()
         melde(e.sieg ? KAMPF.gewonnen : KAMPF.verloren)
         if (!e.sieg) buehne.pose('muede')
         ms = e.sieg ? 700 : 1300
@@ -679,9 +680,12 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   const beobachter = new ResizeObserver(richte)
 
   function stelle(h: Parameters<Parameters<typeof beginneEinfuehrung>[1]['stelle']>[0]) {
-    const handOben = { x: masse.b / 2, y: masse.hand - 14, darueber: true }
+    // So schmal wie die Lesekarte: Puste und «Zug beenden» bleiben frei.
+    const handOben = { x: masse.b / 2, y: masse.hand - 14, darueber: true, breite: masse.lese.b }
     if (h === 'lesen') return handOben
-    if (h === 'spielen') return { x: masse.b / 2, y: masse.hand - 14, darueber: true }
+    // Auf dem Bild der Lesekarte, ihr Text bleibt lesbar.
+    if (h === 'spielen')
+      return { x: masse.b / 2, y: masse.lese.y + 38, darueber: false, breite: masse.lese.b }
     if (h === 'zugEnde') return { x: masse.b - masse.seite / 2 - 4, y: masse.zeile, darueber: true }
     if (h === 'schutz') return { x: masse.b / 2, y: masse.zeile, darueber: true }
     const g = lebende()[0]

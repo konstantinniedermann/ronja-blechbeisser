@@ -2,7 +2,6 @@
 // weiter, wo er war. Browsertests lesen und steuern ihn über `window.muster`.
 import '../../src/ui/stil/grund.css'
 import '../../src/ui/stil/karte.css'
-import './behelf.ts'
 import { absichten } from '../../src/sim/kampf.ts'
 import { tu } from '../../src/sim/lauf.ts'
 import type { Befehl, Ereignis, Lauf } from '../../src/sim/typen.ts'

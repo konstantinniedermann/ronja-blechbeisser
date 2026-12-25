@@ -562,7 +562,7 @@
   height: 52px;
   min-width: 0;
   padding: 0 0 4px;
-  font-size: min(0.9rem, calc(var(--seite) * 0.215));
+  font-size: min(0.9rem, calc(var(--seite) * 0.195));
 }
 .k-zugende.haupt::before {
   content: '';
@@ -818,15 +818,18 @@
 }
 .k-hinweis > div {
   display: flex;
+  gap: 6px;
   align-items: center;
   justify-content: space-between;
 }
 .k-hinweis .knopf {
   min-height: 44px;
-  font-size: 0.95rem;
+  padding-inline: 12px;
+  font-size: 0.85rem;
 }
 .k-hinweis .leise {
-  padding-left: 0;
+  padding-inline: 0;
+  font-size: 0.8rem;
   color: var(--tinte);
 }
 
