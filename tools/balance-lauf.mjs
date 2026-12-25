@@ -7,7 +7,18 @@ import { neuerLauf } from '../src/sim/lauf.ts'
 import { erhalteRelikt } from '../src/sim/orte.ts'
 import { punkte } from '../src/sim/punkte.ts'
 
-const ALLES = PAKETE.flatMap((p) => [...p.karten, ...p.relikte])
+const inhalt = (p) => [...p.karten, ...p.relikte]
+const ALLES = PAKETE.flatMap(inhalt)
+/** 'nichts', 'alles' oder Namen von Paketen, Karten und Relikten mit Komma */
+function freigeschaltet(frei) {
+  if (frei === 'nichts') return []
+  if (frei === 'alles') return ALLES
+  return frei.split(',').flatMap((id) => {
+    const p = PAKETE.find((x) => x.id === id)
+    if (!p && !ALLES.includes(id)) throw new Error(`--frei: «${id}» ist kein Paket und in keinem`)
+    return p ? inhalt(p) : [id]
+  })
+}
 const VORRAT = Object.values(KARTEN)
   .filter((k) => k.selten !== 'start' && ['ronja', 'neutral'].includes(k.held))
   .map((k) => ({ id: k.id, plus: false }))
@@ -23,11 +34,11 @@ function mitVorrat(bot) {
   }
 }
 
-/** auftrag: { seed, neigung, stufe, frei: 'nichts' | 'alles', vorrat, zugabe? }
+/** auftrag: { seed, neigung, stufe, frei, vorrat, zugabe? }
  * zugabe: Karte oder Relikt, das von Anfang an dabei ist. */
 export function messe(auftrag) {
   const { seed, neigung, stufe } = auftrag
-  const frei = auftrag.frei === 'alles' ? ALLES : []
+  const frei = freigeschaltet(auftrag.frei)
   const start = neuerLauf({ seed, held: 'ronja', stufe, frei })
   if (auftrag.zugabe in RELIKTE) erhalteRelikt(start, auftrag.zugabe, [])
   else if (auftrag.zugabe) start.deck.push({ nr: start.naechsteNr++, id: auftrag.zugabe, plus: false })

@@ -11,7 +11,7 @@ const { values: o } = parseArgs({
     laeufe: { type: 'string', default: '500' }, // je Neigung
     stufe: { type: 'string', default: '0' },
     neigung: { type: 'string', default: 'alle' }, // alle, frei, wirbel, decke, ruf
-    frei: { type: 'string', default: 'nichts' }, // Freischaltungen: nichts, alles
+    frei: { type: 'string', default: 'nichts' }, // nichts, alles oder Pakete mit Komma
     reihe: { type: 'string', default: 'A' }, // Seedbereich: abstimmen mit A, Schlussmessung mit einem anderen
     arbeiter: { type: 'string', default: '6' },
     vorrat: { type: 'boolean', default: false }, // freie Kartenwahl aus dem ganzen Vorrat
@@ -29,7 +29,6 @@ const LAEUFE = zahl('laeufe', 1, 100_000)
 const STUFE = zahl('stufe', 0, 5)
 // Höchstens 6, damit der Rechner bedienbar bleibt
 const ARBEITER = Math.min(zahl('arbeiter', 1, 6), Math.max(1, availableParallelism() - 1))
-if (!['nichts', 'alles'].includes(o.frei)) throw new Error('--frei: nichts oder alles')
 if (o.neigung !== 'alle' && !NEIGUNGEN.includes(o.neigung))
   throw new Error(`--neigung: alle, ${NEIGUNGEN.join(', ')}`)
 const neigungen = o.neigung === 'alle' ? NEIGUNGEN : [o.neigung]
