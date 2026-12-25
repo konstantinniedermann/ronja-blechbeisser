@@ -5,7 +5,6 @@ import {
   ALLG,
   DECKWAHL,
   ENDE,
-  KAMPFERSATZ,
   KOPF,
   LETZTE,
   MENUE,
@@ -17,7 +16,19 @@ import {
 } from '../../src/ui/texte.ts'
 import { expect, test } from './ablage.ts'
 import { nurLokal } from './fremd.ts'
-import { an, anSpur, fenster, knopf, lauf, losgehen, oeffne, tippe, titel } from './schirmhilfe.ts'
+import {
+  an,
+  anSpur,
+  fenster,
+  gewinne,
+  knopf,
+  lauf,
+  losgehen,
+  oeffne,
+  tippe,
+  titel,
+  verliere,
+} from './schirmhilfe.ts'
 
 test.skip(...nurLokal)
 test.use({ viewport: { width: 360, height: 640 } })
@@ -109,7 +120,7 @@ test('«?test» lässt den echten Spielstand in Ruhe', async ({ page, konsole })
   await tippe(knopf(page, TITEL.einstellungen))
   await tippe(page.locator('[data-schalter=musik]'))
   await an(page, 'kampf')
-  await tippe(knopf(page, KAMPFERSATZ.verlieren))
+  await verliere(page)
   await expect(titel(page)).toHaveText(ENDE.schlaf)
   expect(await echt()).toEqual(vorher)
   const test = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes(':test:')))
@@ -129,7 +140,7 @@ test('ein beendeter Lauf zeigt beim Start das Schlussbild, danach ist er weg', a
   const daneben = await context.newPage()
   await daneben.goto('./?test')
   await expect(weiterspielen(daneben)).toBeVisible()
-  await tippe(knopf(page, KAMPFERSATZ.verlieren))
+  await verliere(page)
   await expect(titel(page)).toHaveText(ENDE.schlaf)
   // Ein Tab auf dem Titel bietet ihn nicht mehr an.
   await expect(weiterspielen(daneben)).toHaveCount(0)
@@ -262,7 +273,7 @@ test('Stand und Bosslohn zeigen, dass unten mehr kommt', async ({ page, konsole 
   await zuUnterst()
   await expect(mehr).toBeHidden()
   await an(page, 'boss')
-  await tippe(knopf(page, KAMPFERSATZ.gewinnen))
+  await gewinne(page)
   await expect(mehr).toBeVisible()
   // Wo alles Platz hat, steht nichts.
   await an(page, 'kiste')
@@ -402,12 +413,12 @@ test('nach dem Schlussbild läuft keine Schleife weiter', async ({ page, konsole
   }
   for (const eigenerSeed of [true, false]) {
     await an(page, 'kampf', { eigenerSeed })
-    await tippe(knopf(page, KAMPFERSATZ.verlieren))
+    await verliere(page)
     await expect(titel(page)).toHaveText(ENDE.schlaf)
     expect(await unruhe()).toBe(0)
     if (!eigenerSeed) {
       // Die Leiste hat sich gefüllt.
-      const breite = await page.locator('.fuell').evaluate((e) => e.getBoundingClientRect().width)
+      const breite = await page.locator('.fuellung').evaluate((e) => e.getBoundingClientRect().width)
       expect(breite).toBeGreaterThan(0)
     }
     await tippe(knopf(page, ENDE.zumTitel))

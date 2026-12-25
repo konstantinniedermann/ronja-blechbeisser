@@ -1,8 +1,9 @@
 // Fenster, die mehrere Schirme brauchen: Karte lesen, Relikt, Leckerli, Fachwort, Rückfrage.
 import { leckerli, relikt } from '../../daten/index.ts'
+import { begriff, leckerlitext, relikttext } from '../../daten/kartentext.ts'
+import type { Textzeile } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
-import { inhalt } from '../inhalt.ts'
 import { grosseKarte, kartenname, textzeile } from '../karte.ts'
 import { DECK, LECKERLITEXT, RELIKTTEXT } from '../texte.ts'
 import { ausbaubar, darf, type Deckkarte } from './logik.ts'
@@ -35,7 +36,7 @@ function fussVon(handlungen: Handlung[], zu: () => void): { gruende: Kind[]; kno
 }
 
 export function begriffFenster(app: App, id: string): void {
-  const b = inhalt().begriff(id)
+  const b = begriff(id)
   app.fenster({ titel: b.name, inhalt: [el('p', '', b.text)] })
 }
 
@@ -97,8 +98,7 @@ function dingFenster(
   })
 }
 
-const mitBegriffen = (app: App, zeile: ReturnType<ReturnType<typeof inhalt>['relikttext']>) =>
-  textzeile(zeile, (id) => begriffFenster(app, id))
+const mitBegriffen = (app: App, zeile: Textzeile) => textzeile(zeile, (id) => begriffFenster(app, id))
 
 export function reliktFenster(app: App, id: string, handlungen: Handlung[] = []): void {
   const d = relikt(id)
@@ -106,7 +106,7 @@ export function reliktFenster(app: App, id: string, handlungen: Handlung[] = [])
     titel: d.name,
     bild: `relikt_${id}`,
     art: RELIKTTEXT[d.stufe],
-    text: mitBegriffen(app, inhalt().relikttext(id)),
+    text: mitBegriffen(app, relikttext(id)),
     handlungen,
   })
 }
@@ -115,7 +115,7 @@ export function leckerliFenster(app: App, id: string, handlungen: Handlung[] = [
   dingFenster(app, {
     titel: leckerli(id).name,
     bild: `leckerli_${id}`,
-    text: mitBegriffen(app, inhalt().leckerlitext(id)),
+    text: mitBegriffen(app, leckerlitext(id)),
     handlungen,
   })
 }

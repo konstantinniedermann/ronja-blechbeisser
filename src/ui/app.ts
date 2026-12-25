@@ -3,7 +3,6 @@ import { erstelleTon } from '../audio/audio.ts'
 import { lageAus } from '../audio/ausEreignis.ts'
 import type { Stueck } from '../audio/musik.ts'
 import { GRUPPEN } from '../daten/index.ts'
-import * as kartentext from '../daten/kartentext.ts'
 import { gibAuf, neuerLauf, tu } from '../sim/lauf.ts'
 import type { Befehl, Ereignis, Lauf } from '../sim/typen.ts'
 import { neuerSeed } from '../sim/zufall.ts'
@@ -12,25 +11,18 @@ import { bilderDa, ladeVor, ortsbild, tausche } from './bild.ts'
 import { el, knopf, oeffneFenster, type Fenster } from './dom.ts'
 import { einfuehrungGesehen, freieInhalte } from './fortschritt.ts'
 import { hoereAufInstallation } from './homescreen.ts'
-import { setzeTextquelle } from './inhalt.ts'
+import { zeigeKampf, type Kampfschirm } from './kampf/ablauf.ts'
+import type { Kampfeinstellungen } from './kampf/bewegung.ts'
 import { aktSchirm } from './schirme/akt.ts'
 import { letzteSchirm, sammlungSchirm } from './schirme/archiv.ts'
 import { deckwahlSchirm } from './schirme/deck.ts'
 import { einstellungenSchirm } from './schirme/einstellungen.ts'
 import { endeSchirm } from './schirme/ende.ts'
-import { kampfersatz } from './schirme/kampfersatz.ts'
 import { istZuEnde, voraus } from './schirme/logik.ts'
 import { menueFenster } from './schirme/menue.ts'
 import { erstelleMerker } from './schirme/merker.ts'
 import { kisteSchirm, lohnSchirm, rastSchirm, spurSchirm, standSchirm } from './schirme/orte.ts'
-import {
-  aktmusik,
-  zeigeMehrUnten,
-  type Ansicht,
-  type App,
-  type Schirmbau,
-  type ZeigeKampf,
-} from './schirme/schirm.ts'
+import { aktmusik, zeigeMehrUnten, type Ansicht, type App, type Schirmbau } from './schirme/schirm.ts'
 import { gewonnen, testlauf, verloren } from './schirme/testzugang.ts'
 import { frageNeu, heldenwahlSchirm, titelSchirm } from './schirme/titel.ts'
 import { wegSchirm } from './schirme/weg.ts'
@@ -42,7 +34,6 @@ const DOPPELT = { zeit: 350, weite: 30 }
 const MELDUNG_MS = 4500
 
 export function starteApp(wurzel: HTMLElement): void {
-  setzeTextquelle(kartentext)
   const test = testlauf()
   const ablage = ablageFuer(test)
   const speicher = erstelleSpeicher({ ablage, beiUeberholt: () => queueMicrotask(zeigeUeberholt) })
@@ -64,11 +55,13 @@ export function starteApp(wurzel: HTMLElement): void {
   let lauf: Lauf | null = null
   let geschehen: Ereignis[] = []
   let schluessel = ''
-  let kampf: ReturnType<ZeigeKampf> | null = null
+  let kampf: Kampfschirm | null = null
   const fenster: Fenster[] = []
 
   let letzterWechsel = -Infinity
-  let letzterTipp = { x: 0, y: 0 }
+  let letzterTipp = { x: 0, y: 0, zeit: -Infinity }
+  /** Die laufende Berührung: wann sie begann, und ob sie schon beim Aufsetzen nicht galt */
+  let druck = { zeit: -Infinity, gilt: true }
 
   // ---------- Meldungen und Fenster ----------
   let meldeUhr = 0
@@ -181,9 +174,9 @@ export function starteApp(wurzel: HTMLElement): void {
     geschehen = ortVon(vorher) === ortVon(nachher) ? [...geschehen, ...ereignisse] : ereignisse
     if (nachher.phase !== 'kampf')
       merker.setze(nachher, { geschehen: { ort: ortVon(nachher), liste: geschehen } })
-    // Was im Kampf geschieht, vertont der Kampfschirm.
+    // Bis und mit Kampfbeginn; alles Weitere vertont der Kampfschirm.
     const bis = ereignisse.findIndex((e) => e.art === 'kampfBeginn')
-    for (const e of bis < 0 ? ereignisse : ereignisse.slice(0, bis)) ton.ereignis(e, lageAus(null))
+    for (const e of bis < 0 ? ereignisse : ereignisse.slice(0, bis + 1)) ton.ereignis(e, lageAus(null))
     zeichne()
     return true
   }
@@ -191,7 +184,7 @@ export function starteApp(wurzel: HTMLElement): void {
     if (!lauf) throw new Error('Kein offener Lauf')
     return lauf
   }
-  /** Am Befehl vorbei, nur für Tests und den Kampfersatz */
+  /** Am Befehl vorbei, nur für Tests */
   function greifEin(neu: Lauf): void {
     lauf = neu
     geschehen = []
@@ -199,7 +192,19 @@ export function starteApp(wurzel: HTMLElement): void {
   }
 
   // ---------- Zeichnen ----------
-  const zeigeKampf: ZeigeKampf = kampfersatz(test || import.meta.env.DEV ? greifEin : null)
+  /** Immer die geltenden Werte: Der Kampf sieht mitten im Zug nach, wenn sie jemand umstellt. */
+  const kampfEinstellungen: Kampfeinstellungen = {
+    get schnell() {
+      return speicher.einstellungen().schnell
+    },
+    get wenigerBewegung() {
+      return speicher.einstellungen().wenigerBewegung
+    },
+  }
+  function schliesseKampf(): void {
+    kampf?.schliesse()
+    kampf = null
+  }
 
   function kampfSchirm(l: Lauf): void {
     const boss = GRUPPEN[l.kampf?.gruppe ?? '']?.art === 'boss'
@@ -209,7 +214,7 @@ export function starteApp(wurzel: HTMLElement): void {
     kampf = zeigeKampf(platz, {
       lauf: l,
       fuehreAus,
-      einstellungen: speicher.einstellungen(),
+      einstellungen: kampfEinstellungen,
       ton,
       ...(einfuehrung
         ? { hinweise: { erledigt: () => void speicher.aendereFortschritt(einfuehrungGesehen) } }
@@ -217,8 +222,9 @@ export function starteApp(wurzel: HTMLElement): void {
       menue: () => menueFenster(app),
       beendet: () => {
         geschehen = []
-        letzterWechsel = performance.now()
-        zeichne()
+        // Ein Menü über dem letzten Zug gälte einem beendeten Lauf.
+        if (lauf && istZuEnde(lauf)) raeume()
+        zeichne(true)
       },
     })
   }
@@ -268,20 +274,22 @@ export function starteApp(wurzel: HTMLElement): void {
 
   /**
    * Baut den Schirm neu. Bleibt es derselbe, bleiben auch Rollstand und Fokus, und nichts bewegt sich. Ein anderer
-   * erscheint erst mit seinen Bildern, wartet aber nicht lange auf sie.
+   * erscheint erst mit seinen Bildern, wartet aber nicht lange auf sie. So lange bleibt der alte stehen, ein Kampf nur,
+   * wenn er fertig gespielt ist: Sonst hörte er weiter auf Tasten und Finger.
    */
-  function zeichne(): void {
+  function zeichne(kampfFertig = false): void {
     const neu = schluesselJetzt()
     const nr = ++bauNr
     wartet = false
     if (ansicht === 'lauf' && lauf?.phase === 'kampf') {
       letzterWechsel = performance.now()
       schluessel = neu
-      kampf?.schliesse()
+      schliesseKampf()
       platz.replaceChildren()
       kampfSchirm(lauf)
       return
     }
+    if (!kampfFertig) schliesseKampf()
     const s = baue()
     if (neu === schluessel) return zeige(s, true)
     wartet = true
@@ -306,8 +314,7 @@ export function starteApp(wurzel: HTMLElement): void {
     const fokus = platz.contains(document.activeElement)
       ? (document.activeElement as HTMLElement).dataset.f
       : undefined
-    kampf?.schliesse()
-    kampf = null
+    schliesseKampf()
     zeigeHintergrund(s)
     ton.musik(s.musik satisfies Stueck)
     for (const b of s.e.querySelectorAll('img')) b.decoding = 'sync'
@@ -341,11 +348,15 @@ export function starteApp(wurzel: HTMLElement): void {
     else history.pushState({ blech: ansicht }, '')
   }
   addEventListener('popstate', () => {
-    // Fenster des Kampfs kennt nur der Kampf; Escape schliesst sie.
-    if (wurzel.querySelector('.vorhang'))
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    else if (ansicht === 'lauf' && lauf) {
-      if (istZuEnde(lauf)) {
+    // Fenster des Kampfs kennt nur der Kampf; Escape schliesst sie, ausser der offenen Wahl.
+    const oben = [...wurzel.querySelectorAll('.vorhang')].at(-1)
+    const wahlImKampf = fenster.length === 0 && lauf?.kampf?.wahl
+    if (oben) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    if (oben && !(wahlImKampf && oben.isConnected)) {
+      // Das Fenster hat «Zurück» für sich verbraucht.
+    } else if (ansicht === 'lauf' && lauf) {
+      if (istZuEnde(lauf) && kampf) zeichne()
+      else if (istZuEnde(lauf)) {
         vergissLauf()
         geh('titel')
       } else menueFenster(app)
@@ -397,7 +408,7 @@ export function starteApp(wurzel: HTMLElement): void {
     tu: befehl,
     geschehen: () => geschehen,
     geh,
-    zeichne,
+    zeichne: () => zeichne(),
     fenster: oeffne,
     raeume,
     melde,
@@ -433,28 +444,45 @@ export function starteApp(wurzel: HTMLElement): void {
   }
 
   // ---------- Berührungen ----------
+  /** Gilt dem alten Schirm oder ist die zweite Hälfte eines Doppeltipps, dessen erste ihn gewechselt hat */
+  const zuFrueh = ({ clientX: x, clientY: y, target }: MouseEvent) =>
+    (wartet && platz.contains(target as Node)) ||
+    (letzterTipp.zeit <= letzterWechsel &&
+      Math.hypot(x - letzterTipp.x, y - letzterTipp.y) < DOPPELT.weite &&
+      performance.now() - letzterWechsel < DOPPELT.zeit)
+  function schlucke(e: MouseEvent): void {
+    // Wer weitertrommelt, wartet länger: Erst eine Pause gibt den Schirm frei.
+    letzterWechsel = performance.now()
+    e.stopPropagation()
+    e.preventDefault()
+  }
+  // Der Kampf hört auf Zeiger, nicht auf Klicks. Darum gilt die Sperre schon beim Aufsetzen.
+  wurzel.addEventListener(
+    'pointerdown',
+    (e) => {
+      const zeit = performance.now()
+      const gilt = !zuFrueh(e)
+      if (!gilt) schlucke(e)
+      druck = { zeit, gilt }
+      letzterTipp = { x: e.clientX, y: e.clientY, zeit }
+    },
+    true,
+  )
   wurzel.addEventListener(
     'click',
     (e) => {
-      const { clientX: x, clientY: y } = e
-      // Tastatur und Vorlesehilfen lösen ohne Zähler aus, dort gibt es keinen Doppeltipp auf Verrutschtes.
-      const nahe = Math.hypot(x - letzterTipp.x, y - letzterTipp.y) < DOPPELT.weite
-      const zuSchnell = e.detail > 0 && nahe && performance.now() - letzterWechsel < DOPPELT.zeit
-      if (zuSchnell || (wartet && platz.contains(e.target as Node))) {
-        // Wer weitertrommelt, wartet länger: Erst eine Pause gibt den Schirm frei.
-        letzterWechsel = performance.now()
-        e.stopPropagation()
-        e.preventDefault()
-        return
-      }
-      if (e.detail > 0) letzterTipp = { x, y }
+      // Tastatur und Vorlesehilfen lösen ohne Zähler aus, dort gibt es keinen Doppeltipp auf Verrutschtes. Wechselte
+      // der Schirm unter dem Finger, galt der Tipp noch dem alten.
+      const daneben = e.detail > 0 && (!druck.gilt || druck.zeit < letzterWechsel)
+      if (daneben || (wartet && platz.contains(e.target as Node))) return schlucke(e)
       // Im Kampf klingen die Karten selbst.
       const imKampf = ansicht === 'lauf' && lauf?.phase === 'kampf' && fenster.length === 0
       if (!imKampf && (e.target as Element).closest('button')) ton.spiele('knopf')
     },
     true,
   )
-  for (const art of ['pointerup', 'keydown']) addEventListener(art, () => ton.beruehrt(), { passive: true })
+  for (const art of ['pointerup', 'keydown'])
+    addEventListener(art, () => ton.beruehrt(), { capture: true, passive: true })
   document.addEventListener('visibilitychange', () => ton.sicht(!document.hidden))
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () =>
     wendeEinstellungenAn(speicher.einstellungen()),

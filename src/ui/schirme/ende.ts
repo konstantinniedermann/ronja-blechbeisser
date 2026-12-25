@@ -57,7 +57,7 @@ export function endeSchirm(app: App): Schirmbau {
   ]
   const naechste = leiste(f)
   const vorher = schluss && !pakete.length ? leiste({ ...f, punkte: schluss.vorher }) : null
-  const fuell = el('span', { klasse: 'fuell' })
+  const fuell = el('span', { klasse: 'fuellung' })
   const setze = (anteil: number) => fuell.style.setProperty('transform', `scaleX(${anteil})`)
   setze(vorher?.anteil ?? 0)
   const fortgang: Kind[] = l.eigenerSeed

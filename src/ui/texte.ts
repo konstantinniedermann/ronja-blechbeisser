@@ -377,13 +377,6 @@ export const EINSTELLUNGEN = {
   fassung: (bau: string) => `Fassung ${bau.slice(0, 7)}`,
 }
 
-/** Nur in Entwicklung und Tests zu sehen, bis der Kampfschirm da ist */
-export const KAMPFERSATZ = {
-  text: 'Hier wird bald gebissen.',
-  gewinnen: 'Kampf gewinnen',
-  verlieren: 'Kampf verlieren',
-}
-
 export const KARTE = {
   art: { angriff: 'Angriff', trick: 'Trick', talent: 'Talent', schrott: 'Schrott', fluch: 'Fluch' },
   selten: { klein: 'klein', mittel: 'mittel', selten: 'selten' },

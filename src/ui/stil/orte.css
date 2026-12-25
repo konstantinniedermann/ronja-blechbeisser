@@ -37,7 +37,7 @@
   gap: var(--r2);
 }
 .mittig .ortsinhalt,
-.spur .ortsinhalt {
+.spurschirm .ortsinhalt {
   justify-content: safe center;
 }
 .auswahl + .zeile,

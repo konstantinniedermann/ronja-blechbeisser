@@ -171,7 +171,7 @@ p.geoeffnet {
   background: var(--nacht-tief);
   overflow: hidden;
 }
-.leiste .fuell {
+.leiste .fuellung {
   display: block;
   height: 100%;
   background: linear-gradient(var(--licht-hell), var(--licht));
@@ -241,22 +241,4 @@ p.geoeffnet {
 .rechts {
   color: var(--licht);
   font-variant-numeric: tabular-nums;
-}
-
-/* ---------- Kampfersatz ---------- */
-.kampfersatz {
-  display: grid;
-  align-content: center;
-  gap: var(--r3);
-  padding: var(--r4);
-  text-align: center;
-}
-.ersatzbilder {
-  display: flex;
-  justify-content: center;
-}
-.ersatzbilder img {
-  min-width: 0;
-  max-width: 45%;
-  object-fit: contain;
 }

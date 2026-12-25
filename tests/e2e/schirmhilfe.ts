@@ -1,7 +1,7 @@
 // Handgriffe für die Tests der Schirme
 import { expect, type Locator, type Page } from '@playwright/test'
 import type { Lauf, Ortsart } from '../../src/sim/typen.ts'
-import { AKT, TITEL } from '../../src/ui/texte.ts'
+import { AKT, ALLG, DECKWAHL, ENDE, TITEL } from '../../src/ui/texte.ts'
 
 export const knopf = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: true }).filter({ visible: true })
@@ -50,4 +50,73 @@ export async function losgehen(page: Page): Promise<void> {
   await tippe(knopf(page, TITEL.neu))
   await tippe(page.locator('.fuss .haupt'))
   await expect(page.locator('.aktbild')).toBeVisible()
+}
+/** Der offene Kampf ist entschieden, am Kampfschirm vorbei. */
+export async function gewinne(page: Page): Promise<void> {
+  await page.evaluate(() => window.__blech!.gewinne())
+  await expect(page.locator('.kampf')).toHaveCount(0)
+}
+export async function verliere(page: Page): Promise<void> {
+  await page.evaluate(() => window.__blech!.verliere())
+  await expect(page.locator('.kampf')).toHaveCount(0)
+}
+/**
+ * Spielt den eben begonnenen Lauf bis zum Sieg, alles über Tippen; Kämpfe übernimmt `kaempfe`. Lieber dorthin, wo noch
+ * niemand war. Gibt zurück, was vorkam.
+ */
+export async function spieleLauf(page: Page, kaempfe: () => Promise<unknown>): Promise<Set<string>> {
+  const besucht = new Set<string>()
+  const haupt = page.locator('.fuss [data-weiter]')
+  for (let schritt = 0; schritt < 600; schritt++) {
+    const l = (await lauf(page))!
+    if (l.phase === 'sieg') break
+    expect(l.phase).not.toBe('niederlage')
+    const vorher = JSON.stringify(l)
+    if (l.wahl) {
+      besucht.add('wahl')
+      const { anzahl, tat, nrn } = l.wahl
+      for (const nr of nrn.slice(0, anzahl)) {
+        await tippe(page.locator(`[data-f="karte-${nr}"]`))
+        await tippe(
+          fenster(page).getByRole('button', { name: anzahl > 1 ? DECKWAHL.waehlen : DECKWAHL.tat[tat] }),
+        )
+      }
+      if (anzahl > 1) await tippe(page.locator('.fuss .haupt'))
+    } else if (l.phase === 'weg') {
+      if (await page.locator('.aktbild').count()) {
+        besucht.add(`akt${l.akt}`)
+        await tippe(knopf(page, AKT.los))
+        await expect(page.locator('.wegschirm')).toBeVisible()
+        continue
+      }
+      // Lieber dorthin, wo noch niemand war.
+      const orte = page.locator('[data-lage=moeglich]')
+      const arten = await orte.evaluateAll((e) => e.map((x) => /ort-(\w+)/.exec(x.className)![1]!))
+      const neu = arten.findIndex((a) => !besucht.has(a))
+      besucht.add(arten[Math.max(0, neu)]!)
+      await tippe(orte.nth(Math.max(0, neu)))
+    } else if (l.phase === 'kampf') await kaempfe()
+    else if (l.phase === 'lohn') {
+      const offen = page.locator('main .liste button:enabled:not(.karte)')
+      const karten = page.locator('main .raster .karte')
+      const wahl = l.lohn!.posten.some((p) => p?.art === 'reliktWahl')
+      if (await karten.count()) {
+        await tippe(karten.first())
+        await tippe(fenster(page).getByRole('button', { name: ALLG.nehmen }))
+      } else if (await offen.count()) {
+        await tippe(offen.first())
+        if (wahl && (await page.getByRole('dialog').count()))
+          await tippe(fenster(page).getByRole('button', { name: ALLG.nehmen }))
+      } else await tippe(haupt)
+    } else if (l.phase === 'rast' && !l.rast!.getan) {
+      const ueben = page.locator('[data-f=ueben]:enabled')
+      await tippe((await ueben.count()) ? ueben : page.locator('[data-f=schlafen]:enabled').or(haupt).first())
+    } else if (l.phase === 'kiste' && l.kiste!.relikt) await tippe(knopf(page, ALLG.nehmen))
+    else if (l.phase === 'spur' && l.spur!.ergebnis === null)
+      await tippe(page.locator('[data-option]:enabled').or(haupt).first())
+    else await tippe(haupt)
+    await expect.poll(async () => JSON.stringify(await lauf(page))).not.toBe(vorher)
+  }
+  await expect(titel(page)).toHaveText(ENDE.sieg)
+  return besucht
 }

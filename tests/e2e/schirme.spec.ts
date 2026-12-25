@@ -1,4 +1,5 @@
-// Alle Schirme ausser dem Kampf im gebauten Spiel, bedient über Tippen. Der Kampf ist der Ersatz mit «Kampf gewinnen».
+// Alle Schirme ausser dem Kampf im gebauten Spiel, bedient über Tippen. Kämpfe entscheidet hier der Testzugang; wirklich
+// gekämpft wird in zusammenspiel.spec.ts.
 import { KARTEN, MASCHINEN, relikt, SPUREN } from '../../src/daten/index.ts'
 import {
   AKT,
@@ -8,7 +9,6 @@ import {
   DECKWAHL,
   EINSTELLUNGEN,
   ENDE,
-  KAMPFERSATZ,
   KISTE,
   KOPF,
   LETZTE,
@@ -25,7 +25,19 @@ import {
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './ablage.ts'
 import { nurLokal } from './fremd.ts'
-import { an, anSpur, fenster, knopf, lauf, oeffne, tippe, titel } from './schirmhilfe.ts'
+import {
+  an,
+  anSpur,
+  fenster,
+  gewinne,
+  knopf,
+  lauf,
+  oeffne,
+  spieleLauf,
+  tippe,
+  titel,
+  verliere,
+} from './schirmhilfe.ts'
 
 test.skip(...nurLokal)
 test.use({ viewport: { width: 360, height: 640 } })
@@ -42,9 +54,18 @@ async function passt(page: Page): Promise<void> {
       .map((e) => `${e.className} ${e.textContent}`),
   )
   expect(zuBreit).toEqual([])
+  // Über den Knöpfen unten liegt nichts.
+  const verdeckt = await page.locator('main .fuss button').evaluateAll((alle) =>
+    alle.flatMap((e) => {
+      const r = e.getBoundingClientRect()
+      const oben = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+      return e.contains(oben) ? [] : [`${e.textContent} unter ${oben?.className}`]
+    }),
+  )
+  expect(verdeckt).toEqual([])
 }
 
-test('ein ganzer Lauf vom Titel bis zum Sieg, nur über Tippen', async ({ page, konsole }) => {
+test('ein ganzer Lauf vom Titel bis zum Sieg an allen Ortsarten vorbei', async ({ page, konsole }) => {
   void konsole
   test.setTimeout(300_000)
   // Immer derselbe Lauf, und zwar einer, der an allen Ortsarten vorbeikommt.
@@ -52,59 +73,7 @@ test('ein ganzer Lauf vom Titel bis zum Sieg, nur über Tippen', async ({ page, 
   await page.goto('./?test')
   await tippe(knopf(page, TITEL.neu))
   await tippe(page.locator('.fuss .haupt'))
-  const besucht = new Set<string>()
-  const haupt = page.locator('.fuss [data-weiter]')
-  for (let schritt = 0; schritt < 600; schritt++) {
-    const l = (await lauf(page))!
-    if (l.phase === 'sieg') break
-    expect(l.phase).not.toBe('niederlage')
-    const vorher = JSON.stringify(l)
-    if (l.wahl) {
-      besucht.add('wahl')
-      const { anzahl, tat, nrn } = l.wahl
-      for (const nr of nrn.slice(0, anzahl)) {
-        await tippe(page.locator(`[data-f="karte-${nr}"]`))
-        await tippe(
-          fenster(page).getByRole('button', { name: anzahl > 1 ? DECKWAHL.waehlen : DECKWAHL.tat[tat] }),
-        )
-      }
-      if (anzahl > 1) await tippe(page.locator('.fuss .haupt'))
-    } else if (l.phase === 'weg') {
-      if (await page.locator('.aktbild').count()) {
-        besucht.add(`akt${l.akt}`)
-        await tippe(knopf(page, AKT.los))
-        await expect(page.locator('.wegschirm')).toBeVisible()
-        continue
-      }
-      // Lieber dorthin, wo noch niemand war.
-      const orte = page.locator('[data-lage=moeglich]')
-      const arten = await orte.evaluateAll((e) => e.map((x) => /ort-(\w+)/.exec(x.className)![1]!))
-      const neu = arten.findIndex((a) => !besucht.has(a))
-      besucht.add(arten[Math.max(0, neu)]!)
-      await tippe(orte.nth(Math.max(0, neu)))
-    } else if (l.phase === 'kampf') await tippe(knopf(page, KAMPFERSATZ.gewinnen))
-    else if (l.phase === 'lohn') {
-      const offen = page.locator('main .liste button:enabled:not(.karte)')
-      const karten = page.locator('main .raster .karte')
-      const wahl = l.lohn!.posten.some((p) => p?.art === 'reliktWahl')
-      if (await karten.count()) {
-        await tippe(karten.first())
-        await tippe(fenster(page).getByRole('button', { name: ALLG.nehmen }))
-      } else if (await offen.count()) {
-        await tippe(offen.first())
-        if (wahl && (await page.getByRole('dialog').count()))
-          await tippe(fenster(page).getByRole('button', { name: ALLG.nehmen }))
-      } else await tippe(haupt)
-    } else if (l.phase === 'rast' && !l.rast!.getan) {
-      const ueben = page.locator('[data-f=ueben]:enabled')
-      await tippe((await ueben.count()) ? ueben : page.locator('[data-f=schlafen]:enabled').or(haupt).first())
-    } else if (l.phase === 'kiste' && l.kiste!.relikt) await tippe(knopf(page, ALLG.nehmen))
-    else if (l.phase === 'spur' && l.spur!.ergebnis === null)
-      await tippe(page.locator('[data-option]:enabled').or(haupt).first())
-    else await tippe(haupt)
-    await expect.poll(async () => JSON.stringify(await lauf(page))).not.toBe(vorher)
-  }
-  await expect(titel(page)).toHaveText(ENDE.sieg)
+  const besucht = await spieleLauf(page, () => gewinne(page))
   for (const was of [
     'akt1',
     'akt2',
@@ -144,7 +113,7 @@ test('Neuladen führt an jedem Ort an dieselbe Stelle, und alles passt auf 360 �
     kampf: () => an(page, 'kampf'),
     lohn: async () => {
       await an(page, 'hart')
-      await tippe(knopf(page, KAMPFERSATZ.gewinnen))
+      await gewinne(page)
       await expect(titel(page)).toHaveText(LOHN.titel)
     },
     stand: () => an(page, 'stand'),
@@ -162,18 +131,22 @@ test('Neuladen führt an jedem Ort an dieselbe Stelle, und alles passt auf 360 �
     kiste: () => an(page, 'kiste'),
     niederlage: async () => {
       await an(page, 'kampf')
-      await tippe(knopf(page, KAMPFERSATZ.verlieren))
+      await verliere(page)
       await expect(titel(page)).toHaveText(ENDE.schlaf)
     },
   }
+  // Der Kampf hat keine Überschrift, sondern einen Namen.
+  const wo = () => page.locator('main h1, .kampf')
   for (const [name, geh] of Object.entries(ORTE))
     await test.step(name, async () => {
       await geh()
       await passt(page)
-      const vorher = { lauf: await lauf(page), titel: await titel(page).textContent() }
+      const vorher = await lauf(page)
+      const da = await wo().evaluate((e) => (e.matches('h1') ? e.textContent : 'Kampf'))
       await page.reload()
-      await expect(titel(page)).toHaveText(vorher.titel!)
-      expect(await lauf(page)).toEqual(vorher.lauf)
+      if (da === 'Kampf') await expect(page.locator('.kampf')).toBeVisible()
+      else await expect(titel(page)).toHaveText(da)
+      expect(await lauf(page)).toEqual(vorher)
     })
 })
 
@@ -459,7 +432,7 @@ test('Neuer Lauf: nur offene Stufen, eigene Seriennummer schaltet nichts frei', 
 test('Sammlung, Einstellungen und Fortschritt löschen', async ({ page, konsole }) => {
   void konsole
   await an(page, 'kampf')
-  await tippe(knopf(page, KAMPFERSATZ.verlieren))
+  await verliere(page)
   await tippe(knopf(page, ENDE.zumTitel))
   await tippe(knopf(page, TITEL.sammlung))
   for (const [art, alle] of [
@@ -506,7 +479,7 @@ test('quer gehalten bittet das Spiel ums Drehen', async ({ browser, baseURL }) =
   await kontext.close()
 })
 
-test('ohne «?test» gibt es weder Testzugang noch geschenkte Siege', async ({ page, konsole }) => {
+test('ohne «?test» gibt es keinen Testzugang', async ({ page, konsole }) => {
   void konsole
   await page.goto('./')
   await expect(titel(page)).toBeVisible()
@@ -515,6 +488,5 @@ test('ohne «?test» gibt es weder Testzugang noch geschenkte Siege', async ({ p
   await tippe(page.locator('.fuss .haupt'))
   await tippe(knopf(page, AKT.los))
   await tippe(page.locator('[data-lage=moeglich]').first())
-  await expect(knopf(page, KOPF.menue)).toBeVisible()
-  await expect(knopf(page, KAMPFERSATZ.gewinnen)).toHaveCount(0)
+  await expect(page.locator('.kampf')).toBeVisible()
 })

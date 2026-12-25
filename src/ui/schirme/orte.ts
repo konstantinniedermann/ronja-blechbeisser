@@ -1,12 +1,11 @@
 // Lohn, Marktstand, Schlafplatz, Kiste und Spur
 import { karte as karteDef, leckerli, maschine, relikt, SPUREN, gruppe } from '../../daten/index.ts'
-import { moeglichkeitstext } from '../../daten/kartentext.ts'
+import { alsText, leckerlitext, moeglichkeitstext, relikttext } from '../../daten/kartentext.ts'
 import { entfernKosten } from '../../sim/orte.ts'
 import type { Folge, LohnPosten, Moeglichkeit, Textzeile, Ware } from '../../sim/typen.ts'
 import { bild, bildpfad, symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
-import { inhalt } from '../inhalt.ts'
-import { alsText, kleineKarte, textzeile } from '../karte.ts'
+import { kleineKarte, textzeile } from '../karte.ts'
 import { ALLG, KISTE, LOHN, RAST, SPUR, STAND, trenne } from '../texte.ts'
 import { kartenFenster, leckerliFenster, reliktFenster } from './fenster.ts'
 import { kopf } from './kopf.ts'
@@ -77,7 +76,7 @@ export function lohnSchirm(app: App): Schirmbau {
       return zeile({
         bild: `relikt_${p.id}`,
         text: relikt(p.id).name,
-        klein: textzeile(inhalt().relikttext(p.id)),
+        klein: textzeile(relikttext(p.id)),
         f,
         tipp: nimm(`${i}`),
       })
@@ -85,7 +84,7 @@ export function lohnSchirm(app: App): Schirmbau {
       return zeile({
         bild: `leckerli_${p.id}`,
         text: leckerli(p.id).name,
-        klein: textzeile(inhalt().leckerlitext(p.id)),
+        klein: textzeile(leckerlitext(p.id)),
         grund: hatPlatz(l) ? null : LOHN.keinPlatz,
         f,
         tipp: nimm(`${i}`),
@@ -99,7 +98,7 @@ export function lohnSchirm(app: App): Schirmbau {
           zeile({
             bild: `relikt_${id}`,
             text: relikt(id).name,
-            klein: textzeile(inhalt().relikttext(id)),
+            klein: textzeile(relikttext(id)),
             f: `${f}-${j}`,
             tipp: () => reliktFenster(app, id, [{ text: ALLG.nehmen, tipp: nimm(`${i}:${j}`) }]),
           }),
@@ -209,7 +208,7 @@ export function standSchirm(app: App): Schirmbau {
     laufschirm(kopf(app), {
       titel: STAND.titel,
       text: STAND.text,
-      klasse: 'stand',
+      klasse: 'standschirm',
       inhalt: [
         abteilung('karte', STAND.karten),
         abteilung('relikt', STAND.relikte),
@@ -312,7 +311,7 @@ export function kisteSchirm(app: App): Schirmbau {
               zeile({
                 bild: `relikt_${id}`,
                 text: relikt(id).name,
-                klein: textzeile(inhalt().relikttext(id)),
+                klein: textzeile(relikttext(id)),
                 f: 'relikt',
                 tipp: () =>
                   reliktFenster(app, id, [
@@ -383,7 +382,7 @@ export function spurSchirm(app: App): Schirmbau {
     laufschirm(kopf(app), {
       titel: d.name,
       text: offen ? d.text : s.ergebnis!,
-      klasse: 'spur',
+      klasse: 'spurschirm',
       inhalt: [
         d.bild ? bild(bildpfad(spurOrdner(d.bild), d.bild), 'ortsbild') : null,
         offen ? el('div', 'liste', ...d.wahl.map(moeglich)) : ergebnis(app),

@@ -1,11 +1,11 @@
 // Titel und Wahl von Held, Stufe und Seriennummer
 import { heldDef, relikt } from '../../daten/index.ts'
+import { relikttext } from '../../daten/kartentext.ts'
 import type { Lauf } from '../../sim/typen.ts'
 import { bild, bildpfad, symbol } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
 import { hoechsteStufe } from '../fortschritt.ts'
 import { homescreenTipp } from '../homescreen.ts'
-import { inhalt } from '../inhalt.ts'
 import { kleineKarte, textzeile } from '../karte.ts'
 import { TITEL, WAHL } from '../texte.ts'
 import { frage, kartenFenster, reliktFenster } from './fenster.ts'
@@ -149,7 +149,7 @@ export function heldenwahlSchirm(app: App): Schirmbau {
     knopf(
       [
         symbol(`relikt_${d.relikt}`, 'zeilenbild'),
-        el('span', '', relikt(d.relikt).name, el('small', '', ...textzeile(inhalt().relikttext(d.relikt)))),
+        el('span', '', relikt(d.relikt).name, el('small', '', ...textzeile(relikttext(d.relikt)))),
       ],
       () => reliktFenster(app, d.relikt),
       { klasse: 'blank zeile' },

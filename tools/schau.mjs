@@ -22,8 +22,8 @@ const lauf = (page, teil = {}) =>
     if (Object.keys(mehr).length) window.__blech.setze({ ...l, ...mehr })
   }, teil)
 const weiter = async (page) => {
-  const los = page.locator('.aktbild .knopf')
-  if (await los.count()) await los.click()
+  await ruhe(page)
+  await page.locator('.aktbild .knopf').click()
   await ruhe(page)
 }
 /** Wartet Übergänge und die Sperre gegen Doppeltipps ab. */
@@ -282,7 +282,22 @@ const ANSICHTEN = {
       await ruhe(page)
     },
   },
-  kampfersatz: { zeige: (page) => an(page, 'kampf') },
+  // Der Kampf im Ablauf, mit Einführung; einzelne Lagen stehen unten bei der Musterseite.
+  'spiel-kampf': { zeige: (page) => an(page, 'kampf').then(() => page.waitForTimeout(900)) },
+  'spiel-kampf-spaeter': {
+    async vorher(page) {
+      await page.addInitScript(() =>
+        localStorage.setItem('ronja-blechbeisser:test:fortschritt', '{"v":1,"einfuehrung":true}'),
+      )
+    },
+    zeige: (page) => an(page, 'kampf', { ...VOLL, knochen: 87 }).then(() => page.waitForTimeout(900)),
+  },
+  'spiel-kampf-menue': {
+    async zeige(page) {
+      await an(page, 'kampf')
+      await tippe(page, '.k-kopf [aria-label=Menü]')
+    },
+  },
   'ende-sieg': { zeige: ende(true) },
   'ende-sieg-unten': { zeige: (page) => ende(true)(page).then(() => nachUnten(page)) },
   'ende-schlaf': { zeige: ende(false, { eigenerSeed: true }) },
@@ -297,7 +312,8 @@ const ANSICHTEN = {
   'sammlung-maschinen': {
     async zeige(page) {
       await an(page, 'kampf')
-      await tippe(page, '.kampfersatz .haupt')
+      await page.evaluate(() => window.__blech.gewinne())
+      await ruhe(page)
       await page.goBack()
       await ruhe(page)
       await page.getByRole('button', { name: 'Zum Titel' }).click()
