@@ -1,10 +1,10 @@
 """Bilder für das Kartenspiel: Hunde, Maschinen, Orte im Hochformat, Titelbild und App-Symbole.
 
-grafik/blender.sh grafik/deck.py probe                     Kontrollblatt mit je einem Beispiel
-grafik/blender.sh grafik/deck.py hunde [name ...]          Kampfbilder und Kartenbilder der Hunde
+grafik/blender.sh grafik/deck.py hunde [name ...] [ganz]    Ronja ganz, die anderen nur mit den Posen der Rufkarten (ganz: alle)
 grafik/blender.sh grafik/deck.py maschinen [name ...]
 grafik/blender.sh grafik/deck.py orte [name ...]
 grafik/blender.sh grafik/deck.py titel icons
+grafik/blender.sh grafik/deck.py blatt [figuren karten]    Kontrollblätter nach docs/referenz/, Bilder in Spielgrösse (doppelte Auflösung)
 Die Module daneben stammen aus ronja-td und werden hier nur benutzt.
 """
 import math
@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402, F401
 import numpy as np  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
 
 import ansicht  # noqa: E402
 import hund  # noqa: E402
@@ -38,11 +38,17 @@ KAMPF = {
 }
 #            Pose, Phase, Drehung, Kopfdrehung
 KARTEN = {
-    "biss": ("schnappen", 3 / 7, -30, -10), "bellen": ("bellen", 4 / 7, -34, -10), "heulen": ("heulen", 4 / 7, -30, 0),
+    "biss": ("schnappen", 3 / 7, 14, -24), "bellen": ("bellen", 4 / 7, -34, -10), "heulen": ("heulen", 4 / 7, -30, 0),
     "wurf": ("wurf", 4 / 7, -30, -10), "graben": ("graben", 3 / 7, -30, 0), "stampfen": ("stampfen", 3 / 7, -30, 0),
     "schuetteln": ("schuetteln", 4 / 7, -40, 0), "lauf": ("lauf", 0.5, -14, -8), "sprung": ("sprung", 0.6, -18, -8),
     "fall": ("fall", 0.2, -24, 0), "pirouette": ("pirouette", 0.12, -20, 0), "sitz": ("sitz", 0.2, -40, 0),
     "schmusen": ("schmusen", 0.2, -36, 0), "liegen": ("liegen", 0.2, -26, 0), "wache": ("wache", 0.0, -42, -10),
+}
+
+# Etappe 1 braucht von den gerufenen Hunden nur diese Kartenbilder
+RUF = {
+    "hera": ("wurf", "sprung"), "gaius": ("wache", "stampfen"), "yuki": ("stampfen", "bellen"), "ivy": ("schuetteln", "wache"),
+    "tschiggi": ("graben", "sitz"), "ava": ("heulen", "bellen"),
 }
 
 
@@ -79,18 +85,26 @@ def zusammen_schneiden(bilder, rand=6):
     return {n: im.crop(kasten) for n, im in bilder.items()}
 
 
+def kampfbilder(name):
+    bilder = {}
+    for art, (pose, phase, dreh, schau) in KAMPF.items():
+        bilder[art] = hundebild(LAGER / "hunde" / f"{name}_{art}.png", name, pose or ANGRIFF[name], phase, dreh, schau)
+    if name == "ronja":
+        for i in range(6):
+            bilder[f"dreh{i}"] = hundebild(LAGER / "hunde" / f"{name}_dreh{i}.png", name, "pirouette", i / 6, 0, 0)
+    for art, im in zusammen_schneiden(bilder).items():
+        speichern(im, f"figuren/{name}_{art}")
+
+
 def hunde(namen):
-    for name in namen or HUNDE:
-        bilder = {}
-        for art, (pose, phase, dreh, schau) in KAMPF.items():
-            bilder[art] = hundebild(LAGER / "hunde" / f"{name}_{art}.png", name, pose or ANGRIFF[name], phase, dreh, schau)
-        if name == "ronja":
-            for i in range(6):
-                bilder[f"dreh{i}"] = hundebild(LAGER / "hunde" / f"{name}_dreh{i}.png", name, "pirouette", i / 6, 0, 0)
-        for art, im in zusammen_schneiden(bilder).items():
-            speichern(im, f"figuren/{name}_{art}")
-        for art, (pose, phase, dreh, schau) in KARTEN.items():
-            im = hundebild(LAGER / "hunde" / f"{name}_k_{art}.png", name, pose, phase, dreh, schau, masse=1)
+    ganz = "ganz" in namen
+    for name in [n for n in namen if n != "ganz"] or HUNDE:
+        voll = ganz or name not in RUF
+        if voll:
+            kampfbilder(name)
+        for art in KARTEN if voll else RUF[name]:
+            pose, phase, dreh, schau = KARTEN[art]
+            im = hundebild(LAGER / "hunde" / f"{name}_k_{art}.png", name, pose, phase, dreh, schau)
             speichern(im.crop(im.getchannel("A").getbbox()), f"karten/{name}_{art}", 78, 70)
         print(name, "fertig", flush=True)
 
@@ -164,18 +178,46 @@ def orte(namen):
         print(ort, "fertig", flush=True)
 
 
-def probe():
-    teile = [hundebild(LAGER / "probe" / f"{n}.png", n, "stand", 0.0, 24, -34) for n in ("ronja", "gaius")]
-    teile += [hundebild(LAGER / "probe" / "r2.png", "ronja", "schnappen", 4 / 7, 24, -30), hundebild(LAGER / "probe" / "r3.png", "ronja", "pirouette", 0.12, -20, 0)]
-    teile += [maschinenbild("toaster"), maschinenbild("schnitter", leinwand=760, unten=230), maschinenbild("werk", leinwand=760, unten=230, phase=0), maschinenbild("kuehlschrank", ko=0.55, licht=0.1)]
-    blatt = Image.new("RGB", (4 * 600, 2 * 600), "#4d6354")
-    for i, im in enumerate(teile):
-        im.thumbnail((600, 600))
-        blatt.paste(im, (i % 4 * 600, i // 4 * 600), im)
-    blatt.save(LAGER / "probe.png")
+def blatt_schreiben(im, name):
+    ziel = WURZEL / "docs" / "referenz" / f"{name}.webp"
+    for q in (80, 65, 50, 35):
+        im.save(ziel, "WEBP", quality=q, method=6)
+        if ziel.stat().st_size <= 300_000:
+            break
+    print(ziel.name, im.size, ziel.stat().st_size // 1000, "KB")
+
+
+def raster(namen, zelle, spalten, grund, breite):
+    """Bilder auf gleicher Standlinie, `breite` Bildpixel breit gezeigt (doppelt so viel wie CSS-Pixel im Spiel)."""
+    b, h = zelle
+    aus = Image.new("RGB", (spalten * b, math.ceil(len(namen) / spalten) * h), grund)
+    z = ImageDraw.Draw(aus)
+    for i, name in enumerate(namen):
+        im = Image.open(ASSETS / f"{name}.webp").convert("RGBA")
+        g = min(1.0, breite / im.width, (h - 24) / im.height)
+        im = im.resize((round(im.width * g), round(im.height * g)), Image.LANCZOS)
+        x, y = i % spalten * b, i // spalten * h
+        aus.paste(im, (x + (b - im.width) // 2, y + h - 18 - im.height), im)
+        z.text((x + 4, y + h - 14), name.split("/")[-1], fill="#ffffff")
+    return aus
+
+
+def vorhanden(ordner, muster="*"):
+    return sorted(f"{ordner}/{p.stem}" for p in (ASSETS / ordner).glob(f"{muster}.webp"))
+
+
+BLAETTER = {
+    "figuren": lambda: blatt_schreiben(raster(vorhanden("figuren", "ronja_*"), (320, 250), 4, "#5d7f4a", 300), "blatt_figuren"),
+    "karten": lambda: blatt_schreiben(raster(vorhanden("karten"), (230, 230), 6, "#7a5a8c", 210), "blatt_karten"),
+}
+
+
+def blatt(namen):
+    for n in namen or BLAETTER:
+        BLAETTER[n]()
 
 
 if __name__ == "__main__":
     was, *rest = sys.argv[1:]
     LAGER.mkdir(parents=True, exist_ok=True)
-    {"hunde": hunde, "maschinen": maschinen, "orte": orte, "probe": lambda _: probe()}[was](rest)
+    {"hunde": hunde, "maschinen": maschinen, "orte": orte, "blatt": blatt}[was](rest)
