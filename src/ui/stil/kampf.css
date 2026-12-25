@@ -615,6 +615,12 @@
   pointer-events: auto;
   touch-action: none;
 }
+/* Angehoben nimmt sie auch knapp daneben Tipps an; wem sie gelten, entscheidet hand.ts. */
+.k-hand .k-huelle.oben::before {
+  content: '';
+  position: absolute;
+  inset: 0 -6px;
+}
 .k-huelle.folgt {
   transition: none;
 }

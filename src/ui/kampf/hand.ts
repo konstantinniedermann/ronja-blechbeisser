@@ -53,9 +53,8 @@ export function faecher(n: number, m: Pick<Masse, 'b' | 'kb' | 'kh' | 'hand'>, w
   return Array.from({ length: n }, (_, i) => {
     const t = mitte ? (i - mitte) / Math.max(mitte, 2) : 0
     const x = links + i * schritt + rueckt(i)
-    return i === wahl
-      ? { x, y: m.hand - HUB, grad: 0 }
-      : { x, y: m.hand + t * t * 5, grad: (i - mitte) * drehung }
+    // Die gewählte behält ihre Neigung: Sonst wiche ihr Rand unter dem zweiten Tipp weg.
+    return { x, y: m.hand + t * t * 5 - (i === wahl ? HUB : 0), grad: (i - mitte) * drehung }
   })
 }
 
@@ -86,7 +85,15 @@ export function aufKarte(
   const dy = y - (p.y + m.kh)
   const quer = dx * Math.cos(w) - dy * Math.sin(w)
   const hoch = dx * Math.sin(w) + dy * Math.cos(w)
-  return Math.abs(quer) <= m.kb / 2 + breite && hoch <= hoehe && hoch >= -m.kh - hoehe
+  // Kostenmarke oben und Zahl über dem Namen ragen links hinaus (karte.css).
+  const amSchild = -hoch / m.kb
+  const ueber = amSchild > 1.1 ? 0.05 : amSchild > 0.34 && amSchild < 0.62 ? 0.03 : 0
+  return (
+    quer >= -m.kb * (0.5 + ueber) - breite &&
+    quer <= m.kb / 2 + breite &&
+    hoch <= hoehe &&
+    hoch >= -m.kh - hoehe
+  )
 }
 
 const lage = (p: Platz, gross = 1) => `translate(${p.x}px, ${p.y}px) rotate(${p.grad}deg) scale(${gross})`
@@ -124,6 +131,7 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
         naechste && huellen.length <= BEQUEM ? Math.min(m.kb, naechste.x - (plaetze[i] as Platz).x) : m.kb
       k.e.style.setProperty('--streifen', `${streifen}px`)
       k.e.classList.toggle('folgt', gezogen?.nr === k.nr && gezogen.frei)
+      k.e.classList.toggle('oben', k.nr === gewaehlt)
       k.karte.classList.toggle('gewaehlt', k.nr === gewaehlt)
       k.karte.setAttribute('aria-pressed', String(k.nr === gewaehlt))
     })

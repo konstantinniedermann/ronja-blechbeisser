@@ -147,23 +147,30 @@ test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene P
   test('zweimal dieselbe Stelle spielt immer, auch am Rand des Streifens und nach langem Lesen', async ({
     kampf,
   }) => {
-    for (const [wo, pause] of [
-      ['links', 0],
-      ['x', 0],
-      ['rechts', 0],
-      ['x', 500],
+    test.setTimeout(120_000)
+    for (const [wo, pause, welche] of [
+      ['links', 0, 'erste'],
+      ['links', 200, 'letzte'],
+      ['x', 0, 'mittlere'],
+      ['x', 500, 'mittlere'],
+      ['rechts', 0, 'erste'],
+      ['rechts', 0, 'letzte'],
+      ['rechts', 200, 'letzte'],
     ] as const) {
       await kampf.page.evaluate(() => sessionStorage.clear()).catch(() => {})
       await kampf.oeffne({ hand: Array<string>(10).fill('anlauf'), gegner: ['waschmaschine'] })
       for (let n = 10; n > 0; n--) {
         const orte = await kampf.streifen()
-        const p = orte[(n * 7) % n || Math.floor(n / 2)]!
+        const p = orte[{ erste: 0, mittlere: Math.floor(n / 2), letzte: n - 1 }[welche]]!
         const x = p[wo] + (wo === 'links' ? 3 : wo === 'rechts' ? -3 : 0)
         await kampf.page.touchscreen.tap(x, p.y)
         await kampf.page.waitForTimeout(pause)
         // Ein Finger trifft nie genau gleich.
         await kampf.page.touchscreen.tap(x + 2, p.y + 4)
-        expect((await kampf.befehle()).at(-1), `${n} Karten, ${wo}`).toEqual({ art: 'spiele', nr: p.nr })
+        expect((await kampf.befehle()).at(-1), `${n} Karten, ${welche}, ${wo}, ${pause} ms`).toEqual({
+          art: 'spiele',
+          nr: p.nr,
+        })
         await kampf.ruhe()
       }
     }
