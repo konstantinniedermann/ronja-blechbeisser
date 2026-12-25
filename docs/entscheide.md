@@ -8,3 +8,5 @@ Je Zeile ein Entscheid während der Umsetzung. Grundsätzliches steht in `docs/a
 - Auch das Startdeck von Stufe 5 trägt den Fluch «Schlechtes Gewissen», weil man ihn im Laden nicht loswird.
 - Leckerli lassen sich wegwerfen, sonst blockieren volle Plätze den Lohn.
 - Startknochen: 60. Die Spec nennt keinen Wert.
+- Je Spielweise ist eine seltene Karte von Anfang an offen, sonst gäbe es vor dem ersten Paket nie eine.
+- Ein Spur-Kampf steht als `spur.kampf` im Zustand, damit er Speichern und Laden übersteht.
