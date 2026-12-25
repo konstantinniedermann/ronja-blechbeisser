@@ -15,12 +15,309 @@ const GROESSEN = [
   [1280, 800],
 ]
 
+/** Neuer Lauf mit festem Seed auf dem Weg, ohne Aktbild. `teil` überschreibt Felder. */
+const lauf = (page, teil = {}) =>
+  page.evaluate((mehr) => {
+    const l = window.__blech.neu({ seed: 'SCHAU7', stufe: mehr.stufe })
+    if (Object.keys(mehr).length) window.__blech.setze({ ...l, ...mehr })
+  }, teil)
+const weiter = async (page) => {
+  const los = page.locator('.aktbild .knopf')
+  if (await los.count()) await los.click()
+  await ruhe(page)
+}
+/** Wartet Übergänge und die Sperre gegen Doppeltipps ab. */
+const ruhe = (page) => page.waitForTimeout(420)
+
+/** Geht an einen Ort dieser Art. */
+async function an(page, art, teil = {}) {
+  await lauf(page, teil)
+  await weiter(page)
+  await page.evaluate((was) => {
+    const l = window.__blech.lauf()
+    for (const k of l.weg.knoten) if (k.reihe === 1) k.art = was
+    window.__blech.setze(l)
+    const k = l.weg.knoten.find((x) => x.reihe === 1)
+    window.__blech.tu({ art: 'gehe', reihe: 1, spalte: k.spalte })
+  }, art)
+  await ruhe(page)
+}
+const RELIKTE = [
+  ...['kuscheldecke', 'tennisball', 'trinknapf', 'quietschball', 'halsband', 'zeckenzange', 'futtersack'],
+  ...['discokugel', 'megafon', 'werkzeugkasten'],
+].map((id) => ({ id, stand: 0 }))
+const VOLL = { knochen: 1234, relikte: RELIKTE, leckerli: ['klette', null, 'wurstzipfel'], kraft: 41 }
+const GROSSES_DECK = [
+  ...['schnapper', 'schnapper', 'ducken', 'pirouette', 'anlauf', 'doppelschnapper', 'ausVollemLauf'],
+  ...[
+    'imVorbeirennen',
+    'wadenbeisser',
+    'rueckwaertsdreh',
+    'nichtZuBremsen',
+    'kuschelkoenigin',
+    'rufTschiggi',
+  ],
+  ...['zugluft', 'deckenburg', 'schlechtesGewissen', 'verfilzt', 'letzteRunde'],
+].map((id, i) => ({ nr: i + 1, id, plus: i % 5 === 1 }))
+
+const spur = (id, teil) => async (page) => {
+  await an(page, 'kiste')
+  await page.evaluate(
+    ([was, mehr]) => {
+      const l = window.__blech.lauf()
+      window.__blech.setze({ ...l, kiste: null, phase: 'spur', spur: { id: was, ergebnis: null }, ...mehr })
+    },
+    [id, teil],
+  )
+  await ruhe(page)
+}
+/** Weg in diesem Akt, einige Reihen weit gegangen */
+const unterwegs = (akt, reihen) => async (page) => {
+  await an(page, 'kiste', { ...VOLL, akt })
+  await page.evaluate((n) => {
+    const { __blech: b } = window
+    b.tu({ art: 'weiter' })
+    for (let i = 1; i < n; i++) {
+      const l = b.lauf()
+      const hier = l.weg.knoten.find((k) => k.reihe === l.reihe && k.spalte === l.spalte)
+      const ziel = l.weg.knoten.find((k) => k.reihe === l.reihe + 1 && k.spalte === hier.nach.at(-1))
+      const art = ziel.art
+      ziel.art = 'kiste'
+      b.setze(l)
+      b.tu({ art: 'gehe', reihe: ziel.reihe, spalte: ziel.spalte })
+      b.tu({ art: 'weiter' })
+      const da = b.lauf()
+      da.weg.knoten.find((k) => k.reihe === ziel.reihe && k.spalte === ziel.spalte).art = art
+      b.setze(da)
+    }
+  }, reihen)
+  await ruhe(page)
+}
+const ende =
+  (sieg, teil = {}) =>
+  async (page) => {
+    await lauf(page, { ...VOLL, deck: GROSSES_DECK, ...teil })
+    await page.evaluate((s) => {
+      const l = window.__blech.lauf()
+      const zaehler = { ...l.zaehler, reihen: 24, harte: 3, bosse: s ? 3 : 2 }
+      window.__blech.setze({
+        ...l,
+        akt: 3,
+        reihe: 6,
+        zaehler,
+        phase: s ? 'sieg' : 'niederlage',
+        ende: s ? null : 'waschmaschine',
+      })
+    }, sieg)
+    await page.waitForTimeout(1200)
+  }
+const tippe = async (page, wahl) => {
+  await page.locator(wahl).first().click()
+  await ruhe(page)
+}
+const nachUnten = async (page) => {
+  await page
+    .locator('.platz .scroll')
+    .last()
+    .evaluate((e) => e.scrollTo(0, e.scrollHeight))
+  await ruhe(page)
+}
+
 /**
- * Name → Handgriffe von der frisch geöffneten Seite bis zum Bild. `vorher` läuft vor dem Öffnen, etwa um einen
- * Spielstand einzulegen (`page.addInitScript`).
+ * Name → Handgriffe von der frisch geöffneten Seite (mit `?test`) bis zum Bild. `vorher` läuft vor dem Öffnen, etwa um
+ * einen Spielstand einzulegen (`page.addInitScript`).
  */
 const ANSICHTEN = {
   titel: { zeige: (page) => page.locator('h1').waitFor() },
+  'titel-offen': {
+    async zeige(page) {
+      await lauf(page)
+      await tippe(page, '.aktbild .knopf')
+      await page.goBack()
+      await ruhe(page)
+      await page.getByRole('button', { name: 'Zum Titel' }).click()
+      await ruhe(page)
+    },
+  },
+  neu: { zeige: (page) => tippe(page, '.titel-unten > .knopf') },
+  'neu-unten': {
+    async vorher(page) {
+      await page.addInitScript(() => {
+        const helden = { ronja: { laeufe: 9, siege: 4, beste: 700, gewonnen: 3 } }
+        localStorage.setItem('ronja-blechbeisser:fortschritt', JSON.stringify({ v: 1, helden }))
+      })
+    },
+    async zeige(page) {
+      await tippe(page, '.titel-unten > .knopf')
+      await page.getByText('Eigene Seriennummer').click()
+      await nachUnten(page)
+    },
+  },
+  akt1: { zeige: (page) => lauf(page).then(() => ruhe(page)) },
+  akt2: { zeige: (page) => lauf(page, { akt: 2 }).then(() => ruhe(page)) },
+  akt3: { zeige: (page) => lauf(page, { akt: 3 }).then(() => ruhe(page)) },
+  weg: { zeige: (page) => lauf(page).then(() => weiter(page)) },
+  'weg-mitte': { zeige: unterwegs(1, 5) },
+  'weg-akt2': { zeige: unterwegs(2, 3) },
+  'weg-akt3': { zeige: unterwegs(3, 8) },
+  'weg-boss': {
+    async zeige(page) {
+      await unterwegs(1, 2)(page)
+      await tippe(page, '.ort-boss')
+    },
+  },
+  legende: {
+    async zeige(page) {
+      await unterwegs(1, 2)(page)
+      await tippe(page, '.legende')
+    },
+  },
+  lohn: {
+    async zeige(page) {
+      await an(page, 'hart', { ...VOLL, leckerli: ['klette', 'klette', 'drehwurm'] })
+      await page.evaluate(() => {
+        window.__blech.gewinne()
+        const l = window.__blech.lauf()
+        l.lohn.posten.push({ art: 'leckerli', id: 'wurstzipfel' })
+        window.__blech.setze(l)
+      })
+      await ruhe(page)
+    },
+  },
+  'lohn-karte': {
+    async zeige(page) {
+      await an(page, 'kampf')
+      await page.evaluate(() => window.__blech.gewinne())
+      await ruhe(page)
+      await tippe(page, '.raster .karte')
+    },
+  },
+  'lohn-boss': {
+    async zeige(page) {
+      await an(page, 'boss', VOLL)
+      await page.evaluate(() => window.__blech.gewinne())
+      await ruhe(page)
+    },
+  },
+  stand: { zeige: (page) => an(page, 'stand', { ...VOLL, knochen: 130 }) },
+  'stand-unten': {
+    zeige: (page) => an(page, 'stand', { ...VOLL, knochen: 130 }).then(() => nachUnten(page)),
+  },
+  'stand-kaufen': {
+    async zeige(page) {
+      await an(page, 'stand', { ...VOLL, knochen: 20 })
+      await tippe(page, '[data-ware="0"] button')
+    },
+  },
+  rast: { zeige: (page) => an(page, 'rast', { ...VOLL, relikte: RELIKTE.slice(0, 3) }) },
+  'rast-gesperrt': { zeige: (page) => an(page, 'rast', VOLL) },
+  'rast-danach': {
+    async zeige(page) {
+      await an(page, 'rast', { ...VOLL, relikte: RELIKTE.slice(0, 3) })
+      await tippe(page, '[data-f=schlafen]')
+    },
+  },
+  deckwahl: {
+    async zeige(page) {
+      await an(page, 'rast', { deck: GROSSES_DECK })
+      await tippe(page, '[data-f=ueben]')
+    },
+  },
+  'deckwahl-vergleich': {
+    async zeige(page) {
+      await an(page, 'rast', { deck: GROSSES_DECK })
+      await tippe(page, '[data-f=ueben]')
+      await tippe(page, '[data-karte=imVorbeirennen]')
+    },
+  },
+  kiste: { zeige: (page) => an(page, 'kiste', VOLL) },
+  'kiste-leer': { zeige: (page) => an(page, 'kiste').then(() => tippe(page, '.fuss .haupt')) },
+  spur: { zeige: spur('waschstrasse', { kraft: 5 }) },
+  'spur-lang': { zeige: spur('warmerToaster', VOLL) },
+  'spur-fluch': { zeige: spur('dorfbrunnen', { knochen: 12 }) },
+  'spur-danach': {
+    async zeige(page) {
+      await spur('fliessband', {})(page)
+      await tippe(page, '[data-option="1"]')
+    },
+  },
+  relikt: { zeige: (page) => unterwegs(1, 1)(page).then(() => tippe(page, '[data-relikt=werkzeugkasten]')) },
+  leckerli: { zeige: (page) => unterwegs(1, 1)(page).then(() => tippe(page, '[data-leckerli="0"]')) },
+  deck: {
+    async zeige(page) {
+      await lauf(page, { deck: GROSSES_DECK })
+      await weiter(page)
+      await tippe(page, '[data-f=deck]')
+    },
+  },
+  karte: {
+    async zeige(page) {
+      await lauf(page, { deck: GROSSES_DECK })
+      await weiter(page)
+      await tippe(page, '[data-f=deck]')
+      await tippe(page, '[data-karte=wadenbeisser]')
+    },
+  },
+  menue: { zeige: (page) => unterwegs(1, 1)(page).then(() => tippe(page, '[data-f=menue]')) },
+  aufgeben: {
+    async zeige(page) {
+      await unterwegs(1, 1)(page)
+      await tippe(page, '[data-f=menue]')
+      await page.getByRole('button', { name: 'Lauf aufgeben' }).click()
+      await ruhe(page)
+    },
+  },
+  kampfersatz: { zeige: (page) => an(page, 'kampf') },
+  'ende-sieg': { zeige: ende(true) },
+  'ende-sieg-unten': { zeige: (page) => ende(true)(page).then(() => nachUnten(page)) },
+  'ende-schlaf': { zeige: ende(false, { eigenerSeed: true }) },
+  sammlung: { zeige: (page) => ende(true)(page).then(() => zumTitel(page, 'Sammlung')) },
+  'sammlung-relikte': {
+    async zeige(page) {
+      await ende(true)(page)
+      await zumTitel(page, 'Sammlung')
+      await tippe(page, '[data-reiter=relikte]')
+    },
+  },
+  'sammlung-maschinen': {
+    async zeige(page) {
+      await an(page, 'kampf')
+      await tippe(page, '.kampfersatz .haupt')
+      await page.goBack()
+      await ruhe(page)
+      await page.getByRole('button', { name: 'Zum Titel' }).click()
+      await ruhe(page)
+      await page.getByRole('button', { name: 'Sammlung' }).click()
+      await tippe(page, '[data-reiter=maschinen]')
+    },
+  },
+  letzte: { zeige: (page) => ende(false)(page).then(() => zumTitel(page, 'Letzte Läufe')) },
+  'letzte-lauf': {
+    async zeige(page) {
+      await ende(false)(page)
+      await zumTitel(page, 'Letzte Läufe')
+      await tippe(page, '[data-lauf]')
+    },
+  },
+  einstellungen: {
+    async zeige(page) {
+      await page.getByRole('button', { name: 'Einstellungen' }).click()
+      await ruhe(page)
+    },
+  },
+  meldung: {
+    vorher: (page) =>
+      page.addInitScript(() =>
+        localStorage.setItem('ronja-blechbeisser:lauf', '{"zaehler":1,"lauf":{"v":0}}'),
+      ),
+    zeige: (page) => page.locator('.meldung').waitFor(),
+  },
+}
+async function zumTitel(page, dann) {
+  await page.getByRole('button', { name: 'Zum Titel' }).click()
+  await ruhe(page)
+  await page.getByRole('button', { name: dann }).click()
+  await ruhe(page)
 }
 
 /** Einzelne Kämpfe von der Musterseite (tests/muster), immer aus einem eigenen Bau: Name → Aufstellung und Handgriffe. */
@@ -129,7 +426,11 @@ try {
     musterUrl = musterServer.resolvedUrls.local[0]
   }
   browser = await browserArt.launch()
-  for (const { name, ansicht, width, height } of bilder) {
+  const offen = [...bilder]
+  const arbeite = async () => {
+    for (let b = offen.shift(); b; b = offen.shift()) await fotografiere(b)
+  }
+  const fotografiere = async ({ name, ansicht, width, height }) => {
     const kontext = await browser.newContext({
       viewport: { width, height },
       deviceScaleFactor: 2,
@@ -137,6 +438,7 @@ try {
       serviceWorkers: 'block',
     })
     const page = await kontext.newPage()
+    page.setDefaultTimeout(8000)
     page.on('pageerror', (e) => {
       fehler++
       console.error(`${name}: ${e}`)
@@ -144,7 +446,9 @@ try {
     try {
       await ansicht.vorher?.(page)
       await page.goto(
-        ansicht.muster ? `${musterUrl}?m=${encodeURIComponent(JSON.stringify(ansicht.muster))}` : url,
+        ansicht.muster
+          ? `${musterUrl}?m=${encodeURIComponent(JSON.stringify(ansicht.muster))}`
+          : `${url}?test`,
       )
       await ansicht.zeige(page)
       await page.screenshot({ path: join(ziel, `${name}.png`) })
@@ -155,6 +459,7 @@ try {
     }
     await kontext.close()
   }
+  await Promise.all([1, 2, 3].map(arbeite))
 } finally {
   await browser?.close()
   await server?.close()

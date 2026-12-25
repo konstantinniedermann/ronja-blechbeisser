@@ -12,7 +12,10 @@ const hash = (inhalt: string | Buffer) => createHash('sha256').update(inhalt).di
  * Bilder, die der Titel zeigt: Sie gehören zum Kern und sind schon beim ersten Start da. Kurz halten, der ganze Kern
  * darf höchstens 2 MB haben (tools/pages-check.mjs).
  */
-const TITELBILDER: string[] = []
+const TITELBILDER: string[] = [
+  'assets/orte/titel.webp',
+  ...['stern', 'krone', 'ort_kampf'].map((name) => `assets/symbole/${name}.webp`),
+]
 
 /** Liegt in public/ für Etappe 2 bereit (Orte Wald und Bach), wird aber noch nicht veröffentlicht. */
 const SPAETER = ['assets/musik/bach.m4a', 'assets/musik/wald.m4a']
