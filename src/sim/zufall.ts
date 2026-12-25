@@ -79,7 +79,7 @@ export function mische<T>(l: MitZufall, strom: Strom, liste: readonly T[]): T[] 
   return neu
 }
 
-/** Ohne 0 O, 1 I L, 2 Z, 5 S, 8 B, 6 G, U V; ohne Vokale, damit keine Wörter entstehen */
+/** Ohne Vokale, damit keine Wörter entstehen, und ohne 0, 1, 2, 5, 8, B, G, L, S, V, Z, weil man sie verwechselt */
 const ZEICHEN = 'CDFHJKMNPQRTWXY34679'
 const LAENGE = 7
 

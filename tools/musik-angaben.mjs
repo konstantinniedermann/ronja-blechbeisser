@@ -15,13 +15,16 @@ function* kaesten(b, ab = 0, bis = b.length) {
   }
 }
 
+/** Zeitpunkte von Entstehung und Änderung: in Fassung 0 je 4 Bytes, in Fassung 1 je 8 */
+const zeiten = (b, ab) => b.subarray(ab + 12, ab + 12 + (b[ab + 8] === 1 ? 16 : 8))
+
 /** Was an Angaben noch in der Datei steht */
 export function angabenIn(b) {
   return [...kaesten(b)]
     .filter(({ art, ab, laenge }) =>
       ['udta', 'meta', 'uuid'].includes(art)
         ? laenge > 8
-        : ['mvhd', 'tkhd', 'mdhd'].includes(art) && b.readUInt32BE(ab + 12) !== 0,
+        : ['mvhd', 'tkhd', 'mdhd'].includes(art) && zeiten(b, ab).some((byte) => byte !== 0),
     )
     .map(({ art }) => art)
 }

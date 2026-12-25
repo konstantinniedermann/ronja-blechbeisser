@@ -74,6 +74,24 @@ function jpg(mitExif: boolean): Buffer {
   return Buffer.from(`\xff\xd8\xff\xe0\x00\x02${exif}\xff\xda\x00\x02\xff\xd9`, 'latin1')
 }
 
+/** M4A mit einem Kopf (mvhd); `zeiten` sind Entstehung und Änderung */
+function m4a(fassung: 0 | 1, zeiten: [number, number]): Buffer {
+  const kasten = (art: string, inhalt: Buffer) => {
+    const laenge = Buffer.alloc(4)
+    laenge.writeUInt32BE(inhalt.length + 8)
+    return Buffer.concat([laenge, Buffer.from(art), inhalt])
+  }
+  const kopf = Buffer.alloc(100)
+  kopf[0] = fassung
+  zeiten.forEach((zeit, i) => {
+    if (fassung === 1) kopf.writeBigUInt64BE(BigInt(zeit), 4 + 8 * i)
+    else kopf.writeUInt32BE(zeit, 4 + 4 * i)
+  })
+  // Zeitmassstab gleich dahinter: gehört nicht zu den Angaben.
+  kopf.writeUInt32BE(44_100, fassung === 1 ? 20 : 12)
+  return Buffer.concat([kasten('ftyp', Buffer.from('M4A ')), kasten('moov', kasten('mvhd', kopf))])
+}
+
 const SEITE =
   '<!-- https://kommentar.example --><link href="./a.css"><img src="data:image/png;base64,AA">' +
   '<script type="module" src="./a.js"></script>'
@@ -94,6 +112,8 @@ describe('pages-check', () => {
         ['m.json', '{"a":"./b.webp"}'],
         ['b.webp', webp()],
         ['b.png', png()],
+        ['v0.m4a', m4a(0, [0, 0])],
+        ['v1.m4a', m4a(1, [0, 0])],
         ['b.jpg', jpg(false)],
         ['b.svg', '<svg xmlns="http://www.w3.org/2000/svg"><use href="#a"/></svg>'],
       ]),
@@ -139,6 +159,10 @@ describe('pages-check', () => {
     ['PNG XMP', 'b.png', png('iTXt', 'XML:com.adobe.xmp\0x')],
     ['JPEG EXIF', 'b.jpg', jpg(true)],
     ['JPEG mit falscher Endung', 'b.webp', jpg(true)],
+    ['M4A Entstehung', 'a.m4a', m4a(0, [3_800_000_000, 0])],
+    ['M4A Änderung', 'a.m4a', m4a(0, [0, 3_800_000_000])],
+    ['M4A Fassung 1 Entstehung', 'a.m4a', m4a(1, [3_800_000_000, 0])],
+    ['M4A Fassung 1 Änderung', 'a.m4a', m4a(1, [0, 3_800_000_000])],
     ['Ordner fotos', 'fotos/a.txt', 'x'],
     ['HEIC', 'a.HEIC', 'x'],
     ['Kameraname', 'assets/IMG_1234.jpg', jpg(false)],

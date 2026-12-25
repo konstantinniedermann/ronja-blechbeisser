@@ -3,9 +3,10 @@ import prettier from 'eslint-config-prettier'
 import tseslint from 'typescript-eslint'
 
 const REIN = 'Regeln und Daten bleiben frei von Browser, Uhr und Oberfläche.'
+// DOM und Node meldet schon die Typprüfung mit tsconfig.rein.json; hier steht, was sie durchlässt, und das Häufigste.
 const VERBOTEN = [
   ...['window', 'document', 'navigator', 'location', 'globalThis', 'self', 'process'],
-  ...['Date', 'performance', 'crypto', 'fetch', 'localStorage', 'sessionStorage', 'indexedDB'],
+  ...['Date', 'Intl', 'performance', 'crypto', 'fetch', 'localStorage', 'sessionStorage', 'indexedDB'],
   ...['setTimeout', 'setInterval', 'requestAnimationFrame', 'queueMicrotask'],
 ]
 
@@ -29,8 +30,9 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ regex: '/(ui|audio)/|^node:|/main(\\.ts)?$', message: REIN }] },
+        { patterns: [{ regex: '(^|/)(ui|audio)(/|$)|^node:|/main(\\.ts)?$', message: REIN }] },
       ],
+      'no-restricted-syntax': ['error', { selector: 'ImportExpression', message: REIN }],
       'no-restricted-globals': ['error', ...VERBOTEN.map((name) => ({ name, message: REIN }))],
       'no-restricted-properties': [
         'error',
