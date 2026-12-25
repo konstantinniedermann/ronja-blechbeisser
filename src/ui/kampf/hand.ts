@@ -140,7 +140,7 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
   /**
    * Welcher Karte gilt der Tipp? Es zählt die Ruhelage, nicht, wohin die Karten für die gewählte gerückt sind: Sonst
    * träfe ein Tipp auf die Nachbarin die eben gewählte. Diese gilt nur an ihrer eigenen Stelle, auf ihrem angehobenen
-   * oberen Rand oder gleich neben dem ersten Tipp. `nochmals`: Der Tipp liegt auch sichtbar auf der gewählten.
+   * oberen Rand oder gleich neben dem ersten Tipp. `nochmals`: Er ist der zweite Tipp auf die gewählte.
    */
   function trifft(x: number, y: number, erster: Punkt | null): { nr: number; nochmals: boolean } | null {
     if (!h.bereit()) return null
@@ -149,10 +149,16 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
     const i = plaetze.findLastIndex((p) => aufKarte(p, x, y, m))
     const nr = huellen[i]?.nr ?? null
     const oben = gewaehlt === null ? undefined : wo.get(gewaehlt)
-    if (gewaehlt !== null && oben && aufKarte(oben, x, y, m, 2, 5)) {
+    if (gewaehlt !== null && oben) {
       const schritt = plaetze.length > 1 ? (plaetze[1] as Platz).x - (plaetze[0] as Platz).x : m.kb
-      const nah = erster !== null && Math.hypot(x - erster.x, y - erster.y) <= Math.min(NAH, schritt * 0.25)
-      if (nr === gewaehlt || nah || y < m.hand - 5) return { nr: gewaehlt, nochmals: true }
+      const weg = erster ? Math.hypot(x - erster.x, y - erster.y) : Infinity
+      const nah = weg <= Math.min(NAH, schritt * 0.25)
+      const nochmals = aufKarte(oben, x, y, m, 2, 5)
+        ? nr === gewaehlt || nah || y < m.hand - 5
+        : // Die gewählte ist unter dem Finger weggestiegen. Weiter weg vom ersten Tipp gilt das nicht: Dort kommt
+          // unter ihr die linke Nachbarin hervor, und wer die antippt, meint nicht die gewählte.
+          (nr === gewaehlt && weg <= NAH) || (nah && aufKarte(plaetze[stelle(gewaehlt)] as Platz, x, y, m))
+      if (nochmals) return { nr: gewaehlt, nochmals }
     }
     return nr === null ? null : { nr, nochmals: false }
   }

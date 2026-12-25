@@ -18,6 +18,11 @@ const ARTEN: Record<string, string> = {
   '.webp': 'image/webp',
 }
 
+interface Punkt {
+  x: number
+  y: number
+}
+
 /** Handgriffe auf dem Kampfschirm */
 export class Kampfseite {
   constructor(
@@ -70,6 +75,31 @@ export class Kampfseite {
     })
     expect(p.x, `Handkarte ${stelle} ist nirgends zu sehen`).toBeGreaterThan(-1)
     return p
+  }
+  /** Sichtbare Punkte aller Handkarten in einer Höhe über ihrer Unterkante (unter 1: Anteil der Kartenhöhe) */
+  aufHoehe(hoehe: number): Promise<{ links: Punkt; mitte: Punkt; rechts: Punkt; nr: number }[]> {
+    return this.page.locator('.k-hand .karte').evaluateAll((karten, hoehe) => {
+      return karten.map((karte) => {
+        const huelle = karte.closest<HTMLElement>('.k-huelle')!
+        const { offsetWidth: b, offsetHeight: h } = huelle
+        const r = huelle.offsetParent!.getBoundingClientRect()
+        const lage = new DOMMatrix(getComputedStyle(huelle).transform)
+        const frei: { x: number; y: number }[] = []
+        for (let u = 0; u <= b; u++) {
+          // Gedreht wird um die Mitte der Unterkante.
+          const p = lage.transformPoint({ x: u - b / 2, y: -(hoehe < 1 ? hoehe * h : hoehe) })
+          const [x, y] = [r.x + p.x + b / 2, r.y + p.y + h]
+          if (document.elementFromPoint(x, y)?.closest('.karte') === karte) frei.push({ x, y })
+        }
+        if (frei.length < 7) throw new Error(`Handkarte in Höhe ${hoehe} kaum zu sehen: ${frei.length} px`)
+        return {
+          links: frei[3]!,
+          mitte: frei[Math.floor(frei.length / 2)]!,
+          rechts: frei.at(-4)!,
+          nr: Number((karte as HTMLElement).dataset.nr),
+        }
+      })
+    }, hoehe)
   }
   /** Streifenmitten aller Handkarten, so wie sie jetzt daliegen */
   streifen(): Promise<{ x: number; y: number; links: number; rechts: number; nr: number }[]> {

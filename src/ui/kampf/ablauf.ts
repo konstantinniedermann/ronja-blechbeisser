@@ -521,7 +521,9 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     }
   }
   const geklickt = (e: MouseEvent) => {
-    if (!schluckt || e.detail === 0) return
+    // Die gespielte Karte ist beim Klick schon weg: Er träfe sonst den Stapel darunter.
+    const daneben = aufHand && e.target instanceof Node && !hand.flaeche.contains(e.target)
+    if (!(schluckt || daneben) || e.detail === 0) return
     schluckt = false
     e.preventDefault()
     e.stopPropagation()

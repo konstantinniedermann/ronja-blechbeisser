@@ -615,11 +615,18 @@
   pointer-events: auto;
   touch-action: none;
 }
-/* Angehoben nimmt sie auch knapp daneben Tipps an; wem sie gelten, entscheidet hand.ts. */
-.k-hand .k-huelle.oben::before {
+/* Angehoben nimmt sie auch knapp daneben und an ihrer alten Unterkante (HUB in hand.ts) Tipps an; wem sie gelten, entscheidet hand.ts. */
+.k-hand .k-huelle::before {
   content: '';
   position: absolute;
-  inset: 0 -6px;
+  inset: 0 -6px -18px;
+  visibility: hidden;
+  /* Erst weg, wenn die Karte wieder unten liegt */
+  transition: visibility 0s calc(150ms * var(--tempo));
+}
+.k-hand .k-huelle.oben::before {
+  visibility: visible;
+  transition: none;
 }
 .k-huelle.folgt {
   transition: none;
@@ -645,7 +652,8 @@
 .k-stapel {
   position: absolute;
   bottom: calc(env(safe-area-inset-bottom) + 1px);
-  z-index: 12;
+  /* Unter der Hand: Sonst nähme die Tippfläche den Randkarten die untersten Pixel weg. */
+  z-index: 9;
   display: grid;
   place-items: center;
   width: 44px;

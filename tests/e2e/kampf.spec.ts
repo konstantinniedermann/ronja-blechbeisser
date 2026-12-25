@@ -98,8 +98,11 @@ function allePaare(n: number): number[] {
   return weg
 }
 
+/** Über der Unterkante in Pixeln, unter 1 als Anteil der Kartenhöhe */
+const HOEHEN = [2, 8, 13, 16, 22, 0.55, 0.96]
+
 test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene Punkte)', () => {
-  test.describe.configure({ timeout: 150_000 })
+  test.describe.configure({ timeout: 420_000 })
   for (const width of [360, 390]) {
     test(`2 bis 10 Karten, alle Paare, 0 bis 1000 ms, ${width} breit`, async ({ kampf }) => {
       const teile = [2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => {
@@ -108,26 +111,41 @@ test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene P
         return Array.from({ length: Math.ceil((weg.length - 1) / 31) }, (_, i) => ({
           n,
           weg: weg.slice(i * 31, i * 31 + 32),
+          erstes: i === 0,
         }))
       })
       const falsch: string[] = []
       let paare = 0
       await Promise.all(
-        teile.map(async ({ n, weg }) => {
+        teile.map(async ({ n, weg, erstes }) => {
           const k = kampf.auf(await kampf.page.context().newPage())
           await k.page.setViewportSize({ width, height: width === 360 ? 640 : 844 })
           await k.oeffne({ hand: ZEHN.slice(0, n), gegner: ['waschmaschine'], puste: 99 })
-          const orte = await k.streifen()
-          for (const pause of [0, 150, 400, 1000]) {
+          const orte = await Promise.all(HOEHEN.map((h) => k.aufHoehe(h)))
+          // Alle Paare mit jeder Pause und wechselnder Höhe, dazu die Nachbarinnen hin und zurück in jeder Höhe
+          const hin = Array.from({ length: n }, (_, i) => i)
+          const laeufe = [
+            ...[0, 150, 400, 1000].map((pause, j) => ({
+              pause,
+              weg,
+              h: (i: number) => (i * 3 + j) % HOEHEN.length,
+            })),
+            ...(erstes ? [0, 150] : []).flatMap((pause) =>
+              HOEHEN.map((_, h) => ({ pause, weg: [...hin, ...hin.toReversed().slice(1)], h: () => h })),
+            ),
+          ]
+          for (const { pause, weg, h } of laeufe) {
             for (const [i, stelle] of weg.entries()) {
-              const p = orte[stelle]!
+              const { mitte: p, nr } = orte[h(i)]![stelle]!
               await k.page.touchscreen.tap(p.x, p.y)
               const da = await k.page.evaluate(() => [
                 window.muster.befehle.length,
                 Number(document.querySelector<HTMLElement>('.k-lese:not([hidden]) .karte')?.dataset.nr),
               ])
-              if (da[0] || da[1] !== p.nr) {
-                falsch.push(`${n} Karten, ${weg[i - 1]} → ${stelle}, ${pause} ms: ${da[0]} gespielt`)
+              if (da[0] || da[1] !== nr) {
+                falsch.push(
+                  `${n} Karten, ${weg[i - 1]} → ${stelle}, Höhe ${HOEHEN[h(i)]}, ${pause} ms: ${da[0]} gespielt`,
+                )
                 return k.page.close()
               }
               if (i) paare++
@@ -140,9 +158,70 @@ test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene P
         }),
       )
       expect(falsch).toEqual([])
-      expect(paare).toBe(4 * 330)
+      expect(paare).toBe(4 * 330 + 2 * HOEHEN.length * 90)
+    })
+
+    test(`zweimal dieselbe Stelle spielt in jeder Höhe, ${width} breit`, async ({ kampf }) => {
+      const offen = HOEHEN.flatMap((hoehe, h) =>
+        (['links', 'mitte', 'rechts'] as const).flatMap((wo, w) =>
+          [0, 150, 400].map((pause, p) => ({ hoehe, wo, pause, versatz: h + w + p })),
+        ),
+      )
+      const falsch: string[] = []
+      let gespielt = 0
+      const arbeite = async () => {
+        const k = kampf.auf(await kampf.page.context().newPage())
+        await k.page.setViewportSize({ width, height: width === 360 ? 640 : 844 })
+        for (let fall = offen.pop(); fall; fall = offen.pop()) {
+          const { hoehe, wo, pause, versatz } = fall
+          await k.page.evaluate(() => sessionStorage.clear()).catch(() => {})
+          await k.oeffne({ hand: Array<string>(10).fill('anlauf'), gegner: ['waschmaschine'] })
+          for (let n = 10; n > 0; n--) {
+            const orte = await k.aufHoehe(hoehe)
+            const stelle = [0, Math.floor(n / 2), n - 1][(versatz + n) % 3]!
+            const { [wo]: p, nr } = orte[stelle]!
+            await k.page.touchscreen.tap(p.x, p.y)
+            await k.page.waitForTimeout(pause)
+            // Ein Finger trifft nie genau gleich.
+            await k.page.touchscreen.tap(
+              p.x + (wo === 'links' ? 2 : -2),
+              p.y + (hoehe > 8 || hoehe < 1 ? 3 : -3),
+            )
+            const befehle = await k.befehle()
+            if (befehle.length !== 11 - n || (befehle.at(-1) as { nr?: number }).nr !== nr) {
+              falsch.push(`${n} Karten, Karte ${stelle}, ${wo}, Höhe ${hoehe}, ${pause} ms`)
+              break
+            }
+            gespielt++
+            await k.ruhe()
+          }
+        }
+        await k.page.close()
+      }
+      await Promise.all(Array.from({ length: 6 }, arbeite))
+      expect(falsch).toEqual([])
+      expect(gespielt).toBe(HOEHEN.length * 3 * 3 * 10)
     })
   }
+
+  test('eine abgewählte Karte ist an ihrer Unterkante sofort wieder antippbar', async ({ kampf }) => {
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
+    const [erste] = await kampf.aufHoehe(2)
+    await kampf.page.keyboard.press('1')
+    await kampf.ruhe()
+    // Im selben Augenblick, in dem sie zu sinken beginnt
+    const nr = await kampf.page.evaluate(({ x, y }) => {
+      const taste = new KeyboardEvent('keydown', { key: '2', bubbles: true })
+      ;(document.activeElement ?? document.body).dispatchEvent(taste)
+      const huelle = document.elementFromPoint(x, y)?.closest('.k-huelle')
+      return Number(huelle?.querySelector<HTMLElement>('.karte')?.dataset.nr)
+    }, erste!.mitte)
+    expect(nr).toBe(erste!.nr)
+    // Liegt sie, gehört der Platz unter ihr wieder den Stapeln.
+    await kampf.ruhe()
+    await kampf.page.locator('.k-stapel.zug').click({ position: { x: 22, y: 8 } })
+    await expect(kampf.page.locator('.vorhang')).toBeVisible()
+  })
 
   test('zweimal dieselbe Stelle spielt immer, auch am Rand des Streifens und nach langem Lesen', async ({
     kampf,
@@ -948,7 +1027,13 @@ test.describe('Masse und Bewegung', () => {
         await page.keyboard.press(taste)
         await kampf.ruhe()
       }
-      const je: Record<string, number[]> = {}
+      await page.locator('.k-stapel.zug').click()
+      const fenster = await page
+        .locator('.vorhang')
+        .evaluate((e) =>
+          [e, e.firstElementChild!].map((x) => parseFloat(getComputedStyle(x).animationDuration) * 1000),
+        )
+      const je: Record<string, number[]> = { fenster }
       for (const b of await aufgezeichnet(page)) (je[b.wer] ??= []).push(b.ms)
       for (const wer of ['.k-huelle', '.fuell', '.spur', '.absicht']) {
         je[wer] = await page
