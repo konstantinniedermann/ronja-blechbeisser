@@ -11,3 +11,5 @@ Je Zeile ein Entscheid während der Umsetzung. Grundsätzliches steht in `docs/a
 - Je Spielweise ist eine seltene Karte von Anfang an offen, sonst gäbe es vor dem ersten Paket nie eine.
 - Ein Spur-Kampf steht als `spur.kampf` im Zustand, damit er Speichern und Laden übersteht.
 - Auch zwei Spuren folgen sich auf dem Weg nie. Was sich hinter einer Spur verbirgt, zählt dabei nicht mit: Man sieht es vorher nicht.
+- Verstärkte Gruppen in Akt 3 haben ×1.6 Kraft und ×1.3 Schaden. Gleich viel Schaden bei mehr Kraft wäre nur länger, nicht schwerer.
+- Die angezeigte Absicht rechnet mit, was Maschinen weiter links im selben Zug vorher tun.
