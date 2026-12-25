@@ -1,0 +1,233 @@
+// Offline-Betrieb am gebauten Spiel, mit dem Server aus ablage.ts.
+import { readFile, rename, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { Page } from '@playwright/test'
+import { schreibeServiceWorker } from '../../tools/offline-plugin.ts'
+import { expect, test, type Ablage } from './ablage.ts'
+import { nurLokal } from './fremd.ts'
+
+test.use({ serviceWorkers: 'allow' })
+test.skip(...nurLokal)
+
+const PRAEFIX = 'ronja-blechbeisser-offline-'
+const FRIST = { timeout: 30_000 }
+const BILD = 'assets/orte/garten.webp'
+const LIED = 'assets/musik/garten.m4a'
+
+interface Stand {
+  version: string
+  kern: [string, string][]
+  rest: [string, string][]
+}
+const standIn = async (ordner: string): Promise<Stand> =>
+  JSON.parse(/^const STAND = (.*)$/m.exec(await readFile(join(ordner, 'sw.js'), 'utf8'))![1]!)
+/** Pfade im Cache der Fassung, die gerade in `ordner` liegt */
+async function gesichert(page: Page, ordner: string): Promise<string[]> {
+  const { version } = await standIn(ordner)
+  return page.evaluate(async (name) => {
+    if (!(await caches.has(name))) return []
+    const basis = new URL('./', location.href).href
+    return (await (await caches.open(name)).keys())
+      .map((k) => k.url.slice(basis.length).split('?')[0]!)
+      .sort()
+  }, PRAEFIX + version)
+}
+async function vollstaendig(page: Page, ordner: string) {
+  const { kern, rest } = await standIn(ordner)
+  const alle = [...kern, ...rest].map(([p]) => p).sort()
+  await expect.poll(() => gesichert(page, ordner), FRIST).toEqual(alle)
+}
+const uebernommen = (page: Page) =>
+  page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, FRIST)
+const titel = (page: Page) => expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+const fassung = (page: Page) =>
+  page.evaluate(() => document.querySelector('meta[name=fassung]')?.getAttribute('content') ?? '1')
+const hole = (page: Page, pfad: string) =>
+  page.evaluate(async (p) => (await (await fetch(p)).arrayBuffer()).byteLength, pfad)
+const suchNeues = (page: Page) =>
+  page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => void r!.update().catch(() => {})))
+const eigeneCaches = (page: Page) =>
+  page.evaluate(async (p) => (await caches.keys()).filter((n) => n.startsWith(p)), PRAEFIX)
+
+/** Neue Fassung: andere Startseite, ein anderes Bild, umbenanntes Codepaket; alles andere gleich. */
+async function neueFassung(ablage: Ablage, nr: number): Promise<string> {
+  const ordner = await ablage.kopie()
+  const seite = await readFile(join(ordner, 'index.html'), 'utf8')
+  const skript = /assets\/index-[\w-]+\.js/.exec(seite)![0]
+  await rename(join(ordner, skript), join(ordner, `assets/neu-${nr}.js`))
+  await writeFile(
+    join(ordner, 'index.html'),
+    seite
+      .replace(skript, `assets/neu-${nr}.js`)
+      .replace('</head>', `<meta name="fassung" content="${nr}" /></head>`),
+  )
+  await writeFile(join(ordner, BILD), 'x'.repeat(nr))
+  schreibeServiceWorker(ordner, 'public/sw.js')
+  return ordner
+}
+
+test('nach dem ersten Laden geht alles ohne Netz', async ({ page, ablage, konsole }) => {
+  void konsole
+  await page.goto(ablage.url)
+  await uebernommen(page)
+  await vollstaendig(page, ablage.ordner)
+  await ablage.stoppe()
+  await page.reload()
+  await titel(page)
+  expect(await hole(page, BILD)).toBeGreaterThan(1000)
+  expect(await hole(page, LIED)).toBeGreaterThan(1000)
+})
+
+test('der Start wartet nicht auf Bilder und Musik, auch nicht ohne Netz', async ({ page, ablage }) => {
+  let weiter = () => {}
+  ablage.warte = { muster: /^assets\/(orte|symbole|musik)\//, bis: new Promise<void>((ok) => (weiter = ok)) }
+  await page.goto(ablage.url)
+  await titel(page)
+  await uebernommen(page)
+  const { kern } = await standIn(ablage.ordner)
+  expect(await gesichert(page, ablage.ordner)).toEqual(expect.arrayContaining(kern.map(([p]) => p)))
+  expect(await gesichert(page, ablage.ordner)).not.toContain(BILD)
+  await page.reload()
+  await titel(page)
+  await ablage.stoppe()
+  await page.reload()
+  await titel(page)
+  weiter()
+})
+
+test('was beim Nachladen ausfällt, kommt beim nächsten Laden; nur das Fehlende', async ({ page, ablage }) => {
+  ablage.zwischenspeicher = 'no-store'
+  ablage.ausfall = { [BILD]: 99, [LIED]: 99 }
+  await page.goto(ablage.url)
+  await uebernommen(page)
+  const { kern, rest } = await standIn(ablage.ordner)
+  await expect
+    .poll(async () => (await gesichert(page, ablage.ordner)).length, FRIST)
+    .toBe(kern.length + rest.length - 2)
+  await expect.poll(() => ablage.anfragen.includes(LIED)).toBe(true)
+  ablage.ausfall = {}
+  ablage.anfragen.length = 0
+  await page.reload()
+  await vollstaendig(page, ablage.ordner)
+  expect(ablage.anfragen.filter((a) => a.startsWith('assets/')).sort()).toEqual([LIED, BILD].sort())
+})
+
+test('ein kurzer Aussetzer im Kern stört die Installation nicht', async ({ page, ablage }) => {
+  // Die Seite selbst verlangt das Webmanifest nicht unbedingt, der Service Worker schon.
+  ablage.ausfall['manifest.webmanifest'] = 2
+  await page.goto(ablage.url)
+  await uebernommen(page)
+  expect(ablage.ausfall['manifest.webmanifest']).toBe(0)
+  await vollstaendig(page, ablage.ordner)
+})
+
+test('neue Fassung: erst nach dem Neuladen, nur Geändertes geholt, nur eigene Caches gelöscht', async ({
+  page,
+  ablage,
+  konsole,
+}) => {
+  test.setTimeout(90_000)
+  void konsole
+  const FREMDE = ['anderes-projekt', 'ronja-offline-seiten', 'ronja-td-offline-0123456789abcdef']
+  await page.goto(ablage.url)
+  await uebernommen(page)
+  await vollstaendig(page, ablage.ordner)
+  await page.evaluate(async (namen) => {
+    for (const n of namen) await (await caches.open(n)).put('x', new Response('bleibt'))
+  }, FREMDE)
+  const alterCode = (await standIn(ablage.ordner)).kern.find(([p]) => p.endsWith('.js'))![0]
+
+  ablage.ordner = await neueFassung(ablage, 2)
+  ablage.zwischenspeicher = 'no-store'
+  ablage.anfragen.length = 0
+  await suchNeues(page)
+  await vollstaendig(page, ablage.ordner)
+  // Die offene Seite bleibt, wie sie ist, und bekommt ihren alten Code weiterhin.
+  expect(await fassung(page)).toBe('1')
+  expect(await hole(page, alterCode)).toBeGreaterThan(100)
+  expect([...new Set(ablage.anfragen)].sort()).toEqual(
+    [BILD, 'assets/neu-2.js', 'index.html', 'sw.js'].sort(),
+  )
+
+  await page.reload()
+  expect(await fassung(page)).toBe('2')
+  expect(await hole(page, BILD)).toBe(2)
+  await expect
+    .poll(() => eigeneCaches(page), FRIST)
+    .toEqual([PRAEFIX + (await standIn(ablage.ordner)).version])
+  expect(
+    await page.evaluate(
+      (namen) => Promise.all(namen.map(async (n) => (await (await caches.open(n)).match('x'))?.text())),
+      FREMDE,
+    ),
+  ).toEqual(FREMDE.map(() => 'bleibt'))
+})
+
+test('halb veröffentlicht: Die bisherige Fassung bleibt ganz, die nächste kommt an', async ({
+  page,
+  ablage,
+}) => {
+  test.setTimeout(90_000)
+  await page.goto(ablage.url)
+  await uebernommen(page)
+  await vollstaendig(page, ablage.ordner)
+  const halb = await neueFassung(ablage, 2)
+  // Das neue Codepaket ist nicht das, was die Liste verspricht.
+  await writeFile(join(halb, 'assets/neu-2.js'), 'halb')
+  ablage.ordner = halb
+  ablage.anfragen.length = 0
+  await suchNeues(page)
+  await expect.poll(() => ablage.anfragen).toContain('assets/neu-2.js')
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const r = await navigator.serviceWorker.getRegistration()
+          return Boolean(r?.installing ?? r?.waiting)
+        }),
+      FRIST,
+    )
+    .toBe(false)
+  await page.reload()
+  expect(await fassung(page)).toBe('1')
+
+  ablage.ordner = await neueFassung(ablage, 3)
+  await suchNeues(page)
+  await vollstaendig(page, ablage.ordner)
+  await page.reload()
+  expect(await fassung(page)).toBe('3')
+})
+
+test('eine zweite offene Seite behält die Dateien ihrer Fassung', async ({ page, ablage, context }) => {
+  test.setTimeout(90_000)
+  await page.goto(ablage.url)
+  await uebernommen(page)
+  await vollstaendig(page, ablage.ordner)
+  const alt = await standIn(ablage.ordner)
+  ablage.ordner = await neueFassung(ablage, 2)
+  await suchNeues(page)
+  await vollstaendig(page, ablage.ordner)
+  const zweite = await context.newPage()
+  await zweite.goto(ablage.url)
+  expect(await fassung(zweite)).toBe('2')
+  await zweite.waitForTimeout(1000)
+  expect(await eigeneCaches(page)).toContain(PRAEFIX + alt.version)
+  expect(await hole(page, alt.kern.find(([p]) => p.endsWith('.js'))![0])).toBeGreaterThan(100)
+  await page.close()
+  await zweite.reload()
+  await expect.poll(async () => (await eigeneCaches(zweite)).length, FRIST).toBe(1)
+})
+
+test('eine verlorene Datei wird geholt und wieder gesichert', async ({ page, ablage }) => {
+  await page.goto(ablage.url)
+  await uebernommen(page)
+  await vollstaendig(page, ablage.ordner)
+  await page.evaluate(async (d) => {
+    for (const name of await caches.keys())
+      await (await caches.open(name)).delete(new URL(d, location.href).href, { ignoreSearch: true })
+  }, BILD)
+  const laenge = await hole(page, BILD)
+  expect(laenge).toBeGreaterThan(1000)
+  await ablage.stoppe()
+  expect(await hole(page, BILD)).toBe(laenge)
+})

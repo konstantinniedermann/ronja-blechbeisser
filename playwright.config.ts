@@ -1,0 +1,33 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// BLECH_URL prüft die veröffentlichte Seite, BLECH_PORT trennt parallele Worktrees. Gebaut wird vorher (tools/e2e.mjs).
+const port = Number(process.env.BLECH_PORT ?? 4173)
+const extern = process.env.BLECH_URL?.replace(/\/*$/, '/')
+const url = extern ?? `http://localhost:${port}/ronja-blechbeisser/`
+const handy = { viewport: { width: 390, height: 844 }, hasTouch: true }
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  // Wird bei jedem Lauf geleert; die Bilder aus tools/schau.mjs liegen daneben.
+  outputDir: 'test-results/e2e',
+  fullyParallel: true,
+  workers: 3,
+  // Ein hängender Browser soll schnell auffallen; lange Tests setzen ihre Grenze selbst.
+  timeout: 45_000,
+  forbidOnly: Boolean(process.env.BLECH_STRENG),
+  // Übersprungenes macht den Lauf rot, siehe tools/streng.ts.
+  reporter: [['list'], ['./tools/streng.ts']],
+  use: {
+    baseURL: url,
+    // Sonst liefe der Service Worker an `page.route` der Tests vorbei; offline.spec.ts lässt ihn zu.
+    serviceWorkers: 'block',
+    screenshot: 'only-on-failure',
+  },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], ...handy } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'], ...handy } },
+  ],
+  webServer: extern
+    ? undefined
+    : { command: `npm run preview -- --port ${port} --strictPort`, url, reuseExistingServer: false },
+})

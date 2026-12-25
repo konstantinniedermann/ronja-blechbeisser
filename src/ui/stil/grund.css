@@ -1,0 +1,49 @@
+:root {
+  --nacht: #16202b;
+  --text: #f3ead9;
+  --licht: #f0b04a;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--nacht);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#app {
+  height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+.titel {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+.titel h1 {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1.1;
+}
+.titel h1 small {
+  display: block;
+  font-size: 0.6em;
+  color: var(--licht);
+}
+.titel p {
+  margin: 0;
+}
