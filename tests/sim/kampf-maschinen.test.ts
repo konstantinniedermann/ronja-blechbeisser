@@ -210,7 +210,7 @@ describe('Akt 1', () => {
     expect([p.g0.phase, p.g0.absicht.zug, p.g0.zustaende]).toEqual([1, 'kreiseln', { biss: 3 }])
     expect(p.finde('gegnerPhase')).toEqual([{ art: 'gegnerPhase', nr: p.g0.nr, phase: 1 }])
     p.k.zustaende = {}
-    expect(handlungen(p, 3)).toEqual(['kreiseln', 'sprint', 'kreiseln'])
+    expect(handlungen(p, 4)).toEqual(['kreiseln', 'wenden', 'nachtanken', 'kreiseln'])
   })
 
   it('Phasenwechsel im eigenen Zug der Maschine: Die neue Handlung geht nicht verloren', () => {
@@ -268,7 +268,7 @@ describe('Akt 2', () => {
     expect(p.g.map((g) => g.id)).toEqual(['kuehlschrank', 'toaster', 'toaster'])
     expect(p.finde('gegnerNeu')).toHaveLength(2)
     expect(p.finde('gegnerZug')).toHaveLength(1)
-    p.zugEnde().zugEnde()
+    expect(handlungen(p, 3)).toEqual(['tuer', 'eiswuerfel', 'ausgeben'])
     expect(p.g).toHaveLength(4)
     expect(new Set(p.g.map((g) => g.nr)).size).toBe(4)
   })

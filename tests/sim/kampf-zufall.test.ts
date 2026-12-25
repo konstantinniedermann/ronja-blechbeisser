@@ -1,12 +1,11 @@
 // Viele Kämpfe mit zufälligen erlaubten Befehlen, das schnelle Kopieren und die Geschwindigkeit
 import { describe, expect, it, vi } from 'vitest'
-import { KARTEN, karte, MASCHINEN } from '../../src/daten/index.ts'
+import { KARTEN, karte, LECKERLI, MASCHINEN, RELIKTE } from '../../src/daten/index.ts'
 import { absichten, erlaubtKampf, probiere } from '../../src/sim/kampf.ts'
 import { kopiere } from '../../src/sim/kopie.ts'
 import type { Karte, Lauf } from '../../src/sim/typen.ts'
 import { ganz, mische, stroeme, waehleAus } from '../../src/sim/zufall.ts'
 import { type Probe, probe } from './hilfe-kampf.ts'
-import { LECKERLILISTE, RELIKTLISTE } from './inhalt-kampf.ts'
 
 vi.mock('../../src/sim/lohn.ts', () => ({
   nachSieg: vi.fn((l: { phase: string }) => {
@@ -54,7 +53,7 @@ it('500 zufällige Kämpfe: keine Karte geht verloren, nichts wird negativ, jede
   const maschinen = Object.values(MASCHINEN)
     .filter((m) => Object.values(m.zuege).some((zug) => zug.tu.some((b) => b.t === 'angriff')))
     .map((m) => m.id)
-  const relikte = RELIKTLISTE.map((r) => r.id)
+  const relikte = Object.keys(RELIKTE)
   const gesehen = new Set<string>()
   const enden = { lohn: 0, niederlage: 0 }
   for (let i = 0; i < 500; i++) {
@@ -63,7 +62,7 @@ it('500 zufällige Kämpfe: keine Karte geht verloren, nichts wird negativ, jede
       deck: zieh(karten, ganz(w, 'weg', 8, 25)).map((id) => (ganz(w, 'weg', 0, 2) === 0 ? `${id}+` : id)),
       gegner: zieh(maschinen, ganz(w, 'weg', 1, 4)),
       relikte: [...new Set(zieh(relikte, ganz(w, 'weg', 0, 5)))],
-      leckerli: zieh(LECKERLILISTE, 2).map((d) => d.id),
+      leckerli: zieh(Object.keys(LECKERLI), 2),
       art: ganz(w, 'weg', 0, 1) ? 'normal' : 'boss',
       stufe: ganz(w, 'weg', 0, 5),
     })

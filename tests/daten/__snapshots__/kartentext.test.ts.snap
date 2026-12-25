@@ -1,0 +1,243 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Wortlaut > Absichten 1`] = `
+"Toaster – Toasten: macht 5 Schaden.
+Toaster – Aufheizen: bekommt 2 Biss.
+Waschmaschine – Schleudern: macht 3× 3 Schaden.
+Waschmaschine – Einweichen: bekommt 8 Schutz und gibt dir 2 Zerzaust.
+Drohne – Anpeilen: gibt dir 2 Markiert.
+Drohne – Sturzflug: macht 7 Schaden.
+Drohne – Ausweichen: bekommt «Ausweichen».
+Tumbler – Erster Gang: macht 4 Schaden.
+Tumbler – Zweiter Gang: macht 7 Schaden.
+Tumbler – Dritter Gang: macht 10 Schaden.
+Tumbler – Vierter Gang: macht 13 Schaden.
+Tumbler – Abkühlen: macht Pause.
+Mähroboter – Mähen: verliert «Tarnung» und macht 16 Schaden.
+Mähroboter – Ins Gras ducken: bekommt 9 Tarnung.
+Mikrowelle – Noch drei: holt aus.
+Mikrowelle – Noch zwei: holt aus.
+Mikrowelle – Noch eins: gibt den anderen 8 Schutz.
+Mikrowelle – Bing: macht 28 Schaden.
+Der Schnitter – Anlassen: bekommt 12 Schutz und 2 Biss.
+Der Schnitter – Mähen: macht 3× 5 Schaden.
+Der Schnitter – Sprint: macht 20 Schaden.
+Der Schnitter – Kreiseln: macht 4× 3 Schaden.
+Der Schnitter – Wenden: macht 12 Schaden.
+Der Schnitter – Nachtanken: macht 6 Schaden und bekommt 8 Schutz.
+Geschirrspüler – Besteck auswerfen: legt 2× Schraube in deine Ablage.
+Geschirrspüler – Hauptwäsche: macht 12 Schaden.
+Geschirrspüler – Klarspülen: macht 7 Schaden und gibt dir 1 Zerzaust.
+Boiler – Druck aufbauen: bekommt «Unter Druck».
+Boiler – Dampf ablassen: macht 11 Schaden.
+Boiler – Pfeifen: macht 2× 7 Schaden.
+Backofen – Tropfen: legt 2× Ölfleck in deine Ablage.
+Backofen – Oberhitze: macht 6 Schaden (mehr mit jedem Ölfleck).
+Backofen – Klappe auf, Klappe zu: macht 8 Schaden und bekommt 8 Schutz.
+Kühlschrank – Tür auf: ruft 2× Toaster.
+Kühlschrank – Tür zu: macht 14 Schaden.
+Kühlschrank – Eiswürfel: macht 3× 4 Schaden und gibt dir 1 Zerzaust.
+Die Kehrmaschine – Ansaugen: macht 8 Schaden und saugt 2 Handkarten ein.
+Die Kehrmaschine – Kehren: macht 17 Schaden.
+Die Kehrmaschine – Bürsten: macht 4× 5 Schaden.
+Die Kehrmaschine – Kleinkram ausleeren: ruft 1 Toaster und bekommt 1 Biss.
+Laufband – Tempo erhöhen: gibt den anderen 3 Schnell.
+Laufband – Bandriss: macht 9 Schaden.
+Laufband – Steigung: macht 6 Schaden und gibt dir 1 Matt.
+Presse – Hochfahren: holt aus.
+Presse – Noch höher: holt aus.
+Presse – Herunter: macht 32 Schaden.
+Backofen, Frühschicht – Tropfen: macht 6 Schaden und legt 1 Ölfleck in deine Ablage.
+Backofen, Frühschicht – Oberhitze: macht 8 Schaden (mehr mit jedem Ölfleck).
+Backofen, Frühschicht – Klappe auf, Klappe zu: macht 9 Schaden und bekommt 10 Schutz.
+Boiler, Spätschicht – Dampf ablassen: macht 12 Schaden.
+Boiler, Spätschicht – Abdichten: bekommt 12 Schutz und gibt den anderen 12 Schutz.
+Boiler, Spätschicht – Pfeifen: macht 2× 7 Schaden.
+Das Werk – Tore schliessen: macht 10 Schaden und bekommt 30 Schutz.
+Das Werk – Walzen: macht 4× 4 Schaden und bekommt 30 Schutz.
+Das Werk – Sirene: bekommt 30 Schutz und 1 Biss.
+Das Werk – Auswerfen: ruft 1 Toaster und 1 Drohne.
+Das Werk – Stampfen: macht 18 Schaden.
+Das Werk – Förderband: macht 3× 5 Schaden und legt 1 Schraube in deine Ablage.
+Das Werk – Glühen: macht 12 Schaden und bekommt 2 Biss.
+Das Werk – Überdruck: macht 3× 4 Schaden und bekommt 2 Biss."
+`;
+
+exports[`Wortlaut > Karten 1`] = `
+"Schnapper (1): 6 Schaden.  +  9 Schaden.
+Ducken (1): 5 Schutz.  +  8 Schutz.
+Pirouette (1): Entladen: 2 Schaden je Schwung an alle.  +  Entladen: 3 Schaden je Schwung an alle.
+Anlauf (0): 2 Schwung.  +  3 Schwung.
+Doppelschnapper (1): 2× 4 Schaden.  +  2× 5 Schaden.
+Rempler (2): 13 Schaden und 1 Markiert.  +  17 Schaden und 2 Markiert.
+Pfotenhieb (0): 4 Schaden.  +  6 Schaden.
+Wadenbeisser (1): 6 Schaden und 1 Matt.  +  8 Schaden und 2 Matt.
+Aus vollem Lauf (1): 7 Schaden. / In Fahrt: Ziehe 1 Karte.  +  9 Schaden. / In Fahrt: Ziehe 1 Karte.
+Im Vorbeirennen (1): 5 Schaden und 5 Schutz.  +  7 Schaden und 7 Schutz.
+Schütteln (1): 6 Schaden an alle.  +  9 Schaden an alle.
+Zerren (1): Reiss den Schutz weg, dann 8 Schaden.  +  Reiss den Schutz weg, dann 11 Schaden.
+Haken schlagen (1): 7 Schutz, in Fahrt 10.  +  10 Schutz, in Fahrt 13.
+Schnüffeln (1, ausgebaut 0): Ziehe 2 Karten, wirf 1 ab.
+Schwanzjagd (0): Ziehe 1 Karte, dazu 1 Schwung.  +  Ziehe 1 Karte, dazu 2 Schwung.
+Einrollen (2): 12 Schutz und 1 Puste mehr im nächsten Zug.  +  16 Schutz und 1 Puste mehr im nächsten Zug.
+Unter die Decke (1): 6 Schutz und 1 Kuscheldecke.  +  9 Schutz und 1 Kuscheldecke.
+Anknurren (0): 1 Matt. / Verbraucht.  +  2 Matt. / Verbraucht.
+Rückwärtsdreh (1): Entladen: 2 Schutz je Schwung.  +  Entladen: 3 Schutz je Schwung.
+Freudentanz (1, ausgebaut 0): Entladen: Ziehe 1 Karte je 2 Schwung.
+Wirbelwind (2): Entladen: Je Schwung 3 Schaden an zufällige Gegner.  +  Entladen: Je Schwung 4 Schaden an zufällige Gegner.
+Kurz antäuschen (1): 5 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.  +  7 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.
+Überschlag (1): 9 Schaden. / In Fahrt: 2 Puste. / Verbraucht.  +  12 Schaden. / In Fahrt: 2 Puste. / Verbraucht.
+Deckenwurf (1, ausgebaut 0): Schaden so hoch wie dein Schutz.
+Deckenburg (2): 14 Schutz und 2 Kuscheldecke.  +  18 Schutz und 2 Kuscheldecke.
+Zottelfell (1): 3 Struppig.  +  5 Struppig.
+Ruf: Hera (1): 3× 5 Schaden an zufällige Gegner. / Verbraucht.  +  3× 7 Schaden an zufällige Gegner. / Verbraucht.
+Ruf: Gaius (2): 20 Schutz. / Verbraucht.  +  26 Schutz. / Verbraucht.
+Ruf: Yuki (1): 8 Schaden und 2 Markiert an alle. / Verbraucht.  +  12 Schaden und 2 Markiert an alle. / Verbraucht.
+Ruf: Ivy (1): 3 Matt an alle. / Verbraucht.  +  4 Matt an alle. / Verbraucht.
+Ruf: Tschiggi (1, ausgebaut 0): Nimm 1 Karte aus der Ablage auf die Hand. Sie kostet 0. / Verbraucht.
+Zugluft (1): Jede 4. Karte: 4 Schaden an alle.  +  Jede 3. Karte: 4 Schaden an alle.
+Ruf: Ava (1): Die nächste Karte wirkt zweimal. / Verbraucht.  +  Die nächste Karte wirkt zweimal.
+Leitwölfin (2): Je verbrauchte Karte: 5 Schutz und 1 Schwung.  +  Je verbrauchte Karte: 7 Schutz und 1 Schwung.
+Dauerdreher (2, ausgebaut 1): Pirouetten setzen den Schwung auf 3 statt 0.
+Nicht zu bremsen (3, ausgebaut 2): Zugbeginn in Fahrt: 1 Puste.
+Kuschelkönigin (2): Zugende: 4 Schutz. / Bis zu 10 Schutz verfallen nie.  +  Zugende: 6 Schutz. / Bis zu 10 Schutz verfallen nie.
+Letzte Runde (3): Entladen: 5 Schaden je Schwung. / Verbraucht.  +  Entladen: 7 Schaden je Schwung. / Verbraucht.
+Leckerli teilen (0): Heile 3 Kraft. / Verbraucht.  +  Heile 5 Kraft. / Verbraucht.
+Bellen (1): 1 Matt und 1 Markiert.  +  2 Matt und 2 Markiert.
+Tief durchatmen (0): 1 Puste. / Verbraucht.  +  2 Puste. / Verbraucht.
+Alter Knochen (1): 9 Schaden.  +  12 Schaden.
+Gute Nase (1, ausgebaut 0): Nimm 1 Karte aus dem Nachziehstapel auf die Hand. / Verbraucht.
+Sturkopf (1): 2 Dickes Blech.  +  3 Dickes Blech.
+Mittagsschlaf (1): 4 Erholung. / Verbraucht.  +  6 Erholung. / Verbraucht.
+Ausreisser (0): 8 Schaden. / Flüchtig. Verbraucht.  +  11 Schaden. / Flüchtig. Verbraucht.
+Schraube (-): Unspielbar.
+Russ (-): Unspielbar. Flüchtig.
+Ölfleck (-): Unspielbar. / Zugende auf der Hand: Du nimmst 2 Schaden.
+Kurzschluss (-): Unspielbar. / Beim Ziehen: 1 Puste weniger.
+Flohstich (-): Unspielbar. / Zugende auf der Hand: Du verlierst 1 Kraft.
+Verfilzt (-): Unspielbar.
+Schlechtes Gewissen (-): Unspielbar. Nicht entfernbar."
+`;
+
+exports[`Wortlaut > Relikte, Leckerli, Zustände 1`] = `
+"Alte Kuscheldecke: Kampfbeginn: 6 Schutz und 1 Kuscheldecke.
+Tennisball: Der erste Angriff je Kampf macht 8 mehr Schaden.
+Trinknapf: Nach jedem Kampf: Heile 4 Kraft.
+Quietschball: Kampfbeginn: Ziehe 2 Karten.
+Geflochtenes Halsband: Kampfbeginn: 1 Flink.
+Zeckenzange: Kampfbeginn: 1 Dickes Blech.
+Knochenbeutel: Nach jedem Kampf 8 Knochen mehr.
+Klettenkranz: Kampfbeginn: 3 Struppig.
+Voller Futtersack: 8 Kraft mehr im Ganzen.
+Thermosflasche: Kampfbeginn: 1 Puste.
+Wärmflasche: Zugende ohne Schutz: 5 Schutz.
+Hundepfeife: Kampfbeginn: 1 Markiert an alle.
+Kauseil: Jeder 6. Angriff: 1 Biss.
+Discokugel: Kampfbeginn: 3 Schwung.
+Trillerpfeife: Jede 3. Pirouette: 1 Puste.
+Brummkreisel: Nach jeder Pirouette: 4 Schutz.
+Flickendecke: Zugende mit Schutz: 1 Karte mehr im nächsten Zug.
+Kirschkernkissen: Kampfbeginn: 2 Kuscheldecke.
+Nähkorb: Jeder 4. Trick: 1 Kuscheldecke.
+Megafon: Ruf-Karten kosten 1 weniger.
+Rudelfoto: Je verbrauchte Karte: 3 Schaden an alle.
+Adressbuch: Erste verbrauchte Karte je Zug: Ziehe 1 Karte.
+Windrad: Zugbeginn in Fahrt: Ziehe 1 Karte.
+Daunenjacke: Bis zu 8 Schutz verfallen nie.
+Goldener Napf: Kampfbeginn: 1 Biss und 1 Flink.
+Notfallkeks: Einmal je Lauf statt einschlafen: 30 % Kraft.
+Werkzeugkasten: 1 Puste mehr je Zug. Am Schlafplatz kein Üben.
+Batterie: 1 Puste mehr je Zug. Kampfbeginn: 1 Kurzschluss in den Nachziehstapel.
+Schwere Kette: 1 Puste mehr je Zug. 1 Karte weniger je Zug.
+Alarmanlage: 1 Puste mehr je Zug. Maschinen beginnen mit 1 Biss.
+Magnet: 1 Puste mehr je Zug. Nach Kämpfen gibt es keine Knochen."
+`;
+
+exports[`Wortlaut > Relikte, Leckerli, Zustände 2`] = `
+"Kauknochen: 10 Schutz.
+Knallerbse: 12 Schaden an alle.
+Quietschente: 3 Matt an alle.
+Traubenzucker: Ziehe 3 Karten.
+Klette: 4 Struppig.
+Rinderohr: 2 Puste.
+Wurstzipfel: Heile 15 Kraft. Geht auch ausserhalb des Kampfs.
+Drehwurm: 6 Schwung.
+Pfefferkeks: 2 Biss.
+Bürste: 2 Dickes Blech."
+`;
+
+exports[`Wortlaut > Relikte, Leckerli, Zustände 3`] = `
+"Biss: Jeder Treffer macht 1 mehr Schaden.  3:  Jeder Treffer macht 3 mehr Schaden.
+Flink: Karten geben 1 mehr Schutz.  3:  Karten geben 3 mehr Schutz.
+Matt: Macht 25 % weniger Schaden. Noch 1 Zug.  3:  Macht 25 % weniger Schaden. Noch 3 Züge.
+Markiert: Nimmt aus Angriffen 50 % mehr Schaden. Noch 1 Zug.  3:  Nimmt aus Angriffen 50 % mehr Schaden. Noch 3 Züge.
+Zerzaust: Karten geben 25 % weniger Schutz. Noch 1 Zug.  3:  Karten geben 25 % weniger Schutz. Noch 3 Züge.
+Struppig: Wer angreift, nimmt je Treffer 1 Schaden.  3:  Wer angreift, nimmt je Treffer 3 Schaden.
+Erholung: Heilt am Zugende 1 Kraft, danach 1 weniger.  3:  Heilt am Zugende 3 Kraft, danach 1 weniger.
+Kuscheldecke: Schutz verfällt nicht. Noch 1 Zug.  3:  Schutz verfällt nicht. Noch 3 Züge.
+Dickes Blech: Wehrt den nächsten schlechten Zustand ab.  3:  Wehrt die nächsten 3 schlechten Zustände ab.
+Vorrat: 1 Puste mehr im nächsten Zug.  3:  3 Puste mehr im nächsten Zug.
+Nachschub: 1 Karte mehr im nächsten Zug.  3:  3 Karten mehr im nächsten Zug.
+Angetäuscht: Die nächste Pirouette behält die Hälfte des Schwungs.  3:  Die nächsten 3 Pirouetten behalten die Hälfte des Schwungs.
+Doppelt: Die nächste Karte wirkt zweimal.  3:  Die nächsten 3 Karten wirken zweimal.
+Leitwölfin: Je verbrauchte Karte: 1 Schutz und 1 Schwung.  3:  Je verbrauchte Karte: 3 Schutz und 1 Schwung.
+Dauerdreher: Pirouetten setzen den Schwung auf 3 statt 0.  3:  Pirouetten setzen den Schwung auf 3 statt 0.
+Nicht zu bremsen: Zugbeginn in Fahrt: 1 Puste.  3:  Zugbeginn in Fahrt: 3 Puste.
+Zugluft: Jede 4. Karte: 4 Schaden an alle.  3:  Jede 4. Karte: 12 Schaden an alle.
+Zugluft: Jede 3. Karte: 4 Schaden an alle.  3:  Jede 3. Karte: 12 Schaden an alle.
+Kuschelkönigin: Zugende: 1 Schutz. Bis zu 10 Schutz verfallen nie.  3:  Zugende: 3 Schutz. Bis zu 10 Schutz verfallen nie.
+Tarnung: Verliert je Karte höchstens 1 Kraft. Endet mit dem eigenen Angriff.  3:  Verliert je Karte höchstens 3 Kraft. Endet mit dem eigenen Angriff.
+Ausweichen: Nimmt bis zum nächsten eigenen Zug nur halben Schaden.  3:  Nimmt bis zum nächsten eigenen Zug nur halben Schaden.
+Eisfach: Deine erste Karte jedes Zugs kostet 1 mehr.  3:  Deine erste Karte jedes Zugs kostet 3 mehr.
+Unter Druck: Platzt beim Ausfallen.  3:  Platzt beim Ausfallen.
+Blechpanzer: Der Schutz verfällt nicht.  3:  Der Schutz verfällt nicht.
+Doppelschicht: Fällt die andere Maschine aus, bekommt diese hier 1 Biss.  3:  Fällt die andere Maschine aus, bekommt diese hier 3 Biss.
+Schnell: Jeder Treffer macht 1 mehr Schaden. Nur eine Pause beendet das.  3:  Jeder Treffer macht 3 mehr Schaden. Nur eine Pause beendet das."
+`;
+
+exports[`Wortlaut > Spuren 1`] = `
+"Heras Bälle: Hera bewacht siebzehn Bälle und zählt gerade nach. Sie ist bei zwölf.
+  Mitspielen, bis die Pfoten brennen [7 Kraft verlieren, 1 Karte ausbauen.] Hera nennt das Aufwärmen.
+  Einen Ball einstecken [1 kleines Relikt, Fluch «Schlechtes Gewissen».] Hera kommt auf sechzehn. Sie fängt von vorne an.
+  Beim Zählen helfen [20 Knochen.] Es sind siebzehn. Hera zahlt für Genauigkeit.
+Gaius liegt im Weg: Gaius schläft quer über den Weg. Vorbei kommt hier nichts, auch keine Maschine.
+  Dazulegen [25 % Kraft heilen.] Er macht keinen Platz. Es reicht trotzdem.
+  Darüberklettern und Ballast abwerfen [6 Kraft verlieren, 1 Karte entfernen.] Gaius hat nichts gemerkt. Vermutlich.
+Yuki im Bach: Yuki steht bis zum Bauch im Wasser und wartet auf ein Gewitter. Der Himmel ist blau.
+  Hineinspringen [2 Karten verwandeln.] Nass sieht alles anders aus. Auch du.
+  Am Ufer trinken [12 Kraft heilen.] Schmeckt nach Yuki.
+Tschiggis Loch: Tschiggi hat ein tiefes Loch gegraben und weiss nicht mehr, wofür. Er bietet es dir an.
+  Etwas darin vergraben [40 Knochen bezahlen, 1 Karte entfernen.] Tschiggi merkt sich die Stelle nicht. Das ist der Vorteil.
+  Weitergraben [60 % Chance: 60 Knochen. Sonst: Fluch «Flohstich».] Eine alte Knochenkasse. Tschiggi hat es immer gewusst. | Unten wohnte schon jemand. Mit sechs Beinen.
+Ava singt: Ava übt Tonleitern, und das ganze Tal übt mit. Das Echo ist besser als sie.
+  Auf das Echo warten [1 Karte verdoppeln.] Alles kommt zweimal. Alles kommt zweimal.
+  Die zweite Stimme übernehmen [5 Kraft verlieren, 1 zufällige mittlere Karte (ausgebaut).] Ava sagt, es war fast richtig.
+  Zuhören [10 Kraft heilen.] Beim dritten Mal wird es schön.
+Ein Toaster stellt sich tot: Ein Toaster liegt im Gras. Er ist noch warm, und unter ihm glänzt etwas.
+  Umdrehen [60 % Chance: 1 kleines Relikt. Sonst: Kampf gegen 3× Toaster.] Er war wirklich tot. Glück gehabt. | Er war nicht tot. Er war nicht einmal allein.
+  Die Krümel essen [9 Kraft heilen.] Leicht verbrannt, sonst gut.
+Ivys Kühlschrank: Ivy hat einen Kühlschrank gezähmt. Sie sitzt darin und findet es zu warm.
+  Eine Weile mitfrieren [15 Kraft verlieren, 7 Kraft mehr im Ganzen.] Kälte härtet ab, sagt Ivy.
+  Etwas aus dem Gemüsefach nehmen [1 Leckerli.] Es war kein Gemüse.
+  Vor der offenen Tür liegen [8 Kraft heilen.] Ivy nennt das Klimaanlage.
+Die Werkstatt: Hinter dem Tor surrt etwas. Auf dem Schild steht «Komme gleich», seit drei Jahren.
+  Das Tor eindrücken [1 mittleres Relikt, Kampf gegen Tumbler und Boiler.] Das Surren hört auf. Dann kommt es näher.
+  Draussen an der Werkbank üben [6 Kraft verlieren, 1 Karte ausbauen.] Die Werkbank hat verloren.
+  Den Briefkasten leeren [30 Knochen.] Lauter Rechnungen. Und Knochen.
+Der Dorfbrunnen: Im Brunnen liegen Knochen, einer für jeden Wunsch. Das Wasser ist trüb.
+  Sich etwas wünschen [80 Knochen bezahlen, 1 mittleres Relikt.] Der Wunsch war ungenau. Das hier kam.
+  Fremde Wünsche herausfischen [90 Knochen, Fluch «Verfilzt».] Nass, reich, verfilzt.
+  Nur trinken [10 Kraft heilen.] Auch gut.
+Die Waschstrasse: Die Waschstrasse läuft, obwohl hier niemand ein Auto hat. Vorne steht «Vollprogramm».
+  Vollprogramm [12 Kraft verlieren, 2 Karten entfernen.] Du bist sauber. Es fehlt auch sonst einiges.
+  Nur föhnen [3 Kraft verlieren, 1 zufällige Karte ausbauen.] Das Fell steht. Alles andere auch.
+  Das Münzfach ausräumen [25 Knochen.] Es nimmt nur Knochen. Jetzt nicht mehr.
+Das Schaltpult: Drei Knöpfe, keine Beschriftung. Auf dem grünen hat jemand geschlafen.
+  Der rote [50 % Chance: 3 zufällige Karten ausbauen. Sonst: 14 Kraft verlieren.] Irgendwo geht ein Licht an. In dir auch. | Der Knopf stand unter Strom. Du jetzt auch.
+  Der grüne [20 % Kraft heilen.] Die Heizung geht an. Kurz hinlegen.
+  Der blaue [50 Knochen bezahlen, 1 Karte verdoppeln.] Es war ein Kopierer.
+Das Fliessband: Das Band trägt Kisten ins Werk. Eine riecht nach Leder, eine nach Ärger.
+  Die mit dem Leder [10 Kraft verlieren, 1 zufällige seltene Karte.] Darin lag ein guter Einfall.
+  Die mit dem Ärger [1 mittleres Relikt, Fluch «Verfilzt».] Der Ärger war klebrig.
+  Mitfahren und dösen [14 Kraft heilen.] Die Fahrt war kurz, der Schlaf auch."
+`;

@@ -3,14 +3,9 @@
 //
 // Zahlen: Ausserhalb des Kampfs ist `basis` der Wert der nicht ausgebauten Karte, im Kampf der Wert dieser Karte ohne
 // Biss, Flink, Matt und so weiter. Weicht `wert` ab, gehört die Zahl hervorgehoben.
-import {
-  absichtSchaden,
-  IN_FAHRT,
-  maschinenSchaden,
-  schadenGerechnet,
-  schutzGerechnet,
-  zahlWert,
-} from '../sim/rechnen.ts'
+import { absichtSchaden } from '../sim/kampf.ts'
+
+import { IN_FAHRT, maschinenSchaden, schadenGerechnet, schutzGerechnet, zahlWert } from '../sim/rechnen.ts'
 import type {
   Baustein,
   Bedingung,

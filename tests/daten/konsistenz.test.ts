@@ -1,0 +1,329 @@
+// Passen die Inhalte zusammen? Verweise, Bilder, Mengen, Sprache
+import { describe, expect, it } from 'vitest'
+import { AKT1 } from '../../src/daten/maschinen/akt1.ts'
+import {
+  GRUPPEN,
+  gruppe,
+  HELDEN,
+  KARTEN,
+  karte,
+  LECKERLI,
+  leckerli,
+  MASCHINEN,
+  maschine,
+  PAKETE,
+  RELIKTE,
+  relikt,
+  SPUREN,
+  ZUSTAENDE,
+  zustand,
+} from '../../src/daten/index.ts'
+import { BEGRIFFE } from '../../src/daten/begriffe.ts'
+import type { Baustein, Folge, MaschineDef, MaschinenBaustein, Muster } from '../../src/sim/typen.ts'
+
+const karten = Object.values(KARTEN)
+const relikte = Object.values(RELIKTE)
+const maschinen = Object.values(MASCHINEN)
+const gruppen = Object.values(GRUPPEN)
+const spuren = Object.values(SPUREN)
+const zaehle = (liste: readonly string[]) => {
+  const n: Record<string, number> = {}
+  for (const x of liste) n[x] = (n[x] ?? 0) + 1
+  return n
+}
+
+/** Alle Bausteine samt denen in Verzweigungen */
+const flach = (tu: readonly Baustein[]): Baustein[] =>
+  tu.flatMap((b) => [
+    b,
+    ...(b.t === 'entladen' ? flach(b.tu) : []),
+    ...(b.t === 'wenn' ? [...flach(b.dann), ...flach(b.sonst ?? [])] : []),
+  ])
+const alleBausteine = [
+  ...karten.flatMap((k) => [
+    ...k.tu,
+    ...(k.plus?.tu ?? []),
+    ...(k.beimZiehen ?? []),
+    ...(k.zugEndeHand ?? []),
+  ]),
+  ...relikte.flatMap((r) => (r.haken ?? []).flatMap((h) => h.tu)),
+  ...Object.values(ZUSTAENDE).flatMap((z) => (z.haken ?? []).flatMap((h) => h.tu)),
+  ...Object.values(LECKERLI).flatMap((l) => l.tu),
+]
+const handlungen = (m: MaschineDef): MaschinenBaustein[] => [
+  ...Object.values(m.zuege).flatMap((z) => z.tu),
+  ...(m.phasen ?? []).flatMap((p) => p.tu ?? []),
+  ...(m.beimKo?.tu ?? []),
+  ...(m.wennAndereFaellt ?? []),
+]
+const alleFolgen = (liste: readonly Folge[]): Folge[] =>
+  liste.flatMap((f) => [f, ...(f.t === 'chance' ? [...alleFolgen(f.dann), ...alleFolgen(f.sonst)] : [])])
+const muster = (m: MaschineDef): Muster[] => [m.muster, ...(m.phasen ?? []).map((p) => p.muster)]
+
+describe('Mengen', () => {
+  it('Karten nach Herkunft und Seltenheit', () => {
+    expect(zaehle(karten.map((k) => k.held))).toEqual({ ronja: 38, neutral: 8, schrott: 4, fluch: 3 })
+    expect(zaehle(karten.filter((k) => k.held === 'ronja').map((k) => k.selten))).toEqual({
+      start: 4,
+      klein: 14,
+      mittel: 14,
+      selten: 6,
+    })
+  })
+
+  it('31 Relikte, 10 Leckerli, 12 Spuren', () => {
+    expect(zaehle(relikte.map((r) => r.stufe))).toEqual({
+      start: 1,
+      klein: 12,
+      mittel: 8,
+      selten: 5,
+      boss: 5,
+    })
+    expect([Object.keys(LECKERLI).length, spuren.length]).toEqual([10, 12])
+  })
+
+  it('je Akt genug Gruppen, jede mit 1 bis 4 Maschinen und einem Angriff', () => {
+    for (const akt of [1, 2, 3]) {
+      const hier = gruppen.filter((g) => g.akt === akt)
+      expect(hier.filter((g) => g.leicht).length).toBeGreaterThanOrEqual(3)
+      expect(hier.filter((g) => g.art === 'normal' && !g.leicht).length).toBeGreaterThanOrEqual(6)
+      expect(hier.filter((g) => g.art === 'hart')).toHaveLength(3)
+      expect(hier.filter((g) => g.art === 'boss')).toHaveLength(1)
+    }
+    for (const g of gruppen) {
+      expect(g.maschinen.length).toBeGreaterThan(0)
+      expect(g.maschinen.length).toBeLessThanOrEqual(4)
+      const greiftAn = (id: string) =>
+        muster(maschine(id)).every((m) => zuegeVon(m).some((z) => hatAngriff(id, z)))
+      expect(g.maschinen.some(greiftAn), g.id).toBe(true)
+    }
+    const zusammen = gruppen.map((g) => [g.akt, ...[...g.maschinen].sort(), g.staerke ?? 1].join())
+    expect(new Set(zusammen).size).toBe(gruppen.length)
+  })
+
+  it('jede Maschine kommt vor, in Akt 1 nur die aus Akt 1', () => {
+    const imWeg = new Set(gruppen.flatMap((g) => g.maschinen))
+    expect(maschinen.map((m) => m.id).filter((id) => !imWeg.has(id))).toEqual([])
+    const erste = new Set(AKT1.map((m) => m.id))
+    for (const g of gruppen.filter((g) => g.akt === 1))
+      for (const id of g.maschinen) expect(erste).toContain(id)
+  })
+
+  it('jeder Akt hat mindestens 5 Spuren', () => {
+    for (const akt of [1, 2, 3])
+      expect(spuren.filter((s) => s.akte.includes(akt)).length).toBeGreaterThanOrEqual(5)
+  })
+})
+const zuegeVon = (m: Muster) => (m.art === 'folge' ? m.zuege : m.zuege.map((z) => z.zug))
+const hatAngriff = (id: string, zug: string) =>
+  maschine(id).zuege[zug]?.tu.some((b) => b.t === 'angriff') ?? false
+
+describe('Verweise', () => {
+  it('die Kennung ist überall der Schlüssel', () => {
+    for (const tafel of [KARTEN, RELIKTE, LECKERLI, ZUSTAENDE, MASCHINEN, GRUPPEN, SPUREN, HELDEN, BEGRIFFE])
+      for (const [id, d] of Object.entries(tafel)) expect(d.id).toBe(id)
+    for (const m of maschinen) for (const [id, z] of Object.entries(m.zuege)) expect(z.id).toBe(id)
+  })
+
+  it('Bausteine nennen nur, was es gibt', () => {
+    for (const b of flach(alleBausteine)) {
+      if (b.t === 'zustand') zustand(b.z)
+      if (b.t === 'karte') karte(b.id)
+      expect(b.t).not.toBe('eigen')
+    }
+    for (const m of maschinen) {
+      for (const b of handlungen(m)) {
+        if (b.t === 'zustand') zustand(b.z)
+        if (b.t === 'karte') karte(b.id)
+        if (b.t === 'ruf') maschine(b.maschine)
+      }
+      for (const z of Object.keys(m.start?.zustaende ?? {})) zustand(z)
+      for (const mu of muster(m)) for (const z of zuegeVon(mu)) expect(m.zuege).toHaveProperty(z)
+      const benutzt = new Set(muster(m).flatMap(zuegeVon))
+      expect(Object.keys(m.zuege).filter((z) => !benutzt.has(z))).toEqual([])
+    }
+    for (const g of gruppen) g.maschinen.forEach(maschine)
+  })
+
+  it('Held, Pakete, Spuren', () => {
+    const ronja = HELDEN.ronja!
+    expect(zaehle(ronja.deck)).toEqual({ schnapper: 4, ducken: 4, pirouette: 1, anlauf: 1 })
+    ronja.deck.forEach((id) => karte(id))
+    relikt(ronja.relikt)
+    const ausPaketen = PAKETE.flatMap((p) => [...p.karten, ...p.relikte])
+    expect(new Set(ausPaketen).size).toBe(15)
+    for (const p of PAKETE) {
+      expect(p.karten.length + p.relikte.length).toBe(3)
+      p.karten.forEach((id) => karte(id))
+      p.relikte.forEach(relikt)
+    }
+    for (const s of spuren)
+      for (const f of s.wahl.flatMap((m) => alleFolgen(m.folgen))) {
+        if (f.t === 'karte') karte(f.id)
+        if (f.t === 'relikt' && f.id) relikt(f.id)
+        if (f.t === 'leckerli' && f.id) leckerli(f.id)
+        if (f.t === 'kampf') for (const akt of s.akte) expect(gruppe(f.gruppe).akt).toBe(akt)
+      }
+  })
+
+  it('Pakete gehen der Reihe nach auf: `punkte` ist die Gesamtsumme und steigt streng', () => {
+    const p = PAKETE.map((x) => x.punkte)
+    expect(p).toHaveLength(5)
+    for (let i = 1; i < p.length; i++) expect(p[i]!).toBeGreaterThan(p[i - 1]!)
+    // Akt 1 geschafft: 10 Reihen und ein Boss
+    expect(p[0]).toBeLessThanOrEqual(10 * 5 + 50)
+  })
+})
+
+describe('Bilder', () => {
+  const POSEN =
+    'biss bellen heulen wurf graben stampfen schuetteln lauf sprung fall pirouette sitz schmusen liegen wache'
+  const HUNDE = 'ronja gaius hera yuki ivy ava tschiggi'.split(' ')
+  const ANZEIGE =
+    'kraft schutz puste schwung knochen deck ablage nachziehen verbraucht menue stern krone ' +
+    'selten_klein selten_mittel selten_selten art_angriff art_trick art_talent art_schrott art_fluch'
+  const DAZU =
+    'pirouette wucht rudelruf schall rudel stampfer mauer handschuh baelle nase schaufel gewitter seife flocke betaeubt zahn'
+  /** Zustände aus docs/inhalt.md, die ein Bild haben */
+  const ZUSTANDSBILDER =
+    'biss flink matt markiert zerzaust struppig erholung decke blech vorrat taeuschung doppelt leitwoelfin ' +
+    'dauerdreher nichtZuBremsen zugluft kuschelkoenigin tarnung ausweichen eisfach druck blechpanzer bund schnell'
+  const FIGUREN =
+    'toaster waschmaschine drohne tumbler maehroboter mikrowelle schnitter geschirrspueler boiler backofen ' +
+    'kuehlschrank kehrmaschine laufband presse werk'
+  const symbole = new Set([
+    ...ANZEIGE.split(' '),
+    ...DAZU.split(' '),
+    ...ZUSTANDSBILDER.split(' ').map((z) => `zustand_${z}`),
+  ])
+  const posen = new Set(POSEN.split(' '))
+  const figuren = new Set(FIGUREN.split(' '))
+
+  it('Karten: Pose und Symbol gibt es, Rufkarten zeigen den gerufenen Hund', () => {
+    for (const k of karten) {
+      expect(posen, k.id).toContain(k.bild.pose)
+      expect(symbole, k.id).toContain(k.bild.symbol)
+      expect(k.bild.hund, k.id).toBe(k.ruf ? k.name.replace('Ruf: ', '').toLowerCase() : undefined)
+    }
+  })
+
+  it('Zustände', () => {
+    for (const z of Object.values(ZUSTAENDE)) expect(symbole).toContain(`zustand_${z.bild ?? z.id}`)
+  })
+
+  it('Maschinen und Spuren', () => {
+    for (const m of maschinen) expect(figuren).toContain(m.bild ?? m.id)
+    for (const s of spuren) {
+      const [wer = '', was = ''] = (s.bild ?? '').split('_')
+      expect(
+        HUNDE.includes(wer) ? posen.has(was) : figuren.has(wer) && ['0', '1', 'ko'].includes(was),
+        s.id,
+      ).toBe(true)
+    }
+  })
+})
+
+it('jede Spielweise hat mindestens drei Relikte', () => {
+  const passt = {
+    wirbel: (r: (typeof relikte)[number]) =>
+      (r.haken ?? []).some(
+        (h) =>
+          h.wann === 'pirouette' ||
+          flach(h.tu).some((b) => b.t === 'schwung' || (b.t === 'wenn' && b.bed.art === 'inFahrt')),
+      ),
+    decke: (r: (typeof relikte)[number]) =>
+      r.stufe !== 'start' &&
+      (r.regeln?.schutzBleibt !== undefined ||
+        (r.haken ?? []).some((h) =>
+          flach(h.tu).some(
+            (b) => (b.t === 'zustand' && b.z === 'decke') || (b.t === 'wenn' && b.bed.art === 'schutzUebrig'),
+          ),
+        )),
+    ruf: (r: (typeof relikte)[number]) =>
+      r.regeln?.rufRabatt !== undefined || (r.haken ?? []).some((h) => h.wann === 'verbraucht'),
+  }
+  for (const [weise, f] of Object.entries(passt))
+    expect(relikte.filter(f).length, weise).toBeGreaterThanOrEqual(3)
+})
+
+describe('Spuren', () => {
+  const moeglichkeiten = spuren.flatMap((s) => s.wahl.map((m) => ({ s, m })))
+
+  it('2 bis 3 Möglichkeiten, höchstens zwei Sätze, höchstens eine Deckwahl', () => {
+    for (const s of spuren) {
+      expect(s.wahl.length === 2 || s.wahl.length === 3).toBe(true)
+      expect(s.text.match(/[.!?](\s|$)/g)?.length ?? 0, s.id).toBeLessThanOrEqual(2)
+      // Ohne Mittel bleibt immer etwas wählbar.
+      expect(
+        s.wahl.some((m) => !m.braucht),
+        s.id,
+      ).toBe(true)
+    }
+    for (const { s, m } of moeglichkeiten) {
+      expect(m.folgen.length).toBeGreaterThan(0)
+      expect(alleFolgen(m.folgen).filter((f) => f.t === 'deck').length, s.id).toBeLessThanOrEqual(1)
+      expect(m.danachSonst !== undefined, s.id).toBe(m.folgen.some((f) => f.t === 'chance'))
+    }
+  })
+
+  it('was es kostet, ist auch verlangt', () => {
+    for (const { s, m } of moeglichkeiten)
+      for (const f of alleFolgen(m.folgen)) {
+        if (f.t === 'knochen' && f.n < 0) expect(m.braucht?.knochen, s.id).toBe(-f.n)
+        if (f.t === 'kraft' && f.n < 0) expect(m.braucht?.kraft, s.id).toBe(1 - f.n)
+        if (f.t === 'leckerli') expect(m.braucht?.leckerliplatz, s.id).toBe(true)
+      }
+  })
+})
+
+describe('Maschinen', () => {
+  it('jede Handlung hat höchstens einen Angriff und ein bis zwei passende Absichten', () => {
+    for (const m of maschinen)
+      for (const z of Object.values(m.zuege)) {
+        const wo = `${m.id}/${z.id}`
+        expect(z.tu.filter((b) => b.t === 'angriff').length, wo).toBeLessThanOrEqual(1)
+        expect(z.absicht.length === 1 || z.absicht.length === 2, wo).toBe(true)
+        expect(z.absicht.includes('angriff'), wo).toBe(hatAngriff(m.id, z.id))
+        expect(z.absicht.includes('ruf'), wo).toBe(z.tu.some((b) => b.t === 'ruf'))
+        expect(z.absicht.includes('schrott'), wo).toBe(z.tu.some((b) => b.t === 'karte'))
+        expect(z.name.length, wo).toBeLessThanOrEqual(24)
+      }
+  })
+
+  it('wer andere verstärkt, steht rechts von ihnen: Sonst träfe der Angriff härter als angezeigt', () => {
+    for (const g of gruppen)
+      g.maschinen.forEach((id, i) => {
+        const verstaerkt = Object.values(maschine(id).zuege).some((z) =>
+          z.tu.some((b) => b.t === 'zustand' && b.ziel === 'andere'),
+        )
+        if (verstaerkt) expect(i, g.id).toBe(g.maschinen.length - 1)
+      })
+  })
+
+  it('Schutz, der nie verfällt, wächst nicht nach: Sonst endet der Kampf nie', () => {
+    for (const m of maschinen.filter((x) => x.start?.zustaende?.blechpanzer))
+      expect(handlungen(m).filter((b) => b.t === 'schutz' && b.ziel === 'selbst')).toEqual([])
+  })
+
+  it('jede hat einen Tipp; nennt er eine Zahl, stimmt sie', () => {
+    for (const m of maschinen) expect(m.tipp?.length ?? 0, m.id).toBeGreaterThan(10)
+    expect(maschinen.filter((m) => /\d/.test(m.tipp ?? '')).map((m) => m.id)).toEqual(['mikrowelle'])
+    expect(MASCHINEN.mikrowelle!.tipp).toContain(`${MASCHINEN.mikrowelle!.abbruchAb} Schaden`)
+  })
+})
+
+it('Sprache: kein ß, keine Emojis, nichts aus dem Vorbild', () => {
+  const texte: string[] = []
+  const sammle = (v: unknown): void => {
+    if (typeof v === 'string') texte.push(v)
+    else if (typeof v === 'object' && v !== null) Object.values(v).forEach(sammle)
+  }
+  sammle([KARTEN, RELIKTE, LECKERLI, ZUSTAENDE, MASCHINEN, GRUPPEN, SPUREN, HELDEN, PAKETE, BEGRIFFE])
+  const alles = texte.join('\n')
+  expect(alles).not.toMatch(/ß/)
+  expect(alles).not.toMatch(/\p{Extended_Pictographic}/u)
+  // Namen von Figuren, Karten, Relikten und Zuständen des Vorbilds, englisch und deutsch
+  expect(alles).not.toMatch(
+    /\b(slay|spire|ironclad|silent|defect|watcher|neow|strike|defend|bash|vulnerable|weak|frail|exhaust|ethereal|innate|retain|vajra|akabeko|burning blood|ectoplasm|jaw worm|cultist|louse|gremlin|nob|lagavulin|sentry|hexaghost|guardian|slime|automaton|champ|awakened|donu|deca|verwundbar|gebrechlich)\b/i,
+  )
+})
