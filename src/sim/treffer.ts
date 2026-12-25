@@ -33,6 +33,10 @@ export function heldVerliert(
   k.schutz -= schutz
   l.kraft -= kraft
   melde(x, { art: 'schaden', wer: 'held', kraft, schutz, quelle })
+  if (x.voraus) {
+    l.kraft = Math.max(1, l.kraft)
+    return
+  }
   if (l.kraft > 0 || stehtAuf(x)) return
   x.ende = 'niederlage'
   l.ende = o.von ?? lebende(k)[0]?.id ?? k.gegner[0]?.id ?? null

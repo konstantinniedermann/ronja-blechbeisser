@@ -1,0 +1,152 @@
+// Der angezeigte Schaden gilt für den ganzen Gegnerzug: Was Maschinen weiter links vorher tun, zählt mit.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { KARTEN, RELIKTE } from '../../src/daten/index.ts'
+import { absichtSchaden, absichten } from '../../src/sim/kampf.ts'
+import { type Aufbau, type Probe, probe } from './hilfe-kampf.ts'
+import { MASCHINENLISTE } from './inhalt-kampf.ts'
+
+const angezeigt = (p: Probe) => p.g.map((g) => absichtSchaden(p.l, g.nr)?.schaden ?? null)
+
+/** Beendet den Zug und vergleicht jeden Treffer (vor Schutz) mit der Anzeige davor. */
+function pruefeRunde(p: Probe, was: string): void {
+  const vorher = structuredClone(p.l)
+  const gezeigt = new Map(p.g.map((g) => [g.nr, absichtSchaden(p.l, g.nr)]))
+  expect(p.l).toEqual(vorher)
+  p.zugEnde()
+  const treffer = new Map<number, number[]>()
+  p.e.forEach((e, i) => {
+    if (e.art !== 'angriff' || e.wer === 'held') return
+    const s = p.e[i + 1]!
+    if (s.art !== 'schaden') throw new Error('Auf einen Angriff folgt sein Schaden')
+    treffer.set(e.wer, [...(treffer.get(e.wer) ?? []), s.kraft + s.schutz])
+  })
+  for (const [nr, a] of gezeigt) {
+    const soll = a ? Array<number>(a.mal).fill(a.schaden) : []
+    expect(treffer.get(nr) ?? [], `${was}, Runde ${p.k.runde - 1}, Maschine ${nr}`).toEqual(soll)
+  }
+}
+function pruefe(o: Aufbau, runden: number): void {
+  const p = probe(o)
+  for (let i = 0; i < runden; i++) {
+    p.l.kraft = p.l.maxKraft = 5000
+    pruefeRunde(p, JSON.stringify(o))
+  }
+}
+
+describe('Anzeige gleich Treffer', () => {
+  it('Belege aus dem Review: Drohne und Laufband wirken auf die Nachbarin rechts', () => {
+    expect(angezeigt(probe({ gegner: ['drohne', 'hammer'] }))).toEqual([null, 15])
+    expect(angezeigt(probe({ gegner: ['laufband', 'hammer'] }))).toEqual([null, 13])
+    expect(angezeigt(probe({ gegner: ['hammer', 'laufband'] }))).toEqual([10, null])
+    const p = probe({ gegner: ['laufband', 'presse'], kraft: 72 })
+      .zugEnde()
+      .zugEnde()
+    expect(angezeigt(p)).toEqual([null, 38])
+  })
+
+  const ids = MASCHINENLISTE.map((m) => m.id)
+  it('alle Paare über sechs Runden', () => {
+    for (const a of ids) for (const b of ids) pruefe({ gegner: [a, b] }, 6)
+  }, 60_000)
+
+  it('Dreier- und Vierergruppen, auch mit Dickem Blech, Matt und Markiert', () => {
+    const zustaendeDesHelden: Record<string, number>[] = [
+      {},
+      { blech: 1 },
+      { blech: 2, markiert: 1 },
+      { markiert: 3, matt: 2 },
+    ]
+    const gruppen = [
+      ['drohne', 'laufband', 'hammer'],
+      ['laufband', 'laufband', 'presse'],
+      ['drohne', 'waschmaschine', 'kombi'],
+      ['kuehlschrank', 'drohne', 'schnitter'],
+      ['backofen', 'backofen', 'backofen'],
+      ['toaster', 'laufband', 'drohne', 'tumbler'],
+      ['kombi', 'kombi', 'hammer'],
+    ]
+    for (const gegner of gruppen) {
+      for (const zustaende of zustaendeDesHelden) {
+        for (const seed of ['A', 'B', 'C']) pruefe({ gegner, zustaende, seed }, 9)
+      }
+    }
+  }, 60_000)
+
+  it('Dickes Blech fängt das Anpeilen ab', () => {
+    expect(angezeigt(probe({ gegner: ['drohne', 'hammer'], zustaende: { blech: 1 } }))).toEqual([null, 10])
+    expect(angezeigt(probe({ gegner: ['drohne', 'drohne', 'hammer'], zustaende: { blech: 1 } }))[2]).toBe(15)
+  })
+
+  it('fällt die linke Maschine, sinkt die Anzeige sofort', () => {
+    const p = probe({ gegner: ['drohne', 'hammer'], hand: ['wucht'] })
+    p.spiele('wucht', p.g0)
+    expect(angezeigt(p)).toEqual([10])
+  })
+
+  it('Doppelschicht: Fällt die linke an Struppig, trifft die rechte schon stärker', () => {
+    const p = probe({ gegner: ['schichtofen', 'schichtboiler'], zustaende: { struppig: 5 } })
+    p.g0.kraft = 5
+    expect(angezeigt(p)).toEqual([10, 15])
+    pruefeRunde(p, 'Doppelschicht')
+  })
+
+  it('rechnet weiter, auch wenn der Held vorher schon läge oder eine Wahl offen ist', () => {
+    const p = probe({ gegner: ['hammer', 'drohne', 'hammer'], kraft: 1, relikte: ['notfallkeks'] })
+    expect(angezeigt(p)).toEqual([10, null, 15])
+    const q = probe({
+      gegner: ['drohne', 'hammer'],
+      hand: ['schnueffeln', 'ducken'],
+      zug: ['ducken', 'ducken'],
+    })
+    expect(angezeigt(q.spiele('schnueffeln'))).toEqual([null, 15])
+    expect(q.k.wahl).not.toBeNull()
+  })
+
+  it('absichten liefert dasselbe für alle auf einmal', () => {
+    const p = probe({ gegner: ['drohne', 'hammer', 'puppe'] })
+    expect([...absichten(p.l)]).toEqual(p.g.map((g) => [g.nr, absichtSchaden(p.l, g.nr)]))
+  })
+})
+
+it('Wechselt die Phase mitten im Mehrfachangriff, melden alle Treffer dieselbe Handlung', () => {
+  const p = probe({ gegner: ['schnitter'], zustaende: { struppig: 3 } }).zugEnde()
+  p.g0.kraft = 78
+  p.g0.schutz = 0
+  p.zugEnde()
+  expect(p.arten()).toContain('gegnerPhase')
+  expect(p.finde('angriff').map((e) => e.zug)).toEqual(['maehen', 'maehen', 'maehen'])
+})
+
+describe('Einsaugen und offene Wahl', () => {
+  beforeAll(() => {
+    const waehlen = { t: 'waehlen', aus: 'hand', anzahl: { n: 1 }, tat: 'abwerfen' } as const
+    RELIKTE.fragerBeginn = {
+      id: 'fragerBeginn',
+      name: 'F',
+      stufe: 'klein',
+      haken: [{ wann: 'zugBeginn', tu: [waehlen] }],
+    }
+    KARTEN.fragt = { ...KARTEN.ducken!, id: 'fragt', beimZiehen: [waehlen] }
+  })
+  afterAll(() => {
+    delete RELIKTE.fragerBeginn
+    delete KARTEN.fragt
+  })
+
+  it.each([
+    ['Haken am Zugbeginn', { relikte: ['fragerBeginn'], zug: Array<string>(8).fill('ducken') }],
+    ['Karte beim Ziehen', { zug: ['ducken', 'fragt', ...Array<string>(4).fill('ducken')] }],
+  ])('%s: Jede wählbare Karte liegt noch auf der Hand', (_, o) => {
+    const p = probe({ ...o, gegner: ['kehrmaschine'], hand: [] })
+    // Die Wahl vom ersten Zug interessiert hier nicht.
+    p.k.wahl = null
+    p.k.rest = []
+    p.zugEnde()
+    expect(p.k.wahl).not.toBeNull()
+    const hand = p.k.hand.map((c) => c.nr)
+    for (const nr of p.k.wahl!.nrn) expect(hand).toContain(nr)
+    const abgeworfen = p.k.wahl!.nrn[0]!
+    expect(p.tu({ art: 'waehle', nrn: [abgeworfen] })).toBe(true)
+    expect(p.k.ablage.map((c) => c.nr)).toContain(abgeworfen)
+  })
+})

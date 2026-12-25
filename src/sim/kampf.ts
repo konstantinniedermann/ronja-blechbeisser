@@ -1,19 +1,17 @@
 // Ablauf des Kampfs: Beginn, Befehle, eigener Zug, Ende. Alle Funktionen verändern den übergebenen Lauf
 // (Arbeitskopie aus lauf.ts), ausser wo «Kopie» steht.
-import { gruppe, karte as karteDef, leckerli } from '../daten/index.ts'
+import { gruppe, karte as karteDef, leckerli, maschine } from '../daten/index.ts'
 import { gegnerzug, stelleAuf } from './gegner.ts'
 import { loeseAus } from './haken.ts'
-import { kopiere } from './kopie.ts'
+import { kopiere, kopiereKampf } from './kopie.ts'
 import { type Lage, lebende, lebender, melde, neueLage } from './lage.ts'
 import { nachSieg } from './lohn.ts'
-import { regel, regelAus } from './rechnen.ts'
+import { angriffSchaden, regel, regelAus } from './rechnen.ts'
 import { nimmAus, saugeEin, verbrauche, wirfAb, ziehe } from './stapel.ts'
 import { baueAb, nimmSchutz } from './treffer.ts'
 import type { Befehl, Ereignis, Kampf, Karte, Lauf } from './typen.ts'
 import { fuehre, spieleKarte, vollzieheWahl, wirktAufEins, zieltAufEins } from './wirkung.ts'
 import { mische } from './zufall.ts'
-
-export { absichtSchaden } from './rechnen.ts'
 
 const PUSTE = 3
 const KARTEN_JE_ZUG = 5
@@ -102,13 +100,22 @@ function zugBeginn(x: Lage): void {
   k.puste += puste
   melde(x, { art: 'puste', n: puste })
   ziehe(x, Math.max(0, KARTEN_JE_ZUG + regel(l, 'kartenJeZug')))
+  // Vor den Haken: Eine Wahl, die sie öffnen, soll nur Karten zeigen, die danach noch da sind.
+  for (const g of lebende(k)) saugeEin(x, g)
   loeseAus(x, 'zugBeginn')
   baueAb(x, null, 'zugBeginn', true)
-  if (x.ende) return
-  for (const g of lebende(k)) saugeEin(x, g)
 }
 
 function beendeZug(x: Lage): void {
+  raeumeAuf(x)
+  if (x.ende) return
+  gegnerzug(x)
+  x.automatisch = false
+  zugBeginn(x)
+}
+
+/** Der eigene Teil des Zugendes, bevor die Maschinen handeln */
+function raeumeAuf(x: Lage): void {
   const { k } = x
   x.automatisch = true
   melde(x, { art: 'zugEnde' })
@@ -134,9 +141,6 @@ function beendeZug(x: Lage): void {
     melde(x, { art: 'puste', n: -k.puste })
     k.puste = 0
   }
-  gegnerzug(x)
-  x.automatisch = false
-  zugBeginn(x)
 }
 
 // ---------- Befehle ----------
@@ -259,6 +263,45 @@ export function kostenVon(l: Lauf, c: Karte): number | null {
   let teurer = 0
   for (const g of lebende(l.kampf)) teurer += regelAus(g.zustaende, 'ersteKarteTeurer')
   return kosten + teurer
+}
+
+export interface AbsichtSchaden {
+  schaden: number
+  mal: number
+}
+
+/** Schaden je Treffer für jede stehende Maschine, null ohne Angriff: was geschähe, wenn der Zug jetzt endete. Dafür läuft
+ * das Zugende samt Gegnerzug auf einer Kopie ab, also zählt auch, was Maschinen weiter links vorher tun. Zufällige Ziele
+ * bleiben offen. Wer alle Zahlen braucht, ruft das hier einmal auf statt absichtSchaden je Maschine. */
+export function absichten(l: Lauf): Map<number, AbsichtSchaden | null> {
+  const ergebnis = new Map<number, AbsichtSchaden | null>()
+  if (!l.kampf) return ergebnis
+  const angriffe = lebende(l.kampf).map((g) => ({
+    g,
+    b: maschine(g.id).zuege[g.absicht.zug]?.tu.find((b) => b.t === 'angriff'),
+  }))
+  let voraus: Lage['voraus'] = null
+  if (angriffe.some((a) => a.b)) {
+    const neu = kopiereKampf(l)
+    voraus = new Map()
+    const x: Lage = { ...neueLage(neu, null), vorschau: true, voraus }
+    x.k.wahl = null
+    x.k.rest = []
+    raeumeAuf(x)
+    if (!x.ende) gegnerzug(x)
+  }
+  for (const { g, b } of angriffe) {
+    const treffer = voraus?.get(g.nr)
+    // Käme die Maschine gar nicht mehr dazu, gilt, was sie jetzt anrichten würde.
+    const schaden = b && (treffer?.zug === g.absicht.zug ? treffer.schaden : angriffSchaden(l, g, b))
+    ergebnis.set(g.nr, b && schaden !== undefined ? { schaden, mal: b.mal ?? 1 } : null)
+  }
+  return ergebnis
+}
+
+/** Fertig gerechneter Schaden der angezeigten Absicht oder null, wenn kein Angriff */
+export function absichtSchaden(l: Lauf, gegner: number): AbsichtSchaden | null {
+  return absichten(l).get(gegner) ?? null
 }
 
 export function brauchtZiel(c: Karte): boolean {

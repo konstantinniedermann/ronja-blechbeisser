@@ -19,6 +19,16 @@ function tief<T>(v: T): T {
   return neu as T
 }
 
+/** Für Vorausrechnungen, die nur den Kampf weiterspielen und dann verworfen werden: Deck, Weg und so weiter sind geteilt. */
+export function kopiereKampf(l: Lauf): Lauf {
+  return {
+    ...l,
+    zufall: { ...l.zufall },
+    relikte: l.relikte.map((r) => ({ ...r })),
+    kampf: l.kampf && tief(l.kampf),
+  }
+}
+
 /** Unabhängige Kopie. Einzige Ausnahme: Im Kampf wird `weg` geteilt; dort liest ihn niemand, ein neuer Akt ersetzt ihn ganz. */
 export function kopiere(l: Lauf): Lauf {
   if (l.phase !== 'kampf') return tief(l)

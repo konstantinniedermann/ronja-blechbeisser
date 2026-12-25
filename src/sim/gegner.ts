@@ -72,19 +72,21 @@ function waehleZug(l: Lauf, g: Gegner, m: Extract<Muster, { art: 'wahl' }>): str
 // ---------- Handeln ----------
 /** `gefallen`: letzte Handlung beim Ausfall */
 export function maschineTut(x: Lage, g: Gegner, tu: MaschinenBaustein[], gefallen = false): void {
+  // Festhalten: Ein Phasenwechsel mitten in der Handlung ersetzt die Absicht.
+  const { zug } = g.absicht
   for (const b of tu) {
     if (x.ende || (g.kraft <= 0 && !gefallen)) return
-    fuehreAus(x, g, b)
+    fuehreAus(x, g, b, zug)
   }
 }
 
 const andere = (x: Lage, g: Gegner) => lebende(x.k).filter((o) => o !== g)
 
-function fuehreAus(x: Lage, g: Gegner, b: MaschinenBaustein): void {
+function fuehreAus(x: Lage, g: Gegner, b: MaschinenBaustein, zug: string): void {
   switch (b.t) {
     case 'angriff':
       for (let i = b.mal ?? 1; i > 0; i--) {
-        greiftHeldAn(x, g, b)
+        greiftHeldAn(x, g, b, zug)
         if (x.ende || g.kraft <= 0) return
       }
       return
@@ -116,9 +118,16 @@ function fuehreAus(x: Lage, g: Gegner, b: MaschinenBaustein): void {
   }
 }
 
-function greiftHeldAn(x: Lage, g: Gegner, b: Extract<MaschinenBaustein, { t: 'angriff' }>): void {
-  melde(x, { art: 'angriff', wer: g.nr, ziel: 'held', zug: g.absicht.zug })
-  heldVerliert(x, angriffSchaden(x.l, g, b), 'angriff', { von: g.id })
+function greiftHeldAn(
+  x: Lage,
+  g: Gegner,
+  b: Extract<MaschinenBaustein, { t: 'angriff' }>,
+  zug: string,
+): void {
+  const schaden = angriffSchaden(x.l, g, b)
+  if (x.voraus && !x.voraus.has(g.nr)) x.voraus.set(g.nr, { zug, schaden })
+  melde(x, { art: 'angriff', wer: g.nr, ziel: 'held', zug })
+  heldVerliert(x, schaden, 'angriff', { von: g.id })
   if (x.ende) return
   const dornen = regelAus(x.k.zustaende, 'dornen')
   if (dornen) verletze(x, g, dornen, 'struppig')

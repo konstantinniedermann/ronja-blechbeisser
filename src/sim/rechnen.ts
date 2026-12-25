@@ -1,6 +1,6 @@
 // Alle Zahlen des Kampfs: Regelwerte, Zähler, Schaden, Schutz. Nichts hier verändert etwas.
 // Kartentext, Vorschau, Absicht und wirklicher Treffer benutzen dieselben Funktionen.
-import { GRUPPEN, maschine, RELIKTE, ZUSTAENDE } from '../daten/index.ts'
+import { GRUPPEN, RELIKTE, ZUSTAENDE } from '../daten/index.ts'
 import type { Gegner, Kampf, Lauf, MaschinenBaustein, Regel, Zaehler, Zahl, Zustand } from './typen.ts'
 
 export const SCHWUNG_HOECHSTENS = 10
@@ -126,16 +126,10 @@ export function maschinenSchaden(l: Lauf, id: string, grund: number): number {
   return Math.round(grund * (staerke > 1 ? 1 + (staerke - 1) / 2 : 1) * (boss ? 1.12 : 1))
 }
 
-/** Schaden je Treffer eines Angriffs. Die Zustände kommen von aussen, damit die Absicht vorausrechnen kann. */
-export function angriffSchaden(
-  l: Lauf,
-  g: Gegner,
-  b: Angriff,
-  von: Zustaende = g.zustaende,
-  an: Zustaende = l.kampf?.zustaende ?? {},
-): number {
+/** Schaden je Treffer eines Angriffs, so wie Held und Maschine jetzt dastehen */
+export function angriffSchaden(l: Lauf, g: Gegner, b: Angriff): number {
   const grund = b.schaden + (b.je && l.kampf ? b.je.schaden * oelflecke(l.kampf) : 0)
-  return schadenFormel(maschinenSchaden(l, g.id, grund), von, an)
+  return schadenFormel(maschinenSchaden(l, g.id, grund), g.zustaende, l.kampf?.zustaende ?? {})
 }
 
 /** Neue Höhe eines Zustands. 'abgewehrt': Dickes Blech fängt ihn ab. */
@@ -150,28 +144,4 @@ export function nachAbbau(z: Zustand, hoehe: number, wann: Zeitpunkt): number {
   const abbau = ZUSTAENDE[z]?.abbau
   if (abbau === wann) return Math.max(0, hoehe - 1)
   return abbau === (wann === 'zugBeginn' ? 'ganzZugBeginn' : 'ganzZugEnde') ? 0 : hoehe
-}
-
-/** Fertig gerechneter Schaden der angezeigten Absicht oder null, wenn kein Angriff. Rechnet voraus, was bis dahin sicher
- * geschieht: Zustände des Helden laufen an seinem Zugende ab, und was die Handlung vor dem Angriff auslöst, zählt mit. */
-export function absichtSchaden(l: Lauf, nr: number): { schaden: number; mal: number } | null {
-  const k = l.kampf
-  const g = k?.gegner.find((o) => o.nr === nr && o.kraft > 0)
-  if (!k || !g) return null
-  const tu = maschine(g.id).zuege[g.absicht.zug]?.tu ?? []
-  const angriff = tu.find((b) => b.t === 'angriff')
-  if (!angriff) return null
-  const held: Zustaende = {}
-  for (const z in k.zustaende) held[z] = nachAbbau(z, k.zustaende[z] ?? 0, 'zugEnde')
-  const selbst: Zustaende = {}
-  for (const z in g.zustaende) selbst[z] = nachAbbau(z, g.zustaende[z] ?? 0, 'zugBeginn')
-  for (const b of tu) {
-    if (b === angriff) break
-    if (b.t !== 'zustand' || b.ziel === 'andere') continue
-    const wer = b.ziel === 'held' ? held : selbst
-    const neu = neueHoehe(wer, b.z, b.n)
-    if (neu === 'abgewehrt') wer.blech = (wer.blech ?? 0) - 1
-    else wer[b.z] = neu
-  }
-  return { schaden: angriffSchaden(l, g, angriff, selbst, held), mal: angriff.mal ?? 1 }
 }

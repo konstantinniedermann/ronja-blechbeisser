@@ -80,7 +80,10 @@ export function saugeEin(x: Lage, g: Gegner): void {
   const { k } = x
   const e = g.eingesaugt
   if (!e?.offen) return
-  const weg = mische(x.l, 'kampf', k.hand).slice(0, e.offen)
+  // Fragt gerade eine Karte nach Handkarten, bleiben die wählbaren liegen.
+  const gefragt = k.wahl?.aus === 'hand' ? k.wahl.nrn : []
+  const frei = k.hand.filter((c) => !gefragt.includes(c.nr))
+  const weg = mische(x.l, 'kampf', frei).slice(0, e.offen)
   delete e.offen
   for (const c of weg) {
     nimmAus(k.hand, c.nr)

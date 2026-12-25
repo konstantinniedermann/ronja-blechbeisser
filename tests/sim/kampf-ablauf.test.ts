@@ -130,7 +130,10 @@ describe('Ende', () => {
   })
 
   it('Ölfleck am eigenen Zugende: Danach handelt niemand mehr', () => {
-    const p = probe({ gegner: ['hammer'], hand: ['oelfleck', 'oelfleck'], kraft: 2 }).zugEnde()
+    const p = probe({ gegner: ['hammer'], hand: ['oelfleck', 'oelfleck'], kraft: 2 })
+    p.g0.schutz = 7
+    p.zugEnde()
+    expect(p.g0.schutz).toBe(7)
     verloren(p, 'hammer')
     expect(p.finde('schaden')).toHaveLength(1)
     expect(p.finde('gegnerZug')).toEqual([])

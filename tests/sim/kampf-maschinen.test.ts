@@ -301,7 +301,7 @@ describe('Akt 3', () => {
     const p = probe({ gegner: ['laufband', 'presse'] }).zugEnde()
     expect(p.g.map((g) => g.zustaende)).toEqual([{}, { schnell: 3 }])
     p.zugEnde()
-    expect(absichtSchaden(p.l, p.g[1]!.nr)).toEqual({ schaden: 35, mal: 1 })
+    expect(absichtSchaden(p.l, p.g[1]!.nr)).toEqual({ schaden: 38, mal: 1 })
   })
 
   it('Doppelschicht: Fällt eine aus, bekommt die andere 5 Biss', () => {
