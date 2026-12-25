@@ -22,7 +22,7 @@ export function menueFenster(app: App): void {
           knopf(MENUE.aufgeben, () =>
             frage(app, {
               titel: MENUE.frage,
-              text: MENUE.frageText,
+              text: l.eigenerSeed ? MENUE.frageTextEigen : MENUE.frageText,
               ja: MENUE.frageJa,
               nein: MENUE.frageNein,
               tu: () => {

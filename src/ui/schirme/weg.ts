@@ -3,7 +3,7 @@ import { gruppe, maschine } from '../../daten/index.ts'
 import type { Knoten, Lauf, Ortsart } from '../../sim/typen.ts'
 import { bild, bildpfad, maschinenbild, symbol } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
-import { WEG } from '../texte.ts'
+import { AKTE, WEG } from '../texte.ts'
 import { kopf } from './kopf.ts'
 import { gegangen, lagen, stelle, type Lage } from './logik.ts'
 import { aktmusik, aktort, ueberschrift, type App, type Schirmbau } from './schirm.ts'
@@ -31,6 +31,9 @@ const WARUM: Record<Lage, string> = {
   vorbei: WEG.vorbei,
 }
 
+const erklaerung = (l: Lauf, art: Knoten['art']) =>
+  art === 'boss' && l.akt === AKTE.length ? WEG.bossLetzter : WEG.erklaerung[art]
+
 function erklaere(app: App, k: Knoten, lage: Lage): void {
   const l = app.lauf()
   const boss = k.art === 'boss' ? bossVon(l) : null
@@ -47,7 +50,7 @@ function erklaere(app: App, k: Knoten, lage: Lage): void {
           'div',
           '',
           boss?.tipp ? el('p', '', boss.tipp) : null,
-          el('p', '', WEG.erklaerung[k.art]),
+          el('p', '', erklaerung(l, k.art)),
           el('p', 'leise', WARUM[lage]),
         ),
       ),
@@ -67,7 +70,7 @@ function legendenFenster(app: App): void {
             'div',
             'zeile',
             symbol(`ort_${art}`, 'zeilenbild'),
-            el('span', '', WEG.ort[art], el('small', '', WEG.erklaerung[art])),
+            el('span', '', WEG.ort[art], el('small', '', erklaerung(app.lauf(), art))),
           ),
         ),
       ),

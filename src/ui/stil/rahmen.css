@@ -172,6 +172,11 @@
 .fuss .knopf {
   flex: 1;
 }
+.fuss .knopf small {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
 .menuekopf {
   display: flex;
   flex: none;
@@ -242,14 +247,11 @@
 .fuellt {
   padding: 0 var(--r3) var(--r3);
 }
-.mit-schild {
-  position: relative;
-}
 .schild {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  padding: 3px 7px 4px;
+  display: block;
+  width: max-content;
+  margin: 5px auto 0;
+  padding: 3px 9px 4px;
   border: 2px solid var(--umriss);
   border-radius: 99px;
   background: var(--papier);
@@ -257,6 +259,52 @@
   font-size: 0.85rem;
   font-weight: 800;
   line-height: 1;
+}
+
+/* Listen sind zum Lesen da: keine Schrift unter 11 Pixeln, lange Namen trennen sich. */
+.raster .karte.klein .karte-name {
+  height: max(calc(var(--kb) * 0.3125), 26px);
+  font-size: max(calc(var(--kb) * 0.125), 11px);
+}
+.raster .karte.klein .karte-name.eng {
+  font-size: max(calc(var(--kb) * 0.112), 11px);
+}
+
+/* ---------- Mehr weiter unten ---------- */
+.mehr-unten {
+  position: relative;
+  flex: none;
+  height: 52px;
+  margin-top: -52px;
+  background: linear-gradient(transparent, var(--nacht-tief) 92%);
+  pointer-events: none;
+}
+.mehr-unten[hidden] {
+  display: none;
+}
+.mehr-unten::before,
+.mehr-unten::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  border: 2px solid var(--umriss);
+  border-radius: 50%;
+  background: var(--licht);
+}
+.mehr-unten::after {
+  bottom: 17px;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border: solid var(--tinte);
+  border-width: 0 3px 3px 0;
+  border-radius: 0;
+  background: none;
+  transform: rotate(45deg);
 }
 
 /* ---------- Zeilen ---------- */
@@ -503,7 +551,8 @@ button.zeile:active:not(:disabled) {
   display: none;
 }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  .quer {
+  /* Beim Tippen ist das Fenster nur wegen der Tastatur so niedrig. */
+  :root:not(:has(input:focus)) .quer {
     position: fixed;
     inset: 0;
     z-index: 100;

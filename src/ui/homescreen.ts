@@ -1,5 +1,6 @@
 // Dezenter Hinweis, das Spiel auf den Startbildschirm zu legen. Früh gezeigt, weil iPhones den Spielstand der
 // Startbildschirm-Fassung getrennt vom Browser führen.
+import type { Ablage } from './ablage.ts'
 import { symbol } from './bild.ts'
 import { el, knopf } from './dom.ts'
 import { ALLG, INSTALLIEREN } from './texte.ts'
@@ -12,8 +13,10 @@ interface Installationsfrage extends Event {
 let frage: Installationsfrage | undefined
 let beiFrage: (() => void) | undefined
 let weggetippt = false
+let ablage: () => Ablage = () => localStorage
 
-export function hoereAufInstallation(): void {
+export function hoereAufInstallation(wo: () => Ablage): void {
+  ablage = wo
   addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault()
     frage = e as Installationsfrage
@@ -26,7 +29,7 @@ function schonErledigt(): boolean {
     matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches ||
     (navigator as { standalone?: boolean }).standalone === true
   try {
-    return installiert || weggetippt || localStorage.getItem(SCHLUESSEL) !== null
+    return installiert || weggetippt || ablage().getItem(SCHLUESSEL) !== null
   } catch {
     return installiert || weggetippt
   }
@@ -37,7 +40,7 @@ export function homescreenTipp(): HTMLElement {
   const fertig = () => {
     weggetippt = true
     try {
-      localStorage.setItem(SCHLUESSEL, '1')
+      ablage().setItem(SCHLUESSEL, '1')
     } catch {
       // Ohne Speicher gilt es für diese Sitzung.
     }

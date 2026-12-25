@@ -11,6 +11,7 @@ export const TITEL = {
   frageNeu: 'Neuer Lauf?',
   frageNeuText:
     'Ein Lauf ist noch offen. Fängst du neu an, endet er hier. Seine Punkte bekommst du, seine Knochen nicht.',
+  frageNeuTextEigen: 'Ein Lauf ist noch offen. Fängst du neu an, endet er hier.',
   frageNeuJa: 'Neu anfangen',
   frageNeuNein: 'Doch nicht',
 }
@@ -55,7 +56,7 @@ export const INSTALLIEREN = {
 
 /** Trennstellen für lange Namen auf schmalen Schildern. Der Browser trennt Deutsch nicht überall gleich. */
 const HINTEN =
-  /(?<=\p{L}{4})(?=(?:kissen|zucker|jacke|kasten|spüler|flasche|beutel|kranz|maschine|pfeife|decke|kreisel|anlage|schrank|kugel|zange|roboter|welle|zipfel|knochen|buch|sack|foto|erbse|ente|keks|ofen)$)/u
+  /(?<=\p{L}{4})(?=(?:tenes|jagd|schnapper|beisser|rennen|dreher|dreh|königin|wölfin|schlaf|tanz|schluss|wind|kissen|zucker|jacke|kasten|spüler|flasche|beutel|kranz|maschine|pfeife|decke|kreisel|anlage|schrank|kugel|zange|roboter|welle|zipfel|knochen|buch|sack|foto|erbse|ente|keks|ofen)$)/u
 export const trenne = (name: string) =>
   name
     .split(' ')
@@ -98,6 +99,7 @@ export const MENUE = {
   stufe: (n: number) => `Stufe ${n}`,
   frage: 'Lauf aufgeben?',
   frageText: 'Ronja kehrt um, und der Lauf zählt als Niederlage. Die Punkte bis hierher bekommst du.',
+  frageTextEigen: 'Ronja kehrt um, und der Lauf ist vorbei. Punkte gibt es mit eigener Seriennummer keine.',
   frageJa: 'Aufgeben',
   frageNein: 'Weiterspielen',
 }
@@ -124,7 +126,7 @@ export const WAHL = {
   naechste: (n: number) => `Gewinnst du auf dieser Stufe, öffnet sich Stufe ${n}.`,
   seed: 'Eigene Seriennummer',
   seedFeld: 'Seriennummer eingeben',
-  seedText: 'Gleiche Nummer, gleicher Weg. Solche Läufe schalten nichts frei.',
+  seedText: 'Gleiche Nummer, gleicher Weg. Solche Läufe geben keine Punkte und schalten nichts frei.',
   los: 'Losgehen',
 }
 
@@ -166,6 +168,8 @@ export const WEG = {
     spur: 'Riecht nach etwas. Meistens eine Begegnung, manchmal ein Kampf, ein Stand oder eine Kiste.',
     boss: 'Am Ende des Akts. Danach hat Ronja wieder volle Kraft.',
   },
+  /** Nach dem letzten Akt gibt es nichts mehr zu heilen. */
+  bossLetzter: 'Am Ende des Wegs. Danach ist Ruhe.',
   legende: 'Was ist was?',
   sagt: (ort: string, reihe: number) => `Reihe ${reihe}: ${ort}`,
   moeglich: 'erreichbar',
@@ -217,7 +221,7 @@ export const RAST = {
   text: 'Eine trockene Ecke, eine Decke, kein Motor weit und breit.',
   schlafen: 'Schlafen',
   schlafenText: (n: number, von: number, bis: number) => `${n} Kraft heilen: ${von} auf ${bis}`,
-  voll: 'Ronja hat schon volle Kraft.',
+  voll: 'Bringt nichts: Ronja hat schon volle Kraft.',
   schlafVerbot: 'Mit deinen Relikten geht Schlafen nicht.',
   ueben: 'Üben',
   uebenText: 'Eine Karte ausbauen',
@@ -243,6 +247,7 @@ export const SPUR = {
   fehltKnochen: (n: number) => `Dir fehlen ${n} Knochen.`,
   fehltKraft: (n: number) => `Dafür brauchst du mindestens ${n} Kraft.`,
   keinPlatz: 'Kein Platz für ein Leckerli.',
+  schonVoll: 'Ronja hat schon volle Kraft, Heilen bringt nichts.',
   nachsehen: (name: string) => `Was ist «${name}»?`,
   weiter: 'Weitergehen',
   kampf: 'In den Kampf',
@@ -299,6 +304,10 @@ export const ENDE = {
   aufgegeben: 'Aufgegeben',
   aufgegebenText: (akt: number, reihe: number) =>
     `Ronja ist umgekehrt. Akt ${akt}, Reihe ${reihe}. Das Werk läuft weiter.`,
+  aufgegebenVorher: (akt: number) =>
+    akt === 1
+      ? 'Ronja ist umgekehrt, bevor es losging. Das Werk hat nichts gemerkt.'
+      : `Ronja ist gleich zu Beginn von Akt ${akt} umgekehrt. Das Werk läuft weiter.`,
   selbst: (akt: number, reihe: number) => `Akt ${akt}, Reihe ${reihe}. Niemand will es gewesen sein.`,
   punkte: 'Punkte',
   reihen: (n: number) => mehrzahl(n, 'Reihe', 'Reihen'),
@@ -313,7 +322,7 @@ export const ENDE = {
   paket: (name: string) => `Paket geöffnet: ${name}`,
   paketText: 'Ab jetzt unterwegs zu finden:',
   stufeOffen: (n: number) => `Stufe ${n} ist offen`,
-  eigenerSeed: 'Eigene Seriennummer: Dieser Lauf schaltet nichts frei.',
+  eigenerSeed: 'Eigene Seriennummer: Dieser Lauf gibt keine Punkte und schaltet nichts frei.',
   nochmals: 'Nochmals',
   zumTitel: 'Zum Titel',
   deck: 'Deck ansehen',
@@ -339,7 +348,7 @@ export const LETZTE = {
   siege: 'Siege',
   beste: 'Bester',
   sieg: 'Sieg',
-  weit: (akt: number, reihe: number) => `Akt ${akt}, Reihe ${reihe}`,
+  weit: (akt: number, reihe: number) => `Akt ${akt}, ${reihe ? `Reihe ${reihe}` : 'vor dem ersten Ort'}`,
   durch: (name: string) => `Eingeschlafen gegen: ${name}`,
   aufgegeben: 'aufgegeben',
   verloren: 'Eingeschlafen',

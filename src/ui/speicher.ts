@@ -6,6 +6,7 @@
 // Lauf hinterlässt einen Umschlag, damit ihn ein alter Tab nicht zurückholt. Fortschritt und Einstellungen werden nie
 // als Ganzes überschrieben: Jede Änderung wird auf den frisch gelesenen Stand angewendet.
 import type { Lauf } from '../sim/typen.ts'
+import type { Ablage } from './ablage.ts'
 import {
   beendeLauf,
   istObjekt,
@@ -47,7 +48,7 @@ function liesEinstellungen(x: unknown): { wert: Einstellungen; neuer: boolean } 
 }
 
 // ---------- Speicher ----------
-export type Ablage = Pick<Storage, 'getItem' | 'setItem'>
+export type { Ablage }
 /**
  * `gut`: gespeichert. `nurHier`: nur in diesem Tab. `ueberholt`: anderswo weitergespielt, nichts geschrieben.
  * `ungeladen`: Es liegt ein Stand da, den dieser Tab nie geladen hat; nichts geschrieben, zuerst `ladeLauf`.

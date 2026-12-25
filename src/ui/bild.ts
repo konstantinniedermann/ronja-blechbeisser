@@ -50,6 +50,19 @@ export type Heldenbild =
 export const heldenbild = (held: HeldId, was: Heldenbild) => bildpfad('figuren', `${held}_${was}`)
 export const ortsbild = (ort: string) => bildpfad('orte', ort)
 
+/** So lange (ms) wartet ein Schirm höchstens auf seine Bilder. */
+const HOECHSTENS = 300
+/** Erfüllt, sobald alle Bilder in `e` da sind oder die Zeit um ist. */
+export function bilderDa(e: Element, dazu: string[]): Promise<unknown> {
+  const eigene = [...e.querySelectorAll('img')]
+    .filter((b) => !b.complete || b.naturalWidth === 0)
+    .map((b) => b.decode().catch(() => {}))
+  return Promise.race([
+    Promise.all([ladeVor(dazu), ...eigene]),
+    new Promise((ok) => setTimeout(ok, HOECHSTENS)),
+  ])
+}
+
 const geladen = new Map<string, Promise<HTMLImageElement>>()
 /** Lädt und entpackt im Voraus. Scheitert nie; ein fehlendes Bild kommt mit Breite 0 zurück. */
 export function ladeVor(pfade: Iterable<string>): Promise<HTMLImageElement[]> {

@@ -1,5 +1,6 @@
 // Titel und Wahl von Held, Stufe und Seriennummer
 import { heldDef, relikt } from '../../daten/index.ts'
+import type { Lauf } from '../../sim/typen.ts'
 import { bild, bildpfad, symbol } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
 import { hoechsteStufe } from '../fortschritt.ts'
@@ -11,18 +12,19 @@ import { frage, kartenFenster, reliktFenster } from './fenster.ts'
 import { startkarten } from './logik.ts'
 import { marke, menueschirm, type Ansicht, type App, type Schirmbau } from './schirm.ts'
 
+/** Ein offener Lauf endet, wenn ein neuer beginnt: einmal nachfragen. */
+export const frageNeu = (app: App, offen: Lauf, tu: () => void): void =>
+  frage(app, {
+    titel: TITEL.frageNeu,
+    text: offen.eigenerSeed ? TITEL.frageNeuTextEigen : TITEL.frageNeuText,
+    ja: TITEL.frageNeuJa,
+    nein: TITEL.frageNeuNein,
+    tu,
+  })
+
 export function titelSchirm(app: App): Schirmbau {
   const l = app.offen()
-  const neu = () => {
-    if (!l) return app.geh('neu')
-    frage(app, {
-      titel: TITEL.frageNeu,
-      text: TITEL.frageNeuText,
-      ja: TITEL.frageNeuJa,
-      nein: TITEL.frageNeuNein,
-      tu: () => app.geh('neu'),
-    })
-  }
+  const neu = () => (l ? frageNeu(app, l, () => app.geh('neu')) : app.geh('neu'))
   const klein = (name: string, text: string, a: Ansicht) =>
     knopf([symbol(name), text], () => app.geh(a), { klasse: 'knopf klein-hoch' })
   return {
@@ -68,8 +70,10 @@ const saeubere = (s: string) =>
 export function heldenwahlSchirm(app: App): Schirmbau {
   const held = 'ronja'
   const d = heldDef(held)
-  const hoechste = hoechsteStufe(app.speicher.fortschritt(), held)
-  let stufe = hoechste
+  const f = app.speicher.fortschritt()
+  const hoechste = hoechsteStufe(f, held)
+  let stufe = f.letzte.find((e) => e.held === held)?.stufe ?? 0
+  const aufKnopf = el('small', '')
   const zahl = el('b', { attr: { 'aria-live': 'polite', 'data-stufe': true } })
   const text = el('p', '')
   const zusatz = el('p', 'leise')
@@ -77,7 +81,7 @@ export function heldenwahlSchirm(app: App): Schirmbau {
   const hoeher = knopf('+', () => setze(stufe + 1), { klasse: 'knopf rund', sagt: WAHL.schwerer })
   function setze(n: number) {
     stufe = Math.max(0, Math.min(hoechste, n))
-    zahl.textContent = WAHL.stufe(stufe)
+    zahl.textContent = aufKnopf.textContent = WAHL.stufe(stufe)
     text.textContent = WAHL.stufen[stufe] ?? ''
     zusatz.textContent =
       stufe > 1
@@ -175,9 +179,13 @@ export function heldenwahlSchirm(app: App): Schirmbau {
     el(
       'footer',
       'fuss',
-      knopf(WAHL.los, () => app.starte({ held, stufe, seed: feld.value.trim() || null }), {
-        klasse: 'knopf haupt',
-      }),
+      knopf(
+        el('span', '', `${WAHL.los} `, aufKnopf),
+        () => app.starte({ held, stufe, seed: feld.value.trim() || null }),
+        {
+          klasse: 'knopf haupt',
+        },
+      ),
     ),
   )
   return { ort: 'titel', dunkel: 'stark', musik: 'menue', e }

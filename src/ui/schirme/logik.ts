@@ -4,6 +4,7 @@ import { erlaubt, tu } from '../../sim/lauf.ts'
 import type {
   Befehl,
   Ereignis,
+  Folge,
   HeldId,
   Kartenart,
   Knoten,
@@ -13,6 +14,7 @@ import type {
   Relikt,
   Ware,
 } from '../../sim/typen.ts'
+import { bildpfad, kartenbild, ortsbild, symbolpfad } from '../bild.ts'
 import { GESCHEHEN, LOHN, SPUR, STAND } from '../texte.ts'
 
 export const darf = (l: Lauf, b: Befehl): boolean =>
@@ -34,6 +36,16 @@ export function spurGrund(l: Lauf, m: Moeglichkeit): string | null {
   if (l.kraft < kraft) return SPUR.fehltKraft(kraft)
   return leckerliplatz && !hatPlatz(l) ? SPUR.keinPlatz : null
 }
+
+const heilt = (f: Folge) => f.t === 'kraftAnteil' || (f.t === 'kraft' && f.n > 0)
+/** Verspricht diese Möglichkeit Kraft, obwohl Ronja schon alle hat? */
+export function heiltUmsonst(l: Lauf, m: Moeglichkeit): boolean {
+  const erste = m.folgen.find((f) => f.t === 'kraftAnteil' || f.t === 'kraft' || f.t === 'maxKraft')
+  return !!erste && heilt(erste) && l.kraft >= l.maxKraft
+}
+
+/** Ist der Lauf vorbei? Dann gibt es nichts weiterzuspielen, nur noch das Schlussbild. */
+export const istZuEnde = (l: Lauf): boolean => l.phase === 'sieg' || l.phase === 'niederlage'
 
 /** So viel Kraft bringt Schlafen gerade; null: nicht erlaubt. Gerechnet von der Simulation selbst. */
 export function schlafBringt(l: Lauf): number | null {
@@ -160,3 +172,28 @@ export function lagen(l: Lauf, pfad: readonly Knoten[]): Map<Knoten, Lage> {
 /** Bild einer Spur: Hunde liegen bei den Karten, Maschinen bei den Figuren. */
 export const spurOrdner = (bild: string): 'karten' | 'figuren' =>
   /^(ronja|gaius|hera|yuki|ivy|ava|tschiggi)_/.test(bild) ? 'karten' : 'figuren'
+
+// ---------- Bilder im Voraus ----------
+const ORTE = ['kampf', 'hart', 'rast', 'stand', 'kiste', 'spur', 'boss'].map((art) =>
+  symbolpfad(`ort_${art}`),
+)
+/** Bilder, die der nächste Schirm wahrscheinlich braucht */
+export function voraus(ansicht: string, l: Lauf | null): string[] {
+  if (ansicht === 'titel' || ansicht === 'neu')
+    return [
+      ...ORTE,
+      ...['deck', 'menue', 'kraft', 'knochen', 'schwung', `relikt_${heldDef('ronja').relikt}`].map(
+        symbolpfad,
+      ),
+      ...startkarten('ronja').map((k) => kartenbild(karteDef(k.id))),
+      ...['ronja_wache', 'ronja_lauf'].map((n) => bildpfad('karten', n)),
+      ...['akt1', 'garten'].map(ortsbild),
+    ]
+  if (ansicht !== 'lauf' || !l) return []
+  if (l.lohn?.boss) return [`akt${l.akt + 1}`, ['garten', 'markt', 'berg'][l.akt] ?? 'berg'].map(ortsbild)
+  return [
+    ...ORTE,
+    ...['kiste_offen', 'verbraucht', 'pirouette'].map(symbolpfad),
+    ...['liegen', 'schmusen', 'lauf'].map((pose) => bildpfad('karten', `${l.held}_${pose}`)),
+  ]
+}

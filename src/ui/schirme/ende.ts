@@ -61,7 +61,12 @@ export function endeSchirm(app: App): Schirmbau {
   const setze = (anteil: number) => fuell.style.setProperty('transform', `scaleX(${anteil})`)
   if (naechste) {
     setze(vorher?.anteil ?? 0)
-    requestAnimationFrame(() => requestAnimationFrame(() => setze(naechste.anteil)))
+    // Der Schirm wartet vielleicht noch auf Bilder. Die Leiste füllt sich erst, wenn man sie sieht.
+    const fuelle = (): void =>
+      void requestAnimationFrame(() =>
+        fuell.isConnected ? requestAnimationFrame(() => setze(naechste.anteil)) : fuelle(),
+      )
+    fuelle()
   }
   const fortgang: Kind[] = l.eigenerSeed
     ? [el('p', 'fortgang', ENDE.eigenerSeed)]
@@ -93,7 +98,9 @@ export function endeSchirm(app: App): Schirmbau {
   const text = sieg
     ? ENDE.siegText
     : l.ende === AUFGEGEBEN
-      ? ENDE.aufgegebenText(l.akt, l.reihe)
+      ? l.reihe === 0
+        ? ENDE.aufgegebenVorher(l.akt)
+        : ENDE.aufgegebenText(l.akt, l.reihe)
       : wer
         ? ENDE.gegen(wer.name, l.akt, l.reihe)
         : ENDE.selbst(l.akt, l.reihe)

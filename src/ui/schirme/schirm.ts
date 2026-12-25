@@ -18,8 +18,9 @@ export interface App {
   speicher: Speicher
   ton: Ton
   merker: Merker
-  /** Der offene Lauf; wirft, wenn keiner da ist */
+  /** Der jetzige Lauf, auch am Schlussbild; wirft, wenn keiner da ist */
   lauf(): Lauf
+  /** Lauf, der sich weiterspielen lässt */
   offen(): Lauf | null
   /** Befehl ausführen, speichern, vertonen, neu zeichnen */
   tu(b: Befehl): void
@@ -87,6 +88,21 @@ export function menueschirm(app: App, titel: string, ...kinder: Kind[]): HTMLEle
     ),
     el('div', { klasse: 'scroll menueinhalt', attr: { 'data-scroll': titel } }, ...kinder),
   )
+}
+
+/** Verlauf mit Pfeil über der Fusszeile, solange darunter noch etwas kommt */
+export function zeigeMehrUnten(schirm: HTMLElement): void {
+  const fuss = schirm.querySelector(':scope > .fuss')
+  const rolle = schirm.querySelector(':scope > .scroll')
+  if (!fuss || !rolle) return
+  const hinweis = el('div', { klasse: 'mehr-unten', attr: { hidden: true, 'aria-hidden': true } })
+  fuss.before(hinweis)
+  const pruefe = () => {
+    hinweis.hidden = rolle.scrollHeight - rolle.clientHeight - rolle.scrollTop < 12
+  }
+  rolle.addEventListener('scroll', pruefe, { passive: true })
+  const waechter = new ResizeObserver(pruefe)
+  for (const e of [rolle, ...rolle.children]) waechter.observe(e)
 }
 
 /** Marke mit Symbol und Zahl */

@@ -1,6 +1,8 @@
 // Kleinigkeiten der Darstellung, die ein Neuladen überstehen sollen, aber nicht zum Spielstand gehören: gegangener Weg,
-// gesehenes Aktbild, was das Schlussbild zu feiern hatte. Fehlen sie, fehlt nur Schmuck.
-import type { Lauf } from '../../sim/typen.ts'
+// gesehenes Aktbild, was am jetzigen Ort geschah, was das Schlussbild zu feiern hatte. Fehlen sie, fehlt nur Schmuck.
+import type { Ereignis, Lauf } from '../../sim/typen.ts'
+import type { Ablage } from '../ablage.ts'
+import { geschehen } from './logik.ts'
 
 const SCHLUESSEL = 'ronja-blechbeisser:anzeige'
 
@@ -17,6 +19,8 @@ interface Stand {
   spalten: number[]
   aktbild: boolean
   schluss: Schluss | null
+  /** Was an diesem Ort geschah; `ort` sagt, wo */
+  geschehen: { ort: string; liste: Ereignis[] } | null
 }
 export interface Merker {
   hole(l: Lauf): Readonly<Stand>
@@ -25,9 +29,20 @@ export interface Merker {
 
 const istZahl = (x: unknown): x is number => typeof x === 'number'
 
-function lies(): Stand | null {
+/** Nur, was sich auch zeigen lässt: Eine andere Fassung kann Unbekanntes hinterlassen. */
+function zeigbar(x: Partial<Stand>['geschehen']): Stand['geschehen'] {
   try {
-    const x = JSON.parse(localStorage.getItem(SCHLUESSEL) ?? 'null') as Partial<Stand> | null
+    if (!x || typeof x.ort !== 'string') return null
+    geschehen(x.liste)
+    return x
+  } catch {
+    return null
+  }
+}
+
+function lies(ablage: () => Ablage): Stand | null {
+  try {
+    const x = JSON.parse(ablage().getItem(SCHLUESSEL) ?? 'null') as Partial<Stand> | null
     if (!x || typeof x.kennung !== 'string' || !istZahl(x.akt)) return null
     const s = x.schluss
     const ganz = s && istZahl(s.vorher) && Array.isArray(s.pakete) && (s.stufe === null || istZahl(s.stufe))
@@ -37,25 +52,26 @@ function lies(): Stand | null {
       spalten: Array.isArray(x.spalten) ? x.spalten.filter(istZahl) : [],
       aktbild: x.aktbild === true,
       schluss: ganz ? s : null,
+      geschehen: zeigbar(x.geschehen),
     }
   } catch {
     return null
   }
 }
 
-export function erstelleMerker(): Merker {
-  let stand = lies()
+export function erstelleMerker(ablage: () => Ablage): Merker {
+  let stand = lies(ablage)
   const hole = (l: Lauf): Stand => {
     const kennung = l.kennung ?? l.seed
     if (stand?.kennung === kennung && stand.akt === l.akt) return stand
-    return { kennung, akt: l.akt, spalten: [], aktbild: false, schluss: null }
+    return { kennung, akt: l.akt, spalten: [], aktbild: false, schluss: null, geschehen: null }
   }
   return {
     hole,
     setze(l, teil) {
       stand = { ...hole(l), ...teil }
       try {
-        localStorage.setItem(SCHLUESSEL, JSON.stringify(stand))
+        ablage().setItem(SCHLUESSEL, JSON.stringify(stand))
       } catch {
         // Dann gilt es nur bis zum Neuladen.
       }

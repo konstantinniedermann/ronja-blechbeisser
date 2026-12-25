@@ -7,7 +7,8 @@ import * as kartentext from '../daten/kartentext.ts'
 import { gibAuf, neuerLauf, tu } from '../sim/lauf.ts'
 import type { Befehl, Ereignis, Lauf } from '../sim/typen.ts'
 import { neuerSeed } from '../sim/zufall.ts'
-import { ortsbild, tausche } from './bild.ts'
+import { ablageFuer } from './ablage.ts'
+import { bilderDa, ladeVor, ortsbild, tausche } from './bild.ts'
 import { el, knopf, oeffneFenster, type Fenster } from './dom.ts'
 import { einfuehrungGesehen, freieInhalte } from './fortschritt.ts'
 import { hoereAufInstallation } from './homescreen.ts'
@@ -18,12 +19,20 @@ import { deckwahlSchirm } from './schirme/deck.ts'
 import { einstellungenSchirm } from './schirme/einstellungen.ts'
 import { endeSchirm } from './schirme/ende.ts'
 import { kampfersatz } from './schirme/kampfersatz.ts'
+import { istZuEnde, voraus } from './schirme/logik.ts'
 import { menueFenster } from './schirme/menue.ts'
 import { erstelleMerker } from './schirme/merker.ts'
 import { kisteSchirm, lohnSchirm, rastSchirm, spurSchirm, standSchirm } from './schirme/orte.ts'
-import { aktmusik, type Ansicht, type App, type Schirmbau, type ZeigeKampf } from './schirme/schirm.ts'
+import {
+  aktmusik,
+  zeigeMehrUnten,
+  type Ansicht,
+  type App,
+  type Schirmbau,
+  type ZeigeKampf,
+} from './schirme/schirm.ts'
 import { gewonnen, testlauf, verloren } from './schirme/testzugang.ts'
-import { heldenwahlSchirm, titelSchirm } from './schirme/titel.ts'
+import { frageNeu, heldenwahlSchirm, titelSchirm } from './schirme/titel.ts'
 import { wegSchirm } from './schirme/weg.ts'
 import { erstelleSpeicher, type Einstellungen, type Stand } from './speicher.ts'
 import { ALLG, HINWEISE, UEBERHOLT, VERWORFEN } from './texte.ts'
@@ -35,8 +44,9 @@ const MELDUNG_MS = 4500
 export function starteApp(wurzel: HTMLElement): void {
   setzeTextquelle(kartentext)
   const test = testlauf()
-  const speicher = erstelleSpeicher({ beiUeberholt: () => queueMicrotask(zeigeUeberholt) })
-  const merker = erstelleMerker()
+  const ablage = ablageFuer(test)
+  const speicher = erstelleSpeicher({ ablage, beiUeberholt: () => queueMicrotask(zeigeUeberholt) })
+  const merker = erstelleMerker(ablage)
   const { musik, klaenge } = speicher.einstellungen()
   const ton = erstelleTon({ musik, klaenge })
 
@@ -98,6 +108,8 @@ export function starteApp(wurzel: HTMLElement): void {
   // ---------- Speichern ----------
   let ueberholtOffen = false
   function zeigeUeberholt(): void {
+    // Inzwischen vielleicht schon neu geladen
+    if (!speicher.ueberholt()) return
     // Ohne laufendes Spiel genügt es, still den neuen Stand zu nehmen.
     if (ansicht !== 'lauf') return ladeStill()
     if (ueberholtOffen) return
@@ -123,12 +135,15 @@ export function starteApp(wurzel: HTMLElement): void {
   function lade(): void {
     const x = speicher.ladeLauf()
     lauf = x && 'lauf' in x ? x.lauf : null
+    const g = lauf && merker.hole(lauf).geschehen
+    geschehen = lauf && g?.ort === ortVon(lauf) ? g.liste : []
     if (x && 'verworfen' in x) melde(VERWORFEN[x.verworfen])
     hinweise()
   }
   function ladeStill(): void {
     lade()
-    geschehen = []
+    // Die Wahl für den neuen Lauf bleibt stehen; `starte` fragt nach, wenn nun einer offen ist.
+    if (ansicht === 'neu') return
     schluessel = ''
     if (!lauf && ansicht === 'lauf') ansicht = 'titel'
     zeichne()
@@ -157,13 +172,15 @@ export function starteApp(wurzel: HTMLElement): void {
     gespeichert(speicher.speichereLauf(lauf))
     return r
   }
+  const ortVon = (l: Lauf) => [l.phase, l.akt, l.reihe, l.spalte].join()
   function befehl(b: Befehl): boolean {
     const vorher = offenerLauf()
     const { lauf: nachher, ereignisse } = fuehreAus(b)
     if (nachher === vorher) return false
     letzterWechsel = performance.now()
-    const ort = (l: Lauf) => [l.phase, l.akt, l.reihe, l.spalte].join()
-    geschehen = ort(vorher) === ort(nachher) ? [...geschehen, ...ereignisse] : ereignisse
+    geschehen = ortVon(vorher) === ortVon(nachher) ? [...geschehen, ...ereignisse] : ereignisse
+    if (nachher.phase !== 'kampf')
+      merker.setze(nachher, { geschehen: { ort: ortVon(nachher), liste: geschehen } })
     // Was im Kampf geschieht, vertont der Kampfschirm.
     const bis = ereignisse.findIndex((e) => e.art === 'kampfBeginn')
     for (const e of bis < 0 ? ereignisse : ereignisse.slice(0, bis)) ton.ereignis(e, lageAus(null))
@@ -244,11 +261,42 @@ export function starteApp(wurzel: HTMLElement): void {
     return [kennung, phase, akt, reihe, spalte, wahl ? 'wahl' : '', merker.hole(lauf).aktbild].join()
   }
 
-  /** Baut den Schirm neu. Bleibt es derselbe, bleiben auch Rollstand und Fokus, und nichts bewegt sich. */
+  /** Zählt die Neubauten: Überholt einer den anderen, erscheint nur der letzte. */
+  let bauNr = 0
+  /** Der alte Schirm steht noch da, gilt aber nicht mehr. */
+  let wartet = false
+
+  /**
+   * Baut den Schirm neu. Bleibt es derselbe, bleiben auch Rollstand und Fokus, und nichts bewegt sich. Ein anderer
+   * erscheint erst mit seinen Bildern, wartet aber nicht lange auf sie.
+   */
   function zeichne(): void {
     const neu = schluesselJetzt()
-    const gleich = neu === schluessel
-    schluessel = neu
+    const nr = ++bauNr
+    wartet = false
+    if (ansicht === 'lauf' && lauf?.phase === 'kampf') {
+      letzterWechsel = performance.now()
+      schluessel = neu
+      kampf?.schliesse()
+      platz.replaceChildren()
+      kampfSchirm(lauf)
+      return
+    }
+    const s = baue()
+    if (neu === schluessel) return zeige(s, true)
+    wartet = true
+    letzterWechsel = performance.now()
+    void bilderDa(s.e, [ortsbild(s.ort)]).then(() => {
+      if (nr !== bauNr) return
+      wartet = false
+      schluessel = neu
+      letzterWechsel = performance.now()
+      zeige(s, false)
+      window.setTimeout(() => void ladeVor(voraus(ansicht, lauf)), 200)
+    })
+  }
+
+  function zeige(s: Schirmbau, gleich: boolean): void {
     const rollen = new Map(
       [...platz.querySelectorAll<HTMLElement>('[data-scroll]')].map((e) => [
         e.dataset.scroll,
@@ -260,22 +308,19 @@ export function starteApp(wurzel: HTMLElement): void {
       : undefined
     kampf?.schliesse()
     kampf = null
-    if (ansicht === 'lauf' && lauf?.phase === 'kampf') {
-      platz.replaceChildren()
-      kampfSchirm(lauf)
-      return
-    }
-    const s = baue()
     zeigeHintergrund(s)
     ton.musik(s.musik satisfies Stueck)
-    if (gleich) for (const b of s.e.querySelectorAll('img')) b.decoding = 'sync'
-    else s.e.classList.add('neu')
+    for (const b of s.e.querySelectorAll('img')) b.decoding = 'sync'
+    if (!gleich) s.e.classList.add('neu')
+    zeigeMehrUnten(s.e)
     platz.replaceChildren(s.e)
     for (const e of platz.querySelectorAll<HTMLElement>('[data-scroll]')) {
       const [x, y] = (gleich && rollen.get(e.dataset.scroll)) || [0, 0]
       if (gleich) e.scrollTo(x, y)
       else if (e.dataset.ziel) e.querySelector(e.dataset.ziel)?.scrollIntoView({ block: 'center' })
     }
+    // Liegt schon ein Fenster darüber, behält es den Fokus.
+    if (fenster.length > 0) return
     const ziel = (fokus && platz.querySelector<HTMLElement>(`[data-f="${fokus}"]`)) || null
     if (ziel) ziel.focus({ preventScroll: true })
     else if (!gleich || fokus)
@@ -299,7 +344,7 @@ export function starteApp(wurzel: HTMLElement): void {
     if (wurzel.querySelector('.vorhang'))
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     else if (ansicht === 'lauf' && lauf) {
-      if (lauf.phase === 'sieg' || lauf.phase === 'niederlage') {
+      if (istZuEnde(lauf)) {
         vergissLauf()
         geh('titel')
       } else menueFenster(app)
@@ -308,10 +353,12 @@ export function starteApp(wurzel: HTMLElement): void {
   })
 
   // ---------- App ----------
+  /** Kennung des offenen Laufs, dessen Ende der Titel schon erfragt hat */
+  let darfEnden: string | undefined
   function geh(a: Ansicht): void {
     raeume()
     ansicht = a === 'lauf' && !lauf ? 'titel' : a
-    letzterWechsel = performance.now()
+    if (a === 'neu') darfEnden = app.offen()?.kennung
     zeichne()
     schuetze()
   }
@@ -345,7 +392,7 @@ export function starteApp(wurzel: HTMLElement): void {
     ton,
     merker,
     lauf: offenerLauf,
-    offen: () => lauf,
+    offen: () => (lauf && !istZuEnde(lauf) ? lauf : null),
     tu: befehl,
     geschehen: () => geschehen,
     geh,
@@ -353,16 +400,23 @@ export function starteApp(wurzel: HTMLElement): void {
     fenster: oeffne,
     raeume,
     melde,
-    starte: ({ held, stufe, seed }) =>
-      void beginne(
-        neuerLauf({
-          seed: seed ?? neuerSeed(Math.random()),
-          held,
-          stufe,
-          frei: freieInhalte(speicher.fortschritt()),
-          eigenerSeed: seed !== null,
-        }),
-      ),
+    starte({ held, stufe, seed }) {
+      // Ein anderer Tab kann inzwischen einen Lauf begonnen haben.
+      if (speicher.ueberholt()) lade()
+      const los = () =>
+        void beginne(
+          neuerLauf({
+            seed: seed ?? neuerSeed(Math.random()),
+            held,
+            stufe,
+            frei: freieInhalte(speicher.fortschritt()),
+            eigenerSeed: seed !== null,
+          }),
+        )
+      const offen = app.offen()
+      if (offen && offen.kennung !== darfEnden) frageNeu(app, offen, los)
+      else los()
+    },
     gibAuf() {
       lauf = gibAuf(offenerLauf())
       geschehen = []
@@ -384,7 +438,10 @@ export function starteApp(wurzel: HTMLElement): void {
       const { clientX: x, clientY: y } = e
       // Tastatur und Vorlesehilfen lösen ohne Zähler aus, dort gibt es keinen Doppeltipp auf Verrutschtes.
       const nahe = Math.hypot(x - letzterTipp.x, y - letzterTipp.y) < DOPPELT.weite
-      if (e.detail > 0 && nahe && performance.now() - letzterWechsel < DOPPELT.zeit) {
+      const zuSchnell = e.detail > 0 && nahe && performance.now() - letzterWechsel < DOPPELT.zeit
+      if (zuSchnell || (wartet && platz.contains(e.target as Node))) {
+        // Wer weitertrommelt, wartet länger: Erst eine Pause gibt den Schirm frei.
+        letzterWechsel = performance.now()
         e.stopPropagation()
         e.preventDefault()
         return
@@ -403,12 +460,15 @@ export function starteApp(wurzel: HTMLElement): void {
   )
 
   // ---------- Start ----------
-  hoereAufInstallation()
+  hoereAufInstallation(ablage)
   wendeEinstellungenAn(speicher.einstellungen())
   lade()
   const zuletzt = (history.state as Eintrag)?.blech
-  ansicht = zuletzt && (zuletzt !== 'lauf' || lauf) ? zuletzt : 'titel'
+  // Ein beendeter Lauf zeigt sein Schlussbild, bis man es verlässt.
+  if (lauf && istZuEnde(lauf)) ansicht = 'lauf'
+  else ansicht = zuletzt && (zuletzt !== 'lauf' || lauf) ? zuletzt : 'titel'
   zeichne()
+  schuetze()
 
   if (test)
     window.__blech = {

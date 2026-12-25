@@ -3,10 +3,11 @@ import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { heldDef, karte, KARTEN, MASCHINEN, relikt, SPUREN } from '../../src/daten/index.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
-import type { Lauf, Ware } from '../../src/sim/typen.ts'
+import type { Folge, Lauf, Moeglichkeit, Ware } from '../../src/sim/typen.ts'
 import {
   gegangen,
   geschehen,
+  heiltUmsonst,
   lagen,
   ordne,
   schlafBringt,
@@ -166,4 +167,16 @@ it('jedes Bild einer Spur und jeder Maschine liegt da, jede Stufe und jeder Akt 
   expect(AKTE).toHaveLength(3)
   // Höchstens zwei Sätze je Akt (Spec §3)
   for (const a of AKTE) expect(a.text.split(/[.!?](?:\s|$)/).filter(Boolean).length).toBeLessThanOrEqual(2)
+})
+
+describe('Heilen umsonst', () => {
+  const m = (...folgen: Folge[]): Moeglichkeit => ({ text: '', folgen, danach: '' })
+  it('gilt nur bei voller Kraft und nur, wenn vorher nichts Kraft kostet', () => {
+    const voll = lauf()
+    expect(heiltUmsonst(voll, m({ t: 'kraft', n: 9 }))).toBe(true)
+    expect(heiltUmsonst(voll, m({ t: 'knochen', n: -5 }, { t: 'kraftAnteil', prozent: 30 }))).toBe(true)
+    expect(heiltUmsonst(lauf({ kraft: voll.maxKraft - 1 }), m({ t: 'kraft', n: 9 }))).toBe(false)
+    expect(heiltUmsonst(voll, m({ t: 'kraft', n: -4 }, { t: 'kraft', n: 9 }))).toBe(false)
+    expect(heiltUmsonst(voll, m({ t: 'maxKraft', n: 5 }))).toBe(false)
+  })
 })

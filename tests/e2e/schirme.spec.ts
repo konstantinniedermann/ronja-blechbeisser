@@ -1,6 +1,5 @@
 // Alle Schirme ausser dem Kampf im gebauten Spiel, bedient über Tippen. Der Kampf ist der Ersatz mit «Kampf gewinnen».
 import { KARTEN, MASCHINEN, relikt, SPUREN } from '../../src/daten/index.ts'
-import type { Lauf, Ortsart } from '../../src/sim/typen.ts'
 import {
   AKT,
   AKTE,
@@ -26,51 +25,11 @@ import {
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './ablage.ts'
 import { nurLokal } from './fremd.ts'
+import { an, anSpur, fenster, knopf, lauf, oeffne, tippe, titel } from './schirmhilfe.ts'
 
 test.skip(...nurLokal)
 test.use({ viewport: { width: 360, height: 640 } })
 
-const knopf = (page: Page, name: string | RegExp) =>
-  page.getByRole('button', { name, exact: true }).filter({ visible: true })
-const titel = (page: Page) => page.locator('main h1')
-const fenster = (page: Page) => page.getByRole('dialog').last()
-
-/** Tippt wie ein Mensch: nicht schneller, als der Schutz gegen Doppeltipps erlaubt. */
-async function tippe(ziel: Locator): Promise<void> {
-  await ziel.page().waitForTimeout(380)
-  await ziel.tap()
-}
-const lauf = (page: Page) => page.evaluate(() => window.__blech!.lauf())
-const oeffne = async (page: Page, teil: Partial<Lauf> = {}) => {
-  await page.goto('./?test')
-  await page.evaluate((mehr) => {
-    const b = window.__blech!
-    b.setze({ ...b.neu({ seed: 'ORTE1' }), ...mehr })
-  }, teil)
-  await tippe(knopf(page, AKT.los))
-}
-/** Stellt Ronja an einen Ort dieser Art in der ersten Reihe. */
-async function an(page: Page, art: Ortsart, teil: Partial<Lauf> = {}): Promise<void> {
-  await oeffne(page, teil)
-  await page.evaluate((was) => {
-    const b = window.__blech!
-    const l = b.lauf()!
-    for (const k of l.weg.knoten) if (k.reihe === 1) k.art = was
-    b.setze(l)
-  }, art)
-  await tippe(page.locator('[data-lage=moeglich]').first())
-  await expect(page.locator('.wegschirm')).toHaveCount(0)
-}
-async function anSpur(page: Page, id: string, teil: Partial<Lauf> = {}): Promise<void> {
-  await an(page, 'kiste')
-  await page.evaluate(
-    ([was, mehr]) => {
-      const b = window.__blech!
-      b.setze({ ...b.lauf()!, kiste: null, phase: 'spur', spur: { id: was, ergebnis: null }, ...mehr })
-    },
-    [id, teil] as const,
-  )
-}
 /** Nichts ragt seitlich hinaus, und jeder sichtbare Knopf lässt sich treffen. */
 async function passt(page: Page): Promise<void> {
   const zuBreit = await page.evaluate(() =>
@@ -92,7 +51,7 @@ test('ein ganzer Lauf vom Titel bis zum Sieg, nur über Tippen', async ({ page, 
   await page.addInitScript(() => (Math.random = () => 0.5))
   await page.goto('./?test')
   await tippe(knopf(page, TITEL.neu))
-  await tippe(knopf(page, WAHL.los))
+  await tippe(page.locator('.fuss .haupt'))
   const besucht = new Set<string>()
   const haupt = page.locator('.fuss [data-weiter]')
   for (let schritt = 0; schritt < 600; schritt++) {
@@ -485,7 +444,7 @@ test('Neuer Lauf: nur offene Stufen, eigene Seriennummer schaltet nichts frei', 
   await tippe(knopf(page, WAHL.seed))
   await page.getByLabel(WAHL.seedFeld).fill('hallo welt 7')
   await expect(page.getByLabel(WAHL.seedFeld)).toHaveValue('HALLOWELT7')
-  await tippe(knopf(page, WAHL.los))
+  await tippe(page.locator('.fuss .haupt'))
   await expect(titel(page)).toHaveText(AKTE[0]!.name)
   expect(await lauf(page)).toMatchObject({ seed: 'HALLOWELT7', eigenerSeed: true })
   await page.evaluate(() => {
@@ -553,7 +512,7 @@ test('ohne «?test» gibt es weder Testzugang noch geschenkte Siege', async ({ p
   await expect(titel(page)).toBeVisible()
   expect(await page.evaluate(() => '__blech' in window)).toBe(false)
   await tippe(knopf(page, TITEL.neu))
-  await tippe(knopf(page, WAHL.los))
+  await tippe(page.locator('.fuss .haupt'))
   await tippe(knopf(page, AKT.los))
   await tippe(page.locator('[data-lage=moeglich]').first())
   await expect(knopf(page, KOPF.menue)).toBeVisible()

@@ -14,6 +14,7 @@ import {
   darf,
   geschehen,
   hatPlatz,
+  heiltUmsonst,
   reliktMit,
   schlafBringt,
   spurGrund,
@@ -255,7 +256,7 @@ export function rastSchirm(app: App): Schirmbau {
     laufschirm(kopf(app), {
       titel: RAST.titel,
       text: getan ? (geuebt ? RAST.geuebt : RAST.geschlafen) : RAST.text,
-      klasse: 'mittig',
+      klasse: 'mittig rastschirm',
       inhalt: [
         bild(bildpfad('karten', `${l.held}_${getan && !geuebt ? 'schmusen' : 'liegen'}`), 'ortsbild'),
         ergebnis(app),
@@ -303,7 +304,7 @@ export function kisteSchirm(app: App): Schirmbau {
       text: id ? KISTE.text : KISTE.leer,
       klasse: 'mittig',
       inhalt: [
-        symbol('ort_kiste', 'ortsbild'),
+        symbol(id ? 'ort_kiste' : 'kiste_offen', 'ortsbild'),
         id
           ? el(
               'div',
@@ -358,7 +359,16 @@ export function spurSchirm(app: App): Schirmbau {
     const folgen: Textzeile = moeglichkeitstext(m)
     const grund = spurGrund(l, m)
     return knopf(
-      [el('span', '', m.text, el('small', '', alsText(folgen)), grund ? el('small', 'grund', grund) : null)],
+      [
+        el(
+          'span',
+          '',
+          m.text,
+          el('small', '', alsText(folgen)),
+          grund ? el('small', 'grund', grund) : null,
+          !grund && heiltUmsonst(l, m) ? el('small', 'umsonst', SPUR.schonVoll) : null,
+        ),
+      ],
       () => app.tu({ art: 'option', nr }),
       { klasse: 'blank zeile moeglichkeit', attr: { 'data-option': nr, disabled: Boolean(grund) } },
     )
