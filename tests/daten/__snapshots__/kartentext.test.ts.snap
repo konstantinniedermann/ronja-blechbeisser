@@ -1,66 +1,66 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Wortlaut > Absichten 1`] = `
-"Toaster – Toasten: macht 5 Schaden.
+"Toaster – Toasten: macht 10 Schaden.
 Toaster – Aufheizen: bekommt 2 Biss.
-Waschmaschine – Schleudern: macht 3× 3 Schaden.
+Waschmaschine – Schleudern: macht 3× 5 Schaden.
 Waschmaschine – Einweichen: bekommt 8 Schutz und gibt dir 2 Zerzaust.
 Drohne – Anpeilen: gibt dir 2 Markiert.
-Drohne – Sturzflug: macht 7 Schaden.
+Drohne – Sturzflug: macht 14 Schaden.
 Drohne – Ausweichen: weicht aus.
-Tumbler – Erster Gang: macht 4 Schaden.
-Tumbler – Zweiter Gang: macht 7 Schaden.
-Tumbler – Dritter Gang: macht 10 Schaden.
-Tumbler – Vierter Gang: macht 13 Schaden.
+Tumbler – Erster Gang: macht 8 Schaden.
+Tumbler – Zweiter Gang: macht 13 Schaden.
+Tumbler – Dritter Gang: macht 18 Schaden.
+Tumbler – Vierter Gang: macht 23 Schaden.
 Tumbler – Abkühlen: macht Pause.
-Mähroboter – Mähen: verliert «Tarnung» und macht 16 Schaden.
+Mähroboter – Mähen: verliert «Tarnung» und macht 21 Schaden.
 Mähroboter – Ins Gras ducken: bekommt 9 Tarnung.
 Mikrowelle – Noch drei: holt aus.
 Mikrowelle – Noch zwei: holt aus.
 Mikrowelle – Noch eins: gibt den anderen 8 Schutz.
-Mikrowelle – Bing: macht 28 Schaden.
-Der Schnitter – Anlassen: bekommt 12 Schutz und 2 Biss.
+Mikrowelle – Bing: macht 44 Schaden.
+Der Schnitter – Anlassen: bekommt 14 Schutz und 2 Biss.
 Der Schnitter – Mähen: macht 3× 5 Schaden.
-Der Schnitter – Sprint: macht 20 Schaden.
+Der Schnitter – Sprint: macht 22 Schaden.
 Der Schnitter – Kreiseln: macht 4× 3 Schaden.
-Der Schnitter – Wenden: macht 12 Schaden.
-Der Schnitter – Nachtanken: macht 6 Schaden und bekommt 8 Schutz.
+Der Schnitter – Wenden: macht 13 Schaden.
+Der Schnitter – Nachtanken: macht 7 Schaden und bekommt 9 Schutz.
 Geschirrspüler – Besteck auswerfen: legt 2 Schrauben in deine Ablage.
-Geschirrspüler – Hauptwäsche: macht 12 Schaden.
-Geschirrspüler – Klarspülen: macht 7 Schaden und gibt dir 1 Zerzaust.
-Boiler – Druck aufbauen: setzt sich unter Druck (platzt beim Ausfallen: 10 Schaden).
-Boiler – Dampf ablassen: macht 11 Schaden.
-Boiler – Pfeifen: macht 2× 7 Schaden.
+Geschirrspüler – Hauptwäsche: macht 20 Schaden.
+Geschirrspüler – Klarspülen: macht 12 Schaden und gibt dir 1 Zerzaust.
+Boiler – Druck aufbauen: setzt sich unter Druck (platzt beim Ausfallen: 14 Schaden).
+Boiler – Dampf ablassen: macht 17 Schaden.
+Boiler – Pfeifen: macht 2× 10 Schaden.
 Backofen – Tropfen: legt 2 Ölflecke in deine Ablage.
-Backofen – Oberhitze: macht 6 Schaden (mehr mit jedem Ölfleck).
-Backofen – Klappe auf, Klappe zu: macht 8 Schaden und bekommt 8 Schutz.
+Backofen – Oberhitze: macht 9 Schaden (mehr mit jedem Ölfleck).
+Backofen – Klappe auf, Klappe zu: macht 14 Schaden und bekommt 10 Schutz.
 Kühlschrank – Tür auf: ruft 2 Toaster.
-Kühlschrank – Tür zu: macht 14 Schaden.
-Kühlschrank – Eiswürfel: macht 3× 4 Schaden und gibt dir 1 Zerzaust.
-Die Kehrmaschine – Ansaugen: macht 8 Schaden und saugt 2 Handkarten ein, bis sie 25 Kraft verliert.
-Die Kehrmaschine – Kehren: macht 17 Schaden.
-Die Kehrmaschine – Bürsten: macht 4× 5 Schaden.
+Kühlschrank – Tür zu: macht 18 Schaden.
+Kühlschrank – Eiswürfel: macht 3× 5 Schaden und gibt dir 1 Zerzaust.
+Die Kehrmaschine – Ansaugen: macht 10 Schaden und saugt 2 Handkarten ein, bis sie 25 Kraft verliert.
+Die Kehrmaschine – Kehren: macht 21 Schaden.
+Die Kehrmaschine – Bürsten: macht 4× 6 Schaden.
 Die Kehrmaschine – Kleinkram ausleeren: ruft 1 Toaster und bekommt 1 Biss.
-Laufband – Tempo erhöhen: gibt den anderen 3 Schnell.
-Laufband – Bandriss: macht 7 Schaden.
-Laufband – Steigung: macht 5 Schaden und gibt dir 1 Matt.
+Laufband – Tempo erhöhen: gibt den anderen 2 Schnell.
+Laufband – Bandriss: macht 11 Schaden.
+Laufband – Steigung: macht 7 Schaden und gibt dir 1 Matt.
 Presse – Hochfahren: holt aus.
 Presse – Noch höher: holt aus.
-Presse – Herunter: macht 25 Schaden.
-Backofen, Frühschicht – Tropfen: macht 6 Schaden und legt 1 Ölfleck in deine Ablage.
-Backofen, Frühschicht – Oberhitze: macht 8 Schaden (mehr mit jedem Ölfleck).
-Backofen, Frühschicht – Klappe auf, Klappe zu: macht 9 Schaden und bekommt 10 Schutz.
-Boiler, Spätschicht – Dampf ablassen: macht 12 Schaden.
+Presse – Herunter: macht 31 Schaden.
+Backofen, Frühschicht – Tropfen: macht 8 Schaden und legt 1 Ölfleck in deine Ablage.
+Backofen, Frühschicht – Oberhitze: macht 11 Schaden (mehr mit jedem Ölfleck).
+Backofen, Frühschicht – Klappe auf, Klappe zu: macht 13 Schaden und bekommt 10 Schutz.
+Boiler, Spätschicht – Dampf ablassen: macht 17 Schaden.
 Boiler, Spätschicht – Abdichten: bekommt 12 Schutz und gibt den anderen 12 Schutz.
-Boiler, Spätschicht – Pfeifen: macht 2× 7 Schaden.
-Das Werk – Tore schliessen: macht 10 Schaden und bekommt 30 Schutz.
-Das Werk – Walzen: macht 4× 4 Schaden und bekommt 30 Schutz.
-Das Werk – Sirene: bekommt 30 Schutz und 1 Biss.
+Boiler, Spätschicht – Pfeifen: macht 2× 10 Schaden.
+Das Werk – Tore schliessen: macht 14 Schaden und bekommt 24 Schutz.
+Das Werk – Walzen: macht 4× 6 Schaden und bekommt 24 Schutz.
+Das Werk – Sirene: bekommt 24 Schutz und 1 Biss.
 Das Werk – Auswerfen: ruft 1 Toaster und 1 Drohne.
-Das Werk – Stampfen: macht 18 Schaden.
-Das Werk – Förderband: macht 3× 5 Schaden und legt 1 Schraube in deine Ablage.
-Das Werk – Glühen: macht 12 Schaden und bekommt 2 Biss.
-Das Werk – Überdruck: macht 3× 4 Schaden und bekommt 2 Biss."
+Das Werk – Stampfen: macht 23 Schaden.
+Das Werk – Förderband: macht 3× 7 Schaden und legt 1 Schraube in deine Ablage.
+Das Werk – Glühen: macht 16 Schaden und bekommt 2 Biss.
+Das Werk – Überdruck: macht 3× 5 Schaden und bekommt 2 Biss."
 `;
 
 exports[`Wortlaut > Karten 1`] = `
@@ -68,46 +68,46 @@ exports[`Wortlaut > Karten 1`] = `
 Ducken (1): 5 Schutz.  +  8 Schutz.
 Pirouette (1): Entladen: 2 Schaden je Schwung an alle.  +  Entladen: 3 Schaden je Schwung an alle.
 Anlauf (0): 2 Schwung.  +  3 Schwung.
-Doppelschnapper (1): 2× 4 Schaden.  +  2× 5 Schaden.
+Doppelschnapper (1): 2× 5 Schaden.  +  2× 6 Schaden.
 Rempler (2): 13 Schaden und 1 Markiert.  +  17 Schaden und 2 Markiert.
 Pfotenhieb (0): 4 Schaden.  +  6 Schaden.
 Wadenbeisser (1): 6 Schaden und 1 Matt.  +  8 Schaden und 2 Matt.
-Aus vollem Lauf (1): 7 Schaden. / In Fahrt: Ziehe 1 Karte.  +  9 Schaden. / In Fahrt: Ziehe 1 Karte.
-Im Vorbeirennen (1): 5 Schaden, 3 Schutz und 1 Schwung.  +  7 Schaden, 5 Schutz und 1 Schwung.
-Schütteln (1): 6 Schaden an alle.  +  9 Schaden an alle.
+Aus vollem Lauf (1): 8 Schaden. / In Fahrt: Ziehe 1 Karte.  +  11 Schaden. / In Fahrt: Ziehe 1 Karte.
+Im Vorbeirennen (1): 4 Schaden, 3 Schutz und 3 Schwung.  +  6 Schaden, 5 Schutz und 3 Schwung.
+Schütteln (1): 7 Schaden an alle.  +  10 Schaden an alle.
 Zerren (1): Reiss dem Ziel den Schutz weg, dann 8 Schaden.  +  Reiss dem Ziel den Schutz weg, dann 11 Schaden.
 Haken schlagen (1): 7 Schutz, in Fahrt 10.  +  10 Schutz, in Fahrt 13.
-Schnüffeln (1): Ziehe 2 Karten, wirf 1 ab.  +  Ziehe 3 Karten, wirf 1 ab.
-Schwanzjagd (0): Ziehe 1 Karte, dazu 1 Schwung. / Verbraucht.  +  Ziehe 1 Karte, dazu 2 Schwung. / Verbraucht.
+Schnüffeln (1): Ziehe 3 Karten, wirf 1 ab.  +  Ziehe 4 Karten, wirf 1 ab.
+Schwanzjagd (0): Ziehe 1 Karte, dazu 3 Schwung. / Verbraucht.  +  Ziehe 1 Karte, dazu 4 Schwung. / Verbraucht.
 Einrollen (2): 12 Schutz. / Im nächsten Zug 1 Puste mehr.  +  16 Schutz. / Im nächsten Zug 1 Puste mehr.
-Unter die Decke (1): 6 Schutz und 1 Kuscheldecke.  +  9 Schutz und 1 Kuscheldecke.
+Unter die Decke (1): 5 Schutz und 1 Kuscheldecke.  +  8 Schutz und 1 Kuscheldecke.
 Anknurren (0): 1 Matt. / Verbraucht.  +  2 Matt. / Verbraucht.
-Rückwärtsdreh (1): Entladen: 2 Schutz je Schwung.  +  Entladen: 3 Schutz je Schwung.
+Rückwärtsdreh (1): Entladen: 4 Schutz je Schwung.  +  Entladen: 5 Schutz je Schwung.
 Freudentanz (1): Entladen: Ziehe 1 Karte je 2 Schwung.  +  Entladen: Ziehe 1 Karte je 2 Schwung und 1 mehr.
-Wirbelwind (2): Entladen: Je Schwung 3 Schaden an zufällige Gegner.  +  Entladen: Je Schwung 4 Schaden an zufällige Gegner.
-Kurz antäuschen (1): 5 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.  +  7 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.
+Wirbelwind (2): Entladen: Je Schwung 6 Schaden an zufällige Gegner.  +  Entladen: Je Schwung 7 Schaden an zufällige Gegner.
+Kurz antäuschen (1): 4 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.  +  7 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.
 Überschlag (1): 9 Schaden. / In Fahrt: 2 Puste. / Verbraucht.  +  12 Schaden. / In Fahrt: 2 Puste. / Verbraucht.
-Deckenwurf (1): 3 Schaden und dazu dein halber Schutz, an alle.  +  6 Schaden und dazu dein halber Schutz, an alle.
-Deckenburg (2): 14 Schutz und 2 Kuscheldecke.  +  18 Schutz und 2 Kuscheldecke.
+Deckenwurf (1): 2 Schaden und dazu dein halber Schutz, an alle.  +  4 Schaden und dazu dein halber Schutz, an alle.
+Deckenburg (2): 7 Schutz und 2 Kuscheldecke.  +  10 Schutz und 2 Kuscheldecke.
 Zottelfell (1): 2 Struppig und 1 Kuscheldecke.  +  3 Struppig und 1 Kuscheldecke.
 Ruf: Hera (1): 3× 5 Schaden an zufällige Gegner. / Verbraucht.  +  3× 7 Schaden an zufällige Gegner. / Verbraucht.
-Ruf: Gaius (2): 20 Schutz. / Verbraucht.  +  26 Schutz. / Verbraucht.
-Ruf: Yuki (1): 8 Schaden und 2 Markiert an alle. / Verbraucht.  +  12 Schaden und 2 Markiert an alle. / Verbraucht.
+Ruf: Gaius (2): 16 Schutz. / Verbraucht.  +  21 Schutz. / Verbraucht.
+Ruf: Yuki (1): 5 Schaden und 2 Markiert an alle. / Verbraucht.  +  8 Schaden und 2 Markiert an alle. / Verbraucht.
 Ruf: Ivy (1): 3 Matt an alle. / Verbraucht.  +  4 Matt an alle. / Verbraucht.
 Ruf: Tschiggi (1, ausgebaut 0): Nimm 1 Karte aus der Ablage auf die Hand. Sie kostet 0. / Verbraucht.
-Zugluft (1): Jede 4. Karte: 4 Schaden an alle.  +  Jede 3. Karte: 4 Schaden an alle.
+Zugluft (1): Jede 4. Karte: 3 Schaden an alle.  +  Jede 3. Karte: 3 Schaden an alle.
 Ruf: Ava (1): Die nächste Karte wirkt zweimal. / Verbraucht.  +  Die nächsten 2 Karten wirken zweimal. / Verbraucht.
-Leitwölfin (2): Je verbrauchte Karte: 5 Schutz und 1 Schwung.  +  Je verbrauchte Karte: 7 Schutz und 1 Schwung.
+Leitwölfin (1): Je verbrauchte Karte: 3 Schutz und 1 Schwung.  +  Je verbrauchte Karte: 5 Schutz und 1 Schwung.
 Dauerdreher (2, ausgebaut 1): Pirouetten setzen den Schwung auf 3 statt 0.
-Nicht zu bremsen (3, ausgebaut 2): Beginnt dein Zug in Fahrt: 1 Puste.
-Kuschelkönigin (2): Zugende: 4 Schutz. / Bis zu 10 Schutz verfallen nie.  +  Zugende: 6 Schutz. / Bis zu 10 Schutz verfallen nie.
-Letzte Runde (3): Entladen: 5 Schaden je Schwung. / Verbraucht.  +  Entladen: 7 Schaden je Schwung. / Verbraucht.
+Nicht zu bremsen (2, ausgebaut 1): Beginnt dein Zug in Fahrt: 1 Puste.
+Kuschelkönigin (2): Zugende: 2 Schutz. / Bis zu 8 Schutz verfallen nie.  +  Zugende: 3 Schutz. / Bis zu 8 Schutz verfallen nie.
+Letzte Runde (3): Entladen: 7 Schaden je Schwung. / Verbraucht.  +  Entladen: 9 Schaden je Schwung. / Verbraucht.
 Leckerli teilen (0): Heile 2 Kraft, ziehe 1 Karte. / Verbraucht.  +  Heile 3 Kraft, ziehe 1 Karte. / Verbraucht.
 Bellen (1): 1 Matt und 1 Markiert.  +  2 Matt und 2 Markiert.
-Tief durchatmen (0): 1 Puste. / Verbraucht.  +  2 Puste. / Verbraucht.
+Tief durchatmen (0): 2 Puste. / Verbraucht.  +  3 Puste. / Verbraucht.
 Alter Knochen (1): 9 Schaden.  +  12 Schaden.
 Gute Nase (1, ausgebaut 0): Nimm 1 Karte aus dem Nachziehstapel auf die Hand. / Verbraucht.
-Sturkopf (1): 2 Dickes Blech.  +  3 Dickes Blech.
+Sturkopf (0): 2 Dickes Blech.  +  3 Dickes Blech.
 Mittagsschlaf (1): 4 Erholung. / Verbraucht.  +  6 Erholung. / Verbraucht.
 Ausreisser (0): 8 Schaden. / Flüchtig. Verbraucht.  +  11 Schaden. / Flüchtig. Verbraucht.
 Schraube (-): Unspielbar.
@@ -124,7 +124,7 @@ exports[`Wortlaut > Relikte, Leckerli, Zustände 1`] = `
 Tennisball: Der erste Angriff je Kampf macht 10 Schaden mehr.
 Trinknapf: Nach jedem Kampf: Heile 4 Kraft.
 Quietschball: Kampfbeginn: Ziehe 1 Karte, dazu 3 Schutz.
-Geflochtenes Halsband: Jeder 5. Trick: 1 Flink.
+Geflochtenes Halsband: Jeder 7. Trick: 1 Flink.
 Zeckenzange: Kampfbeginn: 1 Dickes Blech und 3 Schutz.
 Knochenbeutel: Nach jedem Kampf 8 Knochen mehr.
 Klettenkranz: Kampfbeginn: 2 Struppig und 4 Schutz.
@@ -132,24 +132,24 @@ Voller Futtersack: Deine volle Kraft steigt um 8.
 Thermosflasche: Im 2. Zug: 1 Puste und 1 Karte mehr.
 Wärmflasche: Zugende ohne Schutz: 3 Schutz und 1 Schwung.
 Hundepfeife: Kampfbeginn: 1 Matt an alle.
-Kauseil: Jeder 6. Angriff: 1 Biss.
-Discokugel: Kampfbeginn: 3 Schwung.
+Kauseil: Jeder 8. Angriff: 1 Biss.
+Discokugel: Kampfbeginn: 5 Schwung.
 Trillerpfeife: Jede 3. Pirouette: 1 Puste.
-Brummkreisel: Nach jeder Pirouette: 4 Schutz.
+Brummkreisel: Nach jeder Pirouette: 2 Schutz.
 Flickendecke: Zugende mit Schutz: Im nächsten Zug 1 Karte mehr.
 Kirschkernkissen: Kampfbeginn: 2 Kuscheldecke.
-Nähkorb: Jeder 4. Trick: 1 Kuscheldecke.
+Nähkorb: Jeder 6. Trick: 1 Kuscheldecke.
 Megafon: Ruf-Karten kosten 1 weniger.
 Rudelfoto: Je verbrauchte Karte: 2 Schaden an alle und 1 Schutz.
 Adressbuch: Erste verbrauchte Karte je Zug: Ziehe 1 Karte.
 Windrad: Beginnt dein Zug in Fahrt: Ziehe 1 Karte.
-Daunenjacke: Bis zu 8 Schutz verfallen nie.
+Daunenjacke: Bis zu 5 Schutz verfallen nie.
 Goldener Napf: Kampfbeginn: 1 Biss und 1 Flink.
 Notfallkeks: Einmal je Lauf: Statt einzuschlafen, stehst du mit 30 % Kraft auf.
 Werkzeugkasten: 1 Puste mehr je Zug. Kampfbeginn: 2 Ölflecke in den Nachziehstapel.
 Batterie: 1 Puste mehr je Zug. Kampfbeginn: 1 Kurzschluss in den Nachziehstapel.
 Schwere Kette: 1 Puste mehr je Zug. 1 Karte weniger je Zug.
-Alarmanlage: 1 Puste mehr je Zug. Kampfbeginn: 2 Struppig an alle Maschinen.
+Alarmanlage: 1 Puste mehr je Zug. Kampfbeginn: 1 Struppig an alle Maschinen.
 Magnet: 1 Puste mehr je Zug. Deine volle Kraft sinkt um 10."
 `;
 
@@ -183,13 +183,13 @@ Doppelt: Die nächste Karte wirkt zweimal.  3:  Die nächsten 3 Karten wirken zw
 Leitwölfin: Je verbrauchte Karte: 1 Schutz und 1 Schwung.  3:  Je verbrauchte Karte: 3 Schutz und 1 Schwung.
 Dauerdreher: Pirouetten setzen den Schwung auf 3 statt 0.  3:  Pirouetten setzen den Schwung auf 3 statt 0.
 Nicht zu bremsen: Beginnt dein Zug in Fahrt: 1 Puste.  3:  Beginnt dein Zug in Fahrt: 3 Puste.
-Zugluft: Jede 4. Karte: 4 Schaden an alle.  3:  Jede 4. Karte: 12 Schaden an alle.
-Zugluft: Jede 3. Karte: 4 Schaden an alle.  3:  Jede 3. Karte: 12 Schaden an alle.
-Kuschelkönigin: Zugende: 1 Schutz. Bis zu 10 Schutz verfallen nie.  3:  Zugende: 3 Schutz. Bis zu 10 Schutz verfallen nie.
+Zugluft: Jede 4. Karte: 3 Schaden an alle.  3:  Jede 4. Karte: 9 Schaden an alle.
+Zugluft: Jede 3. Karte: 3 Schaden an alle.  3:  Jede 3. Karte: 9 Schaden an alle.
+Kuschelkönigin: Zugende: 1 Schutz. Bis zu 8 Schutz verfallen nie.  3:  Zugende: 3 Schutz. Bis zu 8 Schutz verfallen nie.
 Tarnung: Verliert je Karte höchstens 1 Kraft. Endet mit dem eigenen Angriff.  3:  Verliert je Karte höchstens 3 Kraft. Endet mit dem eigenen Angriff.
 Ausweichen: Nimmt bis zum nächsten eigenen Zug nur halben Schaden.  3:  Nimmt bis zum nächsten eigenen Zug nur halben Schaden.
 Eisfach: Deine erste Karte jedes Zugs kostet 1 mehr.  3:  Deine erste Karte jedes Zugs kostet 3 mehr.
-Unter Druck: Fällt er jetzt aus, platzt er und macht dir 10 Schaden.  3:  Fällt er jetzt aus, platzt er und macht dir 10 Schaden.
+Unter Druck: Fällt er jetzt aus, platzt er und macht dir 14 Schaden.  3:  Fällt er jetzt aus, platzt er und macht dir 14 Schaden.
 Blechpanzer: Der Schutz verfällt nicht.  3:  Der Schutz verfällt nicht.
 Doppelschicht: Fällt die andere Maschine aus, bekommt diese hier 1 Biss.  3:  Fällt die andere Maschine aus, bekommt diese hier 3 Biss.
 Schnell: Jeder Treffer macht 1 Schaden mehr. Nur eine Pause beendet das.  3:  Jeder Treffer macht 3 Schaden mehr. Nur eine Pause beendet das."

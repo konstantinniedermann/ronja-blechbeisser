@@ -127,7 +127,7 @@ describe('Kampf und Weg zusammen', () => {
       r.tu({ art: 'nimm', was: r.posten('relikt').stelle })
         .tu({ art: 'weiter' })
         .gehe('kampf')
-      expect(r.l.kampf!.schwung).toBe(3)
+      expect(r.l.kampf!.schwung).toBe(5)
     } finally {
       Object.assign(RELIKTE, alle)
     }

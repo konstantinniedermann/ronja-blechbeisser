@@ -36,17 +36,17 @@ function pruefe(o: Aufbau, runden: number): void {
 describe('Anzeige gleich Treffer', () => {
   it('Belege aus dem Review: Drohne und Laufband wirken auf die Nachbarin rechts', () => {
     expect(angezeigt(probe({ gegner: ['drohne', 'hammer'] }))).toEqual([null, 15])
-    expect(angezeigt(probe({ gegner: ['laufband', 'hammer'] }))).toEqual([null, 13])
+    expect(angezeigt(probe({ gegner: ['laufband', 'hammer'] }))).toEqual([null, 12])
     expect(angezeigt(probe({ gegner: ['hammer', 'laufband'] }))).toEqual([10, null])
     const p = probe({ gegner: ['laufband', 'presse'], kraft: 72 })
       .zugEnde()
       .zugEnde()
-    // Aus der ersten Runde hat die Presse 3 Schnell. Was das Laufband jetzt gleich tut, entscheidet über den Rest.
-    expect(p.g[1]!.zustaende).toEqual({ schnell: 3 })
+    // Aus der ersten Runde hat die Presse 2 Schnell. Was das Laufband jetzt gleich tut, entscheidet über den Rest.
+    expect(p.g[1]!.zustaende).toEqual({ schnell: 2 })
     p.g0.absicht = { zug: 'band' }
-    expect(angezeigt(p)).toEqual([7, 28])
+    expect(angezeigt(p)).toEqual([11, 33])
     p.g0.absicht = { zug: 'tempo' }
-    expect(angezeigt(p)).toEqual([null, 31])
+    expect(angezeigt(p)).toEqual([null, 35])
     pruefeRunde(p, 'Laufband vor Presse')
   })
 
@@ -97,9 +97,9 @@ describe('Anzeige gleich Treffer', () => {
       p.g0.kraft = 5
       return p
     }
-    expect(angezeigt(lage({}))).toEqual([6, 12])
+    expect(angezeigt(lage({}))).toEqual([8, 17])
     const p = lage({ struppig: 5 })
-    expect(angezeigt(p)).toEqual([6, 12 + 5])
+    expect(angezeigt(p)).toEqual([8, 17 + 5])
     pruefeRunde(p, 'Doppelschicht')
     expect(p.finde('besiegt')).toHaveLength(1)
     expect(p.g.map((g) => g.id)).toEqual(['schichtboiler'])
@@ -196,7 +196,7 @@ describe('Die Anzeige verrät nichts Verdecktes', () => {
     [
       'gewürfelte Handlung nach einem Phasenwechsel',
       { gegner: ['launisch', 'hammer'], relikte: ['rudelfoto'], hand: ['russ'] },
-      [7, 10],
+      [14, 10],
     ],
     [
       'gerufene Maschinen mit gewürfelter Handlung',
@@ -220,7 +220,7 @@ describe('Die Anzeige verrät nichts Verdecktes', () => {
 
 it('Wechselt die Phase mitten im Mehrfachangriff, melden alle Treffer dieselbe Handlung', () => {
   const p = probe({ gegner: ['schnitter'], zustaende: { struppig: 3 } }).zugEnde()
-  p.g0.kraft = 78
+  p.g0.kraft = 95
   p.g0.schutz = 0
   p.zugEnde()
   expect(p.arten()).toContain('gegnerPhase')

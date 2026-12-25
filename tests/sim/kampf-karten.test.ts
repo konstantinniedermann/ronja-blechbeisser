@@ -56,20 +56,20 @@ describe('Reihenfolge beim Spielen', () => {
 describe('Angriffe', () => {
   it.each([
     ['schnapper', 6, 9],
-    ['doppelschnapper', 8, 10],
+    ['doppelschnapper', 10, 12],
     ['rempler', 13, 17],
     ['pfotenhieb', 4, 6],
     ['wadenbeisser', 6, 8],
-    ['ausVollemLauf', 7, 9],
-    ['imVorbeirennen', 5, 7],
-    ['schuetteln', 6, 9],
+    ['ausVollemLauf', 8, 11],
+    ['imVorbeirennen', 4, 6],
+    ['schuetteln', 7, 10],
     ['zerren', 8, 11],
-    ['wirbelwind', 9, 12],
+    ['wirbelwind', 18, 21],
     ['ueberschlag', 9, 12],
-    ['deckenwurf', 6, 9],
+    ['deckenwurf', 5, 7],
     ['rufHera', 15, 21],
-    ['rufYuki', 8, 12],
-    ['letzteRunde', 15, 21],
+    ['rufYuki', 5, 8],
+    ['letzteRunde', 21, 27],
     ['pirouette', 6, 9],
     ['alterKnochen', 9, 12],
     ['ausreisser', 8, 11],
@@ -104,8 +104,8 @@ describe('Angriffe', () => {
   it('Ruf: Yuki trifft und markiert alle', () => {
     const p = probe({ gegner: ['puppe', 'puppe'], hand: ['rufYuki'] }).spiele('rufYuki')
     expect(p.g.map((g) => [g.kraft, g.zustaende.markiert])).toEqual([
-      [92, 2],
-      [92, 2],
+      [95, 2],
+      [95, 2],
     ])
   })
 })
@@ -114,11 +114,11 @@ describe('Tricks', () => {
   it.each([
     ['ducken', 5, 8],
     ['einrollen', 12, 16],
-    ['unterDieDecke', 6, 9],
-    ['deckenburg', 14, 18],
-    ['rueckwaertsdreh', 6, 9],
-    ['kurzAntaeuschen', 5, 7],
-    ['rufGaius', 20, 26],
+    ['unterDieDecke', 5, 8],
+    ['deckenburg', 7, 10],
+    ['rueckwaertsdreh', 12, 15],
+    ['kurzAntaeuschen', 4, 7],
+    ['rufGaius', 16, 21],
   ])('%s gibt %i, ausgebaut %i Schutz', (id, normal, plus) => {
     const mit = (karte: string) => probe({ hand: [karte], schwung: 3 }).spiele(id).k.schutz
     expect([mit(id), mit(`${id}+`)]).toEqual([normal, plus])
@@ -135,9 +135,9 @@ describe('Tricks', () => {
   it('Anlauf, Schwanzjagd, Freudentanz', () => {
     const p = probe({ hand: ['anlauf', 'schwanzjagd+', 'freudentanz'], zug: Array<string>(9).fill('ducken') })
     expect(p.spiele('anlauf').k.schwung).toBe(3)
-    expect(p.spiele('schwanzjagd').k.schwung).toBe(6)
+    expect(p.spiele('schwanzjagd').k.schwung).toBe(8)
     p.spiele('freudentanz')
-    expect([p.k.schwung, p.k.hand.length]).toEqual([0, 4])
+    expect([p.k.schwung, p.k.hand.length]).toEqual([0, 5])
   })
 
   it('Decke und Antäuschen legen Zustände an', () => {
@@ -174,7 +174,7 @@ describe('Tricks', () => {
       .spiele('tiefDurchatmen')
       .spiele('sturkopf')
       .spiele('mittagsschlaf')
-    expect([p.l.kraft, p.k.puste]).toEqual([52, 1])
+    expect([p.l.kraft, p.k.puste]).toEqual([52, 3])
     expect(p.g0.zustaende).toEqual({ matt: 2, markiert: 2 })
     expect(p.k.zustaende).toEqual({ blech: 2, erholung: 4 })
     expect(p.ids('verbraucht')).toEqual(['leckerliTeilen', 'tiefDurchatmen', 'mittagsschlaf'])
@@ -228,9 +228,9 @@ describe('Talente', () => {
     const p = probe({ hand: ['leitwoelfin+', 'anknurren', 'russ'] })
       .spiele('leitwoelfin')
       .spiele('anknurren')
-    expect([p.k.schutz, p.k.schwung]).toEqual([7, 3])
+    expect([p.k.schutz, p.k.schwung]).toEqual([5, 3])
     p.zugEnde()
-    expect(p.finde('schutz')).toEqual([{ art: 'schutz', wer: 'held', n: 7 }])
+    expect(p.finde('schutz')).toEqual([{ art: 'schutz', wer: 'held', n: 5 }])
     expect(p.k.schwung).toBe(4)
   })
 
@@ -255,16 +255,16 @@ describe('Talente', () => {
     for (let i = 0; i < jede - 2; i++) p.spiele('anlauf')
     expect(p.g0.kraft).toBe(100)
     p.spiele('anlauf')
-    expect(p.g.map((g) => g.kraft)).toEqual([96, 96])
+    expect(p.g.map((g) => g.kraft)).toEqual([97, 97])
   })
 
-  it('Kuschelkönigin: Schutz am Zugende, bis zu 10 verfallen nie', () => {
+  it('Kuschelkönigin: Schutz am Zugende, bis zu 8 verfallen nie', () => {
     const p = probe({ hand: ['kuschelkoenigin'] })
       .spiele('kuschelkoenigin')
       .zugEnde()
-    expect(p.k.schutz).toBe(4)
-    p.zugEnde().zugEnde()
-    expect(p.k.schutz).toBe(10)
+    expect(p.k.schutz).toBe(2)
+    for (let i = 0; i < 6; i++) p.zugEnde()
+    expect(p.k.schutz).toBe(8)
   })
 })
 

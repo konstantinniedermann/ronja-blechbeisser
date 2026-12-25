@@ -121,9 +121,9 @@ describe('Wortlaut', () => {
   })
 
   it('Einzahl und Mehrzahl', () => {
-    expect(text('schnueffeln')).toBe('Ziehe 2 Karten, wirf 1 ab.')
-    expect(text('schnueffeln', true)).toBe('Ziehe 3 Karten, wirf 1 ab.')
-    expect(text('schwanzjagd')).toBe('Ziehe 1 Karte, dazu 1 Schwung. Verbraucht.')
+    expect(text('schnueffeln')).toBe('Ziehe 3 Karten, wirf 1 ab.')
+    expect(text('schnueffeln', true)).toBe('Ziehe 4 Karten, wirf 1 ab.')
+    expect(text('schwanzjagd')).toBe('Ziehe 1 Karte, dazu 3 Schwung. Verbraucht.')
     expect(alsText(zustandstext('matt', 1))).toBe('Macht 25 % weniger Schaden. Noch 1 Zug.')
     expect(alsText(zustandstext('matt', 2))).toBe('Macht 25 % weniger Schaden. Noch 2 Züge.')
     expect(alsText(zustandstext('doppelt', 1))).toBe('Die nächste Karte wirkt zweimal.')
@@ -135,7 +135,7 @@ describe('Teile', () => {
   it('Fachwörter tragen ihre Kennung, jedes nur einmal je Text', () => {
     const teile = kartentext(karte('unterDieDecke')).flat()
     expect(teile).toEqual([
-      { art: 'zahl', wert: 6, basis: 6 },
+      { art: 'zahl', wert: 5, basis: 5 },
       { art: 'text', text: ' ' },
       { art: 'begriff', id: 'schutz', text: 'Schutz' },
       { art: 'text', text: ' und ' },
@@ -181,7 +181,7 @@ describe('Teile', () => {
     expect(eigenschaften(karte('rufAva'))).toEqual(['verbraucht'])
     expect(eigenschaften(karte('rufAva'), true)).toEqual(['verbraucht'])
     expect(text('rufAva', true)).toBe('Die nächsten 2 Karten wirken zweimal. Verbraucht.')
-    expect(alsText(relikttext('alarmanlage'))).toContain('2 Struppig an alle Maschinen.')
+    expect(alsText(relikttext('alarmanlage'))).toContain('1 Struppig an alle Maschinen.')
     expect(eigenschaften({ nr: 1, id: 'rufAva', plus: true })).toEqual(['verbraucht'])
     expect(eigenschaften(karte('schlechtesGewissen'))).toEqual(['unspielbar', 'nichtEntfernbar'])
   })
@@ -196,8 +196,8 @@ describe('Zahlen', () => {
     expect(zahlen(kartentext(karte('pirouette'), true))).toEqual([{ art: 'zahl', wert: 3, basis: 2 }])
     expect(zahlen(kartentext({ nr: 1, id: 'leitwoelfin', plus: true }))[0]).toEqual({
       art: 'zahl',
-      wert: 7,
-      basis: 5,
+      wert: 5,
+      basis: 3,
     })
   })
 
@@ -211,21 +211,21 @@ describe('Zahlen', () => {
     expect(text('schnapper', false, p.l, b!.nr)).toBe('12 Schaden.')
     // Ohne Ziel zählt nur, was am Helden hängt.
     expect(text('schnapper', false, p.l)).toBe('8 Schaden.')
-    expect(text('imVorbeirennen', false, p.l, a!.nr)).toBe('7 Schaden, 4 Schutz und 1 Schwung.')
+    expect(text('imVorbeirennen', false, p.l, a!.nr)).toBe('6 Schaden, 4 Schutz und 3 Schwung.')
     p.k.zustaende = { matt: 1, zerzaust: 1 }
-    expect(text('imVorbeirennen', false, p.l, a!.nr)).toBe('3 Schaden, 2 Schutz und 1 Schwung.')
+    expect(text('imVorbeirennen', false, p.l, a!.nr)).toBe('3 Schaden, 2 Schutz und 3 Schwung.')
   })
 
   it('Pirouetten zeigen im Kampf die Summe', () => {
     const p = probe({ schwung: 6, schutz: 7 })
     expect(text('pirouette', false, p.l)).toBe('Entladen: 2 Schaden je Schwung an alle (jetzt 12).')
-    expect(text('rueckwaertsdreh', true, p.l)).toBe('Entladen: 3 Schutz je Schwung (jetzt 18).')
+    expect(text('rueckwaertsdreh', true, p.l)).toBe('Entladen: 5 Schutz je Schwung (jetzt 30).')
     expect(text('freudentanz', false, p.l)).toBe('Entladen: Ziehe 1 Karte je 2 Schwung (jetzt 3).')
     expect(text('freudentanz', true, p.l)).toBe('Entladen: Ziehe 1 Karte je 2 Schwung und 1 mehr (jetzt 4).')
     expect(text('wirbelwind', false, p.l)).toBe(
-      'Entladen: Je Schwung 3 Schaden an zufällige Gegner (jetzt 18).',
+      'Entladen: Je Schwung 6 Schaden an zufällige Gegner (jetzt 36).',
     )
-    expect(text('deckenwurf', false, p.l)).toBe('3 Schaden und dazu dein halber Schutz, an alle (jetzt 6).')
+    expect(text('deckenwurf', false, p.l)).toBe('2 Schaden und dazu dein halber Schutz, an alle (jetzt 5).')
   })
 
   it('der Tennisball zählt beim ersten Angriff mit, danach nicht mehr', () => {
@@ -238,28 +238,28 @@ describe('Zahlen', () => {
   it('kurzzahl', () => {
     const k = (id: string, plus = false, l?: Lauf) => kurzzahl(karte(id), plus, l)
     expect(k('schnapper')).toEqual({ art: 'schaden', wert: 6, basis: 6, mal: 1 })
-    expect(k('imVorbeirennen', true)).toEqual({ art: 'schaden', wert: 7, basis: 5, mal: 1 })
-    expect(k('doppelschnapper')).toEqual({ art: 'schaden', wert: 4, basis: 4, mal: 2 })
+    expect(k('imVorbeirennen', true)).toEqual({ art: 'schaden', wert: 6, basis: 4, mal: 1 })
+    expect(k('doppelschnapper')).toEqual({ art: 'schaden', wert: 5, basis: 5, mal: 2 })
     expect(k('anknurren')).toEqual({ art: 'zustand', z: 'matt', wert: 1, basis: 1, mal: 1 })
     expect(k('pirouette')).toEqual({ art: 'schaden', wert: 2, basis: 2, mal: 1, je: 'schwung' })
-    expect(k('wirbelwind')).toEqual({ art: 'schaden', wert: 3, basis: 3, mal: 1, je: 'schwung' })
+    expect(k('wirbelwind')).toEqual({ art: 'schaden', wert: 6, basis: 6, mal: 1, je: 'schwung' })
     expect(k('hakenSchlagen')).toMatchObject({ art: 'schutz', wert: 7 })
     for (const id of ['schraube', 'leitwoelfin', 'deckenwurf']) expect(k(id), id).toBeNull()
     const { l } = probe({ schwung: 6, schutz: 7, zustaende: { biss: 1 } })
     expect(k('pirouette', false, l)).toEqual({ art: 'schaden', wert: 13, basis: 12, mal: 1 })
-    expect(k('wirbelwind', false, l)).toEqual({ art: 'schaden', wert: 4, basis: 3, mal: 6 })
-    expect(k('deckenwurf', false, l)).toMatchObject({ wert: 7, basis: 6 })
+    expect(k('wirbelwind', false, l)).toEqual({ art: 'schaden', wert: 7, basis: 6, mal: 6 })
+    expect(k('deckenwurf', false, l)).toMatchObject({ wert: 6, basis: 5 })
     expect(k('hakenSchlagen', false, l)).toMatchObject({ wert: 10 })
   })
 
   it('Boiler: Die Zahl beim Platzen ist so verstärkt wie der wirkliche Schaden', () => {
-    expect(alsText(zustandstext('druck', 1))).toBe('Fällt er jetzt aus, platzt er und macht dir 10 Schaden.')
+    expect(alsText(zustandstext('druck', 1))).toBe('Fällt er jetzt aus, platzt er und macht dir 14 Schaden.')
     const p = probe({ gruppe: 'kesselhaus' })
     expect(alsText(absichttext(p.l, p.g0.nr))).toBe(
-      'Druck aufbauen: setzt sich unter Druck (platzt beim Ausfallen: 13 Schaden).',
+      'Druck aufbauen: setzt sich unter Druck (platzt beim Ausfallen: 18 Schaden).',
     )
-    expect(alsText(zustandstext('druck', 1, p.l, p.g0.nr))).toContain('13 Schaden')
-    expect(begriff('druck', p.l, p.g0.nr).text).toContain('13 Schaden')
+    expect(alsText(zustandstext('druck', 1, p.l, p.g0.nr))).toContain('18 Schaden')
+    expect(begriff('druck', p.l, p.g0.nr).text).toContain('18 Schaden')
   })
 
   it('«den anderen» steht nur da, solange eine andere Maschine steht', () => {
@@ -278,8 +278,8 @@ describe('Zahlen', () => {
     try {
       const p = probe({ gruppe: 'stark' })
       p.g0.zustaende.biss = 1
-      expect(alsText(absichttext(p.l, p.g0.nr))).toBe('Schleudern: macht 3× 5 Schaden.')
-      expect(zahlen([absichttext(p.l, p.g0.nr)])[1]).toEqual({ art: 'zahl', wert: 5, basis: 4 })
+      expect(alsText(absichttext(p.l, p.g0.nr))).toBe('Schleudern: macht 3× 8 Schaden.')
+      expect(zahlen([absichttext(p.l, p.g0.nr)])[1]).toEqual({ art: 'zahl', wert: 8, basis: 7 })
       expect(absichttext(p.l, 999)).toEqual([])
     } finally {
       delete GRUPPEN.stark

@@ -123,7 +123,7 @@ describe('Ende', () => {
   })
 
   it('Boiler platzt, der Held überlebt: gewonnen', () => {
-    const p = probe({ gegner: ['boiler'], hand: ['wucht'], kraft: 11 })
+    const p = probe({ gegner: ['boiler'], hand: ['wucht'], kraft: 15 })
     p.g0.zustaende.druck = 1
     p.spiele('wucht')
     expect([p.l.phase, p.l.kraft]).toEqual(['lohn', 1])
@@ -140,7 +140,7 @@ describe('Ende', () => {
   })
 
   it('Tod mitten in Mehrfachtreffern: Weitere Treffer und Maschinen bleiben aus', () => {
-    const p = probe({ gegner: ['waschmaschine', 'hammer'], kraft: 4, zustaende: { struppig: 1 } })
+    const p = probe({ gegner: ['waschmaschine', 'hammer'], kraft: 6, zustaende: { struppig: 1 } })
     const vorher = p.g0.kraft
     verloren(p.zugEnde(), 'waschmaschine')
     expect([p.finde('schaden').filter((e) => e.wer === 'held').length, p.g0.kraft]).toEqual([2, vorher - 1])
@@ -150,7 +150,7 @@ describe('Ende', () => {
     const p = probe({ gegner: ['waschmaschine'], zustaende: { struppig: 5 } })
     p.g0.kraft = 5
     p.zugEnde()
-    expect([p.l.kraft, p.l.phase]).toEqual([69, 'lohn'])
+    expect([p.l.kraft, p.l.phase]).toEqual([67, 'lohn'])
     expect(p.finde('zugBeginn')).toEqual([])
   })
 

@@ -250,8 +250,8 @@ describe('Relikte', () => {
     trinknapf: () => expect(nachKampf('trinknapf').kraft).toBe(44),
     quietschball: () => expect(mit('quietschball').k).toMatchObject({ schutz: 3, hand: { length: 6 } }),
     halsband: () => {
-      const p = mit('halsband', { hand: Array<string>(5).fill('anlauf') })
-      for (let i = 0; i < 5; i++) p.spiele('anlauf')
+      const p = mit('halsband', { hand: Array<string>(7).fill('anlauf') })
+      for (let i = 0; i < 7; i++) p.spiele('anlauf')
       expect(p.k.zustaende).toEqual({ flink: 1 })
     },
     zeckenzange: () => expect(mit('zeckenzange').k).toMatchObject({ schutz: 3, zustaende: { blech: 1 } }),
@@ -270,23 +270,23 @@ describe('Relikte', () => {
       expect(p.g.map((g) => g.zustaende)).toEqual([{ matt: 1 }, { matt: 1 }])
     },
     kauseil: () => {
-      const p = mit('kauseil', { hand: Array<string>(6).fill('pfotenhieb') })
-      for (let i = 0; i < 6; i++) p.spiele('pfotenhieb')
+      const p = mit('kauseil', { hand: Array<string>(8).fill('pfotenhieb') })
+      for (let i = 0; i < 8; i++) p.spiele('pfotenhieb')
       expect(p.k.zustaende).toEqual({ biss: 1 })
     },
-    discokugel: () => expect(mit('discokugel').k.schwung).toBe(3),
+    discokugel: () => expect(mit('discokugel').k.schwung).toBe(5),
     trillerpfeife: () => {
       const p = mit('trillerpfeife', { hand: Array<string>(3).fill('pirouette') })
       for (let i = 0; i < 3; i++) p.spiele('pirouette')
       expect(p.k.puste).toBe(1)
     },
     brummkreisel: () =>
-      expect(mit('brummkreisel', { hand: ['pirouette'] }).spiele('pirouette').k.schutz).toBe(4),
+      expect(mit('brummkreisel', { hand: ['pirouette'] }).spiele('pirouette').k.schutz).toBe(2),
     flickendecke: () => expect(mit('flickendecke', { schutz: 1 }).zugEnde().k.hand).toHaveLength(6),
     kirschkernkissen: () => expect(mit('kirschkernkissen').k.zustaende).toEqual({ decke: 2 }),
     naehkorb: () => {
-      const p = mit('naehkorb', { hand: Array<string>(4).fill('anlauf') })
-      for (let i = 0; i < 4; i++) p.spiele('anlauf')
+      const p = mit('naehkorb', { hand: Array<string>(6).fill('anlauf') })
+      for (let i = 0; i < 6; i++) p.spiele('anlauf')
       expect(p.k.zustaende).toEqual({ decke: 1 })
     },
     megafon: () => expect(mit('megafon', { hand: ['rufGaius'] }).spiele('rufGaius').k.puste).toBe(2),
@@ -305,7 +305,7 @@ describe('Relikte', () => {
       expect(mit('windrad', { schwung: 5 }).zugEnde().k.hand).toHaveLength(6)
       expect(mit('windrad', { schwung: 4 }).zugEnde().k.hand).toHaveLength(5)
     },
-    daunenjacke: () => expect(mit('daunenjacke', { schutz: 20 }).zugEnde().k.schutz).toBe(8),
+    daunenjacke: () => expect(mit('daunenjacke', { schutz: 20 }).zugEnde().k.schutz).toBe(5),
     napfgold: () => expect(mit('napfgold').k.zustaende).toEqual({ biss: 1, flink: 1 }),
     notfallkeks: () => {
       const p = mit('notfallkeks', { gegner: ['hammer'], kraft: 3 }).zugEnde()
@@ -324,7 +324,7 @@ describe('Relikte', () => {
     kette: () => expect([mit('kette').k.puste, mit('kette').k.hand.length]).toEqual([4, 4]),
     alarmanlage: () => {
       const p = mit('alarmanlage', { gegner: ['puppe', 'puppe'] })
-      expect([p.k.puste, ...p.g.map((g) => g.zustaende.struppig)]).toEqual([4, 2, 2])
+      expect([p.k.puste, ...p.g.map((g) => g.zustaende.struppig)]).toEqual([4, 1, 1])
     },
     magnet: () => {
       expect(mit('magnet').k.puste).toBe(4)
@@ -470,11 +470,11 @@ describe('Maschinen', () => {
     },
   )
 
-  it('Das Werk: Phase 1 schirmt jede Runde mit 30 ab, Phase 3 wird immer bissiger', () => {
+  it('Das Werk: Phase 1 schirmt jede Runde mit 24 ab, Phase 3 wird immer bissiger', () => {
     const p = probe({ gegner: ['werk'], deck: Array<string>(15).fill('ducken') })
     for (let i = 0; i < 6; i++) {
       p.l.kraft = p.l.maxKraft = 500
-      expect(p.zugEnde().g0.schutz).toBe(30)
+      expect(p.zugEnde().g0.schutz).toBe(24)
     }
     const def = MASCHINEN.werk!
     const letzte = def.phasen![1]!.muster

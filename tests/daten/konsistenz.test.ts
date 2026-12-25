@@ -318,10 +318,10 @@ describe('Maschinen', () => {
     const l = neuerLauf({ seed: 'WERK', held: 'ronja', stufe: 0, frei: [] })
     starteKampf(l, 'presswerk', [])
     const g = l.kampf!.gegner
-    expect(g.map((x) => x.maxKraft)).toEqual([110, 80])
+    expect(g.map((x) => x.maxKraft)).toEqual([146, 101])
     g[0]!.absicht = { zug: 'runter' }
     g[1]!.absicht = { zug: 'band' }
-    expect(g.map((x) => absichtSchaden(l, x.nr)?.schaden)).toEqual([32, 9])
+    expect(g.map((x) => absichtSchaden(l, x.nr)?.schaden)).toEqual([40, 14])
   })
 
   it('Schutz, der nie verfällt, wächst nicht nach: Sonst endet der Kampf nie', () => {

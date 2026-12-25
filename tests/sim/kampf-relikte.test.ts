@@ -43,7 +43,7 @@ describe('Kampfbeginn', () => {
         [3, 5],
       ],
     ])
-    expect(mit('discokugel').k.schwung).toBe(3)
+    expect(mit('discokugel').k.schwung).toBe(5)
     expect(mit('hundepfeife', { gegner: ['puppe', 'puppe'] }).g.map((g) => g.zustaende)).toEqual([
       { matt: 1 },
       { matt: 1 },
@@ -54,7 +54,7 @@ describe('Kampfbeginn', () => {
     expect(mit('werkzeugkasten').k.puste).toBe(4)
     const kette = mit('kette')
     expect([kette.k.puste, kette.k.hand.length]).toEqual([4, 4])
-    expect(mit('alarmanlage').g0.zustaende).toEqual({ struppig: 2 })
+    expect(mit('alarmanlage').g0.zustaende).toEqual({ struppig: 1 })
     expect(mit('strenge').g0.zustaende).toEqual({ biss: 1 })
     const w = mit('werkzeugkasten')
     expect([...w.ids('zug'), ...w.ids('hand')].filter((id) => id === 'oelfleck')).toHaveLength(2)
@@ -64,10 +64,10 @@ describe('Kampfbeginn', () => {
 })
 
 describe('Haken mit Zähler', () => {
-  it('Kauseil: jeder 6. Angriff, Tricks zählen nicht', () => {
-    const p = mit('kauseil', { hand: [...zehn('pfotenhieb').slice(4), 'anlauf'] }).spiele('anlauf')
-    for (let i = 0; i < 5; i++) p.spiele('pfotenhieb')
-    expect([p.k.zustaende, p.l.relikte[0]!.stand]).toEqual([{}, 5])
+  it('Kauseil: jeder 8. Angriff, Tricks zählen nicht', () => {
+    const p = mit('kauseil', { hand: [...zehn('pfotenhieb').slice(2), 'anlauf'] }).spiele('anlauf')
+    for (let i = 0; i < 7; i++) p.spiele('pfotenhieb')
+    expect([p.k.zustaende, p.l.relikte[0]!.stand]).toEqual([{}, 7])
     p.spiele('pfotenhieb')
     expect([p.k.zustaende, p.l.relikte[0]!.stand]).toEqual([{ biss: 1 }, 0])
   })
@@ -75,18 +75,19 @@ describe('Haken mit Zähler', () => {
   it('Trillerpfeife, Brummkreisel, Nähkorb', () => {
     const p = probe({
       relikte: ['trillerpfeife', 'brummkreisel', 'naehkorb'],
-      hand: [...zehn('pirouette').slice(7), 'anlauf', 'anlauf', 'anlauf', 'anlauf'],
+      hand: [...zehn('pirouette').slice(7), ...zehn('anlauf').slice(4)],
     })
     p.spiele('pirouette').spiele('pirouette').spiele('pirouette')
-    expect([p.k.puste, p.k.schutz]).toEqual([1, 12])
-    p.spiele('anlauf').spiele('anlauf').spiele('anlauf')
+    expect([p.k.puste, p.k.schutz]).toEqual([1, 6])
+    for (let i = 0; i < 5; i++) p.spiele('anlauf')
     expect(p.k.zustaende).toEqual({})
     expect(p.spiele('anlauf').k.zustaende).toEqual({ decke: 1 })
   })
 
-  it('Geflochtenes Halsband: jeder 5. Trick, auch über mehrere Züge', () => {
+  it('Geflochtenes Halsband: jeder 7. Trick, auch über mehrere Züge', () => {
     const p = mit('halsband', { hand: ['anlauf', 'anlauf', 'anlauf', 'schnapper'], zug: zehn('anlauf') })
-    p.spiele('anlauf').spiele('anlauf').spiele('anlauf').spiele('schnapper').zugEnde().spiele('anlauf')
+    p.spiele('anlauf').spiele('anlauf').spiele('anlauf').spiele('schnapper').zugEnde()
+    for (let i = 0; i < 3; i++) p.spiele('anlauf')
     expect(p.k.zustaende).toEqual({})
     expect(p.spiele('anlauf').k.zustaende).toEqual({ flink: 1 })
   })
@@ -121,10 +122,10 @@ describe('Zugende und Zugbeginn', () => {
     expect(mitSchutz.finde('ausgeloest').map((e) => e.id)).toEqual(['flickendecke', 'nachschub'])
   })
 
-  it('Windrad zieht nur in Fahrt, Daunenjacke hält 8 Schutz', () => {
+  it('Windrad zieht nur in Fahrt, Daunenjacke hält 5 Schutz', () => {
     expect(mit('windrad', { schwung: 4 }).zugEnde().k.hand).toHaveLength(5)
     expect(mit('windrad', { schwung: 5 }).zugEnde().k.hand).toHaveLength(6)
-    expect(mit('daunenjacke', { schutz: 15 }).zugEnde().k.schutz).toBe(8)
+    expect(mit('daunenjacke', { schutz: 15 }).zugEnde().k.schutz).toBe(5)
   })
 })
 
@@ -132,8 +133,8 @@ describe('Regeln', () => {
   it('Tennisball: 10 mehr, nur beim ersten Treffer des ersten Angriffs', () => {
     const p = mit('tennisball', { hand: ['ducken', 'doppelschnapper', 'schnapper'] })
     p.spiele('ducken').spiele('doppelschnapper')
-    expect(p.g0.kraft).toBe(100 - 14 - 4)
-    expect(p.spiele('schnapper').g0.kraft).toBe(76)
+    expect(p.g0.kraft).toBe(100 - 15 - 5)
+    expect(p.spiele('schnapper').g0.kraft).toBe(74)
   })
 
   it('Tennisball: Schaden aus Relikten verbraucht den Zuschlag nicht', () => {

@@ -99,7 +99,7 @@ it('ganze Läufe über Weg, Lohn, Orte und Spuren mit den echten Inhalten', () =
   for (let i = 0; i < 6; i++) {
     const ende = spiele(
       // Zäh genug für alle drei Akte
-      { ...neuerLauf({ seed: `W${i}`, held: 'ronja', stufe: 0, frei: [] }), kraft: 20_000, maxKraft: 20_000 },
+      { ...neuerLauf({ seed: `Y${i}`, held: 'ronja', stufe: 0, frei: [] }), kraft: 20_000, maxKraft: 20_000 },
       (liste) => {
         // Im Kampf stark spielen, damit die Läufe weit kommen
         const karten = liste.filter((b) => ['spiele', 'waehle'].includes((b as { art: string }).art))
