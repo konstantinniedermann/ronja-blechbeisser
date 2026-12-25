@@ -1,6 +1,6 @@
 # Stand
-**Fertig:** Konzept, Spezifikation, Plan. Grafikskripte aus ronja-td übernommen, `grafik/deck.py` geschrieben und an Einzelbildern geprüft (`docs/referenz/buehne.webp`). Symbole und Musik kopiert. Werkzeuge in `package.json` festgelegt.
+**Fertig:** Konzept, Spezifikation, Plan. Task 0: Gerüst, Typen, Zufall, Offline-Betrieb, Prüfwerkzeuge.
 
-**Offen:** Alles ab Task 0. Es gibt noch keinen Spielcode, keine Tests, kein GitHub-Repo. `npm run build`, `test` und `lint` laufen erst nach Task 0.
+**In Arbeit:** Welle B, je ein Worktree unter `.claude/worktrees/`: Task 1 Kampfregeln (t1), Task 3 Weg und Orte (t3), Task 4 Bilder (t4), Task 8 Ton (t8).
 
-**Nächster Schritt:** Task 0 in `docs/plan.md`.
+**Nächster Schritt:** Welle B prüfen und zusammenführen, dann Welle C (Tasks 2 und 5).
