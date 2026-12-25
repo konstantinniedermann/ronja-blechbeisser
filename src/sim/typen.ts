@@ -292,6 +292,7 @@ export interface HeldDef {
 export interface PaketDef {
   id: string
   name: string
+  /** Gesammelte Punkte im Ganzen, ab denen das Paket offen ist. Die Reihenfolge in PAKETE gilt in jedem Fall. */
   punkte: number
   karten: string[]
   relikte: string[]
@@ -419,6 +420,8 @@ export interface Lauf {
   seed: string
   /** Eingegebener Seed: schaltet nichts frei */
   eigenerSeed: boolean
+  /** Vergibt die Oberfläche beim Start, damit ein Lauf auch bei zwei Tabs nur einmal zählt. Die Simulation liest sie nie. */
+  kennung?: string
   zufall: Record<'weg' | 'kampf' | 'lohn' | 'orte', number>
   held: HeldId
   stufe: number
