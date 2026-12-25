@@ -41,7 +41,7 @@ function erklaere(app: App, k: Knoten, lage: Lage): void {
         'div',
         'ding',
         boss
-          ? bild(maschinenbild({ id: boss.id, phase: 0 }, '0'), 'ding-bild')
+          ? bild(maschinenbild({ id: boss.id, phase: 0 }, '0'), 'ding-bild gross')
           : symbol(`ort_${k.art}`, 'ding-bild'),
         el(
           'div',

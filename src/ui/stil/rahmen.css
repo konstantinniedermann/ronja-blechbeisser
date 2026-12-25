@@ -469,6 +469,12 @@ button.zeile:active:not(:disabled) {
   height: 88px;
   object-fit: contain;
 }
+.ding-bild.gross {
+  width: 112px;
+  height: 112px;
+  /* Maschinenbilder haben viel Rand. */
+  scale: 1.45;
+}
 .dingreihe {
   display: flex;
   flex-wrap: wrap;
@@ -488,6 +494,10 @@ button.zeile:active:not(:disabled) {
   box-shadow: var(--schatten);
   color: var(--tinte);
   cursor: pointer;
+}
+/* Auf dem Titel steht oben der Schriftzug. */
+.platz:has(> .titel) ~ .meldung {
+  top: 27dvh;
 }
 .quer {
   display: none;

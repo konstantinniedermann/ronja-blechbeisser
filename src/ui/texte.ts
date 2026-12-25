@@ -365,7 +365,7 @@ export const EINSTELLUNGEN = {
   frageJa: 'Alles löschen',
   frageNein: 'Behalten',
   geloescht: 'Gelöscht. Ronja kennt dich nicht mehr.',
-  fassung: (bau: string) => `Fassung ${bau}`,
+  fassung: (bau: string) => `Fassung ${bau.slice(0, 7)}`,
 }
 
 /** Nur in Entwicklung und Tests zu sehen, bis der Kampfschirm da ist */
