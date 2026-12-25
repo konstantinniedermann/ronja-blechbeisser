@@ -17,3 +17,6 @@ Je Zeile ein Entscheid während der Umsetzung. Grundsätzliches steht in `docs/a
 - Drei Karten, der Ölfleck und neun Relikte haben neue Wirkungen: Die alten entsprachen samt Zahlen bekannten Inhalten aus Slay the Spire. Übernommen wird nur das Prinzip.
 - Gleiche Maschinen in einer Gruppe beginnen versetzt, damit sie nicht alle in derselben Runde zuschlagen.
 - Einen Kampf kann man aufgeben. Mit einem Deck ganz ohne Angriffe endet er sonst nie.
+- Ein zweiter Tipp spielt nur, wenn er wirklich der gewählten Karte gilt. Zwei Tipps auf verschiedene Karten wählen immer nur aus.
+- «Ein Angriff höchstens 450 ms» gilt je Schlag; eine ganze Karte mit mehreren Treffern dauert höchstens 900 ms.
+- Ab sechs Handkarten sind die sichtbaren Streifen schmaler als 44 Pixel. Dort wählt man durch Gleiten.
