@@ -1,0 +1,228 @@
+// Viele Läufe mit dem Suchbot auswerten: make balance ARGS="--laeufe 500 --stufe 0 --neigung alle --frei nichts"
+// Gleiche Argumente, gleiches Ergebnis: Die Seeds sind durchnummeriert (<reihe>-<nummer>).
+import { parseArgs } from 'node:util'
+import { Worker } from 'node:worker_threads'
+import { availableParallelism } from 'node:os'
+import { VORRAT_IDS, ZUGABEN } from './balance-lauf.mjs'
+
+const NEIGUNGEN = ['frei', 'wirbel', 'decke', 'ruf']
+const { values: o } = parseArgs({
+  options: {
+    laeufe: { type: 'string', default: '500' }, // je Neigung
+    stufe: { type: 'string', default: '0' },
+    neigung: { type: 'string', default: 'alle' }, // alle, frei, wirbel, decke, ruf
+    frei: { type: 'string', default: 'nichts' }, // Freischaltungen: nichts, alles
+    reihe: { type: 'string', default: 'A' }, // Seedbereich: abstimmen mit A, Schlussmessung mit einem anderen
+    arbeiter: { type: 'string', default: '6' },
+    vorrat: { type: 'boolean', default: false }, // freie Kartenwahl aus dem ganzen Vorrat
+    zugabe: { type: 'boolean', default: false }, // jede Karte und jedes Relikt einmal von Anfang an dabei
+    paare: { type: 'boolean', default: false }, // jedes Kartenpaar gegen das Werk, --laeufe Kämpfe je Paar
+    kurz: { type: 'boolean', default: false }, // ohne Karten, Relikte und Gruppen
+  },
+})
+const zahl = (name, von, bis) => {
+  const n = Number(o[name])
+  if (!Number.isInteger(n) || n < von || n > bis) throw new Error(`--${name}: Zahl von ${von} bis ${bis}`)
+  return n
+}
+const LAEUFE = zahl('laeufe', 1, 100_000)
+const STUFE = zahl('stufe', 0, 5)
+// Höchstens 6, damit der Rechner bedienbar bleibt
+const ARBEITER = Math.min(zahl('arbeiter', 1, 6), Math.max(1, availableParallelism() - 1))
+if (!['nichts', 'alles'].includes(o.frei)) throw new Error('--frei: nichts oder alles')
+if (o.neigung !== 'alle' && !NEIGUNGEN.includes(o.neigung))
+  throw new Error(`--neigung: alle, ${NEIGUNGEN.join(', ')}`)
+const neigungen = o.neigung === 'alle' ? NEIGUNGEN : [o.neigung]
+
+// ---------- Rechnen ----------
+const paare = VORRAT_IDS.flatMap((a, i) => VORRAT_IDS.slice(i + 1).map((b) => [a, b]))
+const grund = { stufe: STUFE, frei: o.frei, vorrat: o.vorrat }
+const reihe = (mehr) =>
+  Array.from({ length: LAEUFE }, (_, i) => ({ ...grund, seed: `${o.reihe}-${i}`, ...mehr }))
+// '' ist der Vergleich ohne Zugabe
+const zugaben = ['', ...ZUGABEN]
+const auftraege = o.paare
+  ? paare.flatMap((paar) => reihe({ paar }))
+  : o.zugabe
+    ? zugaben.flatMap((zugabe) => reihe({ zugabe, neigung: 'frei' }))
+    : neigungen.flatMap((neigung) => reihe({ neigung }))
+const STAPEL = 10
+function rechne() {
+  const ergebnisse = []
+  let naechster = 0
+  return new Promise((gut, schlecht) => {
+    let offen = ARBEITER
+    for (let i = 0; i < ARBEITER; i++) {
+      const w = new Worker(new URL('./balance-arbeiter.mjs', import.meta.url))
+      const gib = () => {
+        if (naechster >= auftraege.length) {
+          w.terminate()
+          if (--offen === 0) gut(ergebnisse.flat())
+          return
+        }
+        const von = naechster
+        naechster += STAPEL
+        w.once('message', (r) => {
+          ergebnisse[von / STAPEL] = r
+          gib()
+        })
+        w.postMessage(auftraege.slice(von, von + STAPEL))
+      }
+      w.on('error', schlecht)
+      gib()
+    }
+  })
+}
+
+// ---------- Auswerten ----------
+const anteil = (n, von) => (von === 0 ? '   –  ' : `${((100 * n) / von).toFixed(1).padStart(5)} %`)
+const quote = (liste, f) => anteil(liste.filter(f).length, liste.length)
+const mittel = (zahlen) => (zahlen.length === 0 ? 0 : zahlen.reduce((a, b) => a + b, 0) / zahlen.length)
+const stelle = (zahlen, p) => [...zahlen].sort((a, b) => a - b)[Math.floor(p * (zahlen.length - 1))] ?? 0
+/** Halbe Breite des 95-%-Bereichs in Punkten */
+const genau = (n, von) => (von === 0 ? 0 : 196 * Math.sqrt(((n / von) * (1 - n / von)) / von)).toFixed(1)
+const sieg = (r) => r.sieg
+/** Geschätzte Spielzeit in Minuten: 4 s je Karte, 5 s je Zug (Absichten lesen, Animation), 12 s je Ort */
+const minuten = (r) => (r.karten * 4 + r.zuege * 5 + r.reihen * 12) / 60
+const titel = (t) => console.log(`\n${t}\n${'-'.repeat(t.length)}`)
+
+function uebersicht(name, r) {
+  const siege = r.filter(sieg).length
+  console.log(
+    [
+      name.padEnd(8),
+      `Akt 1 ${quote(r, (x) => x.akt1)}`,
+      `Akt 2 ${quote(r, (x) => x.akt2)}`,
+      `Sieg ${anteil(siege, r.length)} ± ${genau(siege, r.length)}`,
+      `Karten ${stelle(
+        r.map((x) => x.karten),
+        0.5,
+      )} (Siege ${stelle(
+        r.filter(sieg).map((x) => x.karten),
+        0.5,
+      )})`,
+      `Dauer ${stelle(r.map(minuten), 0.5).toFixed(0)} min (Siege ${stelle(r.filter(sieg).map(minuten), 0.5).toFixed(0)})`,
+      `Deck ${mittel(r.map((x) => x.deck)).toFixed(1)}`,
+      `Punkte ${mittel(r.map((x) => x.punkte)).toFixed(0)}`,
+    ].join(' | '),
+  )
+}
+
+/** Gruppiert, zählt und sortiert nach Häufigkeit */
+function haeufigkeit(liste, schluessel) {
+  const n = new Map()
+  for (const x of liste) n.set(schluessel(x), (n.get(schluessel(x)) ?? 0) + 1)
+  return [...n].sort((a, b) => b[1] - a[1])
+}
+
+function inhalte(r, feld, angebotFeld) {
+  const ids = new Set(r.flatMap((x) => [...Object.keys(x[feld]), ...Object.keys(x[angebotFeld])]))
+  const akte = (x, id) => [x[feld][id] ?? []].flat()
+  return [...ids]
+    .map((id) => {
+      const mit = r.filter((x) => akte(x, id).length > 0)
+      const frueh = mit.filter((x) => akte(x, id).includes(1))
+      const angebot = r.reduce((s, x) => s + (x[angebotFeld][id] ?? 0), 0)
+      const genommen = r.reduce((s, x) => s + akte(x, id).length, 0)
+      return { id, mit, frueh, angebot, genommen }
+    })
+    .sort((a, b) => b.mit.filter(sieg).length / b.mit.length - a.mit.filter(sieg).length / a.mit.length)
+}
+function zeigeInhalte(r, feld, angebotFeld) {
+  console.log(
+    `${'id'.padEnd(20)} angeboten genommen Wahl    Läufe  Sieg wenn genommen   davon schon in Akt 1`,
+  )
+  for (const { id, mit, frueh, angebot, genommen } of inhalte(r, feld, angebotFeld))
+    console.log(
+      `${id.padEnd(20)} ${`${angebot}`.padStart(9)} ${`${genommen}`.padStart(8)} ${anteil(genommen, angebot)} ${`${mit.length}`.padStart(6)}  ${quote(mit, sieg)}             ${quote(frueh, sieg)} (${frueh.length})`,
+    )
+}
+
+function zeigePaare(r) {
+  const alle = paare.map((paar, i) => {
+    const k = r.slice(i * LAEUFE, (i + 1) * LAEUFE)
+    return {
+      paar,
+      siege: k.filter(sieg).length,
+      kraft: mittel(k.map((x) => x.kraft)),
+      zuege: mittel(k.map((x) => x.zuege)),
+      hoechstens: Math.max(...k.map((x) => x.hoechstens)),
+    }
+  })
+  const zeige = (x) =>
+    console.log(
+      `${x.paar.join(' + ').padEnd(36)} Siege ${x.siege}/${LAEUFE}, Kraft ${x.kraft.toFixed(0)}, Runden ${x.zuege.toFixed(1)}, höchstens ${x.hoechstens} Karten je Zug`,
+    )
+  titel(`Kartenpaare gegen das Werk: Siege im Mittel ${quote(r, sieg)}, die 25 stärksten`)
+  alle.sort((a, b) => b.siege - a.siege || b.kraft - a.kraft)
+  alle.slice(0, 25).forEach(zeige)
+  titel('Meiste Karten in einem Zug')
+  alle.sort((a, b) => b.hoechstens - a.hoechstens)
+  alle.slice(0, 10).forEach(zeige)
+}
+
+/** Der ehrlichste Vergleich: gleiche Seeds, nur diese eine Karte oder dieses eine Relikt mehr */
+function zeigeZugaben(r) {
+  titel(`Mit einer Karte oder einem Relikt mehr ab Start, je ${LAEUFE} Läufe`)
+  const alle = zugaben.map((id, i) => ({ id: id || '(ohne)', k: r.slice(i * LAEUFE, (i + 1) * LAEUFE) }))
+  alle.sort((a, b) => b.k.filter(sieg).length - a.k.filter(sieg).length)
+  for (const { id, k } of alle)
+    console.log(`${id.padEnd(20)} Akt 1 ${quote(k, (x) => x.akt1)}  Sieg ${quote(k, sieg)}`)
+}
+
+function zeigeLaeufe(alle) {
+  console.log(
+    `${LAEUFE} Läufe je Neigung, Stufe ${STUFE}, Freischaltungen: ${o.frei}, Seeds ${o.reihe}-0 bis ${o.reihe}-${LAEUFE - 1}` +
+      (o.vorrat ? ', freie Kartenwahl' : '') +
+      `, ${sekunden} s`,
+  )
+  titel('Übersicht')
+  for (const n of neigungen)
+    uebersicht(
+      n,
+      alle.filter((r) => r.neigung === n),
+    )
+  if (neigungen.length > 1) uebersicht('zusammen', alle)
+
+  titel('Wer den Lauf beendet (Anteil an allen Niederlagen)')
+  const verloren = alle.filter((r) => !r.sieg)
+  for (const [s, n] of haeufigkeit(verloren, (r) => `Akt ${r.akt} ${r.ende} in ${r.endeGruppe}`).slice(0, 25))
+    console.log(`${anteil(n, verloren.length)}  ${s}`)
+
+  if (!o.kurz) {
+    titel('Kampf: Verlust an Kraft und Runden')
+    const kaempfe = alle.flatMap((r) => r.kaempfe)
+    console.log(`${'Gruppe'.padEnd(24)} Kämpfe  Mittel  Median  90 %  Runden  verloren`)
+    for (const [g] of haeufigkeit(kaempfe, (k) => k.gruppe).sort()) {
+      const k = kaempfe.filter((x) => x.gruppe === g)
+      const v = k.map((x) => x.verlust)
+      console.log(
+        `${g.padEnd(24)} ${`${k.length}`.padStart(6)} ${mittel(v).toFixed(1).padStart(7)} ${`${stelle(v, 0.5)}`.padStart(7)} ${`${stelle(v, 0.9)}`.padStart(5)} ${mittel(
+          k.map((x) => x.runden),
+        )
+          .toFixed(1)
+          .padStart(7)}  ${quote(k, (x) => x.tot)}`,
+      )
+    }
+    const erster = alle.map((r) => r.kaempfe[0])
+    console.log(
+      `Allererster Kampf: im Mittel ${mittel(erster.map((k) => k.verlust)).toFixed(1)} Kraft, verloren ${quote(erster, (k) => k.tot)}`,
+    )
+    titel('Knochen je Akt (im Mittel, nur wer den Akt erreicht)')
+    for (const a of [1, 2, 3]) {
+      const da = alle.filter((r) => r.akt >= a)
+      console.log(`Akt ${a}: ${mittel(da.map((r) => r.knochen[a - 1])).toFixed(0)}`)
+    }
+    titel('Karten')
+    zeigeInhalte(alle, 'genommen', 'angeboten')
+    titel('Relikte')
+    zeigeInhalte(alle, 'relikte', 'relikteAngeboten')
+  }
+}
+
+const start = performance.now()
+const ergebnis = await rechne()
+const sekunden = ((performance.now() - start) / 1000).toFixed(0)
+if (o.paare) zeigePaare(ergebnis)
+else if (o.zugabe) zeigeZugaben(ergebnis)
+else zeigeLaeufe(ergebnis)
