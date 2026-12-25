@@ -4,7 +4,16 @@ export type HeldId = 'ronja' | 'gaius' | 'hera' | 'yuki' | 'ivy' | 'ava' | 'tsch
 
 /** Alle Zustände stehen in ZUSTAENDE (src/daten/zustaende.ts), Talente ebenso. */
 export type Zustand =
-  'biss' | 'flink' | 'matt' | 'markiert' | 'zerzaust' | 'struppig' | 'erholung' | 'decke' | 'blech' | (string & {})
+  | 'biss'
+  | 'flink'
+  | 'matt'
+  | 'markiert'
+  | 'zerzaust'
+  | 'struppig'
+  | 'erholung'
+  | 'decke'
+  | 'blech'
+  | (string & {})
 
 /** `stapel`: Höhe des Zustands, zu dem der Haken gehört. */
 export type Zaehler =
@@ -377,7 +386,11 @@ export interface Lohn {
 export type Ware = {
   preis: number
   verkauft: boolean
-} & ({ art: 'karte'; id: string; plus: boolean } | { art: 'relikt'; id: string } | { art: 'leckerli'; id: string })
+} & (
+  | { art: 'karte'; id: string; plus: boolean }
+  | { art: 'relikt'; id: string }
+  | { art: 'leckerli'; id: string }
+)
 export interface Stand {
   waren: Ware[]
   entfernt: boolean
