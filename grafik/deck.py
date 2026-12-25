@@ -109,6 +109,10 @@ def hunde(namen):
         print(name, "fertig", flush=True)
 
 
+AKT1 = ("toaster", "waschmaschine", "drohne", "tumbler", "maehroboter", "mikrowelle", "schnitter")
+MASCHINEN = (*AKT1, "geschirrspueler", "boiler", "backofen", "kuehlschrank", "kehrmaschine", "laufband", "presse", "werk")
+
+
 def maschinenbild(name, t=0.0, ko=None, licht=1.0, blick=-22, leinwand=520, unten=150, masse=2, **mehr):
     import bosse
     import maschinen as M
@@ -131,7 +135,7 @@ def maschinen(namen):
     import bosse
     import maschinen as M
 
-    for name in namen or [*M.BAU, *bosse.BAU]:
+    for name in namen or MASCHINEN:
         gross = name in bosse.BAU
         kw = {"leinwand": 760, "unten": 230} if gross else {}
         bilder = {}
@@ -149,32 +153,27 @@ def maschinen(namen):
         print(name, "fertig", flush=True)
 
 
-HOCH = (900, 1300)
-ORTE = ("garten", "obst", "lichtung", "furt", "muehle", "markt", "gassen", "berg", "pass", "hof", "hof_morgen", "heimweg")
-
-
 def orte(namen):
-    import kacheln
+    import deck_orte as O
     import malen
     from geschichte import aufnahme, vor_himmel, vignette
 
-    for ort in namen or ORTE:
-        _, bauen, lampen, stimmung, hinten = kacheln.ORTE[ort][:5]
-        male = kacheln.ORTE[ort][5] if len(kacheln.ORTE[ort]) > 5 else None
+    for ort in [n for n in namen if n != "--grob"] or O.ORTE:
+        bauen, lampen, stimmung, hinten, kamera = O.ORTE[ort]
 
-        def bau(ort=ort, bauen=bauen, lampen=lampen, hinten=hinten):
-            kacheln.kamera(ort)
-            cam = bpy.context.scene.camera.data
-            cam.sensor_fit = "VERTICAL"
-            cam.angle = math.radians(42)
+        def bau():
+            O.kamera(**kamera)
             bauen()
             return lampen, hinten
 
-        vorn, deckt, himmel, punkt = aufnahme(f"hoch_{ort}", bau, stimmung, HOCH)
-        a = vor_himmel(vorn, deckt, np.asarray(himmel(*HOCH), np.float32))
-        if male:
-            male(a, punkt)
-        speichern(malen.als_bild(vignette(a)).convert("RGB"), f"orte/{ort}", 70)
+        vorn, deckt, himmel, _ = aufnahme(f"hoch_{ort}", bau, stimmung, O.GROESSE)
+        a = vor_himmel(vorn, deckt, np.asarray(himmel(*O.GROESSE), np.float32))
+        im = malen.als_bild(vignette(a)).convert("RGB")
+        if "--grob" in namen:
+            im.save(LAGER / f"grob_{ort}.png")
+        else:
+            im.save(LAGER / f"ort_{ort}.png")
+            speichern(im, f"orte/{ort}", 82)
         print(ort, "fertig", flush=True)
 
 

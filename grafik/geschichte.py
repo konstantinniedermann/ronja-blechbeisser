@@ -523,9 +523,10 @@ def lichterkette(p, hoehe, je, an=True):
 
 
 def weg_vorn(farbe, hell):
+    """Weg von unter dem Bildrand bis vors Haus. Die Platte liegt flach: Ihr z zeigt am Boden nach vorne."""
     from formen import platte, stoff
 
-    platte([(-2.9, -6), (2.9, -6), (1.7, 0.5), (0.9, 3.0), (-0.9, 3.0), (-1.7, 0.5)], 0.02, stoff(farbe, matt=True, muster=("flecken", hell, 1.8, 0.5)), (0, 0, 0.012), (90, 0, 0), linie=0.02)
+    platte([(-2.9, 8), (2.9, 8), (1.7, -0.5), (0.9, -3.0), (-0.9, -3.0), (-1.7, -0.5)][::-1], 0.02, stoff(farbe, matt=True, muster=("flecken", hell, 1.8, 0.5)), (0, 0, 0.012), (90, 0, 0), linie=0.02)
 
 
 BILDER = {"talkarte": talkarte, "titel": titel}
