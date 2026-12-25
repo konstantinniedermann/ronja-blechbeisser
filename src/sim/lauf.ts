@@ -1,6 +1,7 @@
 // Eingang der Simulation: neuer Lauf, Befehl ausführen, erlaubte Befehle.
 import { heldDef } from '../daten/index.ts'
 import { befehlKampf, erlaubtKampf } from './kampf.ts'
+import { kopiere } from './kopie.ts'
 import { befehlOrt, erhalteRelikt, erlaubtOrt } from './orte.ts'
 import type { Befehl, Ereignis, HeldId, Karte, Lauf } from './typen.ts'
 import { baueWeg } from './weg.ts'
@@ -63,7 +64,7 @@ export function neuerLauf(o: LaufWahl): Lauf {
 
 /** Führt einen Befehl aus. Der übergebene Lauf bleibt unverändert; unerlaubt: derselbe Lauf, leere Liste. */
 export function tu(l: Lauf, b: Befehl): { lauf: Lauf; ereignisse: Ereignis[] } {
-  const neu = structuredClone(l)
+  const neu = kopiere(l)
   const ereignisse: Ereignis[] = []
   const getan = neu.phase === 'kampf' ? befehlKampf(neu, b, ereignisse) : befehlOrt(neu, b, ereignisse)
   return getan ? { lauf: neu, ereignisse } : { lauf: l, ereignisse: [] }

@@ -1,0 +1,99 @@
+// Wo die Karten liegen: ziehen, abwerfen, verbrauchen, neue Karten, eingesaugte Karten.
+// Oben auf einem Stapel ist das Ende der Liste.
+import { karte as karteDef } from '../daten/index.ts'
+import { loeseAus } from './haken.ts'
+import { type Lage, melde } from './lage.ts'
+import { HAND_HOECHSTENS } from './rechnen.ts'
+import type { Gegner, Karte } from './typen.ts'
+import { fuehre } from './wirkung.ts'
+import { ganz, mische } from './zufall.ts'
+
+const TIEFE = 24
+
+export function nimmAus(stapel: Karte[], nr: number): Karte | null {
+  const i = stapel.findIndex((c) => c.nr === nr)
+  return i < 0 ? null : (stapel.splice(i, 1)[0] ?? null)
+}
+
+export function ziehe(x: Lage, n: number): void {
+  const { k } = x
+  for (let i = 0; i < n && !x.ende; i++) {
+    if (k.hand.length >= HAND_HOECHSTENS) {
+      melde(x, { art: 'handVoll' })
+      return
+    }
+    if (k.zug.length === 0) {
+      if (k.ablage.length === 0) return
+      k.zug = mische(x.l, 'kampf', k.ablage)
+      k.ablage = []
+      melde(x, { art: 'gemischt' })
+      loeseAus(x, 'gemischt')
+    }
+    const c = k.zug.pop()
+    if (!c) return
+    k.hand.push(c)
+    melde(x, { art: 'gezogen', karte: { ...c } })
+    const { beimZiehen } = karteDef(c.id, c.plus)
+    if (!beimZiehen || x.tiefe >= TIEFE) continue
+    x.tiefe++
+    fuehre(x, { tu: beimZiehen, plus: c.plus, ziel: null, schwung: null, stapel: 0 })
+    x.tiefe--
+  }
+}
+
+/** Die Karte hat ihren Stapel schon verlassen. */
+export function wirfAb(x: Lage, c: Karte): void {
+  delete c.kostenJetzt
+  x.k.ablage.push(c)
+  melde(x, { art: 'abgeworfen', nr: c.nr })
+}
+
+/** Die Karte hat ihren Stapel schon verlassen. */
+export function verbrauche(x: Lage, c: Karte): void {
+  delete c.kostenJetzt
+  x.k.verbraucht.push(c)
+  x.k.verbrauchtImKampf++
+  melde(x, { art: 'verbraucht', nr: c.nr })
+  loeseAus(x, 'verbraucht')
+}
+
+/** Eine fremde Karte kommt ins Spiel. Bei voller Hand landet sie in der Ablage, im Nachziehstapel an zufälliger Stelle. */
+export function neueKarte(x: Lage, id: string, nach: 'hand' | 'ablage' | 'zug'): void {
+  const { k } = x
+  karteDef(id) // Unbekannte Kennung ist ein Fehler in den Daten
+  const c: Karte = { nr: k.naechsteNr++, id, plus: false }
+  const wohin = nach === 'hand' && k.hand.length >= HAND_HOECHSTENS ? 'ablage' : nach
+  if (wohin === 'zug') k.zug.splice(ganz(x.l, 'kampf', 0, k.zug.length), 0, c)
+  else k[wohin].push(c)
+  melde(x, { art: 'karteNeu', karte: { ...c }, nach: wohin })
+}
+
+/** Bestehende Karte auf die Hand; ist sie voll, in die Ablage. */
+export function aufDieHand(x: Lage, c: Karte): void {
+  melde(x, { art: 'karteZurueck', karte: { ...c } })
+  if (x.k.hand.length < HAND_HOECHSTENS) x.k.hand.push(c)
+  else wirfAb(x, c)
+}
+
+/** Nach dem Ziehen holt sich die Maschine die angekündigten Handkarten. */
+export function saugeEin(x: Lage, g: Gegner): void {
+  const { k } = x
+  const e = g.eingesaugt
+  if (!e?.offen) return
+  const weg = mische(x.l, 'kampf', k.hand).slice(0, e.offen)
+  delete e.offen
+  for (const c of weg) {
+    nimmAus(k.hand, c.nr)
+    delete c.kostenJetzt
+    e.karten.push(c)
+  }
+  if (weg.length > 0) melde(x, { art: 'eingesaugt', nr: g.nr, karten: weg.map((c) => c.nr) })
+  if (e.karten.length === 0) delete g.eingesaugt
+}
+
+/** Gibt alles her, was die Maschine eingesaugt hat. */
+export function kartenZurueck(x: Lage, g: Gegner): void {
+  const karten = g.eingesaugt?.karten ?? []
+  delete g.eingesaugt
+  for (const c of karten) aufDieHand(x, c)
+}
