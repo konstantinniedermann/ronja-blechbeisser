@@ -119,7 +119,7 @@ const zugluft = (id: string, jede: number): ZustandDef => ({
     {
       wann: 'karteGespielt',
       jede,
-      tu: [{ t: 'schaden', wert: { n: 0, je: 'stapel', mal: 4 }, ziel: 'alle' }],
+      tu: [{ t: 'schaden', wert: { n: 0, je: 'stapel', mal: 3 }, ziel: 'alle' }],
     },
   ],
 })
@@ -169,7 +169,7 @@ const TALENTE: ZustandDef[] = [
     art: 'talent',
     abbau: 'nie',
     haken: [{ wann: 'zugEnde', tu: [{ t: 'schutz', wert: JE_STAPEL }] }],
-    regeln: { schutzBleibt: 10 },
+    regeln: { schutzBleibt: 8 },
     fest: true,
   },
 ]

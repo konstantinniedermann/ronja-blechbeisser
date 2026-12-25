@@ -22,7 +22,7 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
   klein('trinknapf', 'Trinknapf', [{ wann: 'kampfEnde', tu: [heilen(z(4))] }]),
   klein('quietschball', 'Quietschball', beginn(ziehen(z(1)), schutz(z(3)))),
   klein('halsband', 'Geflochtenes Halsband', [
-    { wann: 'karteGespielt', art: 'trick', jede: 5, tu: [gib('flink', z(1))] },
+    { wann: 'karteGespielt', art: 'trick', jede: 7, tu: [gib('flink', z(1))] },
   ]),
   klein('zeckenzange', 'Zeckenzange', beginn(gib('blech', z(1)), schutz(z(3)))),
   klein('knochenbeutel', 'Knochenbeutel', { knochenNachKampf: 8 }),
@@ -36,25 +36,25 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
     { wann: 'zugEnde', tu: [{ t: 'wenn', bed: { art: 'keinSchutz' }, dann: [schutz(z(3)), schwung(z(1))] }] },
   ]),
   klein('hundepfeife', 'Hundepfeife', beginn(gib('matt', z(1), 'alle'))),
-  klein('kauseil', 'Kauseil', [{ wann: 'karteGespielt', art: 'angriff', jede: 6, tu: [gib('biss', z(1))] }]),
+  klein('kauseil', 'Kauseil', [{ wann: 'karteGespielt', art: 'angriff', jede: 8, tu: [gib('biss', z(1))] }]),
 
   // Wirbel
-  mittel('discokugel', 'Discokugel', beginn(schwung(z(3)))),
+  mittel('discokugel', 'Discokugel', beginn(schwung(z(5)))),
   mittel('trillerpfeife', 'Trillerpfeife', [{ wann: 'pirouette', jede: 3, tu: [puste(z(1))] }]),
-  mittel('brummkreisel', 'Brummkreisel', [{ wann: 'pirouette', tu: [schutz(z(4))] }]),
+  mittel('brummkreisel', 'Brummkreisel', [{ wann: 'pirouette', tu: [schutz(z(2))] }]),
   // Decke
   mittel('flickendecke', 'Flickendecke', [
     { wann: 'zugEnde', tu: [{ t: 'wenn', bed: { art: 'schutzUebrig' }, dann: [gib('nachschub', z(1))] }] },
   ]),
   mittel('kirschkernkissen', 'Kirschkernkissen', beginn(gib('decke', z(2)))),
-  mittel('naehkorb', 'Nähkorb', [{ wann: 'karteGespielt', art: 'trick', jede: 4, tu: [gib('decke', z(1))] }]),
+  mittel('naehkorb', 'Nähkorb', [{ wann: 'karteGespielt', art: 'trick', jede: 6, tu: [gib('decke', z(1))] }]),
   // Rudelruf
   mittel('megafon', 'Megafon', { rufRabatt: 1 }),
   mittel('rudelfoto', 'Rudelfoto', [{ wann: 'verbraucht', tu: [schaden(z(2), 'alle'), schutz(z(1))] }]),
 
   selten('adressbuch', 'Adressbuch', [{ wann: 'verbraucht', jeZugEinmal: true, tu: [ziehen(z(1))] }]),
   selten('windrad', 'Windrad', [{ wann: 'zugBeginn', tu: [inFahrt([ziehen(z(1))])] }]),
-  selten('daunenjacke', 'Daunenjacke', { schutzBleibt: 8 }),
+  selten('daunenjacke', 'Daunenjacke', { schutzBleibt: 5 }),
   selten('napfgold', 'Goldener Napf', beginn(gib('biss', z(1)), gib('flink', z(1)))),
   selten('notfallkeks', 'Notfallkeks', { aufstehen: 30 }),
 
@@ -70,6 +70,6 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
     pusteJeZug: 1,
   }),
   boss('kette', 'Schwere Kette', { pusteJeZug: 1, kartenJeZug: -1 }),
-  boss('alarmanlage', 'Alarmanlage', beginn(gib('struppig', z(2), 'alle')), { pusteJeZug: 1 }),
+  boss('alarmanlage', 'Alarmanlage', beginn(gib('struppig', z(1), 'alle')), { pusteJeZug: 1 }),
   boss('magnet', 'Magnet', { pusteJeZug: 1, maxKraft: -10 }),
 ]
