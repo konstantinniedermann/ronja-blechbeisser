@@ -374,21 +374,3 @@ button.begriff::after {
     transform: translateY(14px) scale(0.97);
   }
 }
-
-/* ---------- Startseite, bis Task 7 sie ersetzt ---------- */
-.titel {
-  height: 100%;
-  display: grid;
-  align-content: center;
-  gap: 0.5rem;
-  padding: 1.5rem;
-  text-align: center;
-}
-.titel h1 {
-  font-size: 3rem;
-}
-.titel h1 small {
-  display: block;
-  font-size: 0.6em;
-  color: var(--licht);
-}

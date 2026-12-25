@@ -2,7 +2,377 @@
 export const TITEL = {
   name: 'Ronja',
   untertitel: 'Blechbeisser',
-  baustelle: 'Die Maschinen laufen schon. Ronja zieht sich noch an.',
+  weiter: 'Weiterspielen',
+  neu: 'Neuer Lauf',
+  stand: (akt: number, kraft: number, max: number) => `Akt ${akt}, ${kraft} von ${max} Kraft`,
+  sammlung: 'Sammlung',
+  letzte: 'Letzte Läufe',
+  einstellungen: 'Einstellungen',
+  frageNeu: 'Neuer Lauf?',
+  frageNeuText:
+    'Ein Lauf ist noch offen. Fängst du neu an, endet er hier. Seine Punkte bekommst du, seine Knochen nicht.',
+  frageNeuJa: 'Neu anfangen',
+  frageNeuNein: 'Doch nicht',
+}
+
+// ---------- Allgemein ----------
+const mehrzahl = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`
+export const ALLG = {
+  schliessen: 'Schliessen',
+  zurueck: 'Zurück',
+  weiter: 'Weiter',
+  abbrechen: 'Abbrechen',
+  nehmen: 'Nehmen',
+  karten: (n: number) => mehrzahl(n, 'Karte', 'Karten'),
+  knochen: (n: number) => `${n} Knochen`,
+  drehen: 'Dreh das Handy hochkant. Quer läuft hier nur die Waschmaschine.',
+  unbekannt: 'Noch nie gesehen',
+}
+export const HINWEISE = {
+  voll: 'Der Speicher ist voll. Du spielst weiter, aber der Stand geht beim Schliessen verloren.',
+  gesperrt:
+    'Der Browser erlaubt kein Speichern. Du spielst weiter, aber der Stand geht beim Schliessen verloren.',
+  neuereFassung:
+    'Dein Fortschritt stammt aus einer neueren Fassung. Lade die Seite neu, sonst wird nichts gespeichert.',
+  fortschrittDefekt: 'Ein Teil des gespeicherten Fortschritts war unlesbar und fehlt.',
+}
+export const VERWORFEN = {
+  beschaedigt: 'Der gespeicherte Lauf ist beschädigt und lässt sich nicht fortsetzen.',
+  aelter: 'Der gespeicherte Lauf stammt aus einer älteren Fassung und lässt sich nicht fortsetzen.',
+  neuer: 'Der gespeicherte Lauf passt nicht zu dieser Fassung. Lade die Seite neu.',
+  unbekannt: 'Der gespeicherte Lauf passt nicht zu dieser Fassung. Lade die Seite neu.',
+}
+export const UEBERHOLT = {
+  titel: 'Anderswo weitergespielt',
+  text: 'Dieser Lauf ist in einem anderen Fenster weiter als hier. Hier geht es erst mit dem neuen Stand weiter.',
+  laden: 'Neuen Stand laden',
+}
+export const INSTALLIEREN = {
+  knopf: 'Auf den Startbildschirm legen',
+  iphone: 'Teilen, dann «Zum Home-Bildschirm»: So läuft das Spiel ohne Browser und ohne Netz.',
+  android: 'Im Menü des Browsers «App installieren»: So läuft das Spiel auch ohne Netz.',
+}
+
+/** Trennstellen für lange Namen auf schmalen Schildern. Der Browser trennt Deutsch nicht überall gleich. */
+const HINTEN =
+  /(?<=\p{L}{4})(?=(?:kissen|zucker|jacke|kasten|spüler|flasche|beutel|kranz|maschine|pfeife|decke|kreisel|anlage|schrank|kugel|zange|roboter|welle|zipfel|knochen|buch|sack|foto|erbse|ente|keks|ofen)$)/u
+export const trenne = (name: string) =>
+  name
+    .split(' ')
+    .map((wort) => wort.replace(HINTEN, '\u00ad'))
+    .join(' ')
+
+// ---------- Kopfzeile und Menü ----------
+export const KOPF = {
+  kraft: (n: number, max: number) => `Kraft ${n} von ${max}`,
+  akt: (n: number) => `Akt ${['I', 'II', 'III'][n - 1] ?? n}`,
+  deck: (n: number) => `Dein Deck ansehen, ${mehrzahl(n, 'Karte', 'Karten')}`,
+  menue: 'Menü',
+  relikte: 'Relikte',
+  leckerli: 'Leckerli',
+  leer: 'Leerer Platz für ein Leckerli',
+  leerText: 'Hier passt ein Leckerli hinein. Es liegt nach Kämpfen herum oder am Marktstand.',
+}
+export const LECKERLITEXT = {
+  essen: 'Essen',
+  wegwerfen: 'Wegwerfen',
+  nurKampf: 'Lässt sich nur im Kampf essen.',
+  satt: 'Ronja hat schon volle Kraft.',
+}
+export const RELIKTTEXT = {
+  start: 'Startrelikt',
+  klein: 'Kleines Relikt',
+  mittel: 'Mittleres Relikt',
+  selten: 'Seltenes Relikt',
+  boss: 'Relikt vom Boss',
+  ereignis: 'Fundstück',
+}
+export const MENUE = {
+  titel: 'Pause',
+  gespeichert: 'Alles ist gespeichert. Du kannst jederzeit gehen.',
+  weiter: 'Weiterspielen',
+  einstellungen: 'Einstellungen',
+  zumTitel: 'Zum Titel',
+  aufgeben: 'Lauf aufgeben',
+  seed: 'Seriennummer',
+  stufe: (n: number) => `Stufe ${n}`,
+  frage: 'Lauf aufgeben?',
+  frageText: 'Ronja kehrt um, und der Lauf zählt als Niederlage. Die Punkte bis hierher bekommst du.',
+  frageJa: 'Aufgeben',
+  frageNein: 'Weiterspielen',
+}
+
+// ---------- Neuer Lauf ----------
+export const WAHL = {
+  titel: 'Neuer Lauf',
+  kraft: (n: number) => `${n} Kraft`,
+  relikt: 'Startrelikt',
+  deck: 'Startkarten',
+  mal: (n: number) => `${n}×`,
+  stufe: (n: number) => `Stufe ${n}`,
+  leichter: 'Eine Stufe tiefer',
+  schwerer: 'Eine Stufe höher',
+  stufen: [
+    'So, wie die Maschinen es gern haben.',
+    'Es gibt mehr harte Kämpfe.',
+    'Maschinen haben 8 % mehr Kraft.',
+    'Bosse machen 12 % mehr Schaden.',
+    'Schlafen heilt 25 % statt 30 %.',
+    'Du beginnst mit dem Fluch «Schlechtes Gewissen».',
+  ],
+  dazu: 'Dazu alles von den Stufen darunter.',
+  naechste: (n: number) => `Gewinnst du auf dieser Stufe, öffnet sich Stufe ${n}.`,
+  seed: 'Eigene Seriennummer',
+  seedFeld: 'Seriennummer eingeben',
+  seedText: 'Gleiche Nummer, gleicher Weg. Solche Läufe schalten nichts frei.',
+  los: 'Losgehen',
+}
+
+// ---------- Akte ----------
+export const AKTE = [
+  {
+    name: 'Der Garten',
+    text: 'Im alten Werk am Pass brennt wieder Licht. Im Garten haben die Toaster schon Beine.',
+  },
+  {
+    name: 'Das Dorf',
+    text: 'Im Dorf ist die Strasse sauber gekehrt. Bestellt hat das niemand.',
+  },
+  {
+    name: 'Das Werk',
+    text: 'Oben laufen alle Öfen, und das Tor steht offen. Ronja hat auch noch nicht gegessen.',
+  },
+]
+export const AKT = { nummer: (n: number) => `Akt ${n}`, los: 'Weitergehen' }
+
+// ---------- Weg ----------
+export const WEG = {
+  titel: (akt: number) => `Akt ${akt}: ${AKTE[akt - 1]?.name ?? ''}`,
+  ort: {
+    kampf: 'Kampf',
+    hart: 'Harter Kampf',
+    rast: 'Schlafplatz',
+    stand: 'Marktstand',
+    kiste: 'Fundkiste',
+    spur: 'Spur',
+    boss: 'Boss',
+  },
+  erklaerung: {
+    kampf: 'Maschinen. Danach gibt es Knochen, eine von drei Karten und manchmal ein Leckerli.',
+    hart: 'Grössere Maschinen. Danach gibt es mehr Knochen, ein Relikt und eine von drei Karten.',
+    rast: 'Schlafen bringt Kraft, Üben baut eine Karte aus. Beides zusammen geht nicht.',
+    stand: 'Karten, Relikte und Leckerli gegen Knochen. Eine Karte loswerden kostet auch.',
+    kiste: 'Ein Relikt. Bewacht wird es von niemandem.',
+    spur: 'Riecht nach etwas. Meistens eine Begegnung, manchmal ein Kampf, ein Stand oder eine Kiste.',
+    boss: 'Am Ende des Akts. Danach hat Ronja wieder volle Kraft.',
+  },
+  legende: 'Was ist was?',
+  sagt: (ort: string, reihe: number) => `Reihe ${reihe}: ${ort}`,
+  moeglich: 'erreichbar',
+  hier: 'hier stehst du',
+  gegangen: 'hier warst du',
+  hierText: 'Hier stehst du gerade.',
+  fern: 'Von hier aus noch nicht zu erreichen.',
+  sperre: 'Dahin führt dein Weg nicht mehr.',
+  vorbei: 'Daran bist du schon vorbei.',
+  warst: 'Hier warst du schon.',
+}
+
+// ---------- Lohn ----------
+export const LOHN = {
+  titel: 'Ruhe im Blech',
+  boss: 'Der Grosse liegt',
+  text: 'Was herumliegt, gehört jetzt dir.',
+  bossText: 'Ronja hat wieder volle Kraft. Nimm mit, was du tragen kannst.',
+  karte: 'Eine Karte aussuchen',
+  relikt: 'Ein Relikt aussuchen',
+  genommen: 'eingesteckt',
+  keinPlatz: 'Kein Platz. Iss oder wirf zuerst ein Leckerli weg.',
+  weiter: 'Weiter',
+  liegen: 'Rest liegen lassen',
+}
+
+// ---------- Marktstand ----------
+export const STAND = {
+  titel: 'Marktstand',
+  text: 'Selbstbedienung. Die Kasse ist ein Napf.',
+  karten: 'Karten',
+  relikte: 'Relikte',
+  leckerli: 'Leckerli',
+  dienst: 'Dienste',
+  entfernen: 'Karte loswerden',
+  entfernenText: 'Du suchst eine Karte aus, sie kommt nie wieder.',
+  entferntText: 'Für heute ist der Kübel voll.',
+  keineKarte: 'Du hast keine Karte, die sich entfernen lässt.',
+  verkauft: 'verkauft',
+  kaufen: (n: number) => `Kaufen für ${n} Knochen`,
+  fehlt: (n: number) => `Dir fehlen ${n} Knochen.`,
+  preis: (n: number) => `kostet ${n} Knochen`,
+  weiter: 'Weitergehen',
+}
+
+// ---------- Schlafplatz ----------
+export const RAST = {
+  titel: 'Schlafplatz',
+  text: 'Eine trockene Ecke, eine Decke, kein Motor weit und breit.',
+  schlafen: 'Schlafen',
+  schlafenText: (n: number, von: number, bis: number) => `${n} Kraft heilen: ${von} auf ${bis}`,
+  voll: 'Ronja hat schon volle Kraft.',
+  schlafVerbot: 'Mit deinen Relikten geht Schlafen nicht.',
+  ueben: 'Üben',
+  uebenText: 'Eine Karte ausbauen',
+  uebenVerbot: (relikt: string) => `Geht nicht mit dem Relikt «${relikt}».`,
+  nichtsZuUeben: 'Alle Karten sind schon ausgebaut.',
+  geschlafen: 'Ausgeschlafen, soweit das hier geht.',
+  geuebt: 'Einmal mehr geübt als die Maschinen.',
+  weiter: 'Weitergehen',
+  ohne: 'Ohne Pause weitergehen',
+}
+
+// ---------- Fundkiste ----------
+export const KISTE = {
+  titel: 'Fundkiste',
+  text: 'Nicht abgeschlossen. Hier klaut offenbar niemand.',
+  leer: 'Jetzt ist die Kiste leer.',
+  liegen: 'Liegen lassen',
+  weiter: 'Weitergehen',
+}
+
+// ---------- Spur ----------
+export const SPUR = {
+  fehltKnochen: (n: number) => `Dir fehlen ${n} Knochen.`,
+  fehltKraft: (n: number) => `Dafür brauchst du mindestens ${n} Kraft.`,
+  keinPlatz: 'Kein Platz für ein Leckerli.',
+  nachsehen: (name: string) => `Was ist «${name}»?`,
+  weiter: 'Weitergehen',
+  kampf: 'In den Kampf',
+}
+
+/** Was gerade geschah */
+export const GESCHEHEN = {
+  knochen: (n: number) => (n > 0 ? `${n} Knochen bekommen` : `${-n} Knochen ausgegeben`),
+  heilen: (n: number) => `${n} Kraft geheilt`,
+  schaden: (n: number) => `${n} Kraft verloren`,
+  maxKraft: (n: number) => (n > 0 ? `${n} Kraft mehr im Ganzen` : `${-n} Kraft weniger im Ganzen`),
+  erhalten: (name: string) => `Neu dabei: ${name}`,
+  entfernt: (name: string) => `Weg: ${name}`,
+  ausgebaut: (name: string) => `Ausgebaut: ${name}+`,
+}
+
+// ---------- Deck ----------
+export const DECK = {
+  titel: 'Dein Deck',
+  ordnen: 'Ordnen nach',
+  ordnung: { erhalten: 'Fund', art: 'Art', kosten: 'Kosten', name: 'Name' },
+  ausgebaut: 'Ausgebaut zeigen',
+  leer: 'Hier ist keine Karte.',
+  vorher: 'Jetzt',
+  nachher: 'Ausgebaut',
+}
+export const DECKWAHL = {
+  titel: {
+    entfernen: (n: number) => (n === 1 ? 'Welche Karte kommt weg?' : `Welche ${n} Karten kommen weg?`),
+    ausbauen: (n: number) => (n === 1 ? 'Welche Karte übst du?' : `Welche ${n} Karten übst du?`),
+    verwandeln: (n: number) =>
+      n === 1 ? 'Welche Karte wird eine andere?' : `Welche ${n} Karten werden andere?`,
+    verdoppeln: (n: number) =>
+      n === 1 ? 'Welche Karte gibt es zweimal?' : `Welche ${n} Karten gibt es zweimal?`,
+  },
+  tat: {
+    entfernen: 'Entfernen',
+    ausbauen: 'Ausbauen',
+    verwandeln: 'Verwandeln',
+    verdoppeln: 'Verdoppeln',
+  },
+  waehlen: 'Auswählen',
+  abwaehlen: 'Doch nicht',
+  gewaehlt: (n: number, von: number) => `${n} von ${von} gewählt`,
+}
+
+// ---------- Ende ----------
+export const ENDE = {
+  sieg: 'Das Werk steht still',
+  siegText: 'Das ganze Rudel ist gekommen. Zu spät, aber vollzählig.',
+  schlaf: 'Ronja schläft ein',
+  gegen: (name: string, akt: number, reihe: number) =>
+    `Zuletzt noch wach: ${name}. Akt ${akt}, Reihe ${reihe}.`,
+  aufgegeben: 'Aufgegeben',
+  aufgegebenText: (akt: number, reihe: number) =>
+    `Ronja ist umgekehrt. Akt ${akt}, Reihe ${reihe}. Das Werk läuft weiter.`,
+  selbst: (akt: number, reihe: number) => `Akt ${akt}, Reihe ${reihe}. Niemand will es gewesen sein.`,
+  punkte: 'Punkte',
+  reihen: (n: number) => mehrzahl(n, 'Reihe', 'Reihen'),
+  harte: (n: number) => mehrzahl(n, 'harter Kampf', 'harte Kämpfe'),
+  bosse: (n: number) => mehrzahl(n, 'Boss', 'Bosse'),
+  siegpunkte: 'Sieg',
+  stufe: (n: number) => `Zuschlag Stufe ${n}`,
+  summe: 'Zusammen',
+  naechstes: (name: string) => `Nächstes Paket: ${name}`,
+  noch: (n: number) => `noch ${n} Punkte`,
+  allesOffen: 'Alle Pakete sind offen.',
+  paket: (name: string) => `Paket geöffnet: ${name}`,
+  paketText: 'Ab jetzt unterwegs zu finden:',
+  stufeOffen: (n: number) => `Stufe ${n} ist offen`,
+  eigenerSeed: 'Eigene Seriennummer: Dieser Lauf schaltet nichts frei.',
+  nochmals: 'Nochmals',
+  zumTitel: 'Zum Titel',
+  deck: 'Deck ansehen',
+}
+
+// ---------- Sammlung und letzte Läufe ----------
+export const SAMMLUNG = {
+  titel: 'Sammlung',
+  arten: { karten: 'Karten', relikte: 'Relikte', maschinen: 'Maschinen' },
+  stand: (n: number, von: number) => `${n} von ${von} gesehen`,
+  gruppe: { ronja: 'Ronja', neutral: 'Für alle Hunde', last: 'Schrott und Flüche' },
+  akt: (n: number) => `Akt ${n}`,
+  unbekannt: 'Unbekannt',
+  paket: (name: string) => `Steckt im Paket «${name}».`,
+  offen: 'Noch nicht begegnet. Kommt vor.',
+  kraft: (von: number, bis: number) => (von === bis ? `${von} Kraft` : `${von} bis ${bis} Kraft`),
+  kann: 'Kann',
+}
+export const LETZTE = {
+  titel: 'Letzte Läufe',
+  leer: 'Noch kein Lauf beendet. Das Werk wartet.',
+  laeufe: 'Läufe',
+  siege: 'Siege',
+  beste: 'Bester',
+  sieg: 'Sieg',
+  weit: (akt: number, reihe: number) => `Akt ${akt}, Reihe ${reihe}`,
+  durch: (name: string) => `Eingeschlafen gegen: ${name}`,
+  aufgegeben: 'aufgegeben',
+  verloren: 'Eingeschlafen',
+  punkte: (n: number) => mehrzahl(n, 'Punkt', 'Punkte'),
+  eigenerSeed: 'eigene Nummer',
+}
+
+// ---------- Einstellungen ----------
+export const EINSTELLUNGEN = {
+  titel: 'Einstellungen',
+  musik: 'Musik',
+  klaenge: 'Geräusche',
+  schnell: 'Schnellmodus',
+  schnellText: 'Alles läuft doppelt so schnell.',
+  bewegung: 'Weniger Bewegung',
+  bewegungText: 'Kein Wackeln, keine Blitze.',
+  bewegungArt: { system: 'Wie das Gerät', an: 'An', aus: 'Aus' },
+  einfuehrung: 'Einführung nochmals zeigen',
+  einfuehrungDann: 'Kommt beim nächsten Kampf.',
+  loeschen: 'Fortschritt löschen',
+  frage: 'Fortschritt löschen?',
+  frageText: 'Punkte, Pakete, Stufen, Sammlung und der offene Lauf sind danach weg. Endgültig.',
+  frageJa: 'Alles löschen',
+  frageNein: 'Behalten',
+  geloescht: 'Gelöscht. Ronja kennt dich nicht mehr.',
+  fassung: (bau: string) => `Fassung ${bau}`,
+}
+
+/** Nur in Entwicklung und Tests zu sehen, bis der Kampfschirm da ist */
+export const KAMPFERSATZ = {
+  text: 'Hier wird bald gebissen.',
+  gewinnen: 'Kampf gewinnen',
+  verlieren: 'Kampf verlieren',
 }
 
 export const KARTE = {

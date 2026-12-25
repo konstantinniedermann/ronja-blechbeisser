@@ -1,0 +1,160 @@
+// Fenster, die mehrere Schirme brauchen: Karte lesen, Relikt, Leckerli, Fachwort, Rückfrage.
+import { leckerli, relikt } from '../../daten/index.ts'
+import { symbol } from '../bild.ts'
+import { el, knopf, type Kind } from '../dom.ts'
+import { inhalt } from '../inhalt.ts'
+import { grosseKarte, kartenname, textzeile } from '../karte.ts'
+import { DECK, LECKERLITEXT, RELIKTTEXT } from '../texte.ts'
+import { ausbaubar, darf, type Deckkarte } from './logik.ts'
+import type { App } from './schirm.ts'
+
+export interface Handlung {
+  text: string
+  tipp(): void
+  /** Warum es nicht geht; der Knopf ist dann gesperrt und der Grund steht darüber. */
+  grund?: string | null
+  art?: 'haupt' | 'leise'
+}
+
+/** Knöpfe einer Handlung; das Fenster schliesst vorher. */
+function fussVon(handlungen: Handlung[], zu: () => void): { gruende: Kind[]; knoepfe: HTMLElement[] } {
+  const gruende = [...new Set(handlungen.flatMap((h) => (h.grund ? [h.grund] : [])))]
+  return {
+    gruende: gruende.map((g) => el('p', 'grund', g)),
+    knoepfe: handlungen.map((h) =>
+      knopf(
+        h.text,
+        () => {
+          zu()
+          h.tipp()
+        },
+        { klasse: `knopf ${h.art ?? 'haupt'}`, attr: { disabled: Boolean(h.grund) } },
+      ),
+    ),
+  }
+}
+
+export function begriffFenster(app: App, id: string): void {
+  const b = inhalt().begriff(id)
+  app.fenster({ titel: b.name, inhalt: [el('p', '', b.text)] })
+}
+
+/** Lesekarte im Fenster. `vergleich` stellt die ausgebaute Fassung daneben. */
+export function kartenFenster(
+  app: App,
+  k: Deckkarte,
+  o: { titel?: string; handlungen?: Handlung[]; vergleich?: boolean } = {},
+): void {
+  const zu = () => f.schliesse()
+  const { gruende, knoepfe } = fussVon(o.handlungen ?? [], zu)
+  const platz = el('div', 'lesen')
+  if (o.vergleich) {
+    platz.classList.add('vergleich')
+    platz.append(
+      el('div', '', el('h3', '', DECK.vorher), grosseKarte({ karte: k })),
+      el('div', '', el('h3', '', DECK.nachher), grosseKarte({ karte: { ...k, plus: true } })),
+    )
+  } else platz.append(grosseKarte({ karte: k }))
+  let plus = k.plus
+  const schalter =
+    !o.vergleich && !k.plus && ausbaubar(k.id)
+      ? knopf(
+          DECK.ausgebaut,
+          () => {
+            plus = !plus
+            schalter?.setAttribute('aria-pressed', String(plus))
+            platz.replaceChildren(grosseKarte({ karte: { ...k, plus } }))
+          },
+          { klasse: 'knopf schalter', attr: { 'aria-pressed': 'false' } },
+        )
+      : null
+  const f = app.fenster({
+    titel: o.titel ?? kartenname(k),
+    klasse: o.vergleich ? 'breit' : '',
+    inhalt: [el('div', 'scroll', platz), schalter, ...gruende],
+    fuss: knoepfe,
+  })
+}
+
+/** Symbol gross, Name im Titel, Text darunter */
+function dingFenster(
+  app: App,
+  o: { titel: string; bild: string; art?: string; text: Kind[]; handlungen: Handlung[] },
+): void {
+  const { gruende, knoepfe } = fussVon(o.handlungen, () => f.schliesse())
+  const f = app.fenster({
+    titel: o.titel,
+    inhalt: [
+      el(
+        'div',
+        'ding',
+        symbol(o.bild, 'ding-bild'),
+        el('div', '', o.art ? el('p', 'leise', o.art) : null, el('p', '', ...o.text)),
+      ),
+      ...gruende,
+    ],
+    fuss: knoepfe,
+  })
+}
+
+const mitBegriffen = (app: App, zeile: ReturnType<ReturnType<typeof inhalt>['relikttext']>) =>
+  textzeile(zeile, (id) => begriffFenster(app, id))
+
+export function reliktFenster(app: App, id: string, handlungen: Handlung[] = []): void {
+  const d = relikt(id)
+  dingFenster(app, {
+    titel: d.name,
+    bild: `relikt_${id}`,
+    art: RELIKTTEXT[d.stufe],
+    text: mitBegriffen(app, inhalt().relikttext(id)),
+    handlungen,
+  })
+}
+
+export function leckerliFenster(app: App, id: string, handlungen: Handlung[] = []): void {
+  dingFenster(app, {
+    titel: leckerli(id).name,
+    bild: `leckerli_${id}`,
+    text: mitBegriffen(app, inhalt().leckerlitext(id)),
+    handlungen,
+  })
+}
+
+/** Ein Leckerli aus dem eigenen Vorrat: essen oder wegwerfen */
+export function vorratFenster(app: App, platz: number): void {
+  const l = app.lauf()
+  const id = l.leckerli[platz]
+  if (!id) return
+  const essen = darf(l, { art: 'leckerli', platz })
+  const satt = leckerli(id).ueberall && l.kraft >= l.maxKraft
+  leckerliFenster(app, id, [
+    {
+      text: LECKERLITEXT.wegwerfen,
+      art: 'leise',
+      tipp: () => app.tu({ art: 'leckerliWeg', platz }),
+    },
+    {
+      text: LECKERLITEXT.essen,
+      grund: essen ? null : satt ? LECKERLITEXT.satt : LECKERLITEXT.nurKampf,
+      tipp: () => app.tu({ art: 'leckerli', platz }),
+    },
+  ])
+}
+
+/** Einmal nachfragen. Das Harmlose steht links und ist die Hauptsache. */
+export function frage(
+  app: App,
+  o: { titel: string; text: string; ja: string; nein: string; tu(): void },
+): void {
+  const f = app.fenster({
+    titel: o.titel,
+    inhalt: [el('p', '', o.text)],
+    fuss: [
+      knopf(o.nein, () => f.schliesse(), { klasse: 'knopf haupt' }),
+      knopf(o.ja, () => {
+        f.schliesse()
+        o.tu()
+      }),
+    ],
+  })
+}

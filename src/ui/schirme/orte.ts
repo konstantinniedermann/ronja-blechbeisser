@@ -1,0 +1,400 @@
+// Lohn, Marktstand, Schlafplatz, Kiste und Spur
+import { karte as karteDef, leckerli, maschine, relikt, SPUREN, gruppe } from '../../daten/index.ts'
+import { moeglichkeitstext } from '../../daten/kartentext.ts'
+import { entfernKosten } from '../../sim/orte.ts'
+import type { Folge, LohnPosten, Moeglichkeit, Textzeile, Ware } from '../../sim/typen.ts'
+import { bild, bildpfad, symbol } from '../bild.ts'
+import { el, knopf, type Kind } from '../dom.ts'
+import { inhalt } from '../inhalt.ts'
+import { alsText, kleineKarte, textzeile } from '../karte.ts'
+import { ALLG, KISTE, LOHN, RAST, SPUR, STAND, trenne } from '../texte.ts'
+import { kartenFenster, leckerliFenster, reliktFenster } from './fenster.ts'
+import { kopf } from './kopf.ts'
+import {
+  darf,
+  geschehen,
+  hatPlatz,
+  reliktMit,
+  schlafBringt,
+  spurGrund,
+  spurOrdner,
+  wareGrund,
+} from './logik.ts'
+import { aktmusik, aktort, laufschirm, marke, type App, type Schirmbau } from './schirm.ts'
+
+const ort = (app: App, e: HTMLElement): Schirmbau => ({
+  ort: aktort(app.lauf().akt),
+  dunkel: 'stark',
+  musik: aktmusik(app.lauf().akt),
+  e,
+})
+
+/** Zeile mit Bild, Name und kleinem Text, als Knopf */
+function zeile(o: {
+  bild: string
+  text: string
+  klein?: Kind | Kind[]
+  rechts?: Kind
+  f: string
+  grund?: string | null
+  tipp(): void
+}): HTMLElement {
+  return knopf(
+    [
+      symbol(o.bild, 'zeilenbild'),
+      el(
+        'span',
+        '',
+        o.text,
+        o.klein ? el('small', '', ...(Array.isArray(o.klein) ? o.klein : [o.klein])) : null,
+        o.grund ? el('small', 'grund', o.grund) : null,
+      ),
+      o.rechts,
+    ],
+    o.tipp,
+    { klasse: 'blank zeile', attr: { 'data-f': o.f, disabled: Boolean(o.grund) } },
+  )
+}
+
+/** Was hier gerade geschah */
+function ergebnis(app: App): HTMLElement | null {
+  const zeilen = geschehen(app.geschehen())
+  if (zeilen.length === 0) return null
+  return el('ul', 'ergebnis', ...zeilen.map((z) => el('li', '', symbol(z.symbol), el('span', '', z.text))))
+}
+
+// ---------- Lohn ----------
+export function lohnSchirm(app: App): Schirmbau {
+  const l = app.lauf()
+  const { posten, boss } = l.lohn!
+  const nimm = (was: string) => () => app.tu({ art: 'nimm', was })
+  const teil = (p: LohnPosten | null, i: number): HTMLElement => {
+    const f = `posten-${i}`
+    if (!p) return el('div', { klasse: 'zeile weg', attr: { 'data-posten': i } }, LOHN.genommen)
+    if (p.art === 'knochen') return zeile({ bild: 'knochen', text: ALLG.knochen(p.n), f, tipp: nimm(`${i}`) })
+    if (p.art === 'relikt')
+      return zeile({
+        bild: `relikt_${p.id}`,
+        text: relikt(p.id).name,
+        klein: textzeile(inhalt().relikttext(p.id)),
+        f,
+        tipp: nimm(`${i}`),
+      })
+    if (p.art === 'leckerli')
+      return zeile({
+        bild: `leckerli_${p.id}`,
+        text: leckerli(p.id).name,
+        klein: textzeile(inhalt().leckerlitext(p.id)),
+        grund: hatPlatz(l) ? null : LOHN.keinPlatz,
+        f,
+        tipp: nimm(`${i}`),
+      })
+    if (p.art === 'reliktWahl')
+      return el(
+        'section',
+        'auswahl',
+        el('h2', '', LOHN.relikt),
+        ...p.wahl.map((id, j) =>
+          zeile({
+            bild: `relikt_${id}`,
+            text: relikt(id).name,
+            klein: textzeile(inhalt().relikttext(id)),
+            f: `${f}-${j}`,
+            tipp: () => reliktFenster(app, id, [{ text: ALLG.nehmen, tipp: nimm(`${i}:${j}`) }]),
+          }),
+        ),
+      )
+    return el(
+      'section',
+      'auswahl',
+      el('h2', '', LOHN.karte),
+      el(
+        'div',
+        'rasterplatz',
+        el(
+          'div',
+          'raster drei',
+          ...p.wahl.map((karte, j) => {
+            const e = kleineKarte({
+              karte,
+              tipp: () =>
+                kartenFenster(app, karte, { handlungen: [{ text: ALLG.nehmen, tipp: nimm(`${i}:${j}`) }] }),
+            })
+            e.dataset.f = `${f}-${j}`
+            return e
+          }),
+        ),
+      ),
+    )
+  }
+  const leer = posten.every((p) => p === null)
+  return ort(
+    app,
+    laufschirm(kopf(app), {
+      titel: boss ? LOHN.boss : LOHN.titel,
+      text: boss ? LOHN.bossText : LOHN.text,
+      klasse: 'lohn',
+      inhalt: [el('div', 'liste', ...posten.map(teil))],
+      fuss: [
+        knopf(leer ? LOHN.weiter : LOHN.liegen, () => app.tu({ art: 'weiter' }), {
+          klasse: leer ? 'knopf haupt' : 'knopf',
+          attr: { 'data-weiter': true },
+        }),
+      ],
+    }),
+  )
+}
+
+// ---------- Marktstand ----------
+export function standSchirm(app: App): Schirmbau {
+  const l = app.lauf()
+  const { waren, entfernt } = l.stand!
+  const preis = (w: Ware) => {
+    if (w.verkauft) return el('span', 'preis weg', STAND.verkauft)
+    return el('span', `preis${w.preis > l.knochen ? ' zuviel' : ''}`, symbol('knochen'), String(w.preis))
+  }
+  const ware = (w: Ware, i: number): HTMLElement => {
+    const handlungen = [
+      {
+        text: STAND.kaufen(w.preis),
+        grund: wareGrund(l, w),
+        tipp: () => app.tu({ art: 'kaufe', was: `${i}` }),
+      },
+    ]
+    const f = `ware-${i}`
+    const klasse = `ware${w.verkauft ? ' verkauft' : ''}`
+    if (w.art === 'karte') {
+      const e = kleineKarte({
+        karte: w,
+        tipp: () => kartenFenster(app, w, { titel: STAND.titel, handlungen }),
+      })
+      e.dataset.f = f
+      if (w.verkauft) e.setAttribute('disabled', '')
+      return el('div', { klasse, attr: { 'data-ware': i } }, e, preis(w))
+    }
+    const name = w.art === 'relikt' ? relikt(w.id).name : leckerli(w.id).name
+    const oeffne = w.art === 'relikt' ? reliktFenster : leckerliFenster
+    return el(
+      'div',
+      { klasse, attr: { 'data-ware': i } },
+      knopf([symbol(`${w.art}_${w.id}`), el('span', '', trenne(name))], () => oeffne(app, w.id, handlungen), {
+        klasse: 'blank warending',
+        attr: { 'data-f': f, disabled: w.verkauft },
+      }),
+      preis(w),
+    )
+  }
+  const abteilung = (art: Ware['art'], titel: string) => {
+    const teile = waren.flatMap((w, i) => (w.art === art ? [ware(w, i)] : []))
+    if (teile.length === 0) return null
+    return el(
+      'section',
+      'auswahl',
+      el('h2', '', titel),
+      el('div', 'rasterplatz', el('div', 'raster drei', ...teile)),
+    )
+  }
+  const kosten = entfernKosten(l)
+  const entfernbar = l.deck.some((k) => !karteDef(k.id).fest)
+  const grund = entfernt
+    ? STAND.entferntText
+    : !entfernbar
+      ? STAND.keineKarte
+      : kosten > l.knochen
+        ? STAND.fehlt(kosten - l.knochen)
+        : null
+  return ort(
+    app,
+    laufschirm(kopf(app), {
+      titel: STAND.titel,
+      text: STAND.text,
+      klasse: 'stand',
+      inhalt: [
+        abteilung('karte', STAND.karten),
+        abteilung('relikt', STAND.relikte),
+        abteilung('leckerli', STAND.leckerli),
+        el(
+          'section',
+          'auswahl',
+          el('h2', '', STAND.dienst),
+          zeile({
+            bild: 'verbraucht',
+            text: STAND.entfernen,
+            klein: STAND.entfernenText,
+            rechts: entfernt ? null : marke('knochen', kosten, STAND.preis(kosten)),
+            grund,
+            f: 'entfernen',
+            tipp: () => app.tu({ art: 'kaufe', was: 'entfernen' }),
+          }),
+        ),
+      ],
+      fuss: [
+        knopf(STAND.weiter, () => app.tu({ art: 'weiter' }), {
+          klasse: 'knopf haupt',
+          attr: { 'data-weiter': true },
+        }),
+      ],
+    }),
+  )
+}
+
+// ---------- Schlafplatz ----------
+export function rastSchirm(app: App): Schirmbau {
+  const l = app.lauf()
+  const getan = l.rast!.getan
+  const plus = schlafBringt(l)
+  const verbot = reliktMit(l, 'keinUeben')
+  const uebenGrund = darf(l, { art: 'rast', tat: 'ueben' })
+    ? null
+    : verbot
+      ? RAST.uebenVerbot(relikt(verbot.id).name)
+      : RAST.nichtsZuUeben
+  const geuebt = app.geschehen().some((e) => e.art === 'ausgebaut')
+  return ort(
+    app,
+    laufschirm(kopf(app), {
+      titel: RAST.titel,
+      text: getan ? (geuebt ? RAST.geuebt : RAST.geschlafen) : RAST.text,
+      klasse: 'mittig',
+      inhalt: [
+        bild(bildpfad('karten', `${l.held}_${getan && !geuebt ? 'schmusen' : 'liegen'}`), 'ortsbild'),
+        ergebnis(app),
+        getan
+          ? null
+          : el(
+              'div',
+              'liste',
+              zeile({
+                bild: 'ort_rast',
+                text: RAST.schlafen,
+                klein:
+                  plus === 0 ? RAST.voll : plus ? RAST.schlafenText(plus, l.kraft, l.kraft + plus) : null,
+                grund: plus === null ? RAST.schlafVerbot : null,
+                f: 'schlafen',
+                tipp: () => app.tu({ art: 'rast', tat: 'schlafen' }),
+              }),
+              zeile({
+                bild: 'pirouette',
+                text: RAST.ueben,
+                klein: RAST.uebenText,
+                grund: uebenGrund,
+                f: 'ueben',
+                tipp: () => app.tu({ art: 'rast', tat: 'ueben' }),
+              }),
+            ),
+      ],
+      fuss: [
+        knopf(getan ? RAST.weiter : RAST.ohne, () => app.tu({ art: 'weiter' }), {
+          klasse: getan ? 'knopf haupt' : 'knopf leise',
+          attr: { 'data-weiter': true },
+        }),
+      ],
+    }),
+  )
+}
+
+// ---------- Kiste ----------
+export function kisteSchirm(app: App): Schirmbau {
+  const id = app.lauf().kiste!.relikt
+  return ort(
+    app,
+    laufschirm(kopf(app), {
+      titel: KISTE.titel,
+      text: id ? KISTE.text : KISTE.leer,
+      klasse: 'mittig',
+      inhalt: [
+        symbol('ort_kiste', 'ortsbild'),
+        id
+          ? el(
+              'div',
+              'liste',
+              zeile({
+                bild: `relikt_${id}`,
+                text: relikt(id).name,
+                klein: textzeile(inhalt().relikttext(id)),
+                f: 'relikt',
+                tipp: () =>
+                  reliktFenster(app, id, [
+                    { text: ALLG.nehmen, tipp: () => app.tu({ art: 'nimm', was: '0' }) },
+                  ]),
+              }),
+            )
+          : ergebnis(app),
+      ],
+      fuss: id
+        ? [
+            knopf(KISTE.liegen, () => app.tu({ art: 'weiter' }), {
+              klasse: 'knopf leise',
+              attr: { 'data-weiter': true },
+            }),
+            knopf(ALLG.nehmen, () => app.tu({ art: 'nimm', was: '0' }), { klasse: 'knopf haupt' }),
+          ]
+        : [
+            knopf(KISTE.weiter, () => app.tu({ art: 'weiter' }), {
+              klasse: 'knopf haupt',
+              attr: { 'data-weiter': true },
+            }),
+          ],
+    }),
+  )
+}
+
+// ---------- Spur ----------
+/** Bekannte Karten und Relikte, die eine Möglichkeit bringt: Man darf vorher nachlesen. */
+function nachlesbar(folgen: Folge[]): { art: 'karte' | 'relikt'; id: string }[] {
+  return folgen.flatMap((f) => {
+    if (f.t === 'karte') return [{ art: 'karte' as const, id: f.id }]
+    if (f.t === 'relikt' && f.id) return [{ art: 'relikt' as const, id: f.id }]
+    return f.t === 'chance' ? [...nachlesbar(f.dann), ...nachlesbar(f.sonst)] : []
+  })
+}
+
+export function spurSchirm(app: App): Schirmbau {
+  const l = app.lauf()
+  const s = l.spur!
+  const d = SPUREN[s.id]!
+  const offen = s.ergebnis === null
+  const moeglich = (m: Moeglichkeit, nr: number) => {
+    const folgen: Textzeile = moeglichkeitstext(m)
+    const grund = spurGrund(l, m)
+    return knopf(
+      [el('span', '', m.text, el('small', '', alsText(folgen)), grund ? el('small', 'grund', grund) : null)],
+      () => app.tu({ art: 'option', nr }),
+      { klasse: 'blank zeile moeglichkeit', attr: { 'data-option': nr, disabled: Boolean(grund) } },
+    )
+  }
+  const lesen = offen ? d.wahl.flatMap((m) => nachlesbar(m.folgen)) : []
+  const gesperrt = offen && d.wahl.every((m) => spurGrund(l, m))
+  const kampf = s.kampf
+    ? [...new Set(gruppe(s.kampf).maschinen)].map((id) => maschine(id).name).join(', ')
+    : ''
+  return ort(
+    app,
+    laufschirm(kopf(app), {
+      titel: d.name,
+      text: offen ? d.text : s.ergebnis!,
+      klasse: 'spur',
+      inhalt: [
+        d.bild ? bild(bildpfad(spurOrdner(d.bild), d.bild), 'ortsbild') : null,
+        offen ? el('div', 'liste', ...d.wahl.map(moeglich)) : ergebnis(app),
+        ...lesen.map(({ art, id }) =>
+          knopf(
+            SPUR.nachsehen(art === 'karte' ? karteDef(id).name : relikt(id).name),
+            () => (art === 'karte' ? kartenFenster(app, { id, plus: false }) : reliktFenster(app, id)),
+            { klasse: 'knopf leise' },
+          ),
+        ),
+        kampf ? el('p', 'mitte', symbol('ort_kampf', 'imtext'), kampf) : null,
+      ],
+      fuss:
+        offen && !gesperrt
+          ? []
+          : [
+              knopf(s.kampf ? SPUR.kampf : SPUR.weiter, () => app.tu({ art: 'weiter' }), {
+                klasse: 'knopf haupt',
+                attr: { 'data-weiter': true },
+              }),
+            ],
+    }),
+  )
+}

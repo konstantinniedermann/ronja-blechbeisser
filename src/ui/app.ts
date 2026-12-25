@@ -1,0 +1,436 @@
+// Ablauf: welcher Schirm gerade dran ist, Befehle an die Simulation, Speichern nach jedem Befehl, Musik, Zurück-Taste.
+import { erstelleTon } from '../audio/audio.ts'
+import { lageAus } from '../audio/ausEreignis.ts'
+import type { Stueck } from '../audio/musik.ts'
+import { GRUPPEN } from '../daten/index.ts'
+import * as kartentext from '../daten/kartentext.ts'
+import { gibAuf, neuerLauf, tu } from '../sim/lauf.ts'
+import type { Befehl, Ereignis, Lauf } from '../sim/typen.ts'
+import { neuerSeed } from '../sim/zufall.ts'
+import { ortsbild, tausche } from './bild.ts'
+import { el, knopf, oeffneFenster, type Fenster } from './dom.ts'
+import { einfuehrungGesehen, freieInhalte } from './fortschritt.ts'
+import { hoereAufInstallation } from './homescreen.ts'
+import { setzeTextquelle } from './inhalt.ts'
+import { aktSchirm } from './schirme/akt.ts'
+import { letzteSchirm, sammlungSchirm } from './schirme/archiv.ts'
+import { deckwahlSchirm } from './schirme/deck.ts'
+import { einstellungenSchirm } from './schirme/einstellungen.ts'
+import { endeSchirm } from './schirme/ende.ts'
+import { kampfersatz } from './schirme/kampfersatz.ts'
+import { menueFenster } from './schirme/menue.ts'
+import { erstelleMerker } from './schirme/merker.ts'
+import { kisteSchirm, lohnSchirm, rastSchirm, spurSchirm, standSchirm } from './schirme/orte.ts'
+import { aktmusik, type Ansicht, type App, type Schirmbau, type ZeigeKampf } from './schirme/schirm.ts'
+import { gewonnen, testlauf, verloren } from './schirme/testzugang.ts'
+import { heldenwahlSchirm, titelSchirm } from './schirme/titel.ts'
+import { wegSchirm } from './schirme/weg.ts'
+import { erstelleSpeicher, type Einstellungen, type Stand } from './speicher.ts'
+import { ALLG, HINWEISE, UEBERHOLT, VERWORFEN } from './texte.ts'
+
+/** So lange (ms) und so nahe (px) gilt ein zweiter Tipp nach einem Wechsel als Doppeltipp und tut nichts. */
+const DOPPELT = { zeit: 350, weite: 30 }
+const MELDUNG_MS = 4500
+
+export function starteApp(wurzel: HTMLElement): void {
+  setzeTextquelle(kartentext)
+  const test = testlauf()
+  const speicher = erstelleSpeicher({ beiUeberholt: () => queueMicrotask(zeigeUeberholt) })
+  const merker = erstelleMerker()
+  const { musik, klaenge } = speicher.einstellungen()
+  const ton = erstelleTon({ musik, klaenge })
+
+  // ---------- Gerüst ----------
+  const hinter = el('img', { klasse: 'hinter', attr: { alt: '', draggable: 'false' } })
+  hinter.addEventListener('load', () => hinter.classList.remove('fehlt'))
+  hinter.addEventListener('error', () => hinter.classList.add('fehlt'))
+  const schleier = el('div', 'schleier')
+  const platz = el('div', 'platz')
+  const meldung = el('div', { klasse: 'meldung', attr: { role: 'status', hidden: true } })
+  const quer = el('div', 'quer', el('p', '', ALLG.drehen))
+  wurzel.replaceChildren(hinter, schleier, platz, meldung, quer)
+
+  let ansicht: Ansicht = 'titel'
+  let lauf: Lauf | null = null
+  let geschehen: Ereignis[] = []
+  let schluessel = ''
+  let raeumeKampf: (() => void) | null = null
+  const fenster: Fenster[] = []
+
+  let letzterWechsel = -Infinity
+  let letzterTipp = { x: 0, y: 0 }
+
+  // ---------- Meldungen und Fenster ----------
+  let meldeUhr = 0
+  function melde(text: string): void {
+    meldung.textContent = text
+    meldung.hidden = false
+    clearTimeout(meldeUhr)
+    meldeUhr = window.setTimeout(() => (meldung.hidden = true), MELDUNG_MS)
+  }
+  meldung.addEventListener('click', () => (meldung.hidden = true))
+
+  function oeffne(o: Parameters<App['fenster']>[0]): Fenster {
+    // Dahinter ist nichts mehr erreichbar, auch nicht mit dem Tabulator. Darum merkt sich den Fokus diese Stelle.
+    const fokus = document.activeElement
+    letzterWechsel = performance.now()
+    const dahinter = [...wurzel.children].filter((k) => !k.hasAttribute('inert') && k !== meldung)
+    for (const k of dahinter) k.setAttribute('inert', '')
+    const f = oeffneFenster(wurzel, {
+      ...o,
+      zu: ALLG.schliessen,
+      geschlossen: () => {
+        fenster.splice(fenster.indexOf(f), 1)
+        for (const k of dahinter) k.removeAttribute('inert')
+        if (fokus instanceof HTMLElement && fokus.isConnected) fokus.focus({ preventScroll: true })
+        letzterWechsel = performance.now()
+        o.geschlossen?.()
+      },
+    })
+    fenster.push(f)
+    schuetze()
+    return f
+  }
+  const raeume = () => {
+    for (const f of [...fenster].reverse()) f.schliesse()
+  }
+
+  // ---------- Speichern ----------
+  let ueberholtOffen = false
+  function zeigeUeberholt(): void {
+    // Ohne laufendes Spiel genügt es, still den neuen Stand zu nehmen.
+    if (ansicht !== 'lauf') return ladeStill()
+    if (ueberholtOffen) return
+    ueberholtOffen = true
+    raeume()
+    const f = oeffne({
+      titel: UEBERHOLT.titel,
+      fest: true,
+      inhalt: [el('p', '', UEBERHOLT.text)],
+      fuss: [
+        knopf(
+          UEBERHOLT.laden,
+          () => {
+            f.schliesse()
+            ueberholtOffen = false
+            ladeStill()
+          },
+          { klasse: 'knopf haupt' },
+        ),
+      ],
+    })
+  }
+  function lade(): void {
+    const x = speicher.ladeLauf()
+    lauf = x && 'lauf' in x ? x.lauf : null
+    if (x && 'verworfen' in x) melde(VERWORFEN[x.verworfen])
+    hinweise()
+  }
+  function ladeStill(): void {
+    lade()
+    geschehen = []
+    schluessel = ''
+    if (!lauf && ansicht === 'lauf') ansicht = 'titel'
+    zeichne()
+  }
+  function hinweise(): void {
+    const h = speicher.hinweis()
+    if (h) melde(HINWEISE[h])
+  }
+  function gespeichert(stand: Stand): void {
+    if (stand === 'ueberholt') zeigeUeberholt()
+    hinweise()
+  }
+
+  // ---------- Befehle ----------
+  function fuehreAus(b: Befehl): { lauf: Lauf; ereignisse: Ereignis[] } {
+    const vorher = offenerLauf()
+    if (ueberholtOffen) return { lauf: vorher, ereignisse: [] }
+    const r = tu(vorher, b)
+    if (r.lauf === vorher) return r
+    lauf = r.lauf
+    for (const e of r.ereignisse) {
+      if (e.art !== 'gegangen') continue
+      const { spalten } = merker.hole(vorher)
+      merker.setze(vorher, { spalten: [...spalten.slice(0, e.reihe - 1), e.spalte] })
+    }
+    gespeichert(speicher.speichereLauf(lauf))
+    return r
+  }
+  function befehl(b: Befehl): boolean {
+    const vorher = offenerLauf()
+    const { lauf: nachher, ereignisse } = fuehreAus(b)
+    if (nachher === vorher) return false
+    letzterWechsel = performance.now()
+    const ort = (l: Lauf) => [l.phase, l.akt, l.reihe, l.spalte].join()
+    geschehen = ort(vorher) === ort(nachher) ? [...geschehen, ...ereignisse] : ereignisse
+    // Was im Kampf geschieht, vertont der Kampfschirm.
+    const bis = ereignisse.findIndex((e) => e.art === 'kampfBeginn')
+    for (const e of bis < 0 ? ereignisse : ereignisse.slice(0, bis)) ton.ereignis(e, lageAus(null))
+    zeichne()
+    return true
+  }
+  function offenerLauf(): Lauf {
+    if (!lauf) throw new Error('Kein offener Lauf')
+    return lauf
+  }
+  /** Am Befehl vorbei, nur für Tests und den Kampfersatz */
+  function greifEin(neu: Lauf): void {
+    lauf = neu
+    geschehen = []
+    gespeichert(speicher.speichereLauf(neu))
+  }
+
+  // ---------- Zeichnen ----------
+  const zeigeKampf: ZeigeKampf = kampfersatz(test || import.meta.env.DEV ? greifEin : null)
+
+  function kampfSchirm(l: Lauf): void {
+    const boss = GRUPPEN[l.kampf?.gruppe ?? '']?.art === 'boss'
+    zeigeHintergrund({ ort: aktortVon(l), dunkel: 'kaum' })
+    ton.musik(boss ? 'boss' : aktmusik(l.akt))
+    const einfuehrung = !speicher.fortschritt().einfuehrung
+    raeumeKampf =
+      zeigeKampf(platz, {
+        lauf: l,
+        fuehreAus,
+        einstellungen: speicher.einstellungen(),
+        ton,
+        ...(einfuehrung
+          ? { hinweise: { fertig: () => void speicher.aendereFortschritt(einfuehrungGesehen) } }
+          : {}),
+        menue: () => menueFenster(app),
+        beendet: () => {
+          geschehen = []
+          letzterWechsel = performance.now()
+          zeichne()
+        },
+      }) ?? null
+  }
+  const aktortVon = (l: Lauf) => GRUPPEN[l.kampf?.gruppe ?? '']?.ort ?? 'garten'
+
+  function zeigeHintergrund(s: Pick<Schirmbau, 'ort' | 'dunkel'>): void {
+    tausche(hinter, ortsbild(s.ort))
+    schleier.className = `schleier ${s.dunkel ?? 'halb'}`
+  }
+
+  function baue(): Schirmbau {
+    if (ansicht === 'titel') return titelSchirm(app)
+    if (ansicht === 'neu') return heldenwahlSchirm(app)
+    if (ansicht === 'sammlung') return sammlungSchirm(app)
+    if (ansicht === 'letzte') return letzteSchirm(app)
+    if (ansicht === 'einstellungen') return einstellungenSchirm(app)
+    const l = offenerLauf()
+    if (l.wahl) return deckwahlSchirm(app, l.wahl)
+    switch (l.phase) {
+      case 'lohn':
+        return lohnSchirm(app)
+      case 'stand':
+        return standSchirm(app)
+      case 'rast':
+        return rastSchirm(app)
+      case 'kiste':
+        return kisteSchirm(app)
+      case 'spur':
+        return spurSchirm(app)
+      case 'sieg':
+      case 'niederlage':
+        return endeSchirm(app)
+      default:
+        return l.reihe === 0 && !merker.hole(l).aktbild ? aktSchirm(app) : wegSchirm(app)
+    }
+  }
+  const schluesselJetzt = (): string => {
+    if (ansicht !== 'lauf' || !lauf) return ansicht
+    const { phase, akt, reihe, spalte, wahl, kennung } = lauf
+    return [kennung, phase, akt, reihe, spalte, wahl ? 'wahl' : '', merker.hole(lauf).aktbild].join()
+  }
+
+  /** Baut den Schirm neu. Bleibt es derselbe, bleiben auch Rollstand und Fokus, und nichts bewegt sich. */
+  function zeichne(): void {
+    const neu = schluesselJetzt()
+    const gleich = neu === schluessel
+    schluessel = neu
+    const rollen = new Map(
+      [...platz.querySelectorAll<HTMLElement>('[data-scroll]')].map((e) => [
+        e.dataset.scroll,
+        [e.scrollLeft, e.scrollTop] as const,
+      ]),
+    )
+    const fokus = platz.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement).dataset.f
+      : undefined
+    raeumeKampf?.()
+    raeumeKampf = null
+    if (ansicht === 'lauf' && lauf?.phase === 'kampf') {
+      platz.replaceChildren()
+      kampfSchirm(lauf)
+      return
+    }
+    const s = baue()
+    zeigeHintergrund(s)
+    ton.musik(s.musik satisfies Stueck)
+    if (gleich) for (const b of s.e.querySelectorAll('img')) b.decoding = 'sync'
+    else s.e.classList.add('neu')
+    platz.replaceChildren(s.e)
+    for (const e of platz.querySelectorAll<HTMLElement>('[data-scroll]')) {
+      const [x, y] = (gleich && rollen.get(e.dataset.scroll)) || [0, 0]
+      if (gleich) e.scrollTo(x, y)
+      else if (e.dataset.ziel) e.querySelector(e.dataset.ziel)?.scrollIntoView({ block: 'center' })
+    }
+    const ziel = (fokus && platz.querySelector<HTMLElement>(`[data-f="${fokus}"]`)) || null
+    if (ziel) ziel.focus({ preventScroll: true })
+    else if (!gleich || fokus)
+      platz.querySelector<HTMLElement>('[data-anfang]')?.focus({ preventScroll: true })
+  }
+
+  // ---------- Zurück-Taste ----------
+  // Ausserhalb des Titels liegt immer ein eigener Eintrag im Verlauf. «Zurück» nimmt ihn weg, wir deuten es und legen
+  // ihn wieder hin. Der Eintrag merkt sich auch die Ansicht: Nach dem Neuladen geht es am selben Ort weiter.
+  type Eintrag = { blech?: Ansicht } | null
+  function schuetze(): void {
+    if (ansicht === 'titel' && fenster.length === 0) {
+      if ((history.state as Eintrag)?.blech) history.replaceState({ blech: 'titel' }, '')
+      return
+    }
+    if ((history.state as Eintrag)?.blech) history.replaceState({ blech: ansicht }, '')
+    else history.pushState({ blech: ansicht }, '')
+  }
+  addEventListener('popstate', () => {
+    // Fenster des Kampfs kennt nur der Kampf; Escape schliesst sie.
+    if (wurzel.querySelector('.vorhang'))
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    else if (ansicht === 'lauf' && lauf) {
+      if (lauf.phase === 'sieg' || lauf.phase === 'niederlage') {
+        vergissLauf()
+        geh('titel')
+      } else menueFenster(app)
+    } else if (ansicht !== 'titel') geh('titel')
+    schuetze()
+  })
+
+  // ---------- App ----------
+  function geh(a: Ansicht): void {
+    raeume()
+    ansicht = a === 'lauf' && !lauf ? 'titel' : a
+    letzterWechsel = performance.now()
+    zeichne()
+    schuetze()
+  }
+  function vergissLauf(): void {
+    speicher.verwerfeLauf()
+    lauf = null
+    geschehen = []
+  }
+  function wendeEinstellungenAn(e: Einstellungen): void {
+    const ruhig =
+      e.wenigerBewegung === 'an' ||
+      (e.wenigerBewegung === 'system' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+    document.documentElement.classList.toggle('ruhig', ruhig)
+    document.documentElement.classList.toggle('schnell', e.schnell)
+    ton.schalter({ musik: e.musik, klaenge: e.klaenge })
+  }
+
+  function beginne(l: Lauf): Lauf {
+    // Ein noch offener Lauf endet damit und zählt.
+    if (lauf) speicher.beendeLauf(gibAuf(lauf), Date.now())
+    const r = speicher.beginneLauf(l)
+    lauf = r.lauf
+    geschehen = []
+    geh('lauf')
+    gespeichert(r.stand)
+    return r.lauf
+  }
+
+  const app: App = {
+    speicher,
+    ton,
+    merker,
+    lauf: offenerLauf,
+    offen: () => lauf,
+    tu: befehl,
+    geschehen: () => geschehen,
+    geh,
+    zeichne,
+    fenster: oeffne,
+    raeume,
+    melde,
+    starte: ({ held, stufe, seed }) =>
+      void beginne(
+        neuerLauf({
+          seed: seed ?? neuerSeed(Math.random()),
+          held,
+          stufe,
+          frei: freieInhalte(speicher.fortschritt()),
+          eigenerSeed: seed !== null,
+        }),
+      ),
+    gibAuf() {
+      lauf = gibAuf(offenerLauf())
+      geschehen = []
+      gespeichert(speicher.speichereLauf(lauf))
+      zeichne()
+    },
+    vergissLauf,
+    einstellungen: () => speicher.einstellungen(),
+    setze(teil) {
+      wendeEinstellungenAn(speicher.setzeEinstellungen(teil))
+      hinweise()
+    },
+  }
+
+  // ---------- Berührungen ----------
+  wurzel.addEventListener(
+    'click',
+    (e) => {
+      const { clientX: x, clientY: y } = e
+      // Tastatur und Vorlesehilfen lösen ohne Zähler aus, dort gibt es keinen Doppeltipp auf Verrutschtes.
+      const nahe = Math.hypot(x - letzterTipp.x, y - letzterTipp.y) < DOPPELT.weite
+      if (e.detail > 0 && nahe && performance.now() - letzterWechsel < DOPPELT.zeit) {
+        e.stopPropagation()
+        e.preventDefault()
+        return
+      }
+      if (e.detail > 0) letzterTipp = { x, y }
+      // Im Kampf klingen die Karten selbst.
+      const imKampf = ansicht === 'lauf' && lauf?.phase === 'kampf' && fenster.length === 0
+      if (!imKampf && (e.target as Element).closest('button')) ton.spiele('knopf')
+    },
+    true,
+  )
+  for (const art of ['pointerup', 'keydown']) addEventListener(art, () => ton.beruehrt(), { passive: true })
+  document.addEventListener('visibilitychange', () => ton.sicht(!document.hidden))
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () =>
+    wendeEinstellungenAn(speicher.einstellungen()),
+  )
+
+  // ---------- Start ----------
+  hoereAufInstallation()
+  wendeEinstellungenAn(speicher.einstellungen())
+  lade()
+  const zuletzt = (history.state as Eintrag)?.blech
+  ansicht = zuletzt && (zuletzt !== 'lauf' || lauf) ? zuletzt : 'titel'
+  zeichne()
+
+  if (test)
+    window.__blech = {
+      lauf: () => structuredClone(lauf),
+      tu: befehl,
+      setze(l) {
+        const kennung = lauf?.kennung ?? l.kennung
+        if (!lauf) lauf = speicher.beginneLauf(l).lauf
+        greifEin({ ...l, kennung: kennung ?? lauf.kennung })
+        schluessel = ''
+        geh('lauf')
+      },
+      neu: ({ seed, stufe = 0, held = 'ronja', frei }) =>
+        beginne(neuerLauf({ seed, held, stufe, frei: frei ?? freieInhalte(speicher.fortschritt()) })),
+      gewinne() {
+        greifEin(gewonnen(offenerLauf()))
+        zeichne()
+      },
+      verliere() {
+        greifEin(verloren(offenerLauf()))
+        zeichne()
+      },
+    }
+}

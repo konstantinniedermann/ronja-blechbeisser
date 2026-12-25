@@ -1,0 +1,262 @@
+/* Titel, Heldenwahl, Ende, Sammlung, letzte Läufe */
+.titel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.titel h1 {
+  padding-top: clamp(16px, 5dvh, 56px);
+  color: var(--papier);
+  font-size: clamp(3.2rem, 17vw, 4.6rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.86;
+  text-align: center;
+  text-shadow:
+    0 4px 0 var(--umriss),
+    0 0 26px rgb(11 15 28 / 0.9);
+}
+.titel h1 small {
+  display: block;
+  color: var(--licht);
+  font-size: 0.56em;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+.titel-unten {
+  display: grid;
+  gap: var(--r2);
+  padding: var(--r3) var(--r3) var(--r3);
+}
+.titel-unten .knopf small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.klein-hoch {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 60px;
+  font-size: 0.8rem;
+}
+.tipp {
+  display: flex;
+  align-items: center;
+  gap: var(--r2);
+  padding: 4px 4px 4px 12px;
+  border-radius: var(--ecke);
+  background: rgb(11 15 28 / 0.86);
+  font-size: 0.88rem;
+}
+.tipp > :first-child:is(img) {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.tipp > p,
+.tipp > .knopf {
+  flex: 1;
+}
+.tipp .kreuz {
+  flex: none;
+}
+
+/* ---------- Heldenwahl ---------- */
+.held {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: var(--r2) var(--r3);
+  align-items: center;
+}
+.held-bild {
+  width: 112px;
+  height: 128px;
+  object-fit: contain;
+}
+.held > div {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.held h2 {
+  color: var(--text);
+  font-size: 1.5rem;
+}
+.held-mechanik {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 10px;
+}
+.held-mechanik img {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.stufen {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+.stufenwahl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.2rem;
+}
+.stufenwahl .knopf {
+  font-size: 1.5rem;
+}
+.seedfeld {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid var(--umriss);
+  border-radius: var(--ecke);
+  background: var(--papier);
+  color: var(--tinte);
+  font: 800 1.2rem var(--schrift);
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* ---------- Ende ---------- */
+.endeinhalt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--r3);
+  padding: 0 var(--r3) var(--r2);
+}
+.endeinhalt > * {
+  flex: none;
+}
+/* Das Bild bleibt frei, der Rest beginnt darunter und lässt sich darüberschieben. */
+.endeluft {
+  height: 66dvh;
+}
+@media (max-height: 700px) {
+  .endeluft {
+    height: 60dvh;
+  }
+}
+.geoeffnet {
+  display: grid;
+  gap: var(--r2);
+  border-color: var(--licht);
+  text-align: center;
+}
+p.geoeffnet {
+  display: block;
+  font-weight: 800;
+}
+.geoeffnet h2 {
+  color: var(--licht);
+  font-size: 1.15rem;
+}
+.fortgang {
+  display: grid;
+  gap: 6px;
+  padding: var(--r3) var(--r4);
+  border-radius: var(--ecke);
+  background: rgb(11 15 28 / 0.82);
+}
+.leiste {
+  height: 16px;
+  border: 2px solid var(--umriss);
+  border-radius: 99px;
+  background: var(--nacht-tief);
+  overflow: hidden;
+}
+.leiste .fuell {
+  display: block;
+  height: 100%;
+  background: linear-gradient(var(--licht-hell), var(--licht));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 700ms ease-out;
+}
+.punkte dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 0;
+  margin: var(--r2) 0;
+}
+.punkte dd {
+  margin: 0;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.punkte .summe {
+  padding-top: 6px;
+  border-top: 2px solid rgb(255 255 255 / 0.2);
+  color: var(--licht);
+  font-weight: 800;
+}
+.punkte .knopf {
+  width: 100%;
+}
+
+/* ---------- Sammlung und letzte Läufe ---------- */
+.umriss {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 92px;
+  border: 2px dashed rgb(255 255 255 / 0.22);
+  border-radius: var(--ecke);
+  background: rgb(11 15 28 / 0.6);
+}
+.umriss img {
+  max-width: 76%;
+  max-height: 84px;
+  object-fit: contain;
+  filter: brightness(0) invert(0.32);
+}
+.fragezeichen {
+  position: absolute;
+  color: var(--text-leise);
+  font-size: 1.8rem;
+  font-weight: 900;
+}
+.zahlen {
+  display: flex;
+  text-align: center;
+}
+.zahlen > div {
+  flex: 1;
+}
+.zahlen b {
+  display: block;
+  color: var(--licht);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.rechts {
+  color: var(--licht);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Kampfersatz ---------- */
+.kampfersatz {
+  display: grid;
+  align-content: center;
+  gap: var(--r3);
+  padding: var(--r4);
+  text-align: center;
+}
+.ersatzbilder {
+  display: flex;
+  justify-content: center;
+}
+.ersatzbilder img {
+  min-width: 0;
+  max-width: 45%;
+  object-fit: contain;
+}

@@ -1,0 +1,287 @@
+/* Die Schirme im Lauf: Weg, Lohn, Stand, Schlafplatz, Kiste, Spur */
+.ortsinhalt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--r4);
+  padding: var(--r3) var(--r3) var(--r3);
+}
+.ortsinhalt > * {
+  flex: none;
+}
+.ortskopf {
+  text-align: center;
+}
+.laufschirm > .ortskopf {
+  flex: none;
+  padding: var(--r3) var(--r3) var(--r2);
+}
+.ortskopf h1 {
+  font-size: 1.55rem;
+}
+.laufschirm > .ortskopf h1 {
+  font-size: 1.3rem;
+}
+.ortskopf p {
+  margin-top: 6px;
+  text-wrap: balance;
+}
+.ortsbild {
+  width: auto;
+  max-width: 70%;
+  height: clamp(110px, 21dvh, 200px);
+  margin: 0 auto;
+  object-fit: contain;
+}
+.auswahl {
+  display: grid;
+  gap: var(--r2);
+}
+.mittig .ortsinhalt,
+.spur .ortsinhalt {
+  justify-content: safe center;
+}
+.auswahl + .zeile,
+.zeile + .auswahl {
+  margin-top: var(--r2);
+}
+.ergebnis {
+  display: grid;
+  gap: 6px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ergebnis li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ergebnis img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.moeglichkeit {
+  min-height: 64px;
+}
+
+/* ---------- Waren ---------- */
+.ware {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: var(--kb);
+}
+.warending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 92px;
+  padding: 8px 4px;
+  border: 2px solid var(--umriss);
+  border-radius: var(--ecke);
+  background: linear-gradient(var(--blech-hell), #2e3957);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  hyphens: manual;
+}
+.ware .warending {
+  flex: 1;
+}
+.warending img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+.warending span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+.preis {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.preis img {
+  width: 22px;
+  height: 22px;
+}
+.preis.zuviel {
+  color: var(--schlechter);
+}
+.preis.weg {
+  color: var(--text-leise);
+  font-weight: 600;
+}
+.ware.verkauft > button {
+  opacity: 0.32;
+  cursor: default;
+}
+
+/* ---------- Weg ---------- */
+.wegplatz {
+  position: relative;
+}
+.wegkarte {
+  position: relative;
+  height: 100%;
+  min-height: 500px;
+}
+.wegkarte svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wegkarte line {
+  stroke: rgb(247 236 213 / 0.5);
+  stroke-width: 3px;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.wegkarte line.tot {
+  stroke: rgb(247 236 213 / 0.16);
+}
+.wegkarte line.war {
+  stroke: var(--licht);
+  stroke-width: 5px;
+  stroke-dasharray: none;
+}
+.wegkarte line.offen {
+  stroke: var(--licht-hell);
+  stroke-width: 4px;
+}
+.ort {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+}
+.ort::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border: 2px solid var(--umriss);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #45537c, #242d49);
+}
+.ort > img {
+  position: relative;
+  width: 32px;
+  height: 32px;
+}
+.ort.gesperrt,
+.ort.vorbei {
+  opacity: 0.38;
+}
+.ort.moeglich::before {
+  background: radial-gradient(circle at 40% 30%, #6b5a3a, #3b3350);
+  box-shadow:
+    0 0 0 3px var(--licht),
+    0 0 14px 3px rgb(247 183 66 / 0.5);
+  animation: glimmen 1.6s ease-in-out infinite;
+}
+.ort.gegangen::before,
+.ort.hier::before {
+  border-color: var(--licht);
+  border-width: 3px;
+}
+.ort.gegangen > img:first-child {
+  opacity: 0.6;
+}
+.ort.hier > img:first-child {
+  opacity: 0;
+}
+.ort > .weg-held {
+  position: absolute;
+  top: -10px;
+  width: 58px;
+  height: 58px;
+  max-width: none;
+  object-fit: contain;
+}
+.ort-boss {
+  width: 56px;
+  height: 56px;
+  margin: -26px 0 0 -28px;
+}
+.ort-boss > img {
+  width: 44px;
+  height: 44px;
+}
+.weg-boss {
+  position: absolute;
+  left: calc(100% + 8px);
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #000;
+}
+.legende {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px 6px;
+  width: 100%;
+  min-height: 52px;
+  padding: 5px 10px;
+  border-top: 2px solid var(--umriss);
+  background: rgb(11 15 28 / 0.8);
+  color: var(--text-leise);
+  font-size: 0.82rem;
+}
+.legende span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.legende img {
+  width: 20px;
+  height: 20px;
+}
+@media (min-height: 720px) {
+  .legende {
+    font-size: 0.92rem;
+    min-height: 60px;
+  }
+}
+
+/* ---------- Aktbild ---------- */
+.aktbild {
+  display: grid;
+  align-items: end;
+  cursor: pointer;
+}
+.erzaehlt {
+  display: grid;
+  gap: var(--r2);
+  text-align: center;
+}
+.aktbild .erzaehlt {
+  margin: var(--r3) var(--r3) max(var(--r3), 5dvh);
+}
+.erzaehlt h1 {
+  font-size: 1.7rem;
+}
+.erzaehlt p:not(.leise) {
+  font-size: 1.08rem;
+  text-wrap: balance;
+}
+.erzaehlt .knopf {
+  margin-top: var(--r2);
+}
