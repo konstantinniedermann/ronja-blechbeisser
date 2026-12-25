@@ -206,10 +206,7 @@ export const RONJA: readonly KarteDef[] = [
     plus: { tu: [gib('zugluftPlus', z(1))] },
   }),
 
-  selten.trick('rufAva', 'Ruf: Ava', 1, [gib('doppelt', z(1))], ['heulen', 'zustand_doppelt', 'ava'], {
-    ...RUF,
-    plus: { verbraucht: false },
-  }),
+  selten.trick('rufAva', 'Ruf: Ava', 1, [gib('doppelt', z(1, 1))], ['heulen', 'zustand_doppelt', 'ava'], RUF),
   selten.talent('leitwoelfin', 'Leitwölfin', 2, [gib('leitwoelfin', z(5, 2))], ['heulen', 'rudel']),
   selten.talent(
     'dauerdreher',

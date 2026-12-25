@@ -97,7 +97,7 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Ruf: Yuki M | Angriff | 1 | 8 (12) Schaden, 2 Markiert an alle, Verbraucht |
 | Ruf: Ivy M | Trick | 1 | 3 (4) Matt an alle, Verbraucht |
 | Ruf: Tschiggi M | Trick | 1/0 | 1 Karte aus der Ablage auf die Hand, sie kostet 0, Verbraucht |
-| Ruf: Ava S | Trick | 1 | Die nächste Karte wirkt zweimal, Verbraucht (ausgebaut: nicht mehr) |
+| Ruf: Ava S | Trick | 1 | Die nächste Karte wirkt (ausgebaut: die nächsten 2 Karten wirken) zweimal, Verbraucht |
 | Leitwölfin S | Talent | 2 | Je verbrauchte Karte 5 (7) Schutz und 1 Schwung |
 | Dauerdreher S | Talent | 2/1 | Pirouetten setzen Schwung auf 3 statt 0 |
 | Nicht zu bremsen S | Talent | 3/2 | In Fahrt zu Zugbeginn: +1 Puste |

@@ -9,7 +9,7 @@ Ergänzt Spec §5 bis §8, wo sie nur Beispiele nennt. Kennungen gelten für Dat
 - Maschinen: toaster waschmaschine drohne tumbler maehroboter mikrowelle schnitter geschirrspueler boiler backofen kuehlschrank kehrmaschine laufband presse werk. Weichen die Namen in `grafik/` ab, gelten beim Ausgeben diese hier.
 
 ## Zustände
-biss flink matt markiert zerzaust struppig erholung decke blech; für Karten: vorrat (nächster Zug +Puste), taeuschung (Kurz antäuschen), doppelt (Ruf: Ava); Talente: leitwoelfin dauerdreher nichtZuBremsen zugluft kuschelkoenigin zottelfell (das ist nur struppig); Maschinen: tarnung ausweichen eisfach druck blechpanzer (Schutz verfällt nicht) bund (Doppelschicht) schnell (Tumbler, Laufband).
+biss flink matt markiert zerzaust struppig erholung decke blech; für Karten: vorrat (nächster Zug +Puste), taeuschung (Kurz antäuschen), doppelt (Ruf: Ava); Talente: leitwoelfin dauerdreher nichtZuBremsen zugluft kuschelkoenigin (Zottelfell hat keinen eigenen Zustand, es gibt Struppig und Kuscheldecke); Maschinen: tarnung ausweichen eisfach druck blechpanzer (Schutz verfällt nicht) bund (Doppelschicht) schnell (Tumbler, Laufband).
 
 ## Relikte (31)
 | id | Name | Stufe | Wirkung |

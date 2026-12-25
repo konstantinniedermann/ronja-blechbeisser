@@ -220,7 +220,9 @@ function teil(b: Baustein, u: Umfeld, davor: Baustein | undefined): Teil[] {
     case 'zustand': {
       const w = zahl(u, b.wert)
       const d = zustand(b.z)
-      if (d.erklaerung) return [nomen(`${marke(w)} ${d.name}`, b.ziel === 'alle' ? ' an alle' : '')]
+      // Gutes für alle bekommen nur die Maschinen: Das soll niemand auf sich beziehen.
+      const wen = d.art === 'gut' ? ' an alle Maschinen' : ' an alle'
+      if (d.erklaerung) return [nomen(`${marke(w)} ${d.name}`, b.ziel === 'alle' ? wen : '')]
       const spaeter = naechsterZug(b.z, { ...u, stapel: w })
       return spaeter ? [satz(`Im nächsten Zug ${spaeter} mehr.`)] : zustandssaetze(b.z, w).map(satz)
     }

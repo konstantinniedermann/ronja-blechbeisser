@@ -205,12 +205,11 @@ describe('Ruf: Ava', () => {
     expect([p.g0.kraft, p.k.schwung, p.k.zustaende]).toEqual([68, 4, {}])
   })
 
-  it('ausgebaut ist sie nicht mehr Verbraucht', () => {
-    expect(
-      probe({ hand: ['rufAva+'] })
-        .spiele('rufAva')
-        .ids('ablage'),
-    ).toEqual(['rufAva'])
+  it('ausgebaut wirken die nächsten 2 Karten zweimal; Verbraucht ist sie immer', () => {
+    const p = probe({ hand: ['rufAva+', 'pfotenhieb', 'pfotenhieb', 'pfotenhieb'] }).spiele('rufAva')
+    expect([p.ids('verbraucht'), p.k.puste]).toEqual([['rufAva'], 2])
+    const kraft = [1, 2, 3].map(() => p.spiele('pfotenhieb').g0.kraft)
+    expect(kraft).toEqual([92, 84, 80])
     expect(
       probe({ hand: ['rufAva'] })
         .spiele('rufAva')

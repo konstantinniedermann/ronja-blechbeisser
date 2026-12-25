@@ -96,10 +96,22 @@ describe('Kleine Decks', () => {
       expect(kartenJeZug(deck, zuerst).filter((n) => n > 25).length).toBeLessThanOrEqual(1)
   })
 
-  // Alles, was nichts kostet oder Karten und Puste bringt
+  it('Ruf: Ava+ mit Freudentanz+, Anlauf+ und sechs Relikten läuft nicht im Kreis', () => {
+    const relikte = ['megafon', 'trillerpfeife', 'adressbuch', 'windrad', 'batterie', 'kette']
+    for (const zuerst of [true, false]) {
+      const n = kartenJeZug(oft(4, 'rufAva+', 'freudentanz+', 'anlauf+'), zuerst, { relikte })
+      // 5 Puste und die Trillerpfeife erlauben rund 32 Karten je Zug, auch ohne Ava. Mehr darf es nicht werden.
+      expect(Math.max(...n), n.join(' ')).toBeLessThan(40)
+    }
+  })
+
+  // Alles, was nichts kostet (Rufkarten: mit Megafon) oder Karten und Puste bringt
   const pool = formen.filter((name) => {
     const d = def(name)
-    return d.kosten !== null && (d.kosten === 0 || bringt(d.tu, (b) => bringtKarten(b) || bringtPuste(b)))
+    return (
+      d.kosten !== null &&
+      (d.kosten - (d.ruf ? 1 : 0) <= 0 || bringt(d.tu, (b) => bringtKarten(b) || bringtPuste(b)))
+    )
   })
 
   it('Suche: in zehn Zügen höchstens einmal mehr als 25 Karten in einem Zug', () => {

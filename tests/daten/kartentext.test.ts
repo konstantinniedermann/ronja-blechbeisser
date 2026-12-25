@@ -179,8 +179,10 @@ describe('Teile', () => {
   it('Eigenschaften', () => {
     expect(eigenschaften(karte('ausreisser'))).toEqual(['fluechtig', 'verbraucht'])
     expect(eigenschaften(karte('rufAva'))).toEqual(['verbraucht'])
-    expect(eigenschaften(karte('rufAva'), true)).toEqual([])
-    expect(eigenschaften({ nr: 1, id: 'rufAva', plus: true })).toEqual([])
+    expect(eigenschaften(karte('rufAva'), true)).toEqual(['verbraucht'])
+    expect(text('rufAva', true)).toBe('Die nächsten 2 Karten wirken zweimal. Verbraucht.')
+    expect(alsText(relikttext('alarmanlage'))).toContain('2 Struppig an alle Maschinen.')
+    expect(eigenschaften({ nr: 1, id: 'rufAva', plus: true })).toEqual(['verbraucht'])
     expect(eigenschaften(karte('schlechtesGewissen'))).toEqual(['unspielbar', 'nichtEntfernbar'])
   })
 })
