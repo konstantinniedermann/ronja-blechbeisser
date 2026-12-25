@@ -304,7 +304,7 @@ export function erstelleBuehne(
     )
   }
   function blitze(e: Element) {
-    bewegung.spiele(e, [{ opacity: 0.35 }, { opacity: 1 }, { opacity: 0.55 }, { opacity: 1 }], 200, {
+    bewegung.spiele(e, [{ opacity: 0.6 }, { opacity: 1 }, { opacity: 0.75 }, { opacity: 1 }], 160, {
       art: 'blitz',
     })
   }

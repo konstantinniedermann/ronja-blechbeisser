@@ -1,12 +1,12 @@
-/* Karten als Emailschilder. Alles misst sich an der Breite: `--kb` setzen genügt. */
+/* Karten als Emailschilder. Alles misst sich an der Breite: `--kb` an der Karte oder darüber setzen genügt. */
 .karte {
   --rahmen: var(--trick);
   --grund: var(--trick-grund);
-  --kb: 96px;
+  --breite: var(--kb, 96px);
   position: relative;
   display: block;
   flex: none;
-  width: var(--kb);
+  width: var(--breite);
   margin: 0;
   padding: 0;
   border: 0;
@@ -42,7 +42,7 @@ button.karte {
   display: flex;
   flex-direction: column;
   border: 2px solid var(--umriss);
-  border-radius: calc(var(--kb) * 0.085);
+  border-radius: calc(var(--breite) * 0.085);
   background: var(--rahmen);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.28),
@@ -124,14 +124,14 @@ button.karte {
 
 /* ---------- Klein ---------- */
 .karte.klein {
-  height: calc(var(--kb) * 1.4);
-  font-size: calc(var(--kb) * 0.125);
+  height: calc(var(--breite) * 1.4);
+  font-size: calc(var(--breite) * 0.125);
 }
 .klein .karte-flaeche {
-  padding: calc(var(--kb) * 0.03);
+  padding: calc(var(--breite) * 0.03);
 }
 .klein .karte-bild {
-  border-radius: calc(var(--kb) * 0.05) calc(var(--kb) * 0.05) 0 0;
+  border-radius: calc(var(--breite) * 0.05) calc(var(--breite) * 0.05) 0 0;
 }
 .klein .karte-hund {
   inset: 16% 0 0 3%;
@@ -144,7 +144,7 @@ button.karte {
   height: 2.5em;
   padding: 0 0.15em;
   border-top: 1.5px solid var(--umriss);
-  border-radius: 0 0 calc(var(--kb) * 0.05) calc(var(--kb) * 0.05);
+  border-radius: 0 0 calc(var(--breite) * 0.05) calc(var(--breite) * 0.05);
   background: var(--papier);
 }
 .klein .karte-name.eng {
@@ -152,16 +152,16 @@ button.karte {
   height: calc(2.5em / 0.74);
 }
 .klein .karte-kosten {
-  top: calc(var(--kb) * -0.05);
-  left: calc(var(--kb) * -0.05);
-  width: calc(var(--kb) * 0.34);
-  height: calc(var(--kb) * 0.34);
-  font-size: calc(var(--kb) * 0.22);
+  top: calc(var(--breite) * -0.05);
+  left: calc(var(--breite) * -0.05);
+  width: calc(var(--breite) * 0.34);
+  height: calc(var(--breite) * 0.34);
+  font-size: calc(var(--breite) * 0.22);
 }
 .karte-haupt {
   position: absolute;
-  left: calc(var(--kb) * -0.02);
-  bottom: calc(var(--kb) * 0.36);
+  left: calc(var(--breite) * -0.02);
+  bottom: calc(var(--breite) * 0.36);
   display: flex;
   align-items: center;
   gap: 0.1em;
@@ -170,7 +170,7 @@ button.karte {
   border-radius: 0.5em;
   background: #1c2338;
   color: #fff;
-  font-size: calc(var(--kb) * 0.16);
+  font-size: calc(var(--breite) * 0.16);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
@@ -184,8 +184,8 @@ button.karte {
 }
 .klein .karte-zeichen {
   position: absolute;
-  right: calc(var(--kb) * 0.03);
-  bottom: calc(var(--kb) * 0.36);
+  right: calc(var(--breite) * 0.03);
+  bottom: calc(var(--breite) * 0.36);
   display: grid;
   gap: 1px;
   padding: 2px;
@@ -193,8 +193,8 @@ button.karte {
   background: rgb(23 18 26 / 0.72);
 }
 .klein .karte-zeichen img {
-  width: calc(var(--kb) * 0.17);
-  height: calc(var(--kb) * 0.17);
+  width: calc(var(--breite) * 0.17);
+  height: calc(var(--breite) * 0.17);
 }
 /* Nicht bezahlbar: dunkler, aber lesbar */
 .karte.gesperrt .karte-flaeche {
@@ -211,7 +211,7 @@ button.karte {
 
 /* ---------- Gross ---------- */
 .karte.gross {
-  --kb: 220px;
+  --breite: var(--kb, 220px);
   height: var(--kh, 300px);
   font-size: 1rem;
 }

@@ -38,7 +38,7 @@ const LUFT = 10
 export function messe({ b, h, oben, unten }: Raum): Masse {
   const kopf = oben + KOPF_H
   const fuss = h - unten
-  const kh = Math.round(Math.max(118, Math.min(h * 0.285 - STAPEL_H - LUFT, 178, b * 0.46)))
+  const kh = Math.round(Math.max(118, Math.min(h * 0.285 - STAPEL_H - LUFT, 178, b * 0.42)))
   const hand = fuss - STAPEL_H - kh
   const zeile = hand - LUFT - ZEILE_H
   const leseB = Math.round(Math.max(220, Math.min(264, b * 0.62)))

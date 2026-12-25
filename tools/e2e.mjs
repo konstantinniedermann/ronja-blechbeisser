@@ -7,6 +7,9 @@ const eigene = process.argv.slice(2)
 const extern = process.env.BLECH_URL
 
 if (!extern && !lauf('npm', 'run', 'build', '--silent')) process.exit(1)
+// Musterseite für kampf.spec.ts: einzelne Kämpfe mit fester Hand. Sie liegt neben dem Spiel und wird nie ausgeliefert.
+const muster = ['--config', 'tests/muster/vite.config.ts', '--logLevel', 'error']
+if (!extern && !lauf('npx', 'vite', 'build', ...muster)) process.exit(1)
 const gut = lauf('npx', 'playwright', 'test', ...eigene)
 // Ohne Bau sagt der Lauf nichts über den lokalen Stand, mit Auswahl nichts über den Rest.
 const was = extern

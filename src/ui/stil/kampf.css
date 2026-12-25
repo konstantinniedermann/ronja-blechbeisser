@@ -184,6 +184,19 @@
 .vorschau .balken-text {
   color: var(--licht-hell);
 }
+/* Damit die Zahl auch auf den Streifen steht */
+.vorschau .balken-text::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 62px;
+  height: 100%;
+  border-radius: 7px;
+  background: rgb(23 18 26 / 0.72);
+}
+.balken-text {
+  isolation: isolate;
+}
 .balken-schutz {
   position: absolute;
   top: 50%;
@@ -365,8 +378,8 @@
 }
 .k-held .schatten {
   left: 24%;
+  bottom: 3%;
   width: 56%;
-  bottom: -5%;
 }
 .k-held .stand img {
   visibility: hidden;
@@ -720,6 +733,9 @@
   gap: 10px;
   align-items: start;
   margin-top: 10px;
+}
+.eintrag img {
+  width: 100%;
 }
 .eintrag strong {
   display: block;

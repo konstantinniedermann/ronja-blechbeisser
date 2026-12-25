@@ -60,7 +60,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   let einfuehrung: Einfuehrung | null = null
 
   const bewegung = erstelleBewegung(() => o.einstellungen)
-  const schirm = el('section', { klasse: 'kampf', sagt: 'Kampf' })
+  const schirm = el('section', { klasse: 'kampf', sagt: 'Kampf', attr: { 'data-spielt': 'nein' } })
   const rand = el('div', { klasse: 'k-rand', attr: { 'aria-hidden': true } })
   const buehne = erstelleBuehne(schirm, {
     held: lauf.held,
@@ -330,7 +330,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     const mein = ++gang
     const lage = lageAus(vorher.kampf)
     const zugwechsel = ereignisse.some((e) => e.art === 'zugEnde')
-    spielt = zugwechsel ? 'gegner' : 'karte'
+    merkeSpiel(zugwechsel ? 'gegner' : 'karte')
     schirm.classList.toggle('gegner-dran', zugwechsel)
     if (befehl.art === 'spiele') {
       const c = vorher.kampf?.hand.find((k) => k.nr === befehl.nr)
@@ -356,7 +356,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
         ms = 260
       } else if (e.art === 'zugBeginn' && zugwechsel && !entschieden) {
         nurEffekt = true
-        spielt = 'karte'
+        merkeSpiel('karte')
         beginneZug()
       } else if (e.art === 'gezogen') ms = nurEffekt ? 45 : 0
       else if (e.art === 'karteNeu') {
@@ -391,6 +391,11 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     einfuehrung?.verstecke(false)
   }
 
+  function merkeSpiel(was: typeof spielt) {
+    spielt = was
+    schirm.dataset.spielt = was ?? 'nein'
+  }
+
   function springeVor() {
     if (!spielt) return
     const gegnerDran = spielt === 'gegner'
@@ -401,7 +406,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   }
 
   function schliesseAb() {
-    spielt = null
+    merkeSpiel(null)
     schirm.classList.remove('gegner-dran')
     if (entschieden) {
       if (zu) return
@@ -541,8 +546,11 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   // ---------- Eingaben ----------
   /** Während die Maschinen handeln, springt jede Berührung nur vor. Sie löst sonst nichts aus, auch ihren Klick nicht. */
   let schluckt = false
+  /** Der Klick nach einem Tipp auf die Hand landet je nach Browser auf dem Schirm dahinter. */
+  let aufHand = false
   const beruehrt = (e: PointerEvent) => {
     schluckt = false
+    aufHand = e.target instanceof Element && e.target.closest('.k-hand') !== null
     if (spielt === 'gegner' || (entschieden && spielt)) {
       schluckt = true
       e.preventDefault()
@@ -558,7 +566,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   }
   /** Tipp ins Leere: Auswahl aufheben oder vorspulen */
   const insLeere = (e: MouseEvent) => {
-    if (!(e.target instanceof Element)) return
+    if (aufHand || !(e.target instanceof Element)) return
     if (e.target.closest('button, .k-hand, .k-lese, .vorhang, .k-hinweis')) return
     if (hand.gewaehlt !== null || leckerliPlatz !== null) waehle(null)
     else if (spielt) springeVor()

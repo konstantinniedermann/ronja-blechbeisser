@@ -23,6 +23,10 @@ interface Huelle {
 }
 
 const RAND = 11
+/** Mindestens so viel bleibt von einer verdeckten Karte sichtbar. */
+const STREIFEN = 14
+/** Abstand der rechten Nachbarin zur gewählten Karte, in Kartenbreiten */
+const ABSTAND = 1.06
 /** So hoch steigt die gewählte Karte. */
 const HUB = 18
 
@@ -33,27 +37,20 @@ export function faecher(n: number, m: Masse, wahl = -1): Platz[] {
   const links = (m.b - m.kb - schritt * (n - 1)) / 2
   const xs = Array.from({ length: n }, (_, i) => links + i * schritt)
   if (wahl >= 0 && schritt < m.kb * 0.9) {
-    // Rechts liegt immer die nächste Karte darauf, also braucht vor allem diese Seite Platz.
+    // Jede andere Karte behält einen Streifen, auch bei voller Hand: links ihren linken Rand, rechts ebenso.
     const letzte = m.b - RAND - m.kb
-    const sx = wahl < n - 1 ? Math.min(xs[wahl] as number, letzte - m.kb * 0.62) : (xs[wahl] as number)
+    const rechts = n - 1 - wahl
+    const platzRechts = rechts ? (rechts - 1) * STREIFEN + m.kb * ABSTAND : 0
+    const sx = Math.max(RAND + wahl * STREIFEN, Math.min(xs[wahl] as number, letzte - platzRechts))
+    const verteile = (von: number, anzahl: number, a: number, b: number) => {
+      for (let i = 0; i < anzahl; i++) xs[von + i] = anzahl > 1 ? a + ((b - a) * i) / (anzahl - 1) : b
+    }
+    const nah = Math.max(RAND + (wahl - 1) * STREIFEN, sx - m.kb * 0.62)
+    verteile(0, wahl, Math.min(links, nah), nah)
+    const ende = Math.max(xs[n - 1] as number, sx + platzRechts)
+    if (rechts === 1) xs[n - 1] = Math.min(ende, Math.max(links + (n - 1) * schritt, sx + m.kb * ABSTAND))
+    else verteile(wahl + 1, rechts, sx + m.kb * ABSTAND, ende)
     xs[wahl] = sx
-    const enden = [xs[0] as number, xs[n - 1] as number]
-    const verteile = (von: number, bis: number, a: number, b: number) => {
-      for (let i = von; i <= bis; i++) xs[i] = bis === von ? b : a + ((b - a) * (i - von)) / (bis - von)
-    }
-    if (wahl > 0) {
-      const b = Math.max(RAND, sx - m.kb * 0.62)
-      verteile(0, wahl - 1, Math.min(enden[0] as number, b), b)
-    }
-    if (wahl < n - 1) {
-      // Bei voller Hand behält jede Karte rechts wenigstens einen schmalen Streifen.
-      const a = Math.min(letzte - (n - 2 - wahl) * 15, sx + m.kb * 0.82)
-      const ende = Math.max(enden[1] as number, a)
-      for (let i = wahl + 1; i < n; i++) {
-        const teil = n - 1 === wahl + 1 ? 0 : (i - wahl - 1) / (n - 2 - wahl)
-        xs[i] = a + (ende - a) * teil
-      }
-    }
   }
   const mitte = (n - 1) / 2
   const drehung = Math.min(3, 20 / Math.max(1, n))
@@ -75,6 +72,17 @@ export interface Handwerk {
   finger: Omit<Fingerziele, 'trifft' | 'streift' | 'gewaehlt' | 'grenze' | 'zieht'> & {
     zieht(nr: number, von: Punkt, x: number, y: number, abbruch: boolean): void
   }
+}
+
+/** Liegt der Punkt auf der gedrehten Karte? Oben und unten mit etwas Spielraum. */
+export function aufKarte(p: Platz, x: number, y: number, m: Pick<Masse, 'kb' | 'kh'>): boolean {
+  const w = (-p.grad * Math.PI) / 180
+  // Gedreht wird um die Mitte der Unterkante (transform-origin in kampf.css).
+  const dx = x - (p.x + m.kb / 2)
+  const dy = y - (p.y + m.kh)
+  const quer = dx * Math.cos(w) - dy * Math.sin(w)
+  const hoch = dx * Math.sin(w) + dy * Math.cos(w)
+  return Math.abs(quer) <= m.kb / 2 && hoch <= 8 && hoch >= -m.kh - 8
 }
 
 const lage = (p: Platz, gross = 1) => `translate(${p.x}px, ${p.y}px) rotate(${p.grad}deg) scale(${gross})`
@@ -115,7 +123,7 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
   function trifft(x: number, y: number): number | null {
     const m = h.masse()
     if (!h.bereit()) return null
-    const drin = (p: Platz) => x >= p.x && x <= p.x + m.kb && y >= p.y - 8 && y <= p.y + m.kh + 8
+    const drin = (p: Platz) => aufKarte(p, x, y, m)
     const oben = gewaehlt === null ? undefined : wo.get(gewaehlt)
     if (oben && drin(oben)) return gewaehlt
     for (let i = huellen.length - 1; i >= 0; i--) {

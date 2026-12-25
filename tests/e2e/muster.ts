@@ -1,0 +1,161 @@
+// Kämpfe mit fester Hand auf der Musterseite (tests/muster). Jeder Arbeiter liefert sie auf einem eigenen, freien Port aus.
+import { existsSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { extname, join, normalize } from 'node:path'
+import { expect, test as basis, type Locator, type Page } from '@playwright/test'
+import type { Befehl, Ereignis, Gegner, Kampf } from '../../src/sim/typen.ts'
+import type { Muster } from '../muster/lauf.ts'
+import type { Musterfenster } from '../muster/muster.ts'
+import { lausche } from './ablage.ts'
+
+const ORDNER = 'test-results/muster'
+const ARTEN: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.webp': 'image/webp',
+}
+
+/** Handgriffe auf dem Kampfschirm */
+export class Kampfseite {
+  constructor(
+    readonly page: Page,
+    private readonly url: string,
+  ) {}
+
+  async oeffne(m: Muster = {}): Promise<void> {
+    await this.page.goto(`${this.url}?m=${encodeURIComponent(JSON.stringify(m))}`)
+    await this.ruhe()
+  }
+  /** Bis die Karten liegen und nichts mehr vorgeführt wird */
+  async ruhe(): Promise<void> {
+    await expect(this.page.locator('.kampf')).toHaveAttribute('data-spielt', 'nein')
+    await this.page.evaluate(async () => {
+      const laeuft = () =>
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity && a.playState === 'running')
+      while (laeuft().length) await Promise.allSettled(laeuft().map((a) => a.finished))
+    })
+  }
+  karte(stelle: number): Locator {
+    return this.page.locator('.k-hand .karte').nth(stelle)
+  }
+  gegner(stelle: number): Locator {
+    return this.page.locator('.gegner').nth(stelle)
+  }
+  get lesekarte(): Locator {
+    return this.page.locator('.k-lese .karte')
+  }
+  get zugEnde(): Locator {
+    return this.page.locator('.k-zugende')
+  }
+  /** Punkt auf dem sichtbaren Streifen einer Handkarte, sobald sie an ihrem Platz liegt */
+  async punkt(stelle: number): Promise<{ x: number; y: number }> {
+    const p = await this.karte(stelle).evaluate(async (karte) => {
+      const huelle = karte.parentElement!
+      await Promise.allSettled(huelle.getAnimations().map((a) => a.finished))
+      const r = karte.getBoundingClientRect()
+      const y = r.y + r.height * 0.55
+      const frei: number[] = []
+      for (let x = Math.max(0, r.x); x < r.right; x += 2) {
+        const oben = document.elementFromPoint(x, y)?.closest('.karte') === karte
+        if (oben) frei.push(x)
+        else if (frei.length) break
+      }
+      return { x: frei[Math.floor(Math.min(frei.length, 20) / 2)] ?? -1, y }
+    })
+    expect(p.x, `Handkarte ${stelle} ist nirgends zu sehen`).toBeGreaterThan(-1)
+    return p
+  }
+  async tippe(stelle: number): Promise<void> {
+    const { x, y } = await this.punkt(stelle)
+    await this.page.touchscreen.tap(x, y)
+  }
+  async zieheVon(stelle: number, ...weg: { x: number; y: number }[]): Promise<void> {
+    const { x, y } = await this.punkt(stelle)
+    await this.page.mouse.move(x, y)
+    await this.page.mouse.down()
+    for (const p of weg) await this.page.mouse.move(p.x, p.y, { steps: 8 })
+  }
+  async mitte(l: Locator): Promise<{ x: number; y: number }> {
+    const r = (await l.boundingBox())!
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
+  }
+
+  private lies<T>(f: (m: Musterfenster) => T): Promise<T> {
+    return this.page.evaluate(`(${f.toString()})(window.muster)`)
+  }
+  befehle = (): Promise<Befehl[]> => this.lies((m) => m.befehle)
+  abgelehnt = (): Promise<Befehl[]> => this.lies((m) => m.abgelehnt)
+  ereignisse = (): Promise<Ereignis[]> => this.lies((m) => m.ereignisse)
+  beendet = (): Promise<number> => this.lies((m) => m.beendet)
+  kampf = (): Promise<Kampf> => this.lies((m) => m.lauf.kampf as Kampf)
+  hinweiseErledigt = (): Promise<number> => this.lies((m) => m.hinweiseErledigt)
+  absichten = (): Promise<[number, number | null][]> => this.lies((m) => m.absichten())
+  async maschinen(): Promise<Gegner[]> {
+    return (await this.kampf()).gegner
+  }
+
+  /** Die Anzeige stimmt mit dem echten Zustand überein: Hand, Puste, Stapel, Maschinen, Ronja. */
+  async stimmt(): Promise<void> {
+    await this.ruhe()
+    const k = await this.kampf()
+    const { page } = this
+    expect(
+      await page
+        .locator('.k-hand .karte')
+        .evaluateAll((a) => a.map((e) => Number((e as HTMLElement).dataset.nr))),
+    ).toEqual(k.hand.map((c) => c.nr))
+    await expect(page.locator('.k-puste b')).toHaveText(String(k.puste))
+    await expect(page.locator('.k-stapel.zug b')).toHaveText(String(k.zug.length))
+    await expect(page.locator('.k-stapel.ablage b')).toHaveText(String(k.ablage.length))
+    await expect(page.locator('.gegner')).toHaveCount(k.gegner.length)
+    for (const [i, g] of k.gegner.entries()) {
+      if (g.kraft > 0)
+        await expect(this.gegner(i).locator('.balken-text')).toHaveText(`${g.kraft}/${g.maxKraft}`)
+      else await expect(this.gegner(i)).toHaveClass(/aus/)
+    }
+    const kraft = await this.lies((m) => `${m.lauf.kraft}/${m.lauf.maxKraft}`)
+    await expect(page.locator('.k-tafel .balken-text')).toHaveText(kraft)
+    await expect(page.locator('.schwungleiste b')).toHaveText(String(k.schwung))
+  }
+}
+
+export const test = basis.extend<{ kampf: Kampfseite }, { musterUrl: string }>({
+  musterUrl: [
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      if (!existsSync(join(ORDNER, 'index.html'))) {
+        throw new Error('Die Musterseite fehlt: über «npm run e2e» starten, das baut sie.')
+      }
+      const server = createServer((anfrage, antwort) => {
+        const pfad = normalize(new URL(anfrage.url!, 'http://x').pathname).replace(/^\/$/, '/index.html')
+        readFile(join(ORDNER, pfad)).then(
+          (inhalt) => {
+            antwort.writeHead(200, { 'content-type': ARTEN[extname(pfad)] ?? 'application/octet-stream' })
+            antwort.end(inhalt)
+          },
+          () => {
+            antwort.writeHead(404)
+            antwort.end()
+          },
+        )
+      })
+      await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok))
+      await use(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`)
+      server.closeAllConnections()
+      server.close()
+    },
+    { scope: 'worker' },
+  ],
+  kampf: async ({ page, musterUrl }, use) => {
+    basis.skip(Boolean(process.env.BLECH_URL), 'prüft nur den lokalen Stand')
+    const fehler = lausche(page)
+    await use(new Kampfseite(page, musterUrl))
+    expect(fehler).toEqual([])
+  },
+})
+export { expect }

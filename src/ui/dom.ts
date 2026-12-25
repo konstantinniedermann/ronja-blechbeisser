@@ -94,6 +94,8 @@ export function oeffneFenster(
   }
   const taste = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || o.fest) return
+    // Liegen Fenster übereinander, geht nur das oberste zu.
+    if ([...document.querySelectorAll('.vorhang')].at(-1) !== vorhang) return
     e.stopPropagation()
     schliesse()
   }
