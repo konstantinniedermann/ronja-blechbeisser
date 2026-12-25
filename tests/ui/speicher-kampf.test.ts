@@ -1,34 +1,12 @@
 // Der Speicher mit der echten Simulation: Was sie erzeugt, kommt nach jedem Befehl genau gleich zurück.
-import { beforeEach, expect, it } from 'vitest'
-import { GRUPPEN, HELDEN, KARTEN, MASCHINEN } from '../../src/daten/index.ts'
+import { expect, it } from 'vitest'
+import { GRUPPEN, KARTEN, LECKERLI, MASCHINEN, RELIKTE, SPUREN } from '../../src/daten/index.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import type { Auftrag, Lauf } from '../../src/sim/typen.ts'
 import { ganz, stroeme, waehleAus } from '../../src/sim/zufall.ts'
 import { erstelleSpeicher, type Ablage } from '../../src/ui/speicher.ts'
 import { probe } from '../sim/hilfe-kampf.ts'
-import { LECKERLILISTE, RELIKTLISTE } from '../sim/inhalt-kampf.ts'
-
-beforeEach(() => {
-  for (const id of Object.keys(GRUPPEN)) delete GRUPPEN[id]
-  const setze = (id: string, akt: number, art: 'normal' | 'hart' | 'boss', maschinen: string[]) => {
-    GRUPPEN[id] = { id, akt, art, maschinen }
-  }
-  setze('boss', 1, 'boss', ['schnitter'])
-  for (const akt of [1, 2, 3]) {
-    setze(`n${akt}`, akt, 'normal', ['toaster', 'drohne'])
-    setze(`h${akt}`, akt, 'hart', ['mikrowelle', 'kuehlschrank'])
-    setze(`b${akt}`, akt, 'boss', ['kehrmaschine'])
-  }
-  HELDEN.ronja = {
-    id: 'ronja',
-    name: 'Ronja',
-    kraft: 72,
-    deck: Array.from({ length: 10 }, (_, i) => ['wucht', 'schnapper', 'ducken'][i % 3]!),
-    relikt: 'kuscheldecke',
-    spruch: '',
-    mechanik: '',
-  }
-})
+import { GRUPPENLISTE, KARTENLISTE, LECKERLILISTE, MASCHINENLISTE, RELIKTLISTE } from '../sim/inhalt-kampf.ts'
 
 /** Spielt bis zum Ende oder so viele Befehle. Jeder Befehl geht vom frisch geladenen Lauf aus. */
 function spiele(
@@ -79,12 +57,12 @@ it('zufällige Kämpfe mit allen Karten, Relikten und Maschinen', () => {
       seed: `S${i}`,
       deck: zieh(karten, 15).map((id) => (ganz(w, 'weg', 0, 2) === 0 ? `${id}+` : id)),
       gegner: zieh(maschinen, ganz(w, 'weg', 1, 3)),
-      relikte: [...new Set(zieh(RELIKTLISTE, 4).map((r) => r.id))],
-      leckerli: zieh(LECKERLILISTE, 2).map((d) => d.id),
+      relikte: [...new Set(zieh(Object.keys(RELIKTE), 4))],
+      leckerli: zieh(Object.keys(LECKERLI), 2),
     })
     for (const g of l.kampf!.gegner) g.kraft = Math.ceil(g.kraft / ganz(w, 'weg', 1, 8))
     // Ohne nächsten Knoten ist nach dem Lohn Schluss.
-    l.weg.knoten = [{ reihe: 1, spalte: 0, art: 'kampf', nach: [] }]
+    l.weg = { knoten: [{ reihe: 1, spalte: 0, art: 'kampf', nach: [] }], boss: 'bossSchnitter' }
     spiele(
       l,
       (liste) => waehleAus(w, 'weg', liste),
@@ -106,22 +84,34 @@ it('zufällige Kämpfe mit allen Karten, Relikten und Maschinen', () => {
   for (const phase of ['kampf', 'lohn', 'niederlage']) expect(gesehen).toContain(phase)
 }, 60_000)
 
-it('ganze Läufe über Weg, Lohn und Orte', () => {
+it('ganze Läufe über Weg, Lohn, Orte und Spuren mit den echten Inhalten', () => {
+  // Die Proben aus hilfe-kampf dürfen hier nicht in Beute und Laden kommen.
+  for (const d of KARTENLISTE) delete KARTEN[d.id]
+  for (const d of RELIKTLISTE) delete RELIKTE[d.id]
+  for (const d of LECKERLILISTE) delete LECKERLI[d.id]
+  for (const d of MASCHINENLISTE) delete MASCHINEN[d.id]
+  for (const d of GRUPPENLISTE) delete GRUPPEN[d.id]
   const w = { zufall: stroeme('WEGE') }
   const gesehen = new Set<string>()
+  const spuren = new Set<string>()
   for (let i = 0; i < 6; i++) {
     const ende = spiele(
-      neuerLauf({ seed: `W${i}`, held: 'ronja', stufe: 0, frei: [] }),
+      // Zäh genug für alle drei Akte
+      { ...neuerLauf({ seed: `W${i}`, held: 'ronja', stufe: 0, frei: [] }), kraft: 9000, maxKraft: 9000 },
       (liste) => {
         // Im Kampf stark spielen, damit die Läufe weit kommen
         const karten = liste.filter((b) => ['spiele', 'waehle'].includes((b as { art: string }).art))
         return karten[0] ?? waehleAus(w, 'weg', liste)
       },
-      (l) => gesehen.add(l.phase),
+      (l) => {
+        gesehen.add(l.phase)
+        if (l.spur) spuren.add(l.spur.id)
+      },
       5000,
     )
-    gesehen.add(`akt${ende.akt}`)
-    expect(['sieg', 'niederlage']).toContain(ende.phase)
+    expect([ende.phase, ende.akt]).toEqual(['sieg', 3])
   }
-  for (const was of ['weg', 'kampf', 'lohn', 'rast', 'stand', 'kiste', 'sieg']) expect(gesehen).toContain(was)
+  for (const was of ['weg', 'kampf', 'lohn', 'rast', 'stand', 'kiste', 'spur', 'sieg'])
+    expect(gesehen).toContain(was)
+  expect(spuren.size).toBeGreaterThan(Object.keys(SPUREN).length / 2)
 }, 60_000)

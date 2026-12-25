@@ -4,7 +4,6 @@ import { KARTEN, MASCHINEN, RELIKTE } from '../../src/daten/index.ts'
 import { absichtSchaden, absichten } from '../../src/sim/kampf.ts'
 import type { ReliktDef } from '../../src/sim/typen.ts'
 import { type Aufbau, type Probe, probe } from './hilfe-kampf.ts'
-import { MASCHINENLISTE } from './inhalt-kampf.ts'
 
 const angezeigt = (p: Probe) => p.g.map((g) => absichtSchaden(p.l, g.nr)?.schaden ?? null)
 
@@ -42,11 +41,19 @@ describe('Anzeige gleich Treffer', () => {
     const p = probe({ gegner: ['laufband', 'presse'], kraft: 72 })
       .zugEnde()
       .zugEnde()
+    // Aus der ersten Runde hat die Presse 3 Schnell. Was das Laufband jetzt gleich tut, entscheidet über den Rest.
+    expect(p.g[1]!.zustaende).toEqual({ schnell: 3 })
+    p.g0.absicht = { zug: 'band' }
+    expect(angezeigt(p)).toEqual([9, 35])
+    p.g0.absicht = { zug: 'tempo' }
     expect(angezeigt(p)).toEqual([null, 38])
+    pruefeRunde(p, 'Laufband vor Presse')
   })
 
-  const ids = MASCHINENLISTE.map((m) => m.id)
+  // Alle echten Maschinen und die Proben
+  const ids = Object.keys(MASCHINEN)
   it('alle Paare über sechs Runden', () => {
+    expect(ids).toEqual(expect.arrayContaining(['laufband', 'schichtofen', 'werk', 'hammer']))
     for (const a of ids) for (const b of ids) pruefe({ gegner: [a, b] }, 6)
   }, 60_000)
 
@@ -85,10 +92,17 @@ describe('Anzeige gleich Treffer', () => {
   })
 
   it('Doppelschicht: Fällt die linke an Struppig, trifft die rechte schon stärker', () => {
-    const p = probe({ gegner: ['schichtofen', 'schichtboiler'], zustaende: { struppig: 5 } })
-    p.g0.kraft = 5
-    expect(angezeigt(p)).toEqual([10, 15])
+    const lage = (struppig: Record<string, number>) => {
+      const p = probe({ gegner: ['schichtofen', 'schichtboiler'], zustaende: struppig })
+      p.g0.kraft = 5
+      return p
+    }
+    expect(angezeigt(lage({}))).toEqual([6, 12])
+    const p = lage({ struppig: 5 })
+    expect(angezeigt(p)).toEqual([6, 12 + 5])
     pruefeRunde(p, 'Doppelschicht')
+    expect(p.finde('besiegt')).toHaveLength(1)
+    expect(p.g.map((g) => g.id)).toEqual(['schichtboiler'])
   })
 
   it('rechnet weiter, auch wenn der Held vorher schon läge oder eine Wahl offen ist', () => {

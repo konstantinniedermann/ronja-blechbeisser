@@ -298,10 +298,21 @@ describe('Akt 2', () => {
 
 describe('Akt 3', () => {
   it('Laufband macht andere schneller, die Presse droht zwei Runden', () => {
-    const p = probe({ gegner: ['laufband', 'presse'] }).zugEnde()
-    expect(p.g.map((g) => g.zustaende)).toEqual([{}, { schnell: 3 }])
+    const p = probe({ gegner: ['laufband', 'presse'] })
+    const presse = () => absichtSchaden(p.l, p.g[1]!.nr)
+    expect(presse()).toBeNull()
     p.zugEnde()
-    expect(absichtSchaden(p.l, p.g[1]!.nr)).toEqual({ schaden: 38, mal: 1 })
+    expect(p.g.map((g) => g.zustaende)).toEqual([{}, { schnell: 3 }])
+    expect(presse()).toBeNull()
+    p.zugEnde()
+    expect(presse()).toEqual({ schaden: 32 + 3, mal: 1 })
+    p.l.kraft = 72
+    expect(
+      p
+        .zugEnde()
+        .finde('schaden')
+        .map((e) => e.kraft),
+    ).toEqual([6, 35])
   })
 
   it('Doppelschicht: Fällt eine aus, bekommt die andere 5 Biss', () => {

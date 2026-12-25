@@ -1,6 +1,6 @@
 // Kampf, Lohn und Weg ohne Attrappen: vom ersten Schritt bis zum Sieg über den letzten Boss
 import { beforeEach, describe, expect, it } from 'vitest'
-import { GRUPPEN, HELDEN, RELIKTE } from '../../src/daten/index.ts'
+import { GRUPPEN, HELDEN, RELIKTE, SPUREN } from '../../src/daten/index.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import type { Befehl, Ereignis, Lauf, LohnPosten, Ortsart } from '../../src/sim/typen.ts'
 import { stroeme, waehleAus } from '../../src/sim/zufall.ts'
@@ -13,7 +13,9 @@ const MASCHINEN_JE_ART = {
 } as const
 
 beforeEach(() => {
-  for (const id of Object.keys(GRUPPEN)) delete GRUPPEN[id]
+  // Gruppen, auf die eine Spur verweist, müssen bleiben.
+  const ausSpuren = JSON.stringify(SPUREN)
+  for (const id of Object.keys(GRUPPEN)) if (!ausSpuren.includes(`"${id}"`)) delete GRUPPEN[id]
   for (const akt of [1, 2, 3]) {
     for (const art of ['normal', 'hart', 'boss'] as const) {
       MASCHINEN_JE_ART[art].forEach((maschinen, i) => {

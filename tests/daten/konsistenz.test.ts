@@ -290,7 +290,7 @@ describe('Maschinen', () => {
       }
   })
 
-  it('wer andere verstärkt, steht rechts von ihnen: Sonst träfe der Angriff härter als angezeigt', () => {
+  it('wer andere verstärkt, steht rechts von ihnen: Das wirkt erst ab der nächsten Runde', () => {
     for (const g of gruppen)
       g.maschinen.forEach((id, i) => {
         const verstaerkt = Object.values(maschine(id).zuege).some((z) =>

@@ -1,5 +1,5 @@
 // Wer zusammen auftritt. Leichte Gruppen kommen nur in den ersten drei Kämpfen eines Akts.
-// Das Laufband steht immer rechts: Was es verstärkt, hat dann schon gehandelt, und die Absicht stimmt.
+// Das Laufband steht immer rechts: Sein Tempo gilt dann erst ab der nächsten Runde, und man kann darauf antworten.
 import type { GruppeDef } from '../sim/typen.ts'
 
 const ORTE: Record<number, [string, string]> = {
