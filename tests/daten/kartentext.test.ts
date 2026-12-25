@@ -219,7 +219,7 @@ describe('Zahlen', () => {
   it('Pirouetten zeigen im Kampf die Summe', () => {
     const p = probe({ schwung: 6, schutz: 7 })
     expect(text('pirouette', false, p.l)).toBe('Entladen: 2 Schaden je Schwung an alle (jetzt 12).')
-    expect(text('rueckwaertsdreh', true, p.l)).toBe('Entladen: 5 Schutz je Schwung (jetzt 30).')
+    expect(text('rueckwaertsdreh', true, p.l)).toBe('Entladen: 6 Schutz je Schwung (jetzt 36).')
     expect(text('freudentanz', false, p.l)).toBe('Entladen: Ziehe 1 Karte je 2 Schwung (jetzt 3).')
     expect(text('freudentanz', true, p.l)).toBe('Entladen: Ziehe 1 Karte je 2 Schwung und 1 mehr (jetzt 4).')
     expect(text('wirbelwind', false, p.l)).toBe(

@@ -84,7 +84,7 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Einrollen K | Trick | 2 | 12 (16) Schutz, nächster Zug +1 Puste |
 | Unter die Decke K | Trick | 1 | 5 (8) Schutz, 1 Kuscheldecke |
 | Anknurren K | Trick | 0 | 1 (2) Matt, Verbraucht |
-| Rückwärtsdreh M | Trick | 1 | Entladen: 4 (5) Schutz je Schwung |
+| Rückwärtsdreh M | Trick | 1 | Entladen: 5 (6) Schutz je Schwung |
 | Freudentanz M | Trick | 1 | Entladen: 1 Karte ziehen je 2 Schwung (ausgebaut: 1 mehr) |
 | Wirbelwind M | Angriff | 2 | Entladen: je Schwung 6 (7) Schaden an zufälligen Gegner |
 | Kurz antäuschen M | Trick | 1 | 4 (7) Schutz. Nächste Pirouette behält die Hälfte des Schwungs |
@@ -92,7 +92,7 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Deckenwurf M | Angriff | 1 | 2 (4) Schaden und dazu dein halber Schutz, an alle |
 | Deckenburg M | Trick | 2 | 7 (10) Schutz, 2 Kuscheldecke |
 | Zottelfell M | Talent | 1 | 2 (3) Struppig, 1 Kuscheldecke |
-| Ruf: Hera M | Angriff | 1 | 3× 5 (7) Schaden an zufällige Gegner, Verbraucht |
+| Ruf: Hera M | Angriff | 1 | 3× 4 (6) Schaden an zufällige Gegner, Verbraucht |
 | Ruf: Gaius M | Trick | 2 | 16 (21) Schutz, Verbraucht |
 | Ruf: Yuki M | Angriff | 1 | 5 (8) Schaden, 2 Markiert an alle, Verbraucht |
 | Ruf: Ivy M | Trick | 1 | 3 (4) Matt an alle, Verbraucht |
@@ -103,7 +103,7 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Nicht zu bremsen S | Talent | 2/1 | In Fahrt zu Zugbeginn: +1 Puste |
 | Zugluft M | Talent | 1 | Je 4 (3) gespielte Karten: 3 Schaden an alle |
 | Kuschelkönigin S | Talent | 2 | Zugende: 2 (3) Schutz. Bis zu 8 Schutz verfallen nie |
-| Letzte Runde S | Angriff | 3 | Entladen: 7 (9) Schaden je Schwung an ein Ziel, Verbraucht |
+| Letzte Runde S | Angriff | 3 | Entladen: 8 (10) Schaden je Schwung an ein Ziel, Verbraucht |
 
 Dazu **8 neutrale Karten** (jeder Hund): Leckerli teilen, Bellen, Tief durchatmen, Alter Knochen, Gute Nase, Sturkopf, Mittagsschlaf, Ausreisser. Wirkung legt Task 2 fest, einfach gehalten.
 **Schrott und Flüche:** Schraube (unspielbar), Russ (unspielbar, Flüchtig), Ölfleck (für 1 Puste spielbar, Verbraucht; Zugende auf der Hand: 2 Schaden), Kurzschluss (beim Ziehen −1 Puste); Flohstich (Zugende: 1 Kraft), Verfilzt (unspielbar), Schlechtes Gewissen (unspielbar, nicht entfernbar im Laden).
