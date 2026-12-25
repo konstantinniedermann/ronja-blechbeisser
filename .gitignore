@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.local
+NOTES.local.md
+.DS_Store
+*.db
+*.db-*
+test-results/
+playwright-report/
+.claude/worktrees/
+__pycache__/
+# Rohdateien aus Suno: gross, bleiben auf dem Rechner. Ins Spiel kommen nur die geschnittenen.
+/musik-roh/
