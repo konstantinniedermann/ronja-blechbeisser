@@ -1,4 +1,5 @@
 import './ui/stil/grund.css'
+import './ui/stil/karte.css'
 import { meldeOffline } from './ui/offline.ts'
 import { TITEL } from './ui/texte.ts'
 

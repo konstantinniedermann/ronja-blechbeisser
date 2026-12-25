@@ -1,0 +1,74 @@
+// Bildpfade, Vorladen und Ersatz. Fehlt ein Bild, bleibt das Spiel bedienbar: Es verschwindet, sein Text bleibt.
+import { MASCHINEN } from '../daten/index.ts'
+import type { Gegner, HeldId, KarteDef } from '../sim/typen.ts'
+
+export type Ordner = 'figuren' | 'karten' | 'orte' | 'symbole'
+export const bildpfad = (ordner: Ordner, name: string) => `./assets/${ordner}/${name}.webp`
+
+/** Zustände ohne eigenes Bild leihen sich eines. */
+const GELIEHEN: Record<string, string> = {
+  zustand_zugluftPlus: 'zustand_zugluft',
+  zustand_zottelfell: 'zustand_struppig',
+  zustand_nachschub: 'nachziehen',
+}
+export const symbolpfad = (name: string) => bildpfad('symbole', GELIEHEN[name] ?? name)
+
+/** Schmuckbild. `sagt` nur, wenn der Text daneben es nicht schon sagt. */
+export function bild(pfad: string, klasse = '', sagt = ''): HTMLImageElement {
+  const b = new Image()
+  b.decoding = 'async'
+  b.draggable = false
+  b.alt = sagt
+  if (klasse) b.className = klasse
+  b.addEventListener('error', () => b.classList.add('fehlt'))
+  b.addEventListener('load', () => b.classList.remove('fehlt'))
+  b.src = pfad
+  return b
+}
+export const symbol = (name: string, klasse = '', sagt = '') => bild(symbolpfad(name), klasse, sagt)
+
+/** Tauscht ein Bild, ohne es neu zu laden, wenn es schon stimmt. */
+export function tausche(b: HTMLImageElement, pfad: string): void {
+  if (b.getAttribute('src') !== pfad) b.src = pfad
+}
+
+export const kartenbild = (d: KarteDef): string => {
+  const hund = d.bild.hund ?? (istHund(d.held) ? d.held : 'ronja')
+  return bildpfad('karten', `${hund}_${d.bild.pose}`)
+}
+const istHund = (h: KarteDef['held']): h is HeldId => h !== 'neutral' && h !== 'schrott' && h !== 'fluch'
+
+export type Maschinenbild = '0' | '1' | 'ko'
+/** Das Werk sieht in jeder Phase anders aus. */
+export function maschinenbild(g: Pick<Gegner, 'id' | 'phase'>, was: Maschinenbild): string {
+  const name = MASCHINEN[g.id]?.bild ?? g.id
+  const phase = name === 'werk' && was !== 'ko' ? `p${Math.min(3, g.phase + 1)}_` : ''
+  return bildpfad('figuren', `${name}_${phase}${was}`)
+}
+export type Heldenbild =
+  'ruhe' | 'ausholen' | 'angriff' | 'treffer' | 'muede' | `dreh${0 | 1 | 2 | 3 | 4 | 5}`
+export const heldenbild = (held: HeldId, was: Heldenbild) => bildpfad('figuren', `${held}_${was}`)
+export const ortsbild = (ort: string) => bildpfad('orte', ort)
+
+const geladen = new Map<string, Promise<HTMLImageElement>>()
+/** Lädt und entpackt im Voraus. Scheitert nie; ein fehlendes Bild kommt mit Breite 0 zurück. */
+export function ladeVor(pfade: Iterable<string>): Promise<HTMLImageElement[]> {
+  return Promise.all(
+    [...new Set(pfade)].map((pfad) => {
+      let p = geladen.get(pfad)
+      if (!p) {
+        const b = new Image()
+        b.src = pfad
+        p = b.decode().then(
+          () => b,
+          () => {
+            geladen.delete(pfad)
+            return b
+          },
+        )
+        geladen.set(pfad, p)
+      }
+      return p
+    }),
+  )
+}
