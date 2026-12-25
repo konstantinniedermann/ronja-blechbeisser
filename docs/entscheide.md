@@ -13,3 +13,7 @@ Je Zeile ein Entscheid während der Umsetzung. Grundsätzliches steht in `docs/a
 - Auch zwei Spuren folgen sich auf dem Weg nie. Was sich hinter einer Spur verbirgt, zählt dabei nicht mit: Man sieht es vorher nicht.
 - Verstärkte Gruppen in Akt 3 haben ×1.6 Kraft und ×1.3 Schaden. Gleich viel Schaden bei mehr Kraft wäre nur länger, nicht schwerer.
 - Die angezeigte Absicht rechnet mit, was Maschinen weiter links im selben Zug vorher tun.
+- «Schwanzjagd» ist Verbraucht und «Freudentanz» kostet immer 1: Beide zogen sich sonst gegenseitig ohne Ende, und ein Deck, das immer gewinnt, wäre laut Spec ein Misserfolg.
+- Drei Karten, der Ölfleck und neun Relikte haben neue Wirkungen: Die alten entsprachen samt Zahlen bekannten Inhalten aus Slay the Spire. Übernommen wird nur das Prinzip.
+- Gleiche Maschinen in einer Gruppe beginnen versetzt, damit sie nicht alle in derselben Runde zuschlagen.
+- Einen Kampf kann man aufgeben. Mit einem Deck ganz ohne Angriffe endet er sonst nie.
