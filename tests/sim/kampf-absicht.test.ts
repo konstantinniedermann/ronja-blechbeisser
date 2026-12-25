@@ -1,7 +1,8 @@
 // Der angezeigte Schaden gilt für den ganzen Gegnerzug: Was Maschinen weiter links vorher tun, zählt mit.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { KARTEN, RELIKTE } from '../../src/daten/index.ts'
+import { KARTEN, MASCHINEN, RELIKTE } from '../../src/daten/index.ts'
 import { absichtSchaden, absichten } from '../../src/sim/kampf.ts'
+import type { ReliktDef } from '../../src/sim/typen.ts'
 import { type Aufbau, type Probe, probe } from './hilfe-kampf.ts'
 import { MASCHINENLISTE } from './inhalt-kampf.ts'
 
@@ -105,6 +106,100 @@ describe('Anzeige gleich Treffer', () => {
   it('absichten liefert dasselbe für alle auf einmal', () => {
     const p = probe({ gegner: ['drohne', 'hammer', 'puppe'] })
     expect([...absichten(p.l)]).toEqual(p.g.map((g) => [g.nr, absichtSchaden(p.l, g.nr)]))
+  })
+})
+
+describe('Die Anzeige verrät nichts Verdecktes', () => {
+  beforeAll(() => {
+    const tut = (id: string, haken: ReliktDef['haken']) => {
+      RELIKTE[id] = { id, name: id, stufe: 'klein', haken }
+    }
+    const z = (n: number) => ({ n })
+    tut('auslosen', [
+      { wann: 'zugEnde', tu: [{ t: 'waehlen', aus: 'hand', anzahl: z(2), tat: 'verbrauchen' }] },
+    ])
+    tut('wuehlen', [
+      { wann: 'zugEnde', tu: [{ t: 'waehlen', aus: 'zug', anzahl: z(1), tat: 'verbrauchen' }] },
+    ])
+    tut('streuen', [{ wann: 'zugEnde', tu: [{ t: 'schaden', wert: z(5), ziel: 'zufall' }] }])
+    const grund = MASCHINEN.drohne!
+    const launisch = {
+      art: 'wahl',
+      zuege: [
+        { zug: 'anpeilen', gewicht: 1 },
+        { zug: 'stoss', gewicht: 1 },
+      ],
+    } as const
+    const wahl = { ...launisch, zuege: [...launisch.zuege] }
+    MASCHINEN.launisch = {
+      ...grund,
+      id: 'launisch',
+      kraft: [30, 30],
+      muster: { art: 'folge', zuege: ['stoss'] },
+      phasen: [{ bis: 0.95, muster: wahl }],
+    }
+    MASCHINEN.zufallsdrohne = { ...grund, id: 'zufallsdrohne', muster: wahl }
+    MASCHINEN.nest = {
+      ...grund,
+      id: 'nest',
+      kraft: [3, 3],
+      muster: { art: 'folge', zuege: ['ausweichen'] },
+      beimKo: { tu: [{ t: 'ruf', maschine: 'zufallsdrohne', anzahl: 2 }] },
+    }
+  })
+  afterAll(() => {
+    for (const id of ['auslosen', 'wuehlen', 'streuen']) delete RELIKTE[id]
+    for (const id of ['launisch', 'zufallsdrohne', 'nest']) delete MASCHINEN[id]
+  })
+
+  const foto = ['rudelfoto', 'adressbuch']
+  it.each<[string, Aufbau, (number | null)[]]>([
+    [
+      'Adressbuch zieht am Zugende',
+      { gegner: ['drohne', 'hammer'], relikte: foto, hand: ['russ'] },
+      [null, 15],
+    ],
+    [
+      'auch wenn dafür gemischt würde',
+      { gegner: ['drohne', 'hammer'], relikte: foto, hand: ['russ'], zug: [] },
+      [null, 15],
+    ],
+    [
+      'ausgeloste Handkarten',
+      {
+        gegner: ['drohne', 'hammer'],
+        relikte: ['auslosen', 'rudelfoto'],
+        hand: ['ducken', 'schraube', 'russ'],
+      },
+      [null, 15],
+    ],
+    [
+      'Karten aus dem Nachziehstapel',
+      { gegner: ['drohne', 'hammer'], relikte: ['wuehlen', 'rudelfoto'] },
+      [null, 15],
+    ],
+    ['zufällige Ziele', { gegner: ['drohne', 'hammer'], relikte: ['streuen'] }, [null, 15]],
+    [
+      'gewürfelte Handlung nach einem Phasenwechsel',
+      { gegner: ['launisch', 'hammer'], relikte: ['rudelfoto'], hand: ['russ'] },
+      [7, 10],
+    ],
+    [
+      'gerufene Maschinen mit gewürfelter Handlung',
+      { gegner: ['nest', 'hammer'], relikte: ['rudelfoto'], hand: ['russ'] },
+      [null, 10],
+    ],
+  ])('%s', (_, o, erwartet) => {
+    const oben = ['russ', 'ducken', 'schraube', 'kurzschluss']
+    oben.forEach((karte, i) => {
+      const rest = oben.filter((id) => id !== karte)
+      const p = probe({ zug: [...rest, karte], ablage: [karte, ...rest], hand: [], ...o })
+      if (p.g0.id === 'drohne') p.g0.kraft = 5
+      for (let w = 0; w < 8; w++) {
+        p.l.zufall.kampf = (i * 8 + w) * 99_991
+        expect(angezeigt(p)).toEqual(erwartet)
+      }
+    })
   })
 })
 

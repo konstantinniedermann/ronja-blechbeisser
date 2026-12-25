@@ -271,8 +271,8 @@ export interface AbsichtSchaden {
 }
 
 /** Schaden je Treffer für jede stehende Maschine, null ohne Angriff: was geschähe, wenn der Zug jetzt endete. Dafür läuft
- * das Zugende samt Gegnerzug auf einer Kopie ab, also zählt auch, was Maschinen weiter links vorher tun. Zufällige Ziele
- * bleiben offen. Wer alle Zahlen braucht, ruft das hier einmal auf statt absichtSchaden je Maschine. */
+ * das Zugende samt Gegnerzug auf einer Kopie ab, also zählt auch, was Maschinen weiter links vorher tun. Was von
+ * verdeckten Karten oder vom Zufall abhängt, bleibt offen. Wer alle Zahlen braucht, ruft das hier einmal auf statt absichtSchaden je Maschine. */
 export function absichten(l: Lauf): Map<number, AbsichtSchaden | null> {
   const ergebnis = new Map<number, AbsichtSchaden | null>()
   if (!l.kampf) return ergebnis

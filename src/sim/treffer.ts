@@ -1,6 +1,6 @@
 // Schaden, Schutz, Heilung und Zustände an Held und Maschinen, samt Ausfall und Niederlage.
 import { maschine, RELIKTE, zustand } from '../daten/index.ts'
-import { neuesMuster, maschineTut } from './gegner.ts'
+import { beginneMuster, maschineTut } from './gegner.ts'
 import { loeseAus } from './haken.ts'
 import { type Lage, lebende, melde } from './lage.ts'
 import { kartenZurueck } from './stapel.ts'
@@ -155,7 +155,7 @@ function nachTreffer(x: Lage, g: Gegner, verloren: number): void {
   // Steht das Muster schon am Anfang, gibt es nichts abzubrechen.
   if (!x.gegnerzug && def.abbruchAb && g.schadenImZug >= def.abbruchAb && g.stelle > 0) {
     melde(x, { art: 'abgebrochen', nr: g.nr })
-    neuesMuster(x.l, g)
+    beginneMuster(x, g)
   }
   const phasen = def.phasen ?? []
   for (;;) {
@@ -163,7 +163,7 @@ function nachTreffer(x: Lage, g: Gegner, verloren: number): void {
     if (x.ende || g.kraft <= 0 || !naechste || g.kraft > g.maxKraft * naechste.bis) return
     g.phase++
     melde(x, { art: 'gegnerPhase', nr: g.nr, phase: g.phase })
-    neuesMuster(x.l, g)
+    beginneMuster(x, g)
     if (naechste.tu) maschineTut(x, g, naechste.tu)
   }
 }

@@ -141,7 +141,7 @@ function gegnerZiele(x: Lage, art: Ziel, ziel: number | null): Gegner[] {
   const alle = lebende(x.k)
   if (art === 'alle' || alle.length <= 1) return alle
   // In der Vorschau bleibt offen, wen der Zufall trifft.
-  return x.vorschau ? [] : [waehleAus(x.l, 'kampf', alle)]
+  return x.vorschau || x.voraus ? [] : [waehleAus(x.l, 'kampf', alle)]
 }
 
 /** Nur Schaden aus Karten ist ein Angriff mit Biss, Matt, Markiert und Struppig. */
@@ -209,6 +209,7 @@ function waehlen(x: Lage, b: Extract<Baustein, { t: 'waehlen' }>, verlangt: numb
   const nrn = moeglich.map((c) => c.nr).sort((p, q) => p - q)
   const wahl: OffeneWahl = { aus: b.aus, nrn, anzahl, tat: b.tat }
   if (b.gratis) wahl.gratis = true
+  if (x.voraus && (b.aus === 'zug' || nrn.length > anzahl)) return
   if (nrn.length <= anzahl) return vollzieheWahl(x, wahl, nrn)
   if (x.automatisch) return vollzieheWahl(x, wahl, mische(x.l, 'kampf', nrn).slice(0, anzahl))
   k.wahl = wahl

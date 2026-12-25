@@ -47,14 +47,21 @@ function setzeAbsicht(g: Gegner, zug: string): void {
   g.verlauf = [...g.verlauf, zug].slice(-2)
 }
 
+/** Mitten im Kampf gilt ein neues Muster. Würde seine erste Handlung gewürfelt, tut die Maschine in der Vorausrechnung nichts. */
+export function beginneMuster(x: Lage, g: Gegner): void {
+  const m = muster(g)
+  if (x.voraus && m.art === 'wahl' && m.erst === undefined) g.absicht = { zug: '' }
+  else neuesMuster(x.l, g)
+}
+
 /** Die Absicht steht am Anfang des Musters, das jetzt gilt. */
-export function neuesMuster(l: Lauf, g: Gegner): void {
+function neuesMuster(l: Lauf, g: Gegner): void {
   const m = muster(g)
   g.stelle = 0
   setzeAbsicht(g, m.art === 'folge' ? (m.zuege[0] ?? '') : (m.erst ?? waehleZug(l, g, m)))
 }
 
-export function naechsteAbsicht(l: Lauf, g: Gegner): void {
+function naechsteAbsicht(l: Lauf, g: Gegner): void {
   const m = muster(g)
   if (m.art === 'wahl') return setzeAbsicht(g, waehleZug(l, g, m))
   g.stelle = g.stelle + 1 < m.zuege.length ? g.stelle + 1 : (m.ab ?? 0)
@@ -136,6 +143,8 @@ function greiftHeldAn(
 
 /** Höchstens vier Maschinen stehen gleichzeitig da. Die neue räumt die ausgefallenen weg und handelt erst nächste Runde. */
 function rufe(x: Lage, id: string): void {
+  // Ihre Kraft und Handlung sind gewürfelt, und sie stünde rechts von allen, die eine Zahl zeigen.
+  if (x.voraus) return
   const { k } = x
   const stehen = lebende(k)
   if (stehen.length >= GEGNER_HOECHSTENS) return
@@ -163,7 +172,7 @@ export function gegnerzug(x: Lage): void {
     melde(x, { art: 'gegnerZug', nr: g.nr, zug: vorher.zug })
     maschineTut(x, g, zug?.tu ?? [])
     // Hat ein Phasenwechsel die Absicht schon ersetzt, bleibt die neue stehen.
-    if (!x.ende && g.kraft > 0 && g.absicht === vorher) naechsteAbsicht(x.l, g)
+    if (!x.voraus && !x.ende && g.kraft > 0 && g.absicht === vorher) naechsteAbsicht(x.l, g)
   }
   for (const g of dran) {
     if (x.ende) break

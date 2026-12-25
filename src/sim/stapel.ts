@@ -15,7 +15,9 @@ export function nimmAus(stapel: Karte[], nr: number): Karte | null {
   return i < 0 ? null : (stapel.splice(i, 1)[0] ?? null)
 }
 
+/** Die Vorausrechnung zieht nie: Die Anzeige verriete sonst die nächste Karte. */
 export function ziehe(x: Lage, n: number): void {
+  if (x.voraus) return
   const { k } = x
   for (let i = 0; i < n && !x.ende; i++) {
     if (k.hand.length >= HAND_HOECHSTENS) {
@@ -63,7 +65,7 @@ export function neueKarte(x: Lage, id: string, nach: 'hand' | 'ablage' | 'zug'):
   karteDef(id) // Unbekannte Kennung ist ein Fehler in den Daten
   const c: Karte = { nr: k.naechsteNr++, id, plus: false }
   const wohin = nach === 'hand' && k.hand.length >= HAND_HOECHSTENS ? 'ablage' : nach
-  if (wohin === 'zug') k.zug.splice(ganz(x.l, 'kampf', 0, k.zug.length), 0, c)
+  if (wohin === 'zug') k.zug.splice(x.voraus ? 0 : ganz(x.l, 'kampf', 0, k.zug.length), 0, c)
   else k[wohin].push(c)
   melde(x, { art: 'karteNeu', karte: { ...c }, nach: wohin })
 }

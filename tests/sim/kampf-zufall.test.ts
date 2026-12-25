@@ -1,10 +1,10 @@
 // Viele Kämpfe mit zufälligen erlaubten Befehlen, das schnelle Kopieren und die Geschwindigkeit
 import { describe, expect, it, vi } from 'vitest'
 import { KARTEN, karte, MASCHINEN } from '../../src/daten/index.ts'
-import { absichtSchaden, erlaubtKampf, probiere } from '../../src/sim/kampf.ts'
+import { absichten, erlaubtKampf, probiere } from '../../src/sim/kampf.ts'
 import { kopiere } from '../../src/sim/kopie.ts'
 import type { Karte, Lauf } from '../../src/sim/typen.ts'
-import { ganz, stroeme, waehleAus } from '../../src/sim/zufall.ts'
+import { ganz, mische, stroeme, waehleAus } from '../../src/sim/zufall.ts'
 import { type Probe, probe } from './hilfe-kampf.ts'
 import { LECKERLILISTE, RELIKTLISTE } from './inhalt-kampf.ts'
 
@@ -85,7 +85,16 @@ it('500 zufällige Kämpfe: keine Karte geht verloren, nichts wird negativ, jede
         gesehen.add(e.art)
         if (e.art === 'karteNeu') soll.add(e.karte.nr)
       }
-      for (const g of p.g) absichtSchaden(p.l, g.nr)
+      if (p.l.phase === 'kampf' && befehle % 5 === 0) {
+        // Dieselbe sichtbare Lage: anderer Zufall, andere Reihenfolge im Nachziehstapel
+        const gezeigt = [...absichten(p.l)]
+        for (let v = 0; v < 3; v++) {
+          const q = structuredClone(p.l)
+          q.zufall.kampf = ganz(w, 'orte', 0, 0xffffffff)
+          q.kampf!.zug = mische(w, 'orte', q.kampf!.zug)
+          expect([...absichten(q)]).toEqual(gezeigt)
+        }
+      }
       pruefe(p, soll)
     }
     enden[p.l.phase as 'lohn' | 'niederlage']++
