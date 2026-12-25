@@ -1,0 +1,65 @@
+# Inhaltsliste Etappe 1
+Ergänzt Spec §5 bis §8, wo sie nur Beispiele nennt. Kennungen gelten für Daten und Bilddateien. Zahlen sind Startwerte.
+
+## Bildnamen
+- Zustand `symbole/zustand_<id>`, Relikt `symbole/relikt_<id>`, Leckerli `symbole/leckerli_<id>`, Ort auf dem Weg `symbole/ort_<art>`, Absicht `symbole/absicht_<art>`, Anzeige `symbole/{kraft,schutz,puste,schwung,knochen,deck,ablage,nachziehen,verbraucht,menue,stern,krone,selten_klein,selten_mittel,selten_selten}`, Kartenart `symbole/art_<art>`.
+- Kartenbild: `karten/<hund>_<pose>`; Posen: biss bellen heulen wurf graben stampfen schuetteln lauf sprung fall pirouette sitz schmusen liegen wache. Rufkarten zeigen den gerufenen Hund. Das Zusatzsymbol ist ein Name aus `symbole/`.
+- Figuren: `figuren/ronja_{ruhe,ausholen,angriff,treffer,muede,dreh0..5}`, `figuren/<maschine>_{0,1,ko}`, beim Werk `werk_p{1,2,3}_{0,1}` und `werk_ko`.
+- Orte: `orte/<ort>`. Akt 1 garten und obst, Akt 2 markt und gassen, Akt 3 berg und hof (Boss: jeweils der zweite).
+- Maschinen: toaster waschmaschine drohne tumbler maehroboter mikrowelle schnitter geschirrspueler boiler backofen kuehlschrank kehrmaschine laufband presse werk. Weichen die Namen in `grafik/` ab, gelten beim Ausgeben diese hier.
+
+## Zustände
+biss flink matt markiert zerzaust struppig erholung decke blech; für Karten: vorrat (nächster Zug +Puste), taeuschung (Kurz antäuschen), doppelt (Ruf: Ava); Talente: leitwoelfin dauerdreher nichtZuBremsen zugluft kuschelkoenigin zottelfell (das ist nur struppig); Maschinen: tarnung ausweichen eisfach druck blechpanzer (Schutz verfällt nicht) bund (Doppelschicht) schnell (Tumbler, Laufband).
+
+## Relikte (31)
+| id | Name | Stufe | Wirkung |
+|---|---|---|---|
+| kuscheldecke | Alte Kuscheldecke | Start | Kampfbeginn: 6 Schutz, 1 Kuscheldecke |
+| tennisball | Tennisball | klein | erster Angriff je Kampf +8 Schaden |
+| trinknapf | Trinknapf | klein | nach jedem Kampf 4 Kraft |
+| quietschball | Quietschball | klein | Kampfbeginn: 2 Karten ziehen |
+| halsband | Geflochtenes Halsband | klein | Kampfbeginn: 1 Flink |
+| zeckenzange | Zeckenzange | klein | Kampfbeginn: 1 Dickes Blech |
+| knochenbeutel | Knochenbeutel | klein | nach jedem Kampf 8 Knochen mehr |
+| klettenkranz | Klettenkranz | klein | Kampfbeginn: 3 Struppig |
+| futtersack | Voller Futtersack | klein | 8 mehr Kraft im Ganzen |
+| thermosflasche | Thermosflasche | klein | Kampfbeginn: 1 Puste |
+| waermflasche | Wärmflasche | klein | Zugende ohne Schutz: 5 Schutz |
+| hundepfeife | Hundepfeife | klein | Kampfbeginn: 1 Markiert an alle |
+| kauseil | Kauseil | klein | jeder 6. Angriff im Kampf: 1 Biss |
+| discokugel | Discokugel | mittel, Wirbel | Kampfbeginn: 3 Schwung |
+| trillerpfeife | Trillerpfeife | mittel, Wirbel | jede 3. Pirouette im Kampf: 1 Puste |
+| brummkreisel | Brummkreisel | mittel, Wirbel | nach jeder Pirouette 4 Schutz |
+| flickendecke | Flickendecke | mittel, Decke | Zugende mit Schutz: nächster Zug 1 Karte mehr |
+| kirschkernkissen | Kirschkernkissen | mittel, Decke | Kampfbeginn: 2 Kuscheldecke |
+| naehkorb | Nähkorb | mittel, Decke | jeder 4. Trick im Kampf: 1 Kuscheldecke |
+| megafon | Megafon | mittel, Ruf | Ruf-Karten kosten 1 weniger |
+| rudelfoto | Rudelfoto | mittel, Ruf | je verbrauchte Karte 3 Schaden an alle |
+| adressbuch | Adressbuch | selten, Ruf | erste verbrauchte Karte je Zug: 1 Karte ziehen |
+| windrad | Windrad | selten, Wirbel | In Fahrt zu Zugbeginn: 1 Karte ziehen |
+| daunenjacke | Daunenjacke | selten, Decke | bis zu 8 Schutz verfallen nie |
+| napfgold | Goldener Napf | selten | Kampfbeginn: 1 Biss, 1 Flink |
+| notfallkeks | Notfallkeks | selten | einmal je Lauf statt einschlafen: 30 % Kraft |
+| werkzeugkasten | Werkzeugkasten | Boss | +1 Puste, am Schlafplatz kein Üben |
+| batterie | Batterie | Boss | +1 Puste, Kampfbeginn: 1 Kurzschluss im Nachziehstapel |
+| kette | Schwere Kette | Boss | +1 Puste, 1 Karte weniger je Zug |
+| alarmanlage | Alarmanlage | Boss | +1 Puste, Maschinen beginnen mit 1 Biss |
+| magnet | Magnet | Boss | +1 Puste, nach Kämpfen keine Knochen |
+
+## Leckerli (10)
+kauknochen (10 Schutz) · quietschente (3 Matt an alle) · rinderohr (2 Puste) · wurstzipfel (15 Kraft, auch ausserhalb des Kampfs) · knallerbse (12 Schaden an alle) · traubenzucker (3 Karten ziehen) · drehwurm (6 Schwung, nur Ronja) · pfefferkeks (2 Biss) · buerste (2 Dickes Blech) · klette (4 Struppig)
+
+## Neutrale Karten (8)
+| id | Karte | Art | Kosten | Wirkung |
+|---|---|---|---|---|
+| leckerliTeilen | Leckerli teilen K | Trick | 0 | 3 (5) Kraft, Verbraucht |
+| bellen | Bellen K | Trick | 1 | 1 (2) Matt, 1 (2) Markiert |
+| tiefDurchatmen | Tief durchatmen M | Trick | 0 | 1 (2) Puste, Verbraucht |
+| alterKnochen | Alter Knochen K | Angriff | 1 | 9 (12) Schaden |
+| guteNase | Gute Nase M | Trick | 1/0 | 1 Karte aus dem Nachziehstapel auf die Hand, Verbraucht |
+| sturkopf | Sturkopf M | Trick | 1 | 2 (3) Dickes Blech |
+| mittagsschlaf | Mittagsschlaf M | Trick | 1 | 4 (6) Erholung, Verbraucht |
+| ausreisser | Ausreisser K | Angriff | 0 | 8 (11) Schaden, Flüchtig, Verbraucht |
+
+## Pakete (5)
+1. Zugluft, Kurz antäuschen, Brummkreisel · 2. Deckenburg, Kuschelkönigin, Daunenjacke · 3. Leitwölfin, Ruf: Ava, Adressbuch · 4. Letzte Runde, Dauerdreher, Windrad · 5. Nicht zu bremsen, Überschlag, Notfallkeks

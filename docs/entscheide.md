@@ -1,0 +1,10 @@
+# Entscheide
+Je Zeile ein Entscheid während der Umsetzung. Grundsätzliches steht in `docs/adr/`.
+
+- Integriert wird bis zur ersten Veröffentlichung direkt auf dem lokalen `main`; Etappe 2 entsteht auf `etappe-2`.
+- Inhalte, die die Spec offen lässt (Relikte, Leckerli, neutrale Karten, Pakete), stehen in `docs/inhalt.md`.
+- «Überschlag» ist immer Verbraucht; In Fahrt gibt er zusätzlich 2 Puste.
+- «Ruf: Yuki» trifft alle Maschinen, Schaden wie Markiert.
+- Auch das Startdeck von Stufe 5 trägt den Fluch «Schlechtes Gewissen», weil man ihn im Laden nicht loswird.
+- Leckerli lassen sich wegwerfen, sonst blockieren volle Plätze den Lohn.
+- Startknochen: 60. Die Spec nennt keinen Wert.

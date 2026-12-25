@@ -1,0 +1,74 @@
+// Eingang der Simulation: neuer Lauf, Befehl ausführen, erlaubte Befehle.
+import { heldDef } from '../daten/index.ts'
+import { befehlKampf, erlaubtKampf } from './kampf.ts'
+import { befehlOrt, erhalteRelikt, erlaubtOrt } from './orte.ts'
+import type { Befehl, Ereignis, HeldId, Karte, Lauf } from './typen.ts'
+import { baueWeg } from './weg.ts'
+import { stroeme } from './zufall.ts'
+
+/** Bei unverträglichen Änderungen am Zustand erhöhen: Ältere Zwischenstände werden dann verworfen. */
+export const FASSUNG = 1
+export const KRAFTFLUCH = 'schlechtesGewissen'
+
+export interface LaufWahl {
+  seed: string
+  held: HeldId
+  stufe: number
+  frei: string[]
+  eigenerSeed?: boolean
+}
+
+export function neuerLauf(o: LaufWahl): Lauf {
+  const held = heldDef(o.held)
+  const deck: Karte[] = held.deck.map((id, i) => ({ nr: i + 1, id, plus: false }))
+  if (o.stufe >= 5) deck.push({ nr: deck.length + 1, id: KRAFTFLUCH, plus: false })
+  const l: Lauf = {
+    v: FASSUNG,
+    seed: o.seed,
+    eigenerSeed: o.eigenerSeed ?? false,
+    zufall: stroeme(o.seed),
+    held: o.held,
+    stufe: o.stufe,
+    frei: [...o.frei],
+    akt: 1,
+    weg: { knoten: [], boss: '' },
+    reihe: 0,
+    spalte: 0,
+    kraft: held.kraft,
+    maxKraft: held.kraft,
+    knochen: 60,
+    deck,
+    naechsteNr: deck.length + 1,
+    relikte: [],
+    leckerli: [null, null, null],
+    phase: 'weg',
+    kampf: null,
+    lohn: null,
+    stand: null,
+    kiste: null,
+    spur: null,
+    rast: null,
+    wahl: null,
+    seltenPlus: 0,
+    entfernPreis: 75,
+    gesehen: { gruppen: [], spuren: [], relikte: [] },
+    zaehler: { karten: 0, reihen: 0, harte: 0, bosse: 0, kaempfeImAkt: 0, zuege: 0 },
+    ende: null,
+  }
+  erhalteRelikt(l, held.relikt, [])
+  l.weg = baueWeg(l)
+  return l
+}
+
+/** Führt einen Befehl aus. Der übergebene Lauf bleibt unverändert; unerlaubt: derselbe Lauf, leere Liste. */
+export function tu(l: Lauf, b: Befehl): { lauf: Lauf; ereignisse: Ereignis[] } {
+  const neu = structuredClone(l)
+  const ereignisse: Ereignis[] = []
+  const getan = neu.phase === 'kampf' ? befehlKampf(neu, b, ereignisse) : befehlOrt(neu, b, ereignisse)
+  return getan ? { lauf: neu, ereignisse } : { lauf: l, ereignisse: [] }
+}
+
+/** Alle erlaubten Befehle. Bei Wahlen mit mehreren Karten reicht je Karte ein Beispiel. */
+export function erlaubt(l: Lauf): Befehl[] {
+  return l.phase === 'kampf' ? erlaubtKampf(l) : erlaubtOrt(l)
+}
