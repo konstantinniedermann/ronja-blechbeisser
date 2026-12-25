@@ -30,7 +30,9 @@ class Geraet {
             if (t !== fenster) t.dispatchEvent(Object.assign(new Event('storage'), { key: k }))
       },
     }
-    return Object.assign(erstelleSpeicher({ ablage: () => ablage, fenster, beiUeberholt }), { fenster })
+    return Object.assign(erstelleSpeicher({ ablage: () => ablage, fenster, beiUeberholt, eigene: ['x'] }), {
+      fenster,
+    })
   }
   lies = (k: keyof typeof SCHLUESSEL) => JSON.parse(this.daten.get(SCHLUESSEL[k]) ?? 'null')
 }
@@ -309,6 +311,7 @@ describe('Unbrauchbare Stände', () => {
     ['Held', (l) => Object.assign(l, { held: 'gaius' })],
     ['Boss', (l) => Object.assign(l['weg'], { boss: 'fort' })],
     ['Phase', (l) => Object.assign(l, { phase: 'picknick' })],
+    ['eigene Wirkung', (l) => Object.assign(l['kampf']['rest'][0]!['tu'][2]!['sonst'][0]!, { id: 'fort' })],
     ['Baustein', (l) => Object.assign(l['kampf']['rest'][0]!['tu'][0]!, { t: 'vergraben' })],
   ])('unbekannter Inhalt: %s. Er kann von einer neueren Fassung stammen und bleibt liegen', (_, aendere) => {
     expect(lege(aendere)).toEqual({ verworfen: 'unbekannt' })
@@ -405,6 +408,67 @@ describe('Speicher voll, gesperrt oder nicht vorhanden', () => {
   })
 })
 
+describe('Lesen scheitert, Schreiben ginge', () => {
+  const nurLesenZu = () => {
+    g.fehler = { lesen: gesperrt() }
+  }
+
+  it('der Fortschritt wird nicht mit einem leeren überschrieben, die Änderung kommt später dazu', () => {
+    g.tab().aendereFortschritt((f) => ({ ...f, punkte: 500 }))
+    nurLesenZu()
+    const s = g.tab()
+    s.aendereFortschritt(einfuehrungGesehen)
+    s.setzeEinstellungen({ musik: false })
+    expect(g.lies('fortschritt')).toMatchObject({ punkte: 500, einfuehrung: false })
+    expect(g.lies('einstellungen')).toBeNull()
+    expect(s.fortschritt().einfuehrung).toBe(true)
+    g.fehler = {}
+    s.aendereFortschritt((f) => f)
+    expect(g.lies('fortschritt')).toMatchObject({ punkte: 500, einfuehrung: true })
+  })
+
+  it('der Zwischenstand bleibt im Tab und wird gespeichert, sobald Lesen wieder geht', () => {
+    const s = g.tab()
+    const l = s.beginneLauf(lauf()).lauf
+    nurLesenZu()
+    expect(s.speichereLauf(mitKnochen(l, 5))).toBe('nurHier')
+    expect(g.lies('lauf').lauf.knochen).toBe(60)
+    expect(geladen(s).knochen).toBe(5)
+    g.fehler = {}
+    expect(s.speichereLauf(mitKnochen(l, 6))).toBe('gut')
+    expect(g.lies('lauf').lauf.knochen).toBe(6)
+  })
+
+  it('war schon beim Start nichts lesbar, bleibt ein vorhandener Lauf stehen', () => {
+    g.tab().beginneLauf(lauf('ALT'))
+    nurLesenZu()
+    const s = g.tab()
+    expect(s.ladeLauf()).toBeNull()
+    const neu = s.beginneLauf(lauf('NEU'))
+    expect(neu.stand).toBe('nurHier')
+    g.fehler = {}
+    expect(s.speichereLauf(neu.lauf)).toBe('ueberholt')
+    expect(g.lies('lauf').lauf.seed).toBe('ALT')
+  })
+})
+
+describe('Schreiben ohne ladeLauf', () => {
+  it('ersetzt keinen vorhandenen Lauf und meldet sich mit einem eigenen Stand', () => {
+    const l = g.tab().beginneLauf(lauf('ALT')).lauf
+    const gemeldet = vi.fn()
+    const s = g.tab(gemeldet)
+    s.fenster.dispatchEvent(new Event('pageshow'))
+    expect(s.beginneLauf(lauf('NEU')).stand).toBe('ungeladen')
+    expect(s.speichereLauf(l)).toBe('ungeladen')
+    expect(s.verwerfeLauf()).toBe('ungeladen')
+    expect(s.beendeLauf(l, 1)).toBeNull()
+    expect(s.ueberholt()).toBe(false)
+    expect(gemeldet).not.toHaveBeenCalled()
+    expect(geladen(s).seed).toBe('ALT')
+    expect(s.beginneLauf(lauf('NEU')).stand).toBe('gut')
+  })
+})
+
 describe('Zwei Tabs', () => {
   /** Zwei Tabs mit demselben Lauf */
   const zwei = (stumm: boolean) => {
@@ -467,6 +531,7 @@ describe('Zwei Tabs', () => {
 
   it('zwei neue Läufe zugleich: Der zweite muss erst laden', () => {
     const [a, b] = [g.tab(), g.tab()]
+    expect([a.ladeLauf(), b.ladeLauf()]).toEqual([null, null])
     g.stumm = true
     a.beginneLauf(lauf('AAA'))
     expect(b.beginneLauf(lauf('BBB')).stand).toBe('ueberholt')
@@ -512,6 +577,41 @@ describe('Fortschritt und Einstellungen', () => {
     expect(s.hinweis()).toBe('fortschrittDefekt')
   })
 
+  it('der Rohtext bleibt erhalten, bevor etwas darüber kommt', () => {
+    g.daten.set(SCHLUESSEL.fortschritt, '{"punkte":12')
+    const s = g.tab()
+    s.aendereFortschritt(einfuehrungGesehen)
+    expect(g.daten.get(SCHLUESSEL.fortschrittDefekt)).toBe('{"punkte":12')
+    expect(g.lies('fortschritt').einfuehrung).toBe(true)
+  })
+
+  it('auch gerettete Felder werden gemeldet und der Rohtext abgelegt', () => {
+    const roh = JSON.stringify({ v: 1, punkte: 70, letzte: [null] })
+    g.daten.set(SCHLUESSEL.fortschritt, roh)
+    const s = g.tab()
+    expect(s.fortschritt().punkte).toBe(70)
+    expect(s.hinweis()).toBe('fortschrittDefekt')
+    s.aendereFortschritt(einfuehrungGesehen)
+    s.aendereFortschritt((f) => ({ ...f, punkte: 80 }))
+    expect(g.daten.get(SCHLUESSEL.fortschrittDefekt)).toBe(roh)
+    expect(g.lies('fortschritt')).toMatchObject({ punkte: 80, letzte: [] })
+    expect(g.tab().hinweis()).toBeNull()
+  })
+
+  it('ein heiler Fortschritt wird nie als defekt abgelegt', () => {
+    const s = g.tab()
+    const { lauf: l } = s.beginneLauf(lauf())
+    s.beendeLauf(l, 1)
+    g.tab().aendereFortschritt(einfuehrungGesehen)
+    expect(g.daten.has(SCHLUESSEL.fortschrittDefekt)).toBe(false)
+  })
+
+  it('beendeLauf reicht die Obergrenze der Stufen durch', () => {
+    const s = g.tab()
+    const { lauf: l } = s.beginneLauf({ ...lauf(), stufe: 5 })
+    expect(s.beendeLauf({ ...l, phase: 'sieg' }, 1, 10)).toMatchObject({ stufe: 6 })
+  })
+
   it('wird er im Spiel unlesbar, gilt der letzte gute Stand', () => {
     const s = g.tab()
     s.aendereFortschritt((f) => ({ ...f, punkte: 40 }))
@@ -554,6 +654,7 @@ describe('Fortschritt und Einstellungen', () => {
     expect(Object.values(SCHLUESSEL)).toEqual([
       'ronja-blechbeisser:lauf',
       'ronja-blechbeisser:fortschritt',
+      'ronja-blechbeisser:fortschritt-defekt',
       'ronja-blechbeisser:einstellungen',
     ])
   })

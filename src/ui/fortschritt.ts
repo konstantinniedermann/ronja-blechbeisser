@@ -229,9 +229,8 @@ export const UMWANDLUNGEN: Record<number, (alt: Roh) => Roh> = {}
 
 export const istObjekt = (x: unknown): x is Roh => typeof x === 'object' && x !== null && !Array.isArray(x)
 const istText = (x: unknown): x is string => typeof x === 'string'
+const istJaNein = (x: unknown): x is boolean => typeof x === 'boolean'
 const istAnzahl = (x: unknown): x is number => Number.isSafeInteger(x) && (x as number) >= 0
-const anzahl = (x: unknown): number => (istAnzahl(x) ? x : 0)
-const texte = (x: unknown): string[] => (Array.isArray(x) ? [...new Set(x.filter(istText))] : [])
 
 function istEintrag(x: unknown): x is LaufEintrag {
   if (!istObjekt(x)) return false
@@ -251,48 +250,60 @@ function istEintrag(x: unknown): x is LaufEintrag {
 /**
  * Liest Feld für Feld und rettet, was brauchbar ist. Unbekannte Felder und ids bleiben für neuere Fassungen stehen.
  * null: gar kein Fortschritt. `neuer`: von einer neueren Fassung, darf nicht überschrieben werden.
+ * `gerettet`: Etwas war unbrauchbar und fehlt jetzt. Fehlende Felder zählen nicht, ein Update kann neue bringen.
  */
 export function liesFortschritt(
   x: unknown,
   fassung = FORTSCHRITT_FASSUNG,
   kette = UMWANDLUNGEN,
-): { wert: Fortschritt; neuer: boolean } | null {
+): { wert: Fortschritt; neuer: boolean; gerettet: boolean } | null {
   if (!istObjekt(x)) return null
+  let gerettet = !istAnzahl(x.v) || x.v === 0
+  const nimm = <T>(y: unknown, ok: (y: unknown) => y is T, leer: T): T => {
+    if (y === undefined) return leer
+    if (ok(y)) return y
+    gerettet = true
+    return leer
+  }
+  const anzahl = (y: unknown) => nimm(y, istAnzahl, 0)
+  const liste = <T>(y: unknown, ok: (y: unknown) => y is T): T[] => {
+    const alle = nimm<unknown[]>(y, Array.isArray, [])
+    const gut = alle.filter(ok)
+    if (gut.length < alle.length) gerettet = true
+    return gut
+  }
+  const texte = (y: unknown) => [...new Set(liste(y, istText))]
   const von = istAnzahl(x.v) && x.v > 0 ? x.v : 1
   let roh = x
   for (let v = von; v < fassung; v++) roh = kette[v]?.(roh) ?? roh
-  const gesehen = istObjekt(roh.gesehen) ? roh.gesehen : {}
-  const helden = Object.entries(istObjekt(roh.helden) ? roh.helden : {}).flatMap(([id, h]) =>
-    istObjekt(h)
-      ? [
-          [
-            id,
-            {
-              ...h,
-              laeufe: anzahl(h.laeufe),
-              siege: anzahl(h.siege),
-              beste: anzahl(h.beste),
-              gewonnen: istAnzahl(h.gewonnen) ? h.gewonnen : null,
-            },
-          ] as const,
-        ]
-      : [],
-  )
+  const gesehen = nimm(roh.gesehen, istObjekt, {})
+  const helden: Record<string, HeldStand> = {}
+  for (const [id, y] of Object.entries(nimm(roh.helden, istObjekt, {}))) {
+    const h = nimm<Roh | null>(y, istObjekt, null)
+    if (!h) continue
+    helden[id] = {
+      ...h,
+      laeufe: anzahl(h.laeufe),
+      siege: anzahl(h.siege),
+      beste: anzahl(h.beste),
+      gewonnen: h.gewonnen === null ? null : nimm<number | null>(h.gewonnen, istAnzahl, null),
+    }
+  }
   const wert: Fortschritt = {
     ...roh,
     v: Math.max(von, fassung),
     punkte: anzahl(roh.punkte),
     pakete: texte(roh.pakete),
-    einfuehrung: roh.einfuehrung === true,
+    einfuehrung: nimm(roh.einfuehrung, istJaNein, false),
     gesehen: {
       ...gesehen,
       karten: texte(gesehen.karten),
       relikte: texte(gesehen.relikte),
       maschinen: texte(gesehen.maschinen),
     },
-    letzte: Array.isArray(roh.letzte) ? roh.letzte.filter(istEintrag).slice(0, LETZTE_LAEUFE) : [],
+    letzte: liste(roh.letzte, istEintrag).slice(0, LETZTE_LAEUFE),
     gezaehlt: texte(roh.gezaehlt),
-    helden: Object.fromEntries(helden),
+    helden,
   }
-  return { wert, neuer: von > fassung }
+  return { wert, neuer: von > fassung, gerettet }
 }

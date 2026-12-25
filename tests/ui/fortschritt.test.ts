@@ -221,7 +221,7 @@ describe('Lesen', () => {
 
   it('hin und zurück bleibt alles gleich', () => {
     const f = einfuehrungGesehen(nach(ende(), ende({ phase: 'sieg', ende: null })))
-    expect(rund(f)).toEqual({ wert: f, neuer: false })
+    expect(rund(f)).toEqual({ wert: f, neuer: false, gerettet: false })
   })
 
   it('kein Objekt ist kein Fortschritt', () => {
@@ -230,7 +230,7 @@ describe('Lesen', () => {
 
   it('rettet Feld für Feld, was brauchbar ist', () => {
     const gut = nach(ende()).letzte[0]!
-    const { wert } = rund({
+    const { wert, gerettet } = rund({
       v: 1,
       punkte: -3,
       pakete: 'p1',
@@ -240,11 +240,19 @@ describe('Lesen', () => {
       gezaehlt: { a: 1 },
       helden: { ronja: { laeufe: 4, siege: '2', beste: null, gewonnen: 1.5 }, gaius: 3 },
     })!
+    expect(gerettet).toBe(true)
     expect(wert).toEqual({
       ...leererFortschritt(),
       gesehen: { karten: ['a'], relikte: [], maschinen: [] },
       letzte: [gut],
       helden: { ronja: { laeufe: 4, siege: 0, beste: 0, gewonnen: null } },
+    })
+  })
+
+  it('fehlende Felder sind kein Schaden: Ein Update kann neue bringen', () => {
+    expect(rund({ v: 1, punkte: 3, helden: { ronja: { laeufe: 1 } } })).toMatchObject({
+      gerettet: false,
+      wert: { punkte: 3 },
     })
   })
 
