@@ -631,13 +631,17 @@ def mutter(x, z, g, farbe="#b87a4a", y=0.0):
     kugel((x, y - 0.06 * g, z), (0.078 * g, 0.02, 0.078 * g), flach("#2a1d1c"), linie=0)
 
 
+def schraube():
+    kiste((0, 0, 0.23), (0.27, 0.13, 0.11), stoff("#9aa7b4"), rund=0.03, linie=L)
+    kiste((0, 0.01, -0.03), (0.12, 0.1, 0.44), stoff("#c3ccd6"), rund=0.02, linie=L)
+    for i in range(4):
+        strich([(-0.055, -0.19 + 0.09 * i), (0.055, -0.15 + 0.09 * i)], 0.015, "#5a6674", -0.07, 0)
+
+
 def schrott():
     """Schraube und Mutter."""
     with gruppe((0.02, 0, 0.02), (0, 40, 0)):
-        kiste((0, 0, 0.23), (0.27, 0.13, 0.11), stoff("#9aa7b4"), rund=0.03, linie=L)
-        kiste((0, 0.01, -0.03), (0.12, 0.1, 0.44), stoff("#c3ccd6"), rund=0.02, linie=L)
-        for i in range(4):
-            strich([(-0.055, -0.19 + 0.09 * i), (0.055, -0.15 + 0.09 * i)], 0.015, "#5a6674", -0.07, 0)
+        schraube()
     mutter(-0.16, 0.16, 0.8, y=-0.08)
 
 

@@ -4,8 +4,10 @@ grafik/blender.sh grafik/deck.py hunde [name ...] [ganz]    Ronja ganz, die ande
 grafik/blender.sh grafik/deck.py maschinen [name ...]
 grafik/blender.sh grafik/deck.py orte [name ...]
 grafik/blender.sh grafik/deck.py symbole [name ...]
-grafik/blender.sh grafik/deck.py titel icons
-grafik/blender.sh grafik/deck.py blatt [figuren karten]    Kontrollblätter nach docs/referenz/, Bilder in Spielgrösse (doppelte Auflösung)
+grafik/blender.sh grafik/deck.py bilder [name ...]         Titelbild, Aktbilder, Schlussbilder (--grob: Probe ins Zwischenlager)
+grafik/blender.sh grafik/deck.py icons
+grafik/blender.sh grafik/deck.py alles                     alles neu, samt Kontrollblättern
+grafik/blender.sh grafik/deck.py blatt [name ...]           Kontrollblätter nach docs/referenz/, Bilder in Spielgrösse (doppelte Auflösung)
 Die Module daneben stammen aus ronja-td und werden hier nur benutzt.
 """
 import math
@@ -173,7 +175,7 @@ def orte(namen):
     from geschichte import aufnahme, vor_himmel, vignette
 
     for ort in [n for n in namen if n != "--grob"] or O.ORTE:
-        bauen, lampen, stimmung, hinten, kamera = O.ORTE[ort]
+        bauen, lampen, stimmung, hinten, kamera = {**O.ORTE, **O.BILDER}[ort]
 
         def bau():
             O.kamera(**kamera)
@@ -189,6 +191,47 @@ def orte(namen):
             im.save(LAGER / f"ort_{ort}.png")
             speichern(im, f"orte/{ort}", 82)
         print(ort, "fertig", flush=True)
+
+
+def bilder(namen):
+    """Titelbild, Aktbilder und Schlussbilder."""
+    import deck_orte as O
+
+    orte([*([n for n in namen if n != "--grob"] or O.BILDER), *[n for n in namen if n == "--grob"]])
+
+
+def icons(_=()):
+    """App-Symbole: Ronja vor einem Zahnrad, im Maul eine Schraube. Deckend und randvoll, auch für den iOS-Startbildschirm."""
+    import deck_symbole as D
+    import symbole as S
+    from formen import gruppe, kiste, szene, verlauf
+
+    ziel = WURZEL / "public" / "icons"
+    ziel.mkdir(parents=True, exist_ok=True)
+    for name, rand, groessen in (("icon", 1.0, (512, 192)), ("icon-maskable", 0.8, (512,))):
+        szene(64)
+        stil.kamera((512, 512), neigung=0, standlinie=256)
+        kiste((0, 9, 0), (6, 0.1, 6), verlauf([(-1.3, "#e0683c"), (0.0, "#8a3f6a"), (1.3, "#232a5c")]), rund=0, linie=0)
+        with gruppe((0, 0, 0), groesse=rand):
+            with gruppe((0, 6, 0.05), (0, 11, 0), 4.1):
+                D.form(D.zahnrad_umriss(0.29, 10), "#7f93a6", 0.1, linie=0.018)
+                D.belag(S.kreis_umriss(0.17), "#7fe6ff", y=-0.06)
+            S.ronja((-0.13, 0, -2.2), 3.7, -62, maul=0.35, zunge=False)
+            with gruppe((0.07, -2.6, -0.17), (0, 82, 0), 1.6):
+                D.schraube()
+        pfad = LAGER / "icons" / f"{name}.png"
+        stil.rendern(str(pfad), (512, 512))
+        for g in groessen:
+            im = Image.open(pfad).convert("RGB").resize((g, g), Image.LANCZOS)
+            # Neu aufgebaut, damit keine Textblöcke mit Dateipfaden aus Blender mitkommen
+            Image.frombytes("RGB", im.size, im.tobytes()).save(ziel / f"{name}-{g}.png", optimize=True)
+    print("Icons fertig", flush=True)
+
+
+def alles(_=()):
+    """Jedes Bild neu, danach die Kontrollblätter."""
+    for satz in (hunde, orte, maschinen, symbole, bilder, icons, blatt):
+        satz([])
 
 
 def symbole(namen):
@@ -278,6 +321,7 @@ BLAETTER = {
     "buehnen": lambda: blatt_schreiben(buehnen(), "blatt_buehnen"),
     "figuren": lambda: blatt_schreiben(raster(vorhanden("figuren", "ronja_*"), (320, 250), 4, "#5d7f4a", 300), "blatt_figuren"),
     "maschinen": lambda: blatt_schreiben(raster([n for m in MASCHINEN for n in vorhanden("figuren", f"{m}_*")], (300, 280), 6, "#4a5a63", 300), "blatt_maschinen"),
+    "bilder": lambda: blatt_schreiben(raster([f"orte/{n}" for n in ("titel", "akt1", "akt2", "akt3", "ende_sieg", "ende_schlaf")], (400, 600), 3, "#26323c", 390), "blatt_bilder"),
     "symbole": lambda: blatt_schreiben(symbolblatt(), "blatt_symbole"),
     "karten": lambda: blatt_schreiben(raster(vorhanden("karten"), (230, 230), 6, "#7a5a8c", 210), "blatt_karten"),
 }
@@ -291,4 +335,4 @@ def blatt(namen):
 if __name__ == "__main__":
     was, *rest = sys.argv[1:]
     LAGER.mkdir(parents=True, exist_ok=True)
-    {"hunde": hunde, "maschinen": maschinen, "orte": orte, "symbole": symbole, "blatt": blatt}[was](rest)
+    {"hunde": hunde, "maschinen": maschinen, "orte": orte, "symbole": symbole, "bilder": bilder, "icons": icons, "alles": alles, "blatt": blatt}[was](rest)
