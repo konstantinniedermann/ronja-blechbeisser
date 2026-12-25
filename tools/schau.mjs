@@ -71,26 +71,33 @@ const spur = (id, teil) => async (page) => {
   )
   await ruhe(page)
 }
+const BOSSE = ['bossSchnitter', 'bossKehrmaschine', 'bossWerk']
 /** Weg in diesem Akt, einige Reihen weit gegangen */
 const unterwegs = (akt, reihen) => async (page) => {
   await an(page, 'kiste', { ...VOLL, akt })
-  await page.evaluate((n) => {
-    const { __blech: b } = window
-    b.tu({ art: 'weiter' })
-    for (let i = 1; i < n; i++) {
-      const l = b.lauf()
-      const hier = l.weg.knoten.find((k) => k.reihe === l.reihe && k.spalte === l.spalte)
-      const ziel = l.weg.knoten.find((k) => k.reihe === l.reihe + 1 && k.spalte === hier.nach.at(-1))
-      const art = ziel.art
-      ziel.art = 'kiste'
-      b.setze(l)
-      b.tu({ art: 'gehe', reihe: ziel.reihe, spalte: ziel.spalte })
+  await page.evaluate(
+    ([n, boss]) => {
+      const { __blech: b } = window
+      const start = b.lauf()
+      start.weg.boss = boss
+      b.setze(start)
       b.tu({ art: 'weiter' })
-      const da = b.lauf()
-      da.weg.knoten.find((k) => k.reihe === ziel.reihe && k.spalte === ziel.spalte).art = art
-      b.setze(da)
-    }
-  }, reihen)
+      for (let i = 1; i < n; i++) {
+        const l = b.lauf()
+        const hier = l.weg.knoten.find((k) => k.reihe === l.reihe && k.spalte === l.spalte)
+        const ziel = l.weg.knoten.find((k) => k.reihe === l.reihe + 1 && k.spalte === hier.nach.at(-1))
+        const art = ziel.art
+        ziel.art = 'kiste'
+        b.setze(l)
+        b.tu({ art: 'gehe', reihe: ziel.reihe, spalte: ziel.spalte })
+        b.tu({ art: 'weiter' })
+        const da = b.lauf()
+        da.weg.knoten.find((k) => k.reihe === ziel.reihe && k.spalte === ziel.spalte).art = art
+        b.setze(da)
+      }
+    },
+    [reihen, BOSSE[akt - 1]],
+  )
   await ruhe(page)
 }
 const ende =
@@ -128,7 +135,13 @@ const nachUnten = async (page) => {
  * einen Spielstand einzulegen (`page.addInitScript`).
  */
 const ANSICHTEN = {
-  titel: { zeige: (page) => page.locator('h1').waitFor() },
+  titel: {
+    zeige: (page) =>
+      page
+        .locator('h1')
+        .waitFor()
+        .then(() => ruhe(page)),
+  },
   'titel-offen': {
     async zeige(page) {
       await lauf(page)
@@ -210,7 +223,9 @@ const ANSICHTEN = {
     },
   },
   rast: { zeige: (page) => an(page, 'rast', { ...VOLL, relikte: RELIKTE.slice(0, 3) }) },
-  'rast-gesperrt': { zeige: (page) => an(page, 'rast', VOLL) },
+  'rast-gesperrt': {
+    zeige: (page) => an(page, 'rast', { ...VOLL, deck: GROSSES_DECK.map((k) => ({ ...k, plus: true })) }),
+  },
   'rast-danach': {
     async zeige(page) {
       await an(page, 'rast', { ...VOLL, relikte: RELIKTE.slice(0, 3) })
@@ -310,7 +325,11 @@ const ANSICHTEN = {
       page.addInitScript(() =>
         localStorage.setItem('ronja-blechbeisser:lauf', '{"zaehler":1,"lauf":{"v":0}}'),
       ),
-    zeige: (page) => page.locator('.meldung').waitFor(),
+    zeige: (page) =>
+      page
+        .locator('.meldung')
+        .waitFor()
+        .then(() => ruhe(page)),
   },
 }
 async function zumTitel(page, dann) {
