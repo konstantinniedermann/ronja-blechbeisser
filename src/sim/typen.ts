@@ -468,7 +468,7 @@ export interface Lauf {
     kaempfeImAkt: number
     zuege: number
   }
-  /** Wer den Lauf beendet hat (Maschinen-id) oder null */
+  /** Wer den Lauf beendet hat: Maschinen-id, AUFGEGEBEN (lauf.ts) oder null */
   ende: string | null
 }
 

@@ -11,6 +11,9 @@ import { stroeme } from './zufall.ts'
 export const FASSUNG = 1
 export const KRAFTFLUCH = 'schlechtesGewissen'
 
+/** Steht in `Lauf.ende` statt einer Maschine, wenn der Spieler aufgegeben hat. */
+export const AUFGEGEBEN = 'aufgegeben'
+
 export interface LaufWahl {
   seed: string
   held: HeldId
@@ -68,6 +71,23 @@ export function tu(l: Lauf, b: Befehl): { lauf: Lauf; ereignisse: Ereignis[] } {
   const ereignisse: Ereignis[] = []
   const getan = neu.phase === 'kampf' ? befehlKampf(neu, b, ereignisse) : befehlOrt(neu, b, ereignisse)
   return getan ? { lauf: neu, ereignisse } : { lauf: l, ereignisse: [] }
+}
+
+/** Beendet den Lauf als Niederlage mit dem Vermerk AUFGEGEBEN. Ein beendeter Lauf bleibt, wie er ist. */
+export function gibAuf(l: Lauf): Lauf {
+  if (l.phase === 'sieg' || l.phase === 'niederlage') return l
+  return {
+    ...kopiere(l),
+    phase: 'niederlage',
+    ende: AUFGEGEBEN,
+    kampf: null,
+    lohn: null,
+    stand: null,
+    kiste: null,
+    spur: null,
+    rast: null,
+    wahl: null,
+  }
 }
 
 /** Alle erlaubten Befehle. Bei Wahlen mit mehreren Karten reicht je Karte ein Beispiel. */

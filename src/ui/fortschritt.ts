@@ -1,6 +1,7 @@
 // Was über die Läufe hinaus bleibt: Punkte, Pakete, Stufen, Sammlung, letzte Läufe. Nur reine Funktionen;
 // speicher.ts liest und schreibt. Ändert sich nichts, kommt dasselbe Objekt zurück.
 import { HELDEN, KARTEN, MASCHINEN, PAKETE, RELIKTE } from '../daten/index.ts'
+import { AUFGEGEBEN } from '../sim/lauf.ts'
 import { punkte } from '../sim/punkte.ts'
 import type { HeldId, Lauf, PaketDef } from '../sim/typen.ts'
 
@@ -31,7 +32,7 @@ export interface LaufEintrag {
   reihe: number
   deck: { id: string; plus: boolean }[]
   relikte: string[]
-  /** Maschine, die den Lauf beendet hat */
+  /** Maschine, die den Lauf beendet hat, oder AUFGEGEBEN */
   ende: string | null
   seed: string
   eigenerSeed: boolean
@@ -99,7 +100,7 @@ export function zeigbareLaeufe(f: Fortschritt): LaufEintrag[] {
       ...e,
       deck: e.deck.filter((k) => Object.hasOwn(KARTEN, k.id)),
       relikte: e.relikte.filter((id) => Object.hasOwn(RELIKTE, id)),
-      ende: e.ende !== null && Object.hasOwn(MASCHINEN, e.ende) ? e.ende : null,
+      ende: e.ende === AUFGEGEBEN || (e.ende !== null && Object.hasOwn(MASCHINEN, e.ende)) ? e.ende : null,
     }))
 }
 
