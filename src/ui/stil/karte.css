@@ -263,6 +263,7 @@ button.karte {
   height: 17px;
 }
 .karte-text {
+  isolation: isolate;
   display: grid;
   align-content: center;
   gap: 3px;
@@ -277,6 +278,13 @@ button.karte {
   font-weight: 600;
   line-height: 1.24;
   text-wrap: balance;
+}
+/* Die Tippflächen der Fachwörter liegen unter dem Text. */
+.karte-text p {
+  pointer-events: none;
+}
+.karte-text .begriff {
+  pointer-events: auto;
 }
 .karte-text .zahl {
   font-size: 1.08em;

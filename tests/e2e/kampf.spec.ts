@@ -1,5 +1,5 @@
 // Der Kampfschirm mit der echten Simulation, auf der Musterseite mit fester Hand.
-import type { Locator } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { KARTEN } from '../../src/daten/index.ts'
 import { KAMPF } from '../../src/ui/texte.ts'
 import { expect, test } from './muster.ts'
@@ -80,6 +80,93 @@ test.describe('Lesen spielt nie (Spec §13.7)', () => {
     }
     await page.mouse.up()
     expect(await kampf.befehle()).toEqual([])
+  })
+})
+
+/** Weg durch alle Paare (a, b) mit a ≠ b: Jeder Tipp ist der zweite des einen und der erste des nächsten Paars. */
+function allePaare(n: number): number[] {
+  const offen = Array.from({ length: n }, (_, a) =>
+    Array.from({ length: n }, (_, b) => b).filter((b) => b !== a),
+  )
+  const stapel = [0]
+  const weg: number[] = []
+  while (stapel.length) {
+    const naechste = offen[stapel.at(-1)!]!.pop()
+    if (naechste === undefined) weg.unshift(stapel.pop()!)
+    else stapel.push(naechste)
+  }
+  return weg
+}
+
+test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene Punkte)', () => {
+  test.describe.configure({ timeout: 150_000 })
+  for (const width of [360, 390]) {
+    test(`2 bis 10 Karten, alle Paare, 0 bis 1000 ms, ${width} breit`, async ({ kampf }) => {
+      const teile = [2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => {
+        const weg = allePaare(n)
+        // Lange Wege in Stücke mit gemeinsamem Rand, damit alles gleichzeitig laufen kann
+        return Array.from({ length: Math.ceil((weg.length - 1) / 31) }, (_, i) => ({
+          n,
+          weg: weg.slice(i * 31, i * 31 + 32),
+        }))
+      })
+      const falsch: string[] = []
+      let paare = 0
+      await Promise.all(
+        teile.map(async ({ n, weg }) => {
+          const k = kampf.auf(await kampf.page.context().newPage())
+          await k.page.setViewportSize({ width, height: width === 360 ? 640 : 844 })
+          await k.oeffne({ hand: ZEHN.slice(0, n), gegner: ['waschmaschine'], puste: 99 })
+          const orte = await k.streifen()
+          for (const pause of [0, 150, 400, 1000]) {
+            for (const [i, stelle] of weg.entries()) {
+              const p = orte[stelle]!
+              await k.page.touchscreen.tap(p.x, p.y)
+              const da = await k.page.evaluate(() => [
+                window.muster.befehle.length,
+                Number(document.querySelector<HTMLElement>('.k-lese:not([hidden]) .karte')?.dataset.nr),
+              ])
+              if (da[0] || da[1] !== p.nr) {
+                falsch.push(`${n} Karten, ${weg[i - 1]} → ${stelle}, ${pause} ms: ${da[0]} gespielt`)
+                return k.page.close()
+              }
+              if (i) paare++
+              await k.page.waitForTimeout(pause)
+            }
+            await k.page.keyboard.press('Escape')
+            await k.ruhe()
+          }
+          await k.page.close()
+        }),
+      )
+      expect(falsch).toEqual([])
+      expect(paare).toBe(4 * 330)
+    })
+  }
+
+  test('zweimal dieselbe Stelle spielt immer, auch am Rand des Streifens und nach langem Lesen', async ({
+    kampf,
+  }) => {
+    for (const [wo, pause] of [
+      ['links', 0],
+      ['x', 0],
+      ['rechts', 0],
+      ['x', 500],
+    ] as const) {
+      await kampf.page.evaluate(() => sessionStorage.clear()).catch(() => {})
+      await kampf.oeffne({ hand: Array<string>(10).fill('anlauf'), gegner: ['waschmaschine'] })
+      for (let n = 10; n > 0; n--) {
+        const orte = await kampf.streifen()
+        const p = orte[(n * 7) % n || Math.floor(n / 2)]!
+        const x = p[wo] + (wo === 'links' ? 3 : wo === 'rechts' ? -3 : 0)
+        await kampf.page.touchscreen.tap(x, p.y)
+        await kampf.page.waitForTimeout(pause)
+        // Ein Finger trifft nie genau gleich.
+        await kampf.page.touchscreen.tap(x + 2, p.y + 4)
+        expect((await kampf.befehle()).at(-1), `${n} Karten, ${wo}`).toEqual({ art: 'spiele', nr: p.nr })
+        await kampf.ruhe()
+      }
+    }
   })
 })
 
@@ -193,7 +280,111 @@ test.describe('Spielen', () => {
   })
 })
 
+test.describe('Namen in der Hand', () => {
+  for (const [width, height] of [
+    [360, 640],
+    [390, 844],
+    [430, 932],
+  ] as const) {
+    test(`${width} breit: bis fünf Karten jeder Name bis zwölf Zeichen ganz, darüber der Anfang`, async ({
+      kampf,
+    }) => {
+      const { page } = kampf
+      await page.setViewportSize({ width, height })
+      const kurz = Object.values(KARTEN).filter((k) => k.name.length <= 12)
+      expect(kurz.length).toBeGreaterThan(20)
+      const start = ['schnapper', 'ducken', 'pirouette', 'anlauf']
+      const haende = [start, start.slice(0, 1), start.slice(0, 2), start.slice(0, 3)]
+      for (let i = 0; i < kurz.length; i += 5) {
+        haende.push(Array.from({ length: 5 }, (_, j) => kurz[(i + j) % kurz.length]!.id))
+      }
+      haende.push(kurz.slice(0, 10).map((k) => k.id))
+      const schlecht: string[] = []
+      for (const hand of haende) {
+        await page.evaluate(() => sessionStorage.clear()).catch(() => {})
+        await kampf.oeffne({ hand, gegner: ['waschmaschine'] })
+        schlecht.push(
+          ...(await page.locator('.k-hand .karte').evaluateAll((karten) =>
+            karten.flatMap((karte) => {
+              const name = karte.querySelector('.karte-name')!
+              const da = (x: number, y: number) =>
+                document.elementFromPoint(x, y)?.closest('.karte') === karte
+              const sagt = (was: string) => [`${karten.length} Karten, ${name.textContent}: ${was}`]
+              const marke = karte.querySelector('.karte-kosten')?.getBoundingClientRect()
+              if (marke && marke.left < 0) return sagt('Kostenmarke abgeschnitten')
+              const texte = document.createTreeWalker(name, NodeFilter.SHOW_TEXT)
+              const alle: DOMRect[] = []
+              while (texte.nextNode()) {
+                const text = document.createRange()
+                text.selectNodeContents(texte.currentNode)
+                alle.push(...text.getClientRects())
+              }
+              const schild = name.getBoundingClientRect()
+              const zeilen = alle.filter((r) => r.width > 1)
+              if (karten.length > 5) {
+                const r = zeilen[0]!
+                return da(r.left + 1, r.top + r.height / 2) && da(r.left + 14, r.top + r.height / 2)
+                  ? []
+                  : sagt('Anfang verdeckt')
+              }
+              for (const r of zeilen) {
+                const y = r.top + r.height / 2
+                if (!da(r.left + 1, y) || !da(r.right - 1, y)) return sagt('verdeckt')
+                if (r.top < schild.top - 3 || r.bottom > schild.bottom + 3) return sagt('zu hoch')
+              }
+              return parseFloat(getComputedStyle(name).fontSize) < 9 ? sagt('zu klein') : []
+            }),
+          )),
+        )
+      }
+      expect(schlecht).toEqual([])
+    })
+  }
+})
+
 test.describe('Lesekarte', () => {
+  test('ein Tipp auf die Lesekarte ist der zweite Tipp', async ({ kampf }) => {
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
+    await kampf.tippe(1)
+    const { nr } = (await kampf.kampf()).hand[1]!
+    const p = await kampf.mitte(kampf.lesekarte.locator('.karte-bild'))
+    await kampf.page.touchscreen.tap(p.x, p.y)
+    expect(await kampf.befehle()).toEqual([{ art: 'spiele', nr }])
+    await kampf.stimmt()
+  })
+
+  test('Fachwörter haben 44 Pixel Tipphöhe, und ein Tipp am Rand davon spielt nicht', async ({ kampf }) => {
+    const { page } = kampf
+    await page.setViewportSize({ width: 360, height: 640 })
+    await kampf.oeffne({
+      hand: ['deckenburg', 'rufYuki', 'imVorbeirennen'],
+      gegner: ['waschmaschine'],
+      puste: 9,
+    })
+    for (let i = 0; i < 3; i++) {
+      await kampf.tippe(i)
+      for (const wort of await kampf.lesekarte.locator('button.begriff').all()) {
+        const hoehe = await wort.evaluate((e) => parseFloat(getComputedStyle(e, '::after').height))
+        expect(hoehe).toBeGreaterThanOrEqual(44)
+        const r = await kasten(wort)
+        // Mitte trifft das Wort selbst, 20 Pixel daneben immer noch ein Fachwort.
+        for (const y of [0, -20, 20]) {
+          const trifft = await page.evaluate(
+            ([x, y]) => document.elementFromPoint(x!, y!)?.closest('button.begriff')?.textContent ?? null,
+            [r.x + r.width / 2, r.y + r.height / 2 + y],
+          )
+          if (y === 0) expect(trifft).toBe(await wort.textContent())
+          else expect(trifft).not.toBeNull()
+        }
+      }
+    }
+    const letztes = kampf.lesekarte.locator('button.begriff').last()
+    const r = await kasten(letztes)
+    await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2 + 19)
+    await expect(page.locator('.karte-erklaerung')).toBeVisible()
+    expect(await kampf.befehle()).toEqual([])
+  })
+
   for (const [width, height] of GROESSEN) {
     test(`${width}x${height}: gross genug, verdeckt weder Absichten noch Finger`, async ({ kampf }) => {
       const { page } = kampf
@@ -219,7 +410,8 @@ test.describe('Lesekarte', () => {
           for (const a of await page.locator('.absicht:visible, .g-tafel .balken:visible').all()) {
             expect(schneidet(k, await kasten(a))).toBe(false)
           }
-          for (const a of [page.locator('.k-puste'), kampf.zugEnde]) {
+          const plus = page.locator('.schutz-plus:visible')
+          for (const a of [page.locator('.k-puste'), kampf.zugEnde, ...(await plus.all())]) {
             expect(schneidet(k, await kasten(a))).toBe(false)
           }
           // Text ganz sichtbar und mindestens 16 Pixel gross
@@ -298,6 +490,23 @@ test.describe('Vorschau und Anzeigen', () => {
     expect((await kampf.maschinen())[0]!.kraft).toBe(danach)
     await kampf.stimmt()
   })
+
+  for (const [width, height] of GROESSEN) {
+    test(`${width}x${height}: der kommende Schutz bleibt neben der Lesekarte sichtbar`, async ({ kampf }) => {
+      await kampf.page.setViewportSize({ width, height })
+      await kampf.oeffne({ hand: ['ducken'], gegner: ['waschmaschine'] })
+      await kampf.tippe(0)
+      const plus = kampf.page.locator('.schutz-plus')
+      await expect(plus).toHaveText(/^\+\d+$/)
+      const r = await kasten(plus)
+      expect(schneidet(r, await kasten(kampf.lesekarte))).toBe(false)
+      expect(schneidet(r, await kasten(kampf.page.locator('.k-puste')))).toBe(false)
+      const vorher = (await kampf.kampf()).schutz
+      const n = Number((await plus.textContent())!.slice(1))
+      await kampf.tippe(0)
+      expect((await kampf.kampf()).schutz).toBe(vorher + n)
+    })
+  }
 
   test('die Absicht nennt den Schaden der Simulation', async ({ kampf }) => {
     await kampf.oeffne({ gegner: ['toaster', 'waschmaschine', 'tumbler'], zustaende: { markiert: 2 } })
@@ -465,6 +674,7 @@ test.describe('Schnelles Tippen (Review Focus 2)', () => {
   test('wildes Tippen über mehrere Züge: nichts Doppeltes, die Anzeige holt ein', async ({ kampf }) => {
     await kampf.oeffne({ gegner: ['toaster', 'waschmaschine', 'drohne'], kraft: 72, schnell: true })
     const { page } = kampf
+    const ende = await kampf.mitte(kampf.zugEnde)
     // Fester Zufall, damit ein Fehler wiederkehrt
     let s = 7
     const zufall = () => (s = (s * 48271) % 2147483647) / 2147483647
@@ -482,7 +692,7 @@ test.describe('Schnelles Tippen (Review Focus 2)', () => {
         await page.touchscreen.tap(r.x + 14, r.y + 50)
         if (zufall() < 0.7) await page.touchscreen.tap(r.x + 14, r.y + 50)
       } else if (wurf < 0.9) await page.touchscreen.tap(40 + zufall() * 310, 215)
-      else await page.touchscreen.tap(355, 585)
+      else await page.touchscreen.tap(ende.x, ende.y)
     }
     const befehle = await kampf.befehle()
     expect(befehle.length).toBeGreaterThan(8)
@@ -627,7 +837,185 @@ test.describe('Einführung', () => {
   })
 })
 
+/** Zeichnet ab jetzt jede Bewegung aus dem Code auf: Klasse des Ziels, Bilder, Dauer samt Warten. */
+const zeichneAuf = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as { bewegungen: Bewegt[] }
+    w.bewegungen = []
+    const { animate } = Element.prototype
+    Element.prototype.animate = function (bilder, o) {
+      const { duration, delay } = o as { duration: number; delay?: number }
+      const held = this.closest('.k-held') ? 'held ' : ''
+      w.bewegungen.push({
+        wer: held + this.className,
+        bilder: JSON.stringify(bilder),
+        ms: duration + (delay ?? 0),
+      })
+      return animate.call(this, bilder, o)
+    }
+  })
+interface Bewegt {
+  wer: string
+  bilder: string
+  ms: number
+}
+const aufgezeichnet = (page: Page) =>
+  page.evaluate(() => (window as unknown as { bewegungen: Bewegt[] }).bewegungen)
+
 test.describe('Masse und Bewegung', () => {
+  for (const [name, m] of Object.entries({
+    'Pirouette auf vier': { hand: ['pirouette'], gegner: Array<string>(4).fill('toaster'), schwung: 3 },
+    'Pirouette, alle fallen aus': {
+      hand: ['pirouette', 'ducken'],
+      gegner: Array<string>(4).fill('toaster'),
+      schwung: 10,
+    },
+    'Ruf: Hera': { hand: ['rufHera'], gegner: ['toaster', 'waschmaschine', 'toaster'] },
+    'Ruf: Yuki auf vier': { hand: ['rufYuki'], gegner: Array<string>(4).fill('waschmaschine') },
+    'Wirbelwind mit zehn Treffern': {
+      hand: ['wirbelwind'],
+      gegner: ['waschmaschine', 'waschmaschine'],
+      schwung: 10,
+    },
+    Doppelschnapper: { hand: ['doppelschnapper'], gegner: ['waschmaschine'] },
+  })) {
+    test(`${name}: die ganze Karte dauert höchstens 900 ms, eine Pirouette springt nicht nach`, async ({
+      kampf,
+    }) => {
+      const { page } = kampf
+      const dauer = async (schnell: boolean) => {
+        await page.evaluate(() => sessionStorage.clear()).catch(() => {})
+        await kampf.oeffne({ ...m, schnell })
+        await zeichneAuf(page)
+        await kampf.tippe(0)
+        const p = await kampf.punkt(0)
+        await page.evaluate(() => {
+          const w = window as unknown as { dauer: number | null }
+          w.dauer = null
+          document.addEventListener(
+            'pointerup',
+            () => {
+              const von = performance.now()
+              const schau = () => {
+                const laeuft = [...document.querySelectorAll('.stand')].some((e) =>
+                  e.getAnimations().some((a) => !('animationName' in a) && a.playState === 'running'),
+                )
+                const { spielt } = document.querySelector<HTMLElement>('.kampf')!.dataset
+                if (laeuft || spielt !== 'nein') requestAnimationFrame(schau)
+                else w.dauer = performance.now() - von
+              }
+              requestAnimationFrame(schau)
+            },
+            { once: true },
+          )
+        })
+        await page.touchscreen.tap(p.x, p.y)
+        let ms: number | null = null
+        await expect
+          .poll(
+            async () =>
+              (ms = await page.evaluate(() => (window as unknown as { dauer: number | null }).dauer)),
+          )
+          .not.toBeNull()
+        expect(await kampf.befehle()).toHaveLength(1)
+        if ((await kampf.ereignisse()).some((e) => e.art === 'entladen')) {
+          const held = (await aufgezeichnet(page)).filter((b) => b.wer.startsWith('held '))
+          expect(held).toHaveLength(1)
+        }
+        // Der Sieg danach hat seine eigene Pause.
+        const sieg = (await kampf.ereignisse()).some((e) => e.art === 'kampfEnde')
+        return ms! - (sieg ? (schnell ? 350 : 700) : 0)
+      }
+      expect(await dauer(false)).toBeLessThanOrEqual(900)
+      expect(await dauer(true)).toBeLessThanOrEqual(470)
+    })
+  }
+
+  test('der Schnellmodus halbiert jede Bewegung', async ({ kampf }) => {
+    const { page } = kampf
+    const spiele = async (schnell: boolean) => {
+      await page.evaluate(() => sessionStorage.clear()).catch(() => {})
+      await kampf.oeffne({ hand: FUENF, gegner: ['toaster', 'waschmaschine'], schwung: 2, puste: 9, schnell })
+      await zeichneAuf(page)
+      for (const taste of ['3', '3', '2', '2', '1', 'ArrowRight', 'ArrowRight', 'Enter', 'e']) {
+        await page.keyboard.press(taste)
+        await kampf.ruhe()
+      }
+      const je: Record<string, number[]> = {}
+      for (const b of await aufgezeichnet(page)) (je[b.wer] ??= []).push(b.ms)
+      for (const wer of ['.k-huelle', '.fuell', '.spur', '.absicht']) {
+        je[wer] = await page
+          .locator(wer)
+          .first()
+          .evaluate((e) => {
+            const s = getComputedStyle(e)
+            return [(parseFloat(s.transitionDuration) + parseFloat(s.transitionDelay)) * 1000]
+          })
+      }
+      return je
+    }
+    const normal = await spiele(false)
+    const schnell = await spiele(true)
+    expect(Object.keys(normal).some((k) => k.startsWith('schwebt'))).toBe(true)
+    expect(Object.keys(schnell)).toEqual(Object.keys(normal))
+    for (const [wer, zeiten] of Object.entries(normal)) {
+      expect(
+        schnell[wer]!.map((ms) => Math.round(ms * 2)),
+        wer,
+      ).toEqual(zeiten.map(Math.round))
+    }
+  })
+
+  test('ein Tipp spult auch die schwebenden Zahlen vor', async ({ kampf }) => {
+    await kampf.oeffne({ gegner: ['toaster', 'waschmaschine', 'toaster'], schutz: 0 })
+    await kampf.zugEnde.click()
+    await expect(kampf.page.locator('.schwebt').first()).toBeVisible()
+    await kampf.page.touchscreen.tap(200, 330)
+    await expect(kampf.page.locator('.schwebt')).toHaveCount(0, { timeout: 150 })
+  })
+
+  test('weniger Bewegung und Tempo gelten sofort, auch mitten im Kampf', async ({ kampf }) => {
+    const { page } = kampf
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
+    const feld = page.locator('.kampf')
+    await expect(feld).not.toHaveClass(/ruhig/)
+    // Wie ein Schalter in den Einstellungen: ein Knopf ändert das Objekt.
+    await page.evaluate(() => {
+      const k = document.createElement('button')
+      k.id = 'schalter'
+      k.textContent = 'x'
+      k.onclick = () => Object.assign(window.muster.einstellungen, { wenigerBewegung: 'an', schnell: true })
+      document.body.append(k)
+      k.click()
+    })
+    await expect(feld).toHaveClass(/ruhig/, { timeout: 200 })
+    expect(await feld.evaluate((e) => e.style.getPropertyValue('--tempo'))).toBe('0.5')
+    await page.evaluate(() => {
+      window.muster.einstellungen.wenigerBewegung = 'system'
+      document.getElementById('schalter')!.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await expect(feld).not.toHaveClass(/ruhig/)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(feld).toHaveClass(/ruhig/)
+  })
+
+  test('schliesse räumt Schirm, Fenster und ihre Tasten weg', async ({ kampf }) => {
+    const { page } = kampf
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'], zug: ['anlauf'] })
+    await page.locator('.k-stapel.zug').click()
+    await page.getByRole('dialog').locator('.karte').click()
+    await expect(page.getByRole('dialog')).toHaveCount(2)
+    const verschluckt = await page.evaluate(() => {
+      window.muster.schliesse()
+      let kam = false
+      document.body.addEventListener('keydown', () => (kam = true), { once: true })
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      return !kam
+    })
+    expect(verschluckt).toBe(false)
+    await expect(page.locator('.kampf, .vorhang')).toHaveCount(0)
+  })
+
   for (const [width, height] of GROESSEN) {
     test(`${width}x${height}: Tippflächen mindestens 44, nichts ausserhalb`, async ({ kampf }) => {
       const { page } = kampf
@@ -719,26 +1107,43 @@ test.describe('Masse und Bewegung', () => {
     expect(felder).toContain('transform')
   })
 
-  for (const wie of ['system', 'einstellung'] as const) {
-    test(`weniger Bewegung über ${wie}: kein Wackeln, kein Blitz, kein Atmen`, async ({ kampf }) => {
+  for (const wie of ['normal', 'system', 'einstellung'] as const) {
+    const ruhig = wie !== 'normal'
+    test(`${ruhig ? `weniger Bewegung über ${wie}: kein` : 'normal: mit'} Wackeln, Blitz und Atmen`, async ({
+      kampf,
+    }) => {
       const { page } = kampf
       if (wie === 'system') await page.emulateMedia({ reducedMotion: 'reduce' })
       await kampf.oeffne({
-        hand: ['schnapper'],
+        hand: ['schnapper', 'schnapper', 'rempler'],
         gegner: ['waschmaschine'],
+        puste: 2,
+        // Der erste Schlag prallt ab und lässt die Maschine wackeln, der zweite trifft und blitzt.
+        maschinen: [{ schutz: 6 }],
         ...(wie === 'einstellung' ? { wenigerBewegung: 'an' as const } : {}),
       })
-      await expect(page.locator('.kampf')).toHaveClass(/ruhig/)
-      expect(
-        await page.evaluate(
-          () =>
-            document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity)
-              .length,
-        ),
-      ).toBe(0)
+      await zeichneAuf(page)
+      const endlos = await page.evaluate(
+        () =>
+          document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity)
+            .length,
+      )
+      expect(endlos > 0).toBe(!ruhig)
+      for (let i = 0; i < 2; i++) {
+        await kampf.tippe(0)
+        await kampf.tippe(0)
+        await kampf.ruhe()
+      }
+      // Ohne Puste wackelt die Karte in der Hand.
       await kampf.tippe(0)
       await kampf.tippe(0)
-      await kampf.stimmt()
+      const alle = await aufgezeichnet(page)
+      const wackelt = alle.filter((b) => /^\[\{"transform":"translateX/.test(b.bilder))
+      const blitzt = alle.filter((b) => !b.bilder.includes('transform'))
+      expect(wackelt.some((b) => b.wer === 'stand')).toBe(!ruhig)
+      expect(wackelt.some((b) => b.wer.startsWith('karte'))).toBe(!ruhig)
+      expect(blitzt.length > 0).toBe(!ruhig)
+      expect(alle.length).toBeGreaterThan(3)
     })
   }
 })

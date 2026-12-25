@@ -1,0 +1,84 @@
+// Kopfzeile im Kampf: Kraft, Knochen, Deck, Menü, darunter Relikte und Leckerli.
+import { leckerli, RELIKTE } from '../../daten/index.ts'
+import type { Lauf } from '../../sim/typen.ts'
+import { symbol } from '../bild.ts'
+import { el, knopf, schreibe } from '../dom.ts'
+import { KAMPF } from '../texte.ts'
+import { zeigeKarten, zeigeRelikt } from './fenster.ts'
+
+export function erstelleKopfzeile(
+  schirm: HTMLElement,
+  o: {
+    /** Immer der neuste Zustand */
+    lauf(): Lauf
+    menue?: (() => void) | undefined
+    tippLeckerli(id: string, platz: number): void
+  },
+) {
+  const kraft = el('span', '')
+  const knochen = el('span', '')
+  const deckzahl = el('span', '')
+  const kraftmarke = el('span', 'marke', symbol('kraft'), kraft)
+  const deck = knopf(
+    [symbol('deck'), deckzahl],
+    () => zeigeKarten(schirm, { titel: KAMPF.deck, karten: o.lauf().deck }),
+    { klasse: 'blank marke tippbar' },
+  )
+  const relikte = el('div', { klasse: 'k-relikte', sagt: KAMPF.relikte, attr: { role: 'group' } })
+  const taschen = el('div', { klasse: 'k-leckerli', sagt: KAMPF.leckerli, attr: { role: 'group' } })
+  const e = el(
+    'header',
+    'k-kopf',
+    el(
+      'div',
+      'k-leiste',
+      kraftmarke,
+      el('span', 'marke', symbol('knochen'), knochen),
+      deck,
+      o.menue ? knopf(symbol('menue'), o.menue, { klasse: 'blank tippbar', sagt: KAMPF.menue }) : null,
+    ),
+    el('div', 'k-taschen', relikte, taschen),
+  )
+  let gezeichnet = ''
+
+  return {
+    e,
+    relikt: (id: string) => relikte.querySelector(`[data-relikt="${id}"]`),
+    /** `ganz`: auch die Kraft; im Zug der Maschinen folgt sie erst danach. */
+    zeichne(ganz = true) {
+      const lauf = o.lauf()
+      if (ganz) {
+        schreibe(kraft, `${lauf.kraft}/${lauf.maxKraft}`)
+        kraftmarke.setAttribute('aria-label', KAMPF.kraft(lauf.kraft, lauf.maxKraft))
+      }
+      schreibe(knochen, lauf.knochen)
+      schreibe(deckzahl, lauf.deck.length)
+      deck.setAttribute('aria-label', KAMPF.deckOeffnen(lauf.deck.length))
+      const stand = JSON.stringify([lauf.relikte, lauf.leckerli])
+      if (stand === gezeichnet) return
+      gezeichnet = stand
+      relikte.replaceChildren(
+        ...lauf.relikte.map((r) =>
+          knopf(
+            [symbol(`relikt_${r.id}`), r.stand > 0 ? el('b', '', r.stand) : null],
+            () => zeigeRelikt(schirm, r.id),
+            {
+              klasse: `blank tippbar${r.stand < 0 ? ' leer' : ''}`,
+              sagt: RELIKTE[r.id]?.name ?? r.id,
+              attr: { 'data-relikt': r.id },
+            },
+          ),
+        ),
+      )
+      taschen.replaceChildren(
+        ...lauf.leckerli.map((id, platz) => {
+          if (!id) return el('span', { klasse: 'fach', sagt: KAMPF.leckerliLeer, attr: { role: 'img' } })
+          return knopf(symbol(`leckerli_${id}`), () => o.tippLeckerli(id, platz), {
+            klasse: 'blank tippbar fach voll',
+            sagt: leckerli(id).name,
+          })
+        }),
+      )
+    },
+  }
+}

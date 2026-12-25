@@ -4,20 +4,22 @@
 import '../stil/kampf.css'
 import type { Ton } from '../../audio/audio.ts'
 import { lageAus } from '../../audio/ausEreignis.ts'
-import { karte as karteDef, leckerli, RELIKTE } from '../../daten/index.ts'
+import { karte as karteDef, leckerli } from '../../daten/index.ts'
 import { brauchtZiel, erlaubtKampf, kostenVon, vorschau } from '../../sim/kampf.ts'
 import type { Befehl, Ereignis, Karte, Lauf } from '../../sim/typen.ts'
 import { wirktAufEins } from '../../sim/wirkung.ts'
 import { symbol } from '../bild.ts'
-import { el, knopf, schreibe, type Fenster } from '../dom.ts'
+import { el, knopf, schliesseFenster, schreibe, type Fenster } from '../dom.ts'
 import { KAMPF } from '../texte.ts'
 import { erstelleBewegung, type Kampfeinstellungen } from './bewegung.ts'
 import { erstelleBuehne } from './buehne.ts'
 import { beginneEinfuehrung, type Einfuehrung } from './einfuehrung.ts'
-import { zeigeGegner, zeigeHeld, zeigeKarten, zeigeLeckerli, zeigeRelikt, zeigeWahl } from './fenster.ts'
+import { zeigeGegner, zeigeHeld, zeigeKarten, zeigeLeckerli, zeigeWahl } from './fenster.ts'
 import { erstelleHand, type Punkt } from './hand.ts'
+import { erstelleKopfzeile } from './kopfzeile.ts'
 import { erstelleLesekarte } from './lesekarte.ts'
 import { messe, type Masse } from './masse.ts'
+import { horcheAufTasten } from './tastatur.ts'
 import type { Verlust } from './teile.ts'
 import { erstelleZiellinie } from './ziehen.ts'
 
@@ -42,6 +44,15 @@ export interface Kampfschirm {
 
 /** Nach dem neuen Zug nimmt «Zug beenden» so lange (ms) keinen Tipp an: gegen zwei verlorene Züge beim Trommeln. */
 const ZUG_SPERRE = 450
+/** So lange (ms) darf eine gespielte Karte die Vorführung aufhalten. Mit der letzten Bewegung bleibt sie unter 900. */
+const KARTE_HOECHSTENS = 560
+/** Ereignisse, die beim Vorführen Zeit brauchen */
+const LANGSAM = new Set<Ereignis['art']>(
+  'gespielt entladen angriff schaden schutz schutzWeg heilen zustand abgewehrt besiegt geplatzt karteNeu abgebrochen gegnerPhase'.split(
+    ' ',
+  ) as Ereignis['art'][],
+)
+const UMSTELLUNG = ['click', 'change', 'input'] as const
 
 export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   let lauf = o.lauf
@@ -60,7 +71,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   let einfuehrung: Einfuehrung | null = null
 
   const bewegung = erstelleBewegung(() => o.einstellungen)
-  const schirm = el('section', { klasse: 'kampf', sagt: 'Kampf', attr: { 'data-spielt': 'nein' } })
+  const schirm = el('section', { klasse: 'kampf', sagt: KAMPF.kampf, attr: { 'data-spielt': 'nein' } })
   const rand = el('div', { klasse: 'k-rand', attr: { 'aria-hidden': true } })
   const buehne = erstelleBuehne(schirm, {
     held: lauf.held,
@@ -70,34 +81,11 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     tippHeld: () => zeigeHeld(schirm, lauf),
   })
 
-  // ---------- Kopfzeile ----------
-  const kraft = el('span', '')
-  const knochen = el('span', '')
-  const deckzahl = el('span', '')
-  const deck = knopf(
-    [symbol('deck'), deckzahl],
-    () => zeigeKarten(schirm, { titel: KAMPF.deck, karten: lauf.deck }),
-    {
-      klasse: 'blank marke tippbar',
-    },
-  )
-  const relikte = el('div', { klasse: 'k-relikte', sagt: KAMPF.relikte, attr: { role: 'group' } })
-  const taschen = el('div', { klasse: 'k-leckerli', sagt: KAMPF.leckerli, attr: { role: 'group' } })
-  const kopf = el(
-    'header',
-    'k-kopf',
-    el(
-      'div',
-      'k-leiste',
-      el('span', 'marke', symbol('kraft'), kraft),
-      el('span', 'marke', symbol('knochen'), knochen),
-      deck,
-      o.menue
-        ? knopf(symbol('menue'), () => o.menue?.(), { klasse: 'blank tippbar', sagt: KAMPF.menue })
-        : null,
-    ),
-    el('div', 'k-taschen', relikte, taschen),
-  )
+  const kopf = erstelleKopfzeile(schirm, {
+    lauf: () => lauf,
+    menue: o.menue && (() => o.menue?.()),
+    tippLeckerli,
+  })
 
   // ---------- Fusszeile ----------
   const pusteZahl = el('b', '')
@@ -122,7 +110,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   const meldung = el('p', { klasse: 'k-meldung', attr: { role: 'status', hidden: true } })
   const ansage = el('p', { klasse: 'nur-vorlesen', attr: { 'aria-live': 'polite' } })
 
-  schirm.append(rand, kopf, puste, zugKnopf)
+  schirm.append(rand, kopf.e, puste, zugKnopf)
   const hand = erstelleHand(schirm, {
     bewegung,
     masse: () => masse,
@@ -148,7 +136,6 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
         const nah = linie && !abbruch ? buehne.gegnerBei(x, y, lebt) : null
         if (linie) ziellinie.zeige(von, { x, y }, nah !== null)
         else hand.folge(nr, x, y, true)
-        schirm.classList.toggle('laesst-los', !abbruch && (!linie || nah !== null))
         if (nah !== ziel || !schirm.classList.contains('zieht')) {
           ziel = nah
           schirm.classList.add('zieht')
@@ -171,6 +158,10 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   const ziellinie = erstelleZiellinie(schirm)
   schirm.append(...stapel.map((s) => s.e))
   const lese = erstelleLesekarte(schirm)
+  // Die Lesekarte ist die gewählte Karte in gross: Ein Tipp darauf ist der zweite Tipp. Fachwörter fangen ihren selbst ab.
+  lese.platz.addEventListener('click', () => {
+    if (aufLese && dran() && hand.gewaehlt !== null) tippNochmals(hand.gewaehlt)
+  })
   schirm.append(meldung, ansage)
 
   // ---------- Hilfen ----------
@@ -218,7 +209,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   }
   function raeumeZiehen() {
     ziellinie.weg()
-    schirm.classList.remove('zieht', 'laesst-los')
+    schirm.classList.remove('zieht')
     ziel = null
   }
 
@@ -344,10 +335,13 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     // Hand, Puste und Stapel stimmen sofort: Wer schnell ist, spielt gleich weiter.
     if (!zugwechsel && lauf.kampf) zeichneFuss(true)
     else sperreFuss()
-    zeichneKopf(!zugwechsel)
+    kopf.zeichne(!zugwechsel)
 
     /** Nach dem Zugbeginn stimmt die Anzeige schon, der Rest sind nur noch Effekte. */
     let nurEffekt = false
+    // Viele Treffer teilen sich die Zeit einer Karte.
+    const bis = befehl.art === 'spiele' ? performance.now() + KARTE_HOECHSTENS * bewegung.tempo() : Infinity
+    let offen = ereignisse.filter((e) => LANGSAM.has(e.art)).length
     for (const e of ereignisse) {
       o.ton?.ereignis(e, lage)
       let ms = buehne.zeige(e, nurEffekt)
@@ -370,11 +364,15 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       else if (e.art === 'zugObergrenze') melde(KAMPF.zugObergrenze)
       else if (e.art === 'aufgestanden') melde(KAMPF.aufgestanden)
       else if (e.art === 'kampfEnde') {
-        zeichneKopf()
+        kopf.zeichne()
         melde(e.sieg ? KAMPF.gewonnen : KAMPF.verloren)
         if (!e.sieg) buehne.pose('muede')
         ms = e.sieg ? 700 : 1300
       }
+      if (e.art !== 'kampfEnde') {
+        ms = Math.min(ms, Math.max(0, bis - performance.now()) / bewegung.tempo() / Math.max(1, offen))
+      }
+      if (LANGSAM.has(e.art)) offen--
       if (ms > 0) await bewegung.warte(ms)
       if (gang !== mein) return
     }
@@ -387,7 +385,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     zugFrei = performance.now() + ZUG_SPERRE
     buehne.gleicheAn(lauf)
     zeichneFuss(true)
-    zeichneKopf()
+    kopf.zeichne()
     schreibe(ansage, KAMPF.runde(lauf.kampf?.runde ?? 0, lauf.kraft, lauf.kampf?.schutz ?? 0))
     einfuehrung?.verstecke(false)
   }
@@ -422,7 +420,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   function gleicheAn() {
     buehne.gleicheAn(lauf)
     zeichneFuss(false)
-    zeichneKopf()
+    kopf.zeichne()
     zeigeAuswahl()
     oeffneWahl()
     einfuehrung?.richte()
@@ -466,43 +464,6 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     einfuehrung?.verstecke(true)
   }
 
-  let kopfStand = ''
-  /** `ganz`: auch die Kraft; im Zug der Maschinen folgt sie erst danach. */
-  function zeichneKopf(ganz = true) {
-    if (ganz) {
-      schreibe(kraft, `${lauf.kraft}/${lauf.maxKraft}`)
-      kraft.parentElement!.setAttribute('aria-label', KAMPF.kraft(lauf.kraft, lauf.maxKraft))
-    }
-    schreibe(knochen, lauf.knochen)
-    schreibe(deckzahl, lauf.deck.length)
-    deck.setAttribute('aria-label', KAMPF.deckOeffnen(lauf.deck.length))
-    const stand = JSON.stringify([lauf.relikte, lauf.leckerli])
-    if (stand === kopfStand) return
-    kopfStand = stand
-    relikte.replaceChildren(
-      ...lauf.relikte.map((r) =>
-        knopf(
-          [symbol(`relikt_${r.id}`), r.stand > 0 ? el('b', '', r.stand) : null],
-          () => zeigeRelikt(schirm, r.id),
-          {
-            klasse: `blank tippbar${r.stand < 0 ? ' leer' : ''}`,
-            sagt: RELIKTE[r.id]?.name ?? r.id,
-            attr: { 'data-relikt': r.id },
-          },
-        ),
-      ),
-    )
-    taschen.replaceChildren(
-      ...lauf.leckerli.map((id, platz) => {
-        if (!id) return el('span', { klasse: 'fach', sagt: KAMPF.leckerliLeer, attr: { role: 'img' } })
-        return knopf(symbol(`leckerli_${id}`), () => tippLeckerli(id, platz), {
-          klasse: 'blank tippbar fach voll',
-          sagt: leckerli(id).name,
-        })
-      }),
-    )
-  }
-
   function tippLeckerli(id: string, platz: number) {
     if (!dran()) return
     waehle(null)
@@ -520,10 +481,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   }
 
   function huepfe(quelle: 'relikt' | 'zustand', id: string) {
-    const e =
-      quelle === 'relikt'
-        ? relikte.querySelector(`[data-relikt="${id}"]`)
-        : buehne.tafel.querySelector(`[data-z="${id}"]`)
+    const e = quelle === 'relikt' ? kopf.relikt(id) : buehne.tafel.querySelector(`[data-z="${id}"]`)
     if (!e) return
     bewegung.spiele(
       e,
@@ -549,9 +507,12 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   let schluckt = false
   /** Der Klick nach einem Tipp auf die Hand landet je nach Browser auf dem Schirm dahinter. */
   let aufHand = false
+  /** Nur ein Tipp, der auch auf der Lesekarte begann: Sie erscheint unter dem Finger erst durch den ersten. */
+  let aufLese = false
   const beruehrt = (e: PointerEvent) => {
     schluckt = false
     aufHand = e.target instanceof Element && e.target.closest('.k-hand') !== null
+    aufLese = e.target instanceof Element && e.target.closest('.k-lese') !== null
     if (spielt === 'gegner' || (entschieden && spielt)) {
       schluckt = true
       e.preventDefault()
@@ -598,40 +559,6 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     ziel = nr !== null && lebt(nr) ? nr : null
     zeigeAuswahl()
   }
-  const taste = (e: KeyboardEvent) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || zu) return
-    if (
-      schirm.querySelector('.vorhang:not([hidden])') ||
-      document.querySelector('[role="dialog"]:not(.kampf *)')
-    )
-      return
-    const kennt =
-      /^[0-9]$/.test(e.key) || ['e', 'E', 'Escape', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key)
-    if (!kennt || (e.repeat && !e.key.startsWith('Arrow'))) return
-    if (spielt === 'gegner' || (entschieden && spielt)) {
-      e.preventDefault()
-      return springeVor()
-    }
-    if (e.key === 'Escape') return waehle(null)
-    if (e.key === 'e' || e.key === 'E') return beendeZug()
-    if (/^[0-9]$/.test(e.key)) {
-      const nr = hand.nummern()[e.key === '0' ? 9 : Number(e.key) - 1]
-      const c = handkarte(nr ?? null)
-      if (!nr || !c || !dran()) return
-      // Braucht die gewählte Karte ein Ziel, wählt die Zahl zuerst das erste.
-      if (hand.gewaehlt === nr && brauchtZiel(c) && ziel === null && einzige() === null && !warumNicht(nr)) {
-        return wechsleZiel(1)
-      }
-      return tippKarte(nr)
-    }
-    if (e.key === 'Enter') {
-      if (hand.gewaehlt === null || document.activeElement?.closest('.kampf button')) return
-      return tippNochmals(hand.gewaehlt)
-    }
-    if (hand.gewaehlt === null) return
-    e.preventDefault()
-    wechsleZiel(e.key === 'ArrowRight' ? 1 : -1)
-  }
   function wechsleZiel(um: number) {
     const c = handkarte(hand.gewaehlt)
     if (!c || !brauchtZiel(c)) return
@@ -650,7 +577,29 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   hand.flaeche.addEventListener('pointerup', merkeZeiger)
   hand.flaeche.addEventListener('click', klickAufKarte)
   schirm.addEventListener('contextmenu', (e) => e.preventDefault())
-  document.addEventListener('keydown', taste)
+  const tastenWeg = horcheAufTasten(schirm, {
+    gilt: () => !zu,
+    /** Die Maschinen handeln: Jede Taste springt nur vor. */
+    springtVor() {
+      if (spielt !== 'gegner' && !(entschieden && spielt)) return false
+      springeVor()
+      return true
+    },
+    zurueck: () => waehle(null),
+    zugEnde: beendeZug,
+    karte(stelle) {
+      const nr = hand.nummern()[stelle]
+      const c = handkarte(nr ?? null)
+      if (!nr || !c || !dran()) return
+      // Braucht die gewählte Karte ein Ziel, wählt die Zahl zuerst das erste.
+      const fehltZiel = brauchtZiel(c) && ziel === null && einzige() === null
+      if (hand.gewaehlt === nr && fehltZiel && !warumNicht(nr)) return wechsleZiel(1)
+      tippKarte(nr)
+    },
+    spiele: () => hand.gewaehlt !== null && tippNochmals(hand.gewaehlt),
+    ziel: wechsleZiel,
+    gewaehlt: () => hand.gewaehlt !== null,
+  })
 
   // ---------- Masse ----------
   function richte() {
@@ -671,13 +620,24 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     })) {
       schirm.style.setProperty(k, `${v}px`)
     }
-    schirm.classList.toggle('ruhig', bewegung.ruhig())
+    stelleEin()
     lese.richte(masse)
     buehne.richte()
     hand.ordne()
     einfuehrung?.richte()
   }
   const beobachter = new ResizeObserver(richte)
+
+  /** Tempo und weniger Bewegung gelten sofort, auch wenn sie mitten im Kampf umgestellt werden. */
+  function stelleEin() {
+    schirm.classList.toggle('ruhig', bewegung.ruhig())
+    schirm.style.setProperty('--tempo', String(bewegung.tempo()))
+  }
+  // Das Einstellungsobjekt meldet sich nicht. Umgestellt wird es aber immer von einer Eingabe: danach nachsehen.
+  const umgestellt = () => window.setTimeout(() => !zu && stelleEin())
+  for (const art of UMSTELLUNG) document.addEventListener(art, umgestellt, true)
+  const system = matchMedia('(prefers-reduced-motion: reduce)')
+  system.addEventListener('change', stelleEin)
 
   function stelle(h: Parameters<Parameters<typeof beginneEinfuehrung>[1]['stelle']>[0]) {
     // So schmal wie die Lesekarte: Puste und «Zug beenden» bleiben frei.
@@ -699,7 +659,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   beobachter.observe(schirm)
   buehne.gleicheAn(lauf)
   zeichneFuss((lauf.kampf?.gespieltImKampf ?? 1) === 0)
-  zeichneKopf()
+  kopf.zeichne()
   void buehne.laden(lauf).then(() => !zu && buehne.richte())
   if (o.hinweise && lauf.kampf) {
     einfuehrung = beginneEinfuehrung(schirm, {
@@ -718,8 +678,11 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       gang++
       bewegung.beende()
       beobachter.disconnect()
-      document.removeEventListener('keydown', taste)
+      tastenWeg()
+      for (const art of UMSTELLUNG) document.removeEventListener(art, umgestellt, true)
+      system.removeEventListener('change', stelleEin)
       wahlFenster?.schliesse()
+      schliesseFenster(schirm)
       clearTimeout(meldeUhr)
       schirm.remove()
     },

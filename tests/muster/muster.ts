@@ -17,6 +17,9 @@ export interface Musterfenster {
   ereignisse: Ereignis[]
   beendet: number
   hinweiseErledigt: number
+  /** Dasselbe Objekt wie im Kampf: Änderungen gelten mitten drin. */
+  einstellungen: { schnell: boolean; wenigerBewegung: 'system' | 'an' | 'aus' }
+  schliesse(): void
   /** Schaden je Maschine laut Simulation */
   absichten(): [number, number | null][]
 }
@@ -37,11 +40,13 @@ const muster: Musterfenster = {
   ereignisse: [],
   beendet: 0,
   hinweiseErledigt: 0,
+  einstellungen: { schnell: m.schnell ?? false, wenigerBewegung: m.wenigerBewegung ?? 'system' },
+  schliesse: () => schirm.schliesse(),
   absichten: () => [...absichten(muster.lauf)].map(([nr, a]) => [nr, a && a.schaden]),
 }
 window.muster = muster
 
-zeigeKampf(document.getElementById('app')!, {
+const schirm = zeigeKampf(document.getElementById('app')!, {
   lauf: muster.lauf,
   fuehreAus(befehl) {
     const r = tu(muster.lauf, befehl)
@@ -54,7 +59,7 @@ zeigeKampf(document.getElementById('app')!, {
     }
     return r
   },
-  einstellungen: { schnell: m.schnell ?? false, wenigerBewegung: m.wenigerBewegung ?? 'system' },
+  einstellungen: muster.einstellungen,
   ...(m.hinweise ? { hinweise: { erledigt: () => muster.hinweiseErledigt++ } } : {}),
   menue: () => {},
   beendet: () => {

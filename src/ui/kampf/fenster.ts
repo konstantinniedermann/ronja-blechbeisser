@@ -1,5 +1,5 @@
 // Fenster im Kampf: Stapel, Maschine, Ronja, Relikt, Leckerli, offene Wahl.
-import { karte as karteDef, leckerli, MASCHINEN, relikt, ZUSTAENDE } from '../../daten/index.ts'
+import { heldDef, karte as karteDef, leckerli, MASCHINEN, relikt, ZUSTAENDE } from '../../daten/index.ts'
 import type { Gegner, Karte, Lauf, OffeneWahl } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, oeffneFenster, type Fenster, type Kind } from '../dom.ts'
@@ -115,7 +115,7 @@ export function zeigeGegner(wohin: HTMLElement, lauf: Lauf, g: Gegner): Fenster 
 export function zeigeHeld(wohin: HTMLElement, lauf: Lauf): Fenster {
   const k = lauf.kampf
   return oeffneFenster(wohin, {
-    titel: 'Ronja',
+    titel: heldDef(lauf.held).name,
     zu,
     inhalt: [
       el(

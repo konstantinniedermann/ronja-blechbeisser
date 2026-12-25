@@ -4,7 +4,7 @@ import { alsText, begriff, kartentext, kurzzahl, type Kurzzahl } from '../daten/
 import type { Kartenart, KarteDef, Lauf, Seltenheit, Textzeile } from '../sim/typen.ts'
 import { bild, kartenbild, symbol } from './bild.ts'
 import { el, type Kind } from './dom.ts'
-import { KARTE } from './texte.ts'
+import { KARTE, TRENNUNG } from './texte.ts'
 
 export interface Kartenwahl {
   /** Eine Karte aus dem Lauf oder nur id und Ausbau (Lohn, Stand, Sammlung) */
@@ -87,9 +87,22 @@ function malerei(d: KarteDef): HTMLElement {
 }
 
 function namensschild(d: KarteDef, plus: boolean): HTMLElement {
-  const laengstes = Math.max(...d.name.split(/[ -]/).map((w) => w.length))
-  const klasse = laengstes > 11 ? 'karte-name eng' : 'karte-name'
-  return el('span', klasse, el('span', {}, d.name, plus ? el('b', 'karte-plus', '+') : null))
+  const worte = d.name.split(' ')
+  const klasse = Math.max(...worte.map((w) => w.length)) > 11 ? 'karte-name eng' : 'karte-name'
+  const stuecke = worte.map((w) => {
+    const teile = TRENNUNG[w.toLowerCase()]?.split('|')
+    return teile ? [w.slice(0, teile[0]!.length), w.slice(teile[0]!.length)] : [w]
+  })
+  // Zeichen im längsten untrennbaren Stück samt Trennstrich: Daraus rechnet der Fächer die Schriftgrösse (kampf.css).
+  const zeichen = Math.max(
+    ...stuecke.flatMap((teile) => teile.map((t, i) => t.length + (plus || i < teile.length - 1 ? 1 : 0))),
+  )
+  const text = stuecke.map((s) => s.join('\u00ad')).join(' ')
+  return el(
+    'span',
+    { klasse, stil: { '--zeichen': String(zeichen) } },
+    el('span', {}, text, plus ? el('b', 'karte-plus', '+') : null),
+  )
 }
 
 const zeichen = (art: Kartenart) => symbol(`art_${art}`, 'karte-art')

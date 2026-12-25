@@ -1,8 +1,12 @@
 // Fingerführung auf der Hand. Lesen und Spielen sind getrennt: Ein Tipp oder Gleiten wählt nur. Gespielt wird mit einem
 // zweiten, ruhigen Tipp auf die schon gewählte Karte oder durch Hochziehen aus der Handzone.
 export interface Fingerziele {
-  /** Karte, die an dieser Stelle zu sehen ist */
-  trifft(x: number, y: number): number | null
+  /** Karte, der ein Tipp hier gilt. `erster`: Stelle des letzten Tipps; `nochmals`: Er gilt der schon gewählten Karte. */
+  trifft(
+    x: number,
+    y: number,
+    erster: { x: number; y: number } | null,
+  ): { nr: number; nochmals: boolean } | null
   /** Karte beim Gleiten: feste Streifen, damit nichts flackert */
   streift(x: number): number | null
   gewaehlt(): number | null
@@ -28,12 +32,14 @@ export function verfolgeFinger(flaeche: HTMLElement, z: Fingerziele): () => void
     x: number
     y: number
     nr: number
-    schonGewaehlt: boolean
+    nochmals: boolean
     bewegt: boolean
     zieht: boolean
     /** Schon gefragt und abgelehnt: erst beim Zurückkommen wieder fragen */
     gesperrt: boolean
   } | null = null
+
+  let erster: { x: number; y: number } | null = null
 
   const ort = (e: PointerEvent) => {
     const r = flaeche.offsetParent!.getBoundingClientRect()
@@ -44,13 +50,14 @@ export function verfolgeFinger(flaeche: HTMLElement, z: Fingerziele): () => void
   const runter = (e: PointerEvent) => {
     if (finger || e.button !== 0) return
     const { x, y } = ort(e)
-    const nr = z.trifft(x, y)
-    if (nr === null) return
+    const da = z.trifft(x, y, erster)
+    if (!da) return
+    const { nr, nochmals } = da
     e.preventDefault()
     flaeche.setPointerCapture(e.pointerId)
-    const schonGewaehlt = z.gewaehlt() === nr
-    finger = { id: e.pointerId, x, y, nr, schonGewaehlt, bewegt: false, zieht: false, gesperrt: false }
-    if (!schonGewaehlt) z.waehle(nr)
+    erster = { x, y }
+    finger = { id: e.pointerId, x, y, nr, nochmals, bewegt: false, zieht: false, gesperrt: false }
+    if (z.gewaehlt() !== nr) z.waehle(nr)
   }
   const bewegt = (e: PointerEvent) => {
     if (finger?.id !== e.pointerId) return
@@ -83,7 +90,7 @@ export function verfolgeFinger(flaeche: HTMLElement, z: Fingerziele): () => void
     if (f.zieht) {
       if (inHand(y)) z.abgebrochen()
       else z.losgelassen(f.nr, x, y)
-    } else if (f.schonGewaehlt && !f.bewegt && Math.hypot(x - f.x, y - f.y) <= RUHE) z.nochmals(f.nr)
+    } else if (f.nochmals && !f.bewegt && Math.hypot(x - f.x, y - f.y) <= RUHE) z.nochmals(f.nr)
   }
   const verloren = (e: PointerEvent) => {
     if (finger?.id !== e.pointerId) return

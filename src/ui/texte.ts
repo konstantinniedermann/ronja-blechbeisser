@@ -16,9 +16,40 @@ export const KARTE = {
 
 // ---------- Kampf ----------
 const karten = (n: number) => (n === 1 ? '1 Karte' : `${n} Karten`)
+/** Wo lange Kartennamen brechen dürfen, wenn die Karte schmal ist */
+export const TRENNUNG: Record<string, string> = Object.fromEntries(
+  [
+    'aus|reisser',
+    'be|wegung',
+    'brem|sen',
+    'dauer|dreher',
+    'decken|burg',
+    'decken|wurf',
+    'doppel|schnapper',
+    'durch|atmen',
+    'freuden|tanz',
+    'kurz|schluss',
+    'kuschel|königin',
+    'leit|wölfin',
+    'mittags|schlaf',
+    'pfoten|hieb',
+    'rückwärts|dreh',
+    'schnüf|feln',
+    'schüt|teln',
+    'schwanz|jagd',
+    'schlech|tes',
+    'täu|schen',
+    'über|schlag',
+    'vorbei|rennen',
+    'waden|beisser',
+    'wirbel|wind',
+    'zottel|fell',
+  ].map((w) => [w.replace('|', ''), w]),
+)
+
 export const KAMPF = {
+  kampf: 'Kampf',
   kraft: (n: number, max: number) => `Kraft ${n} von ${max}`,
-  knochen: (n: number) => `${n} Knochen`,
   deck: 'Dein Deck',
   deckOeffnen: (n: number) => `Dein Deck ansehen, ${karten(n)}`,
   menue: 'Menü',
@@ -32,7 +63,6 @@ export const KAMPF = {
   zugEndeSagt: 'Zug beenden',
   zugEndeBereit: 'Zug beenden, es ist nichts mehr spielbar',
   schwung: (n: number, fahrt: boolean) => `Schwung ${n} von 10${fahrt ? ', in Fahrt' : ''}`,
-  inFahrt: 'In Fahrt',
   schutz: (n: number) => `${n} Schutz`,
   stapel: {
     zug: 'Nachziehstapel',
@@ -47,7 +77,6 @@ export const KAMPF = {
   gegner: 'Maschinen',
   gegnerSagt: (name: string, kraft: number, max: number) => `${name}, Kraft ${kraft} von ${max}`,
   hatVor: 'Hat vor',
-  zustaende: 'Zustände',
   keineZustaende: 'Keine Zustände.',
   ausgefallen: 'ausgefallen',
   ko: 'k.o.',

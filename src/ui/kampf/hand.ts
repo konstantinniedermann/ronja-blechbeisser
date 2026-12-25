@@ -18,47 +18,44 @@ export interface Platz extends Punkt {
 interface Huelle {
   nr: number
   id: string
+  plus: boolean
   e: HTMLElement
   karte: HTMLElement
 }
 
-const RAND = 11
-/** Mindestens so viel bleibt von einer verdeckten Karte sichtbar. */
-const STREIFEN = 14
-/** Abstand der rechten Nachbarin zur gewählten Karte, in Kartenbreiten */
-const ABSTAND = 1.06
+/** Luft zwischen Karte und Bildschirmrand */
+const LUFT = 3
 /** So hoch steigt die gewählte Karte. */
 const HUB = 18
+/** Bis zu so vielen Karten bleiben alle Namen ganz sichtbar, und nichts muss zur Seite. */
+const BEQUEM = 5
+/** So weit rücken die Nachbarn der gewählten Karte höchstens, in Streifenbreiten. Unter einem halben: Dann liegt jede
+ * Streifenmitte vorher und nachher auf derselben Karte, und niemand tippt daneben. */
+const RUECKEN = 0.35
+/** Ein zweiter Tipp so nah am ersten gilt derselben Karte, auch über den Rand ihres Streifens hinaus. */
+const NAH = 10
 
-/** Linke obere Ecken der Karten, von links nach rechts. Die gewählte schiebt die anderen zur Seite. */
-export function faecher(n: number, m: Masse, wahl = -1): Platz[] {
-  const platz = m.b - 2 * RAND - m.kb
-  const schritt = n > 1 ? Math.min(m.kb * (n > 5 ? 0.8 : 0.94), platz / (n - 1)) : 0
-  const links = (m.b - m.kb - schritt * (n - 1)) / 2
-  const xs = Array.from({ length: n }, (_, i) => links + i * schritt)
-  if (wahl >= 0 && schritt < m.kb * 0.9) {
-    // Jede andere Karte behält einen Streifen, auch bei voller Hand: links ihren linken Rand, rechts ebenso.
-    const letzte = m.b - RAND - m.kb
-    const rechts = n - 1 - wahl
-    const platzRechts = rechts ? (rechts - 1) * STREIFEN + m.kb * ABSTAND : 0
-    const sx = Math.max(RAND + wahl * STREIFEN, Math.min(xs[wahl] as number, letzte - platzRechts))
-    const verteile = (von: number, anzahl: number, a: number, b: number) => {
-      for (let i = 0; i < anzahl; i++) xs[von + i] = anzahl > 1 ? a + ((b - a) * i) / (anzahl - 1) : b
-    }
-    const nah = Math.max(RAND + (wahl - 1) * STREIFEN, sx - m.kb * 0.62)
-    verteile(0, wahl, Math.min(links, nah), nah)
-    const ende = Math.max(xs[n - 1] as number, sx + platzRechts)
-    if (rechts === 1) xs[n - 1] = Math.min(ende, Math.max(links + (n - 1) * schritt, sx + m.kb * ABSTAND))
-    else verteile(wahl + 1, rechts, sx + m.kb * ABSTAND, ende)
-    xs[wahl] = sx
-  }
+/** Linke obere Ecken der Karten, von links nach rechts. Die gewählte steigt; ab sechs Karten rücken die anderen etwas. */
+export function faecher(n: number, m: Pick<Masse, 'b' | 'kb' | 'kh' | 'hand'>, wahl = -1): Platz[] {
   const mitte = (n - 1) / 2
-  const drehung = Math.min(3, 20 / Math.max(1, n))
-  return xs.map((x, i) => {
+  const drehung = n > 1 ? Math.min(2.2, (n > BEQUEM ? 6 : 3) / mitte) : 0
+  // Gedrehte Karten ragen oben hinaus, dazu kommt der Überstand der Kostenmarke.
+  const rand = LUFT + m.kb * 0.05 + m.kh * Math.sin((mitte * drehung * Math.PI) / 180)
+  const platz = m.b - 2 * rand - m.kb
+  const schritt = n > 1 ? Math.min(m.kb * (n > BEQUEM ? 0.8 : 1.04), platz / (n - 1)) : 0
+  const links = (m.b - m.kb - schritt * (n - 1)) / 2
+  const rueckt = (i: number) => {
+    if (wahl < 0 || i === wahl || n <= BEQUEM) return 0
+    const hinter = i > wahl ? n - 1 - i : i
+    const alle = i > wahl ? n - 1 - wahl : wahl
+    return (Math.sign(i - wahl) * RUECKEN * schritt * hinter) / alle
+  }
+  return Array.from({ length: n }, (_, i) => {
     const t = mitte ? (i - mitte) / Math.max(mitte, 2) : 0
+    const x = links + i * schritt + rueckt(i)
     return i === wahl
       ? { x, y: m.hand - HUB, grad: 0 }
-      : { x, y: m.hand + t * t * 11, grad: (i - mitte) * drehung }
+      : { x, y: m.hand + t * t * 5, grad: (i - mitte) * drehung }
   })
 }
 
@@ -74,15 +71,22 @@ export interface Handwerk {
   }
 }
 
-/** Liegt der Punkt auf der gedrehten Karte? Oben und unten mit etwas Spielraum. */
-export function aufKarte(p: Platz, x: number, y: number, m: Pick<Masse, 'kb' | 'kh'>): boolean {
+/** Liegt der Punkt auf der gedrehten Karte? `hoehe` und `breite`: Spielraum an den Kanten. */
+export function aufKarte(
+  p: Platz,
+  x: number,
+  y: number,
+  m: Pick<Masse, 'kb' | 'kh'>,
+  hoehe = 8,
+  breite = 0,
+): boolean {
   const w = (-p.grad * Math.PI) / 180
   // Gedreht wird um die Mitte der Unterkante (transform-origin in kampf.css).
   const dx = x - (p.x + m.kb / 2)
   const dy = y - (p.y + m.kh)
   const quer = dx * Math.cos(w) - dy * Math.sin(w)
   const hoch = dx * Math.sin(w) + dy * Math.cos(w)
-  return Math.abs(quer) <= m.kb / 2 && hoch <= 8 && hoch >= -m.kh - 8
+  return Math.abs(quer) <= m.kb / 2 + breite && hoch <= hoehe && hoch >= -m.kh - hoehe
 }
 
 const lage = (p: Platz, gross = 1) => `translate(${p.x}px, ${p.y}px) rotate(${p.grad}deg) scale(${gross})`
@@ -113,24 +117,36 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
       }
       wo.set(k.nr, p)
       k.e.style.transform = lage(p, gross)
-      k.e.style.zIndex = String(k.nr === gewaehlt ? 30 : i + 1)
+      // Auch die gewählte bleibt unter ihrer rechten Nachbarin: Was man sieht, lässt sich antippen.
+      k.e.style.zIndex = String(gezogen?.nr === k.nr ? 30 : i + 1)
+      const naechste = plaetze[i + 1]
+      const streifen =
+        naechste && huellen.length <= BEQUEM ? Math.min(m.kb, naechste.x - (plaetze[i] as Platz).x) : m.kb
+      k.e.style.setProperty('--streifen', `${streifen}px`)
       k.e.classList.toggle('folgt', gezogen?.nr === k.nr && gezogen.frei)
       k.karte.classList.toggle('gewaehlt', k.nr === gewaehlt)
       k.karte.setAttribute('aria-pressed', String(k.nr === gewaehlt))
     })
   }
 
-  function trifft(x: number, y: number): number | null {
-    const m = h.masse()
+  /**
+   * Welcher Karte gilt der Tipp? Es zählt die Ruhelage, nicht, wohin die Karten für die gewählte gerückt sind: Sonst
+   * träfe ein Tipp auf die Nachbarin die eben gewählte. Diese gilt nur an ihrer eigenen Stelle, auf ihrem angehobenen
+   * oberen Rand oder gleich neben dem ersten Tipp. `nochmals`: Der Tipp liegt auch sichtbar auf der gewählten.
+   */
+  function trifft(x: number, y: number, erster: Punkt | null): { nr: number; nochmals: boolean } | null {
     if (!h.bereit()) return null
-    const drin = (p: Platz) => aufKarte(p, x, y, m)
+    const m = h.masse()
+    const plaetze = ruhe()
+    const i = plaetze.findLastIndex((p) => aufKarte(p, x, y, m))
+    const nr = huellen[i]?.nr ?? null
     const oben = gewaehlt === null ? undefined : wo.get(gewaehlt)
-    if (oben && drin(oben)) return gewaehlt
-    for (let i = huellen.length - 1; i >= 0; i--) {
-      const nr = (huellen[i] as Huelle).nr
-      if (drin(wo.get(nr) as Platz)) return nr
+    if (gewaehlt !== null && oben && aufKarte(oben, x, y, m, 2, 5)) {
+      const schritt = plaetze.length > 1 ? (plaetze[1] as Platz).x - (plaetze[0] as Platz).x : m.kb
+      const nah = erster !== null && Math.hypot(x - erster.x, y - erster.y) <= Math.min(NAH, schritt * 0.25)
+      if (nr === gewaehlt || nah || y < m.hand - 5) return { nr: gewaehlt, nochmals: true }
     }
-    return null
+    return nr === null ? null : { nr, nochmals: false }
   }
 
   const fallenLassen = verfolgeFinger(flaeche, {
@@ -204,9 +220,9 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
           const fokus = da.karte === document.activeElement
           da.karte.replaceWith(karte)
           if (fokus) karte.focus({ preventScroll: true })
-          return { ...da, id: c.id, karte }
+          return { ...da, id: c.id, plus: c.plus, karte }
         }
-        const k = { nr: c.nr, id: c.id, e: el('div', 'k-huelle', karte), karte }
+        const k = { nr: c.nr, id: c.id, plus: c.plus, e: el('div', 'k-huelle', karte), karte }
         neue.push(k)
         return k
       })
@@ -256,7 +272,7 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
     /** Zugende: Alles bis auf bleibende Karten geht in die Ablage. */
     lege() {
       const m = h.masse()
-      const weg = huellen.filter((k) => !karteDef(k.id).bleibt)
+      const weg = huellen.filter((k) => !karteDef(k.id, k.plus).bleibt)
       huellen = huellen.filter((k) => !weg.includes(k))
       weg.forEach((k, i) => {
         k.karte.classList.remove('gewaehlt')

@@ -68,6 +68,12 @@ export interface Fenster {
   schliesse(): void
 }
 
+const offene = new Set<Fenster>()
+/** Schliesst alle Fenster, die in diesem Element liegen, das neuste zuerst. */
+export function schliesseFenster(wohin: HTMLElement): void {
+  for (const f of [...offene].reverse()) if (wohin.contains(f.wurzel)) f.schliesse()
+}
+
 /** Fenster über dem Schirm. Tipp daneben, Kreuz und Escape schliessen es, ausser bei `fest`. */
 export function oeffneFenster(
   wohin: HTMLElement,
@@ -87,6 +93,7 @@ export function oeffneFenster(
   const schliesse = () => {
     if (!offen) return
     offen = false
+    offene.delete(selbst)
     document.removeEventListener('keydown', taste, true)
     vorhang.remove()
     if (vorher instanceof HTMLElement && vorher.isConnected) vorher.focus({ preventScroll: true })
@@ -121,5 +128,7 @@ export function oeffneFenster(
   document.addEventListener('keydown', taste, true)
   wohin.append(vorhang)
   titel.focus({ preventScroll: true })
-  return { wurzel: vorhang, schliesse }
+  const selbst: Fenster = { wurzel: vorhang, schliesse }
+  offene.add(selbst)
+  return selbst
 }

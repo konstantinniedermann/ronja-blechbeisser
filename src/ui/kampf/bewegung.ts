@@ -8,6 +8,7 @@ export type Bewegungsart = 'normal' | 'wackeln' | 'blitz'
 export function erstelleBewegung(einstellungen: () => Kampfeinstellungen) {
   const system = matchMedia('(prefers-reduced-motion: reduce)')
   const laufend = new Set<Animation>()
+  const spaeter = new Map<number, () => void>()
   let wach: { uhr: number; fertig: () => void } | null = null
 
   const ruhig = () => {
@@ -18,6 +19,7 @@ export function erstelleBewegung(einstellungen: () => Kampfeinstellungen) {
 
   return {
     ruhig,
+    tempo,
     /** Nur transform und opacity. Gibt null zurück, wenn die Bewegung entfällt. */
     spiele(
       e: Element,
@@ -43,6 +45,14 @@ export function erstelleBewegung(einstellungen: () => Kampfeinstellungen) {
       a.finished.then(ende, ende)
       return a
     },
+    /** Tut etwas mitten in einer Bewegung; `spuleVor` holt es sofort nach. */
+    nach(ms: number, tu: () => void) {
+      const uhr = window.setTimeout(() => {
+        spaeter.delete(uhr)
+        tu()
+      }, ms * tempo())
+      spaeter.set(uhr, tu)
+    },
     /** Löst sich auf, wenn die Zeit um ist oder `spuleVor` kommt. */
     warte: (ms: number) =>
       ms <= 0
@@ -55,12 +65,19 @@ export function erstelleBewegung(einstellungen: () => Kampfeinstellungen) {
             wach = { uhr: window.setTimeout(fertig, ms * tempo()), fertig }
           }),
     spuleVor() {
+      for (const [uhr, tu] of [...spaeter]) {
+        clearTimeout(uhr)
+        spaeter.delete(uhr)
+        tu()
+      }
       for (const a of [...laufend]) a.finish()
       if (!wach) return
       clearTimeout(wach.uhr)
       wach.fertig()
     },
     beende() {
+      for (const uhr of spaeter.keys()) clearTimeout(uhr)
+      spaeter.clear()
       for (const a of [...laufend]) a.cancel()
       if (wach) clearTimeout(wach.uhr)
       wach = null

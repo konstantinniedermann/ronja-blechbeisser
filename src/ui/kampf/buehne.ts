@@ -1,6 +1,6 @@
 // Bühne: Ort, Maschinen, Ronja, ihre Anzeigen. Zeigt einzelne Ereignisse und gleicht sich danach dem Zustand an.
 // Was hier steht, darf dem echten Zustand hinterherlaufen; entschieden wird nie anhand der Anzeige.
-import { GRUPPEN, MASCHINEN } from '../../daten/index.ts'
+import { GRUPPEN, heldDef, MASCHINEN } from '../../daten/index.ts'
 import { absichten, type AbsichtSchaden } from '../../sim/kampf.ts'
 import type { Ereignis, Gegner, HeldId, Lauf, Wer } from '../../sim/typen.ts'
 import {
@@ -87,17 +87,17 @@ export function erstelleBuehne(
   const heldBalken = erstelleBalken('gross')
   const schwung = erstelleSchwungleiste()
   const heldZustaende = el('span', 'zustaende')
-  const gewinn = el('span', { klasse: 'schutz-plus', attr: { hidden: true } })
+  const gewinnZahl = el('span', '')
+  const gewinn = el('span', { klasse: 'schutz-plus', attr: { hidden: true } }, symbol('schutz'), gewinnZahl)
   const tafel = el(
     'button',
     { klasse: 'k-tafel blank', attr: { type: 'button' }, tipp: () => o.tippHeld() },
     heldBalken.e,
-    gewinn,
     schwung.e,
     heldZustaende,
   )
   const schweben = el('div', { klasse: 'k-schweben', attr: { 'aria-hidden': true } })
-  wohin.append(ort, el('div', 'k-dunkel'), reihe, held, schweben, tafel)
+  wohin.append(ort, el('div', 'k-dunkel'), reihe, held, schweben, tafel, gewinn)
 
   let ansichten: Ansicht[] = []
   let ich = { kraft: 0, max: 1, schutz: 0, zustaende: {} as Record<string, number>, schwung: 0 }
@@ -105,6 +105,7 @@ export function erstelleBuehne(
   /** Ziele des laufenden Angriffs, damit Ronja nicht für jede Maschine neu ausholt */
   let imSprung = false
   let letztesZiel: Wer | null = null
+  /** Die Karte ist eine Pirouette: Ihre Treffer fallen in die Drehung, danach springt Ronja nicht nochmals. */
   let dreht = false
   let versatz = 0
 
@@ -238,7 +239,10 @@ export function erstelleBuehne(
     schwung.setze(ich.schwung)
     const breite = parseFloat(tafel.style.width) || 200
     zeichneZustaende(heldZustaende, ich.zustaende, Math.floor(breite / 32))
-    tafel.setAttribute('aria-label', `Ronja. ${KAMPF.kraft(ich.kraft, ich.max)}, ${KAMPF.schutz(ich.schutz)}`)
+    tafel.setAttribute(
+      'aria-label',
+      `${heldDef(o.held).name}. ${KAMPF.kraft(ich.kraft, ich.max)}, ${KAMPF.schutz(ich.schutz)}`,
+    )
   }
   function zeichneAbsicht(a: Ansicht, g: Gegner, schaden: AbsichtSchaden | null) {
     const zug = MASCHINEN[g.id]?.zuege[g.absicht.zug]
@@ -281,18 +285,16 @@ export function erstelleBuehne(
     const bei = (y: number, s: number) => ({
       transform: `translate(${x}px, ${p.y + y}px) translate(-50%, -50%) scale(${s})`,
     })
-    const a = e.animate(
+    bewegung.spiele(
+      e,
       [
         { ...bei(6, 0.6), opacity: 0 },
         { ...bei(-14, 1.18), opacity: 1, offset: 0.14 },
         { ...bei(-20, 1), opacity: 1, offset: 0.6 },
         { ...bei(-44, 0.95), opacity: 0 },
       ],
-      { duration: 850, easing: 'ease-out', fill: 'both' },
-    )
-    a.finished.then(
-      () => e.remove(),
-      () => e.remove(),
+      850,
+      { kurve: 'ease-out', danach: () => e.remove() },
     )
   }
   function wackle(e: Element, weite: number) {
@@ -345,7 +347,6 @@ export function erstelleBuehne(
       430,
       {
         danach: () => {
-          dreht = false
           if (pose.startsWith('dreh')) stelleHeld('ruhe')
         },
       },
@@ -380,16 +381,18 @@ export function erstelleBuehne(
     switch (e.art) {
       case 'gespielt':
         imSprung = false
+        dreht = false
         letztesZiel = null
         return 60
       case 'entladen':
         if (dreht) return 0
         drehe()
-        return 190
+        return 120
       case 'gegnerZug': {
         const a = finde(e.nr)
         if (!a) return 0
         letztesZiel = null
+        dreht = false
         a.absicht.classList.add('vorbei')
         bewegung.spiele(
           a.stand,
@@ -406,9 +409,9 @@ export function erstelleBuehne(
           if (imSprung && !nochmals) return 0
           imSprung = true
           springe(e.ziel)
-          window.setTimeout(() => {
+          bewegung.nach(90, () => {
             if (pose === 'ausholen') stelleHeld('angriff')
-          }, 90)
+          })
           return nochmals ? 130 : 160
         }
         const a = finde(e.wer)
@@ -543,7 +546,7 @@ export function erstelleBuehne(
             { transform: 'translateY(0) rotate(3deg)', opacity: 1, offset: 0.6 },
             { transform: 'none', opacity: 1 },
           ],
-          360,
+          300,
           { kurve: 'ease-in' },
         )
         return 240
@@ -584,6 +587,7 @@ export function erstelleBuehne(
         schwung: l.kampf?.schwung ?? 0,
       }
       imSprung = false
+      dreht = false
       const { kampf } = l
       if (kampf) {
         tausche(ort, ortsbild(kampfort(l)))
@@ -626,7 +630,7 @@ export function erstelleBuehne(
     zeigeVorschau(v: { gegner: Map<number, Verlust>; schutz: number } | null) {
       for (const a of ansichten) a.balken.vorschau((a.kraft > 0 && v?.gegner.get(a.nr)) || null)
       gewinn.hidden = !v?.schutz
-      schreibe(gewinn, `+${v?.schutz ?? 0}`)
+      schreibe(gewinnZahl, `+${v?.schutz ?? 0}`)
     },
     /** `waehlbar`: Jede Maschine lässt sich als Ziel antippen. `nr`: das gerade gewählte Ziel. */
     zeigeZiele(waehlbar: boolean, nr: number | null) {

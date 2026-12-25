@@ -333,7 +333,6 @@ button {
 }
 button.begriff {
   position: relative;
-  display: inline;
   margin: 0;
   padding: 0;
   border: 0;
@@ -344,12 +343,17 @@ button.begriff {
   text-underline-offset: 3px;
   text-decoration-color: var(--licht-dunkel);
   cursor: pointer;
+  display: inline-block;
 }
-/* Tippfläche grösser als das Wort */
+/* Tippfläche 44 Pixel hoch. Sie liegt unter allen Wörtern, damit sie der Zeile darüber nichts wegnimmt. */
 button.begriff::after {
   content: '';
   position: absolute;
-  inset: -11px -6px;
+  top: calc(50% - 22px);
+  right: -8px;
+  left: -8px;
+  z-index: -1;
+  height: 44px;
 }
 
 @media (prefers-reduced-motion: no-preference) {

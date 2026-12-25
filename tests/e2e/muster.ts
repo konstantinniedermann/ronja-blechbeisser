@@ -71,6 +71,23 @@ export class Kampfseite {
     expect(p.x, `Handkarte ${stelle} ist nirgends zu sehen`).toBeGreaterThan(-1)
     return p
   }
+  /** Streifenmitten aller Handkarten, so wie sie jetzt daliegen */
+  streifen(): Promise<{ x: number; y: number; links: number; rechts: number; nr: number }[]> {
+    return this.page.locator('.k-hand .karte').evaluateAll((karten) =>
+      karten.map((karte) => {
+        const r = karte.getBoundingClientRect()
+        const y = r.y + r.height * 0.55
+        const frei: number[] = []
+        for (let x = Math.max(0, r.x); x < Math.min(innerWidth, r.right); x++) {
+          if (document.elementFromPoint(x, y)?.closest('.karte') === karte) frei.push(x)
+        }
+        const [links, rechts] = [frei[0]!, frei.at(-1)!]
+        return { x: (links + rechts) / 2, y, links, rechts, nr: Number((karte as HTMLElement).dataset.nr) }
+      }),
+    )
+  }
+  /** Derselbe Schirm auf einer weiteren Seite */
+  auf = (page: Page) => new Kampfseite(page, this.url)
   async tippe(stelle: number): Promise<void> {
     const { x, y } = await this.punkt(stelle)
     await this.page.touchscreen.tap(x, y)
