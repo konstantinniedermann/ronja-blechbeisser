@@ -11,11 +11,12 @@ import type {
   SpurDef,
   ZustandDef,
 } from '../sim/typen.ts'
+import { ZUSTANDSLISTE } from './zustaende.ts'
 
 export const KARTEN: Record<string, KarteDef> = {}
 export const RELIKTE: Record<string, ReliktDef> = {}
 export const LECKERLI: Record<string, LeckerliDef> = {}
-export const ZUSTAENDE: Record<string, ZustandDef> = {}
+export const ZUSTAENDE: Record<string, ZustandDef> = Object.fromEntries(ZUSTANDSLISTE.map((z) => [z.id, z]))
 export const MASCHINEN: Record<string, MaschineDef> = {}
 export const GRUPPEN: Record<string, GruppeDef> = {}
 export const SPUREN: Record<string, SpurDef> = {}
@@ -38,9 +39,17 @@ export const gruppe = hol(GRUPPEN, 'Gruppe')
 export const spur = hol(SPUREN, 'Spur')
 export const heldDef = hol(HELDEN, 'Held')
 
-/** Definition einer Karte; ausgebaut mit den Abweichungen aus `plus` und `kostenPlus`. Zuschläge in Zahlen rechnet wirkung.ts. */
+/** Ausgebaute Fassungen, je Eintrag einmal gebaut. Darum Einträge in KARTEN ersetzen, nie an Ort ändern. */
+const ausgebaut = new WeakMap<KarteDef, KarteDef>()
+
+/** Definition einer Karte; ausgebaut mit den Abweichungen aus `plus` und `kostenPlus`. Zuschläge in Zahlen rechnet rechnen.ts. */
 export function karte(id: string, plus = false): KarteDef {
   const d = grund(id)
   if (!plus) return d
-  return { ...d, ...(d.kostenPlus === undefined ? {} : { kosten: d.kostenPlus }), ...d.plus }
+  let p = ausgebaut.get(d)
+  if (!p) {
+    p = { ...d, ...(d.kostenPlus === undefined ? {} : { kosten: d.kostenPlus }), ...d.plus }
+    ausgebaut.set(d, p)
+  }
+  return p
 }

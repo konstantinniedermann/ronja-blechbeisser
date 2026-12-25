@@ -133,11 +133,15 @@ export type Regel =
   | 'maschinenBiss' // Maschinen beginnen mit so viel Biss
   | 'aufstehen' // einmal je Lauf statt einschlafen: Kraft in Prozent
   | 'ladenRabatt' // Prozent
+  // Zustände von Held und Maschinen
+  | 'schadenPlus' // so viel mehr Schaden je Treffer
+  | 'schutzPlus' // so viel mehr Schutz aus Karten
+  | 'dornen' // wer angreift, nimmt je Treffer so viel Schaden
   // Zustände der Maschinen
   | 'hoechstensJeKarte' // Tarnung
   | 'halberSchaden' // Ausweichen
   | 'ersteKarteTeurer' // Eisfach
-  | 'behaeltSchutz' // Schutz verfällt nie
+  | 'behaeltSchutz' // Schutz verfällt nicht, auch beim Helden (Kuscheldecke)
   | (string & {})
 export type Regeln = Partial<Record<Regel, number>>
 
@@ -326,7 +330,10 @@ export interface Gegner {
   verlauf: string[]
   phase: number
   schadenImZug: number
-  eingesaugt?: { karten: Karte[]; rest: number }
+  /** `offen`: so viele Handkarten fehlen noch, sie verschwinden nach dem nächsten Ziehen */
+  eingesaugt?: { karten: Karte[]; rest: number; offen?: number }
+  /** Kraft, die die laufende Karte schon gekostet hat (Tarnung) */
+  schadenJeKarte?: number
 }
 /** Offene Wahl im Kampf. Teil des Zustands, übersteht Speichern und Laden. */
 export interface OffeneWahl {
@@ -345,6 +352,8 @@ export interface Auftrag {
   /** Schwung, der gerade entladen wird */
   schwung: number | null
   stapel: number
+  /** Wirkung einer gespielten Karte: Biss, Matt, Markiert, Flink und Zerzaust zählen nur dann. */
+  karte?: boolean
   /** Schritte nach der Wirkung der Karte: Haken, Schwung, Ablage */
   abschluss?: { karte: Karte; pirouette: boolean }
 }
@@ -357,9 +366,11 @@ export interface Kampf {
   schutz: number
   zustaende: Record<string, number>
   hand: Karte[]
+  /** Gezogen wird vom Ende der Liste. */
   zug: Karte[]
   ablage: Karte[]
   verbraucht: Karte[]
+  /** Von links nach rechts. Ausgefallene bleiben mit Kraft 0 stehen, bis eine gerufene Maschine Platz braucht. */
   gegner: Gegner[]
   wahl: OffeneWahl | null
   rest: Auftrag[]
