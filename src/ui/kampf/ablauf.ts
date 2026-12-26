@@ -45,7 +45,7 @@ export interface Kampfschirm {
 
 /** Nach dem neuen Zug nimmt «Zug beenden» so lange (ms) keinen Tipp an: gegen zwei verlorene Züge beim Trommeln. */
 const ZUG_SPERRE = 450
-/** So lange (ms) darf eine gespielte Karte die Vorführung aufhalten. Mit der letzten Bewegung bleibt sie unter 900. */
+/** So lange (ms) darf eine gespielte Karte, ein Leckerli oder eine Wahl die Vorführung aufhalten. Mit der letzten Bewegung bleibt sie unter 900. */
 const KARTE_HOECHSTENS = 560
 /** Dasselbe für alles, was nach dem Zugbeginn noch geschieht: Die Karten sind da schon spielbar. */
 const ZUGBEGINN_HOECHSTENS = 900
@@ -373,7 +373,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     let nurEffekt = false
     // Viele Treffer teilen sich die Zeit einer Karte.
     const frist = (ms: number) => performance.now() + ms * bewegung.tempo()
-    let bis = befehl.art === 'spiele' ? frist(KARTE_HOECHSTENS) : Infinity
+    let bis = ['spiele', 'leckerli', 'waehle'].includes(befehl.art) ? frist(KARTE_HOECHSTENS) : Infinity
     let offen = ereignisse.filter((e) => LANGSAM.has(e.art)).length
     for (const e of ereignisse) {
       o.ton?.ereignis(e, lage)

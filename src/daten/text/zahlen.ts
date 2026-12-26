@@ -81,10 +81,16 @@ export function grundzahl(u: Umfeld, z: Zahl): Wert {
   const wert = z.n + (u.plus ? (z.plus ?? 0) : 0)
   return malHoehe(u, z, u.l ? fest(wert) : { wert, basis: z.n })
 }
+/** Den Zuschlag für den ersten Angriff verbraucht schon der Wurf, der Rückweg bekommt ihn nie. */
 export const schadenWert = (u: Umfeld, w: Wert, ersterTreffer: boolean): Wert =>
   u.l && u.karte
     ? {
-        wert: schadenGerechnet(u.l, verstaerkt(u.l, 'schaden', w.wert, u), u.ziel, ersterTreffer),
+        wert: schadenGerechnet(
+          u.l,
+          verstaerkt(u.l, 'schaden', w.wert, u),
+          u.ziel,
+          ersterTreffer && !u.rueckweg,
+        ),
         basis: w.wert,
       }
     : w

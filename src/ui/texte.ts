@@ -524,6 +524,13 @@ export const KAMPF = {
 /** Manche Sätze nennen Ronja, gelten aber für jeden Hund. */
 export const fuerHund = (text: string, name: string) => text.replaceAll('Ronja', name)
 
+/** Platz unter zwei, drei oder vier gleichnamigen Maschinen */
+export const MASCHINENPLAETZE: Record<number, readonly string[]> = {
+  2: ['links', 'rechts'],
+  3: ['links', 'Mitte', 'rechts'],
+  4: ['ganz links', 'halb links', 'halb rechts', 'ganz rechts'],
+}
+
 /** Eigene Zeichen der Hunde im Kampf, je Hund ein Block */
 export const ZEICHEN = {
   gaius: {
@@ -538,6 +545,7 @@ export const ZEICHEN = {
   hera: {
     sagt: (n: number) => (n ? mehrzahl(n, 'Ball liegt', 'Bälle liegen') : 'Kein Ball liegt'),
     leer: 'Gespielte Bälle bleiben bei der Maschine, bis Hera sie holt.',
+    reihenfolge: 'Zurück kommen sie in dieser Reihenfolge.',
     bei: (ball: string, maschine: string) => `${ball} (${maschine})`,
   },
   yuki: {
