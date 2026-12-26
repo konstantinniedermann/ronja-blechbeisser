@@ -187,9 +187,10 @@ button.karte {
 :is(.raster, .kartenliste) .karte.klein .karte-name.eng {
   font-size: max(calc(var(--kb) * 0.112), 11px);
 }
-/* So eng wie in der Hand, damit «Überschwem-» auch in WebKit auf eine Zeile passt */
+/* Die ganze Breite und etwas enger, damit «Überschwem-» auch bei 360 Pixeln auf eine Zeile passt */
 :is(.raster, .kartenliste) .karte.klein .karte-name.dreiteilig {
-  letter-spacing: -0.02em;
+  padding: 0;
+  letter-spacing: -0.04em;
 }
 .klein .karte-kosten {
   top: calc(var(--breite) * -0.05);
