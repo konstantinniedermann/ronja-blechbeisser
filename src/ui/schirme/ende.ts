@@ -5,7 +5,14 @@ import { aktNummer, endlosReihen, punkteTeile } from '../../sim/punkte.ts'
 import type { Lauf, PaketDef } from '../../sim/typen.ts'
 import { bild, bildpfad, hundeort, symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
-import { heldStand, HUNDEFOLGE, leiste, neueHundeGezeigt, type Fortschritt } from '../fortschritt.ts'
+import {
+  allesOffen,
+  heldStand,
+  HUNDEFOLGE,
+  leiste,
+  neueHundeGezeigt,
+  type Fortschritt,
+} from '../fortschritt.ts'
 import { kleineKarte } from '../karte.ts'
 import { EIGEN, ENDE, ENDLOS, fuerHund, HUNDE, TAG, trenne } from '../texte.ts'
 import { deckFenster } from './deck.ts'
@@ -183,7 +190,9 @@ export function endeSchirm(app: App): Schirmbau {
                 el('div', { klasse: 'leiste', attr: { 'aria-hidden': true } }, fuell),
                 el('p', 'leise', ENDE.noch(Math.max(0, naechste.bis - f.punkte))),
               )
-            : el('p', 'leise', ENDE.allesOffen),
+            : allesOffen(f, l.held)
+              ? el('p', 'leise', ENDE.allesOffen)
+              : null,
           eigene
             ? el(
                 'p',

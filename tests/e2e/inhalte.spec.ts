@@ -1,13 +1,13 @@
 // Gemeinsame Inhalte aus Etappe 2 im kleinsten Handyformat: die zwölf neuen Ereignisse, neue Karten und Relikte
-import { karte, SPUREN } from '../../src/daten/index.ts'
+import { karte, PAKETE, SPUREN } from '../../src/daten/index.ts'
 import { alsText, moeglichkeitstext } from '../../src/daten/kartentext.ts'
 import type { Page } from '@playwright/test'
 import type { HeldId } from '../../src/sim/typen.ts'
-import { DECKWAHL, KAMPF, SPUR } from '../../src/ui/texte.ts'
+import { DECKWAHL, ENDE, KAMPF, SPUR } from '../../src/ui/texte.ts'
 import { expect, test } from './ablage.ts'
 import { nurLokal } from './fremd.ts'
 import { kampfschritt } from './kampfhilfe.ts'
-import { an, anSpur, fenster, lauf, tippe, titel } from './schirmhilfe.ts'
+import { an, anSpur, fenster, lauf, tippe, titel, verliere } from './schirmhilfe.ts'
 
 test.skip(...nurLokal)
 test.use({ viewport: { width: 360, height: 640 } })
@@ -187,4 +187,46 @@ test('Hustenbonbon lässt alle wartenden Echos sofort wirken', async ({ page, ko
   await iss(page, 'hustenbonbon', 'Alle Echos wirken sofort.')
   const nachher = (await lauf(page))!.kampf!
   expect([nachher.echos ?? [], nachher.schutz]).toEqual([[], vorher.schutz + 2 + 1])
+})
+
+test('im Ereignis steht der gespielte Hund, nicht immer Ronja', async ({ page, konsole }) => {
+  void konsole
+  for (const [id, held, pose] of [
+    ['dorfbrunnen', 'gaius', 'wache'],
+    ['schaltpult', 'ivy', 'sitz'],
+    ['vogelhaus', 'tschiggi', 'sprung'],
+    ['schwarzesBrett', 'ronja', 'wache'],
+  ] as const) {
+    await anSpur(page, id, { held })
+    const b = page.locator('.ortsbild')
+    await expect(b).toHaveAttribute('src', new RegExp(`${held}_${pose}`))
+    await expect.poll(() => b.evaluate((x) => (x as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  }
+})
+
+test('«Alle Pakete sind offen» steht erst da, wenn auch die eigenen des Hundes offen sind', async ({
+  page,
+  konsole,
+}) => {
+  void konsole
+  const ende = async (pakete: string[]) => {
+    await page.goto('./?test')
+    await page.evaluate((p) => {
+      const stand = { v: 1, einfuehrung: true, punkte: 99_999, pakete: p, hunde: ['gaius'] }
+      localStorage.setItem('ronja-blechbeisser:test:fortschritt', JSON.stringify(stand))
+    }, pakete)
+    await page.reload()
+    await page.evaluate(() => void window.__blech!.neu({ seed: 'ORTE1', held: 'gaius' }))
+    await tippe(page.locator('.aktbild .knopf'))
+    await tippe(page.locator('[data-lage=moeglich]').first())
+    await expect(page.locator('.kampf')).toBeVisible()
+    await verliere(page)
+    await expect(titel(page)).toHaveText('Gaius schläft ein')
+  }
+  const offen = page.getByText(ENDE.allesOffen)
+  await ende(PAKETE.filter((p) => !p.held).map((p) => p.id))
+  await expect(page.locator('p.fortgang')).toContainText('Gaius')
+  await expect(offen).toHaveCount(0)
+  await ende(PAKETE.map((p) => p.id))
+  await expect(offen).toBeVisible()
 })
