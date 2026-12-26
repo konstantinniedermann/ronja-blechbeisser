@@ -219,6 +219,10 @@ button {
   outline: 3px solid var(--licht-hell);
   outline-offset: 2px;
 }
+/* Titel bekommen den Fokus nur für Vorlesehilfen. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
 
 /* ---------- Tafeln ---------- */
 /* Blechschild mit vier Nieten */

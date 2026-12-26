@@ -160,6 +160,14 @@ button.karte {
   font-size: 0.74em;
   height: calc(2.5em / 0.74);
 }
+/* Listen sind zum Lesen da: keine Schrift unter 11 Pixeln, lange Namen trennen sich. */
+:is(.raster, .kartenliste) .karte.klein .karte-name {
+  height: max(calc(var(--kb) * 0.3125), 26px);
+  font-size: max(calc(var(--kb) * 0.125), 11px);
+}
+:is(.raster, .kartenliste) .karte.klein .karte-name.eng {
+  font-size: max(calc(var(--kb) * 0.112), 11px);
+}
 .klein .karte-kosten {
   top: calc(var(--breite) * -0.05);
   left: calc(var(--breite) * -0.05);

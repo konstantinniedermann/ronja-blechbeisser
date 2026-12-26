@@ -647,6 +647,44 @@ test.describe('Namen in der Hand', () => {
   }
 })
 
+for (const [width, height] of GROESSEN)
+  test(`Namen in der Stapelliste sind lesbar und passen, ${width}`, async ({ page, kampf }) => {
+    await page.setViewportSize({ width, height })
+    const zug = Object.values(KARTEN).flatMap((k) =>
+      k.art === 'fluch' || k.art === 'schrott' ? [k.id] : [k.id, `${k.id}+`],
+    )
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'], zug })
+    await page.locator('.k-stapel.zug').tap()
+    const namen = page.getByRole('dialog').locator('.karte-name')
+    await expect(namen).toHaveCount(zug.length)
+    const schlecht = await namen.evaluateAll((alle) =>
+      alle.flatMap((e) => {
+        const text = document.createRange()
+        text.selectNodeContents(e)
+        const [t, s] = [text.getBoundingClientRect(), e.getBoundingClientRect()]
+        // Die Messung rechnet Ober- und Unterlängen über die Zeile hinaus mit.
+        const px = parseFloat(getComputedStyle(e).fontSize)
+        const passt = t.left >= s.left && t.right <= s.right && t.height <= s.height + px * 0.4
+        return passt && px >= 11
+          ? []
+          : [`${e.textContent} ${px} ${Math.round(t.width)}/${Math.round(s.width)}`]
+      }),
+    )
+    expect(schlecht).toEqual([])
+  })
+
+test('ein Fenster, mit der Tastatur geöffnet: Der Titel hat den Fokus, aber keinen Rahmen', async ({
+  page,
+  kampf,
+}) => {
+  await kampf.oeffne({ hand: ['schnueffeln', 'schnapper', 'ducken'], gegner: ['waschmaschine'] })
+  await page.keyboard.press('1')
+  await page.keyboard.press('1')
+  const titel = page.getByRole('dialog').getByRole('heading')
+  await expect(titel).toBeFocused()
+  await expect(titel).toHaveCSS('outline-style', 'none')
+})
+
 test.describe('Lesekarte', () => {
   test('ein Satzzeichen bleibt beim Fachwort davor und steht nur einmal da', async ({ kampf }) => {
     await kampf.oeffne({ hand: ['letzteRunde'], gegner: ['waschmaschine'] })

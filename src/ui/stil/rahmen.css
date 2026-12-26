@@ -29,9 +29,6 @@
   position: absolute;
   inset: 0;
 }
-[tabindex='-1']:focus-visible {
-  outline: none;
-}
 .leise {
   color: var(--text-leise);
 }
@@ -259,15 +256,6 @@
   font-size: 0.85rem;
   font-weight: 800;
   line-height: 1;
-}
-
-/* Listen sind zum Lesen da: keine Schrift unter 11 Pixeln, lange Namen trennen sich. */
-.raster .karte.klein .karte-name {
-  height: max(calc(var(--kb) * 0.3125), 26px);
-  font-size: max(calc(var(--kb) * 0.125), 11px);
-}
-.raster .karte.klein .karte-name.eng {
-  font-size: max(calc(var(--kb) * 0.112), 11px);
 }
 
 /* ---------- Mehr weiter unten ---------- */
