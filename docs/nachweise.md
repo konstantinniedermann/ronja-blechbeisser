@@ -2,16 +2,16 @@
 Hier steht nur, was wirklich gelaufen ist. **Offen** heisst: nicht gezeigt. Ändert sich das Spiel nach dem genannten Stand, ist die Prüfung zu wiederholen.
 
 # Etappe 2
-Zu [spec-hunde.md](spec-hunde.md); die Punkte 1 bis 8 aus [spec.md](spec.md) §13 gelten hier für jeden Hund und jeden Modus. Stand: Zweig `e2-abnahme`, 26. Dezember 2026. Die Läufe zu Punkt 1 liefen auf 456d04e. Danach änderten sich am Spiel nur Trennstellen für lange Namen und das Leerzeichen vor «%» (aed534d, dc56b89). Punkt 2, 7 und 8 sind auf dc56b89 wiederholt, die langen Läufe nicht. Die Unit-Tests liefen vor und nach dc56b89. Die veröffentlichte Seite zeigt noch Etappe 1.
+Zu [spec-hunde.md](spec-hunde.md); die Punkte 1 bis 8 aus [spec.md](spec.md) §13 gelten hier für jeden Hund und jeden Modus. Stand: Zweig `e2-abnahme`, 26. Dezember 2026. Geprüft auf 5a2cba9, dem Spiel nach den Korrekturen aus dem Schlussreview; die Bilder zu Punkt 6 sind älter. Die veröffentlichte Seite zeigt noch Etappe 1.
 
 | Punkt | Befehl | Ergebnis | Stand |
 |---|---|---|---|
 | 1 Ganze Läufe über die Oberfläche | `npm run e2e -- laeufe.spec.ts` | Zehn Läufe, Chromium und WebKit, 20 von 20 grün: je Hund einer vom Titel bis zum Sieg, dazu Tageslauf, Eigene Regeln und Endlos. Zusammen kommen alle sechs Gebiete vor. Einzelheiten unten. | **belegt mit Hilfe:** Der Hund hat gleich nach dem Start 2000 Kraft |
 | 2 Neu laden im Kampf | `npm run e2e -- abnahme.spec.ts` | Je Hund ein Kampf mit seiner Mechanik auf dem Feld: Schwung, Schutz mit Erholung, drei liegende Bälle, Nass, Frost mit eingefrorener Maschine, wartende Echos, Vergrabenes. Nach dem Neuladen gleicher Zustand und gleiche Anzeige, am Ende dasselbe Resultat wie derselbe Kampf ohne Browser und ohne Neuladen. 14 von 14 grün. | belegt |
-| 3 Alles einmal ausgeführt | `npm test` | 2231 von 2231 grün. Jede Karte in beiden Fassungen, jedes Relikt, Leckerli, jede Handlung jeder Maschine und jede Möglichkeit jeder Spur, diese mit jedem Hund. `tests/sim/bots-alle.test.ts`: 2000 Zufallsläufe über alle Hunde, Gebiete, Stufen 0 bis 10 und Modi, 1 371 096 Befehle, 500 Siege, 1000 Niederlagen, 500 Läufe weit im Endlos, kein Fehler, kein Hänger. Damit auch die hinteren Akte drankommen, haben 1000 dieser Läufe 20 000 Kraft. | belegt |
+| 3 Alles einmal ausgeführt | `npm test` | 2253 von 2253 grün. Jede Karte in beiden Fassungen, jedes Relikt, Leckerli, jede Handlung jeder Maschine und jede Möglichkeit jeder Spur, diese mit jedem Hund. `tests/sim/bots-alle.test.ts`: 2000 Zufallsläufe über alle Hunde, Gebiete, Stufen 0 bis 10 und Modi, 1 364 105 Befehle, 500 Siege, 1000 Niederlagen, 500 Läufe weit im Endlos, kein Fehler, kein Hänger. Damit auch die hinteren Akte drankommen, haben 1000 dieser Läufe 20 000 Kraft. | belegt |
 | 4 Balance | [balance.md](balance.md) | Grob abgestimmt, die Feinabstimmung ist bewusst abgebrochen. Mehrere Ziele verfehlt, siehe unten. | **nicht erfüllt** |
 | 5 Jede Karte in Siegen und Niederlagen | – | Für die sechs neuen Hunde nicht ausgewertet. Bekannt ist nur: Der Suchbot nahm jede ihrer Karten, die ihm mindestens zehnmal angeboten war, auch einmal. Den Unschuldsblick nahm er mit keinem der sechs. | **offen** |
-| 6 Bildschirmfotos | `node tools/schau.mjs <Ordner>` | 632 Bilder aus Chromium in 360x640, 390x844, 430x932 und 1280x800. Angesehen als verkleinerte Übersicht rund 100 davon: je Hund Wahl, Marktstand, Lohn, Kampf, die drei Aktbilder und das Schlussbild, dazu volle Sammlung, Stufen 6 bis 10 und Endlos. Die übrigen Bilder sind bei dieser Abnahme nicht angesehen. Zwei Fehler gefunden und behoben, siehe unten. | teilweise belegt |
+| 6 Bildschirmfotos | `node tools/schau.mjs <Ordner>` | 632 Bilder aus Chromium in 360x640, 390x844, 430x932 und 1280x800. Angesehen als verkleinerte Übersicht rund 100 davon: je Hund Wahl, Marktstand, Lohn, Kampf, die drei Aktbilder und das Schlussbild, dazu volle Sammlung, Stufen 6 bis 10 und Endlos. Die übrigen Bilder sind bei dieser Abnahme nicht angesehen, und die Bilder zeigen den Stand vor den Schlusskorrekturen. Zwei Fehler gefunden und behoben, siehe unten. | teilweise belegt |
 | 7 Lesen spielt nie | `npm run e2e -- abnahme.spec.ts` | Je Hund ein Tipp auf jede eigene Karte und mehrmals über die Hand geglitten: kein Befehl. 14 von 14 grün. | belegt |
 | 8 Offline und Spielstände | `npm run e2e -- offline.spec.ts abnahme.spec.ts` | Ohne Netz neu gestartet, mit jedem Hund von der Wahl bis zum Schlussbild, jedes Bild geladen. Drei Läufe aus Etappe 1 (Weg, Lohn, offene Wahl in Akt 3) laden unverändert und gehen weiter, der dritte bis zum Sieg; dafür bekommt der Hund nach dem Vergleich 900 Kraft. Grün in Chromium und WebKit. | lokal belegt |
 | 8 Veröffentlichte Seite | `BLECH_URL=<Adresse> npm run e2e -- laeufe.spec.ts abnahme.spec.ts offline.spec.ts` | Vorbereitet: Was dort laufen kann, trägt `@live`, der Rest wird mit Grund übersprungen. Ausprobiert mit `BLECH_URL` auf den eigenen Prüfserver, drei Tests in Chromium grün. | **offen** bis zur Veröffentlichung |
@@ -22,15 +22,15 @@ Jeder Schritt ist ein Tipp, jede dritte Karte wird gezogen. Kein Konsolenfehler,
 | Lauf | Gebiete | Kämpfe | Schritte im Kampf |
 |---|---|---|---|
 | Ronja | Garten, Dorf, Werk | 14 | 405 |
-| Gaius | Wald, Bach, Pass | 15 | 430 |
+| Gaius | Wald, Bach, Pass | 15 | 432 |
 | Hera | Wald, Bach, Pass | 15 | 318 |
 | Yuki | Wald, Bach, Pass | 16 | 333 |
-| Ivy | Wald, Bach, Pass | 17 | 543 |
-| Ava | Garten, Bach, Werk | 14 | 315 |
-| Tschiggi | Wald, Dorf, Werk | 16 | 624 |
-| Tageslauf mit Hera, gezählt; der zweite Versuch ist Übung und zählt nicht | Garten, Bach, Pass | 15 | 396 |
-| Eigene Regeln mit Tschiggi, Stufe 3, vier Schalter, bis zum Sieg, ohne Punkte | Garten, Dorf, Werk | 17 | 508 |
-| Endlos mit Ava: Sieg, dann über den Boss von Akt 4 bis in Akt 5, dort aufgegeben | Garten, Dorf, Pass, dann Garten, Dorf | 21 | 553 |
+| Ivy | Wald, Bach, Pass | 16 | 485 |
+| Ava | Garten, Bach, Werk | 14 | 311 |
+| Tschiggi | Wald, Dorf, Werk | 16 | 651 |
+| Tageslauf mit Hera, gezählt; der zweite Versuch ist Übung und zählt nicht | Garten, Bach, Pass | 15 | 369 |
+| Eigene Regeln mit Tschiggi, Stufe 3, vier Schalter, bis zum Sieg, ohne Punkte | Garten, Dorf, Werk | 19 | 538 |
+| Endlos mit Ava: Sieg, dann über den Boss von Akt 4 bis in Akt 5, dort aufgegeben | Garten, Dorf, Pass, dann Garten, Pass | 23 | 538 |
 
 Die Läufe zeigen, dass alles über die Oberfläche geht, **nicht, dass das Spiel zu schaffen ist**: Die Spielweise greift fast nur an. Mit 900 Kraft schlief Gaius damit in Akt 2 ein. Ob ein Hund gewinnen kann, sagen nur die Zahlen der Bots.
 
@@ -40,7 +40,7 @@ Die Läufe zeigen, dass alles über die Oberfläche geht, **nicht, dass das Spie
 - **Dauerfrost** war nicht durch einen Test gesichert. Jetzt spielt Ivy mit schlankem Frostdeck 24 Kämpfe gegen das Werk: Höchstens 8 Handlungen fallen nacheinander aus. Senkt Frostluft die Schwelle wie früher um 2, wird der Test rot.
 
 ## Übrige Browsertests
-Auf dc56b89 waren 632 von 642 grün. Die zehn roten, fünf Tests in beiden Browsern, betrafen den Platz auf den Karten. Nach dem Merge der Korrektur dazu liefen `kampf`, `schirme`, `schirme-haerte`, `hunde` und `abnahme` nochmals: 456 von 456 grün, Chromium und WebKit.
+Ganze Browserreihe in Chromium und WebKit vor den Schlusskorrekturen: 668 von 668 grün in 35 Minuten, ohne die Tests dieser Abnahme. Die Wiederholung auf dem Endstand steht noch aus.
 
 ## Balance, Abweichungen
 Alle Zahlen aus [balance.md](balance.md), hier nicht nachgemessen. Suchbot auf Stufe 0 mit allen Freischaltungen, 75 Läufe je Hund, in den neuen Gebieten 60. Unterschiede unter etwa 15 Punkten sind Zufall.
