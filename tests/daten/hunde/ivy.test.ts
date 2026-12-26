@@ -159,10 +159,10 @@ describe('Karten mit besonderer Regel', () => {
 
   it('Frostluft: zuerst Frost, dann sinken alle Schwellen und frieren ein', () => {
     const p = ivy(['frostluft'], zwei)
-    p.g[0]!.zustaende.frost = 4
+    p.g[0]!.zustaende.frost = 3
     p.spiele('frostluft')
     expect([frost(p), eis(p), schwellen(p)]).toEqual([
-      [0, 1],
+      [0, 2],
       [1, 0],
       [8, 5],
     ])
