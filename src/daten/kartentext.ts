@@ -151,7 +151,15 @@ export interface Kurzzahl extends Wert {
 }
 
 /** Verzweigungen, die sich im Kampf schon vor dem Spielen entscheiden */
-const ENTSCHEIDET = new Set<Bedingung['art']>(['inFahrt', 'schutzUebrig', 'zielHat', 'ab', 'fundstueck'])
+const ENTSCHEIDET = new Set<Bedingung['art']>([
+  'inFahrt',
+  'schutzUebrig',
+  'zielHat',
+  'ab',
+  'fundstueck',
+  'ersteKarte',
+  'kraftUnter',
+])
 
 /** Hauptzahl für die Handkarte: Schaden vor Schutz vor allem anderen. null: Die Karte hat keine. */
 export function kurzzahl(
