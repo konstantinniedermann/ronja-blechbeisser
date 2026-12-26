@@ -7,6 +7,7 @@ import { AKT, ZEICHEN } from '../../src/ui/texte.ts'
 import { expect, test } from './ablage.ts'
 import { nurLokal } from './fremd.ts'
 import { gespeichert, kampfseite } from './kampfhilfe.ts'
+import { test as mustertest } from './muster.ts'
 import { knopf, lauf, tippe } from './schirmhilfe.ts'
 
 test.skip(...nurLokal)
@@ -125,3 +126,38 @@ test.describe('360x640', () => {
     expect((await lauf(page))!.phase).toBe('lohn')
   })
 })
+
+for (const [breite, hoehe] of [
+  [360, 640],
+  [390, 844],
+] as const)
+  mustertest.describe(`Hügel ${breite}x${hoehe}`, () => {
+    mustertest.use({ viewport: { width: breite, height: hoehe } })
+    mustertest(
+      'liegen in einer Reihe, zeigen die Restzüge und öffnen die Karten darunter',
+      async ({ kampf }) => {
+        const { page } = kampf
+        await kampf.oeffne({
+          held: 'tschiggi',
+          gegner: ['toaster', 'waschmaschine', 'toaster'],
+          hand: ['schaufelhieb', 'ausbuddeln'],
+          gruben: [1, 1, 2, 2, 2, 2, 2].map((n) => ['dinoknochen', n]),
+        })
+        const huegel = page.locator('.k-zeichen .huegel')
+        await expect(huegel.locator('b')).toHaveText(['1', '1', '2', '2', '2', '2'])
+        await expect(page.locator('.dingreihe-mehr')).toHaveText('+1')
+        const orte = await huegel.evaluateAll((e) => e.map((x) => x.getBoundingClientRect().toJSON()))
+        expect(new Set(orte.map((r) => Math.round(r.y))).size).toBe(1)
+        for (const [i, r] of orte.entries()) if (i) expect(r.x).toBeGreaterThanOrEqual(orte[i - 1].right)
+        const knopfOrt = (await page.locator('.k-zeichen').boundingBox())!
+        expect(knopfOrt.height).toBeGreaterThanOrEqual(44)
+        expect(knopfOrt.x + knopfOrt.width).toBeLessThanOrEqual(breite)
+        await page.locator('.k-zeichen').tap()
+        const eintraege = page.getByRole('dialog').locator('.eintrag')
+        await expect(eintraege.first()).toContainText('Dinoknochen, im nächsten Zug')
+        // 36 × 1.5: Dort steht schon, was das Fundstück kann.
+        await expect(eintraege.first()).toContainText('54')
+        await expect(eintraege.filter({ hasText: 'Dinoknochen' })).toHaveCount(7)
+      },
+    )
+  })

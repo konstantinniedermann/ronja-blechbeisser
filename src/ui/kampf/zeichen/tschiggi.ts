@@ -1,4 +1,4 @@
-// Tschiggi: je vergrabener Karte ein Erdhügel mit den Zügen bis zum Auftauchen
+// Tschiggi: eine Reihe Erdhügel, je vergrabener Karte einer, mit den Zügen bis zum Auftauchen
 import { karte } from '../../../daten/index.ts'
 import { kartentext } from '../../../daten/kartentext.ts'
 import { symbol } from '../../bild.ts'
@@ -14,8 +14,13 @@ export const zeichen: Zeichenbau = () => {
     schild: zeile.e,
     zeichne(l) {
       const gruben = l.kampf?.gruben ?? []
-      zeile.setze(gruben.map((g) => el('span', 'huegel', symbol('huegel'), el('b', '', g.zuege))))
-      return ZEICHEN.tschiggi.sagt(gruben.length)
+      zeile.setze(
+        gruben.map((g) =>
+          el('span', g.zuege <= 1 ? 'huegel bald' : 'huegel', symbol('huegel'), el('b', '', g.zuege)),
+        ),
+      )
+      const { sagt, naechste } = ZEICHEN.tschiggi
+      return sagt(gruben.length) + (gruben.length ? naechste(Math.min(...gruben.map((g) => g.zuege))) : '')
     },
     fenster(l) {
       const gruben = l.kampf?.gruben ?? []
