@@ -1141,6 +1141,23 @@ test.describe('Einführung', () => {
     await expect(nummer).toHaveText('1/5')
   })
 
+  test('verdeckt weder die offene Karte noch die Ziele', async ({ kampf }) => {
+    await kampf.page.setViewportSize({ width: 360, height: 640 })
+    await kampf.oeffne({ hand: FUENF, gegner: ['toaster', 'waschmaschine'], hinweise: true })
+    const hinweis = kampf.page.locator('.k-hinweis')
+    await kampf.page.getByRole('button', { name: KAMPF.hinweisWeiter }).click()
+    await kampf.page.getByRole('button', { name: KAMPF.hinweisWeiter }).click()
+    await expect(hinweis).toContainText(KAMPF.hinweise.absicht)
+    await kampf.tippe(0)
+    await expect(kampf.lesekarte).toBeVisible()
+    await expect(hinweis).toBeHidden()
+    const p = await kampf.mitte(kampf.gegner(1).locator('.balken'))
+    await kampf.page.touchscreen.tap(p.x, p.y)
+    expect((await kampf.befehle()).map((b) => b.art)).toEqual(['spiele'])
+    await expect(hinweis).toContainText(KAMPF.hinweise.absicht)
+    await expect(hinweis).toBeVisible()
+  })
+
   test('mit dem ersten Sieg ist sie vorbei, nach einer Niederlage kommt sie wieder', async ({ kampf }) => {
     await kampf.oeffne({
       hand: ['schnapper'],

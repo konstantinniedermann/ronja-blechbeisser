@@ -837,6 +837,10 @@
   color: var(--tinte);
   font-weight: 800;
 }
+/* Eine offene Karte und ihre Ziele gehen vor; danach ist der Hinweis wieder da. */
+.kampf:has(.k-lese:not([hidden])) .k-hinweis:not([data-hinweis='spielen']) {
+  display: none;
+}
 .k-hinweis::after {
   content: '';
   position: absolute;
