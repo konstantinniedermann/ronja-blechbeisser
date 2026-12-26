@@ -18,6 +18,7 @@ import type {
   KarteDef,
   Lauf,
   Textzeile,
+  Wahltat,
   Zaehler,
   Zahl,
   Zustand,
@@ -31,6 +32,7 @@ import { zaehlt } from './text/zaehler.ts'
 import {
   faktorWert,
   fest,
+  grundzahl,
   jeEinheit,
   OHNE,
   schadenWert,
@@ -206,25 +208,44 @@ export function kurzzahl(
   ziel?: number | null,
   lage: Kartenlage = lageVon(was, lauf),
 ): Kurzzahl | null {
+  const u = umfeldMitWucht(plus, lauf, ziel, lage)
+  const b = hauptsache(flach(defVon(was, plus).tu, u).flatMap((x) => (x.offen ? [] : [x.b])))
+  return b ? zahlVon(b, u) : null
+}
+
+function umfeldMitWucht(
+  plus: boolean,
+  lauf: Lauf | null | undefined,
+  ziel: number | null | undefined,
+  lage: Kartenlage,
+): Umfeld {
   const u = umfeldVon(plus, lauf, ziel, lage)
-  const nurFaktor = u.faktor === undefined ? {} : { faktor: u.faktor }
-  const flach = (tu: readonly Baustein[]): Baustein[] =>
-    tu.flatMap((b) => {
-      if (b.t === 'entladen' || b.t === 'rempeln') return flach(b.tu)
-      if (b.t !== 'wenn') return [b]
-      const ja =
-        u.l &&
-        ENTSCHEIDET.has(b.bed.art) &&
-        erfuellt(u.l, b.bed, { stapel: 0, schwung: null, ...u.kampf, ...nurFaktor })
-      return flach(ja ? b.dann : (b.sonst ?? []))
-    })
   if (u.l) u.kampf = { schwung: null, stapel: 0, ...u.kampf, wucht: wuchtJetzt(u.l).wucht }
-  const alle = flach(defVon(was, plus).tu)
-  const b =
-    alle.find((x) => x.t === 'schaden' || x.t === 'kurzschluss') ??
-    alle.find((x) => x.t === 'schutz') ??
-    alle[0]
-  if (!b || !('wert' in b) || !b.wert || b.t === 'eigen' || b.t === 'selbstschaden' || b.t === 'schwelle')
+  return u
+}
+
+const hauptsache = (alle: Baustein[]): Baustein | undefined =>
+  alle.find((x) => x.t === 'schaden' || x.t === 'kurzschluss') ??
+  alle.find((x) => x.t === 'schutz') ??
+  alle[0]
+
+/** Alle Bausteine hintereinander. `offen`: Sie hängen an einer Bedingung, die nicht oder noch nicht erfüllt ist. */
+function flach(tu: readonly Baustein[], u: Umfeld, offen = false): { b: Baustein; offen: boolean }[] {
+  const nurFaktor = u.faktor === undefined ? {} : { faktor: u.faktor }
+  return tu.flatMap((b) => {
+    if (b.t === 'entladen' || b.t === 'rempeln')
+      return [...flach(b.tu, u, offen), { b: { ...b, tu: [] }, offen }]
+    if (b.t !== 'wenn') return [{ b, offen }]
+    const ja =
+      u.l &&
+      ENTSCHEIDET.has(b.bed.art) &&
+      erfuellt(u.l, b.bed, { stapel: 0, schwung: null, ...u.kampf, ...nurFaktor })
+    return ja ? flach(b.dann, u, offen) : [...flach(b.sonst ?? [], u, offen), ...flach(b.dann, u, true)]
+  })
+}
+
+function zahlVon(b: Baustein, u: Umfeld): Kurzzahl | null {
+  if (!('wert' in b) || !b.wert || b.t === 'eigen' || b.t === 'selbstschaden' || b.t === 'schwelle')
     return null
   if (b.t === 'kurzschluss') return kurzschlusszahl(b.wert, u)
   if (b.t === 'zustand' && !zustand(b.z).erklaerung) return null
@@ -251,6 +272,109 @@ export function kurzzahl(
     ...(b.t === 'zustand' ? { z: b.z } : {}),
   }
 }
+
+/** Eine Wirkung der Karte als Symbol: für den Überblick auf der kleinen Karte */
+export interface Wirkung {
+  art:
+    | Kurzzahl['art']
+    | 'selbstschaden'
+    | 'pirouette'
+    | 'rempler'
+    | 'holen'
+    | 'hallen'
+    | 'ausbuddeln'
+    | 'karte'
+    | 'schrott'
+    | 'echo'
+    | 'ball'
+    | 'verbraucht'
+    | Wahltat
+  /** null: Das Symbol steht allein. */
+  zahl: Pick<Kurzzahl, 'wert' | 'basis' | 'mal' | 'je'> | null
+  z?: Zustand
+  /** Trifft alle Maschinen */
+  alle?: true
+  /** Dazu kommt noch etwas, das sich ausserhalb des Kampfs nicht nennen lässt («5 Schaden, dazu 1 je …»). */
+  dazu?: true
+  /** Gilt nur unter einer Bedingung, die gerade nicht erfüllt ist */
+  bedingt?: true
+}
+export const WIRKUNGEN_HOECHSTENS = 3
+
+/** Die wichtigsten Wirkungen, höchstens drei. Die Hauptzahl steht zuvorderst, Bedingtes hinten. Der ganze Text steht auf
+ * der grossen Karte. */
+export function wirkungen(
+  was: KarteDef | Karte,
+  plus = 'nr' in was && was.plus,
+  lauf?: Lauf | null,
+  ziel?: number | null,
+  lage: Kartenlage = lageVon(was, lauf),
+): Wirkung[] {
+  const d = defVon(was, plus)
+  const u = umfeldMitWucht(plus, lauf, ziel, lage)
+  const alle = flach(d.tu, u)
+  const sicher = alle.filter((x) => !x.offen)
+  const haupt = hauptsache(sicher.map((x) => x.b))
+  const vorn = sicher.filter((x) => x.b === haupt)
+  const geordnet = [...vorn, ...sicher.filter((x) => x.b !== haupt), ...alle.filter((x) => x.offen)]
+  const liste = geordnet.flatMap(({ b, offen }): Wirkung[] => {
+    const w = wirkungVon(b, u)
+    return w ? [offen ? { ...w, bedingt: true } : w] : []
+  })
+  // Was ungespielt geschieht: Schrott und Flüche
+  for (const { b } of flach([...(d.beimZiehen ?? []), ...(d.zugEndeHand ?? [])], { ...u, karte: false })) {
+    const w = wirkungVon(b, { ...u, karte: false })
+    if (w) liste.push({ ...w, bedingt: true })
+  }
+  if (d.rueckweg) liste.push({ art: 'ball', zahl: null })
+  if (d.echo) liste.push({ art: 'echo', zahl: null })
+  if (d.vergraebtSich) liste.push({ art: 'vergraben', zahl: null })
+  if (d.verbraucht) liste.push({ art: 'verbraucht', zahl: null })
+  const gesehen = new Set<string>()
+  return liste
+    .filter((w) => {
+      // «Ist das Ziel eingefroren: 9 Schaden und …, sonst: 9 Schaden» steht nur einmal da.
+      const stand = JSON.stringify({ ...w, bedingt: undefined })
+      return !gesehen.has(stand) && gesehen.add(stand)
+    })
+    .slice(0, WIRKUNGEN_HOECHSTENS)
+}
+
+/** So viele Karten heissen «alle». */
+const ALLES = 10
+function wirkungVon(b: Baustein, u: Umfeld): Wirkung | null {
+  const n = (z: Zahl | undefined): Wirkung['zahl'] =>
+    !z || (!u.l && zaehlt(z)) || z.n >= ALLES ? null : { ...zahl(u, z), mal: 1 }
+  const an = 'ziel' in b && b.ziel === 'alle' ? { alle: true as const } : {}
+  switch (b.t) {
+    case 'entladen':
+      return { art: 'pirouette', zahl: null }
+    case 'rempeln':
+      return { art: 'rempler', zahl: null }
+    case 'holen':
+    case 'hallen':
+    case 'ausbuddeln':
+      return { art: b.t, zahl: n(b.anzahl) }
+    case 'waehlen':
+      return { art: b.tat, zahl: n(b.anzahl) }
+    case 'karte':
+      return { art: karteDef(b.id).art === 'schrott' ? 'schrott' : 'karte', zahl: n(b.anzahl) }
+    case 'selbstschaden':
+      return { art: 'selbstschaden', zahl: n(b.wert) }
+    case 'zustand':
+      return { art: 'zustand', z: b.z, zahl: zahlOhneArt(zahlVon(b, u)), ...an }
+    default: {
+      const dazu = !u.l && 'wert' in b && b.wert && zaehlt(b.wert) && b.wert.n > 0 ? b.wert : null
+      const k = zahlVon(b, u)
+      if (k) return { art: k.art, zahl: zahlOhneArt(k), ...an, ...(dazu && !k.je ? { dazu: true } : {}) }
+      return dazu && (b.t === 'schaden' || b.t === 'schutz')
+        ? { art: b.t, zahl: { ...grundzahl(u, dazu), mal: 1 }, ...an, dazu: true }
+        : null
+    }
+  }
+}
+const zahlOhneArt = (k: Kurzzahl | null): Wirkung['zahl'] =>
+  k && { wert: k.wert, basis: k.basis, mal: k.mal, ...(k.je ? { je: k.je } : {}) }
 
 /** Ohne Ziel und ausserhalb des Kampfs steht der Schaden je Nass da. */
 function kurzschlusszahl(z: Zahl, u: Umfeld): Kurzzahl {

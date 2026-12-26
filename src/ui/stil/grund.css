@@ -56,16 +56,21 @@
 *::after {
   box-sizing: border-box;
 }
+/* Das Fenster steht fest: Die Seite selbst rollt nie, nur Listen darin (festesfenster.ts hilft auf iOS nach). */
 html,
 body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
   height: 100%;
   margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 body {
   background: var(--nacht-tief);
   color: var(--text);
   font: 600 1rem/1.35 var(--schrift);
-  overscroll-behavior: none;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -75,7 +80,7 @@ body {
 }
 #app {
   position: relative;
-  height: 100dvh;
+  height: 100%;
   max-width: 520px;
   margin: 0 auto;
   background: var(--nacht);

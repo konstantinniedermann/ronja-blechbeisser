@@ -10,6 +10,7 @@ import { neuerSeed } from '../sim/zufall.ts'
 import { ablageFuer } from './ablage.ts'
 import { bilderDa, ladeGemach, ortsbild, tausche } from './bild.ts'
 import { beobachteVerborgene, el, knopf, oeffneFenster, type Fenster } from './dom.ts'
+import { haltFensterFest } from './festesfenster.ts'
 import { einfuehrungGesehen, freieInhalte, offeneGebiete, tagGespielt, tagSeed } from './fortschritt.ts'
 import { hoereAufInstallation } from './homescreen.ts'
 import { zeigeKampf, type Kampfschirm } from './kampf/ablauf.ts'
@@ -600,6 +601,7 @@ export function starteApp(wurzel: HTMLElement): void {
   )
 
   // ---------- Start ----------
+  haltFensterFest()
   hoereAufInstallation(ablage)
   wendeEinstellungenAn(speicher.einstellungen())
   lade()

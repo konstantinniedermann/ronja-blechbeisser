@@ -199,10 +199,16 @@ button.karte {
   height: calc(var(--breite) * 0.34);
   font-size: calc(var(--breite) * 0.22);
 }
-.karte-haupt {
+/* Von oben nach unten: das Wichtigste zuerst. Der linke Rand bleibt im Fächer immer sichtbar. */
+.karte-wirkungen {
   position: absolute;
   left: calc(var(--breite) * -0.02);
-  bottom: calc(var(--breite) * 0.36);
+  bottom: calc(var(--breite) * 0.335);
+  display: grid;
+  gap: calc(var(--breite) * 0.012);
+  justify-items: start;
+}
+.karte-wirkung {
   display: flex;
   align-items: center;
   gap: 0.1em;
@@ -211,16 +217,32 @@ button.karte {
   border-radius: 0.5em;
   background: #1c2338;
   color: #fff;
-  font-size: calc(var(--breite) * 0.16);
+  font-size: calc(var(--breite) * 0.15);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
 }
-.karte-haupt img {
+.karte-haupt {
+  font-size: calc(var(--breite) * 0.175);
+}
+.karte-wirkung:has(> img:last-child) {
+  padding-right: 0.15em;
+}
+/* Gilt nur unter einer Bedingung, die gerade nicht erfüllt ist */
+.karte-wirkung.bedingt {
+  border-style: dashed;
+  border-color: #aeb9da;
+  background: rgb(28 35 56 / 0.72);
+  color: #ccd4ec;
+}
+.karte-wirkung.bedingt img {
+  opacity: 0.8;
+}
+.karte-wirkung img {
   width: 1.15em;
   height: 1.15em;
 }
-.karte-haupt small {
+.karte-wirkung small {
   font-size: 0.7em;
 }
 .klein .karte-zeichen {

@@ -4,9 +4,9 @@ import {
   alsText,
   begriff,
   kartentext,
-  kurzzahl,
   type Kartenlage,
-  type Kurzzahl,
+  type Wirkung,
+  wirkungen,
 } from '../daten/kartentext.ts'
 import type { Kartenart, KarteDef, Lauf, Seltenheit, Textzeile } from '../sim/typen.ts'
 import { bild, kartenbild, symbol, zustandssymbol } from './bild.ts'
@@ -24,14 +24,30 @@ export interface Kartenwahl {
   kosten?: number | null
 }
 
-const ARTSYMBOL: Record<Kurzzahl['art'], string> = {
+/** Symbol je Wirkung; die Hilfe erklärt dieselben. */
+export const WIRKUNGSSYMBOL: Record<Exclude<Wirkung['art'], 'zustand'>, string> = {
   schaden: 'art_angriff',
   schutz: 'schutz',
   ziehen: 'nachziehen',
   puste: 'puste',
   heilen: 'kraft',
   schwung: 'schwung',
-  zustand: '',
+  selbstschaden: 'kraft',
+  pirouette: 'pirouette',
+  rempler: 'wucht',
+  holen: 'baelle',
+  hallen: 'echo',
+  ausbuddeln: 'schaufel',
+  karte: 'deck',
+  schrott: 'art_schrott',
+  echo: 'echo',
+  ball: 'ball',
+  verbraucht: 'verbraucht',
+  abwerfen: 'ablage',
+  verbrauchen: 'verbraucht',
+  aufDieHand: 'nase',
+  ausbauen: 'stern',
+  vergraben: 'huegel',
 }
 
 /** Zahl; weicht sie vom Grundwert ab, mit Farbe und Pfeil. `weniger` ist besser bei Kosten. */
@@ -155,25 +171,32 @@ function namensschild(d: KarteDef, plus: boolean): HTMLElement {
 const zeichen = (art: Kartenart) => symbol(`art_${art}`, 'karte-art')
 const seltenheit = (s: Seltenheit) => (s === 'start' ? null : symbol(`selten_${s}`, 'karte-selten'))
 
-function hauptzahl(k: Kurzzahl): HTMLElement {
-  const name = k.art === 'zustand' ? zustandssymbol(k.z ?? '') : ARTSYMBOL[k.art]
+function wirkungsmarke(w: Wirkung, haupt: boolean): HTMLElement {
+  const { zahl: n } = w
+  const vor = w.art === 'selbstschaden' ? '−' : w.art === 'heilen' ? '+' : null
   return el(
     'span',
-    'karte-haupt',
-    symbol(name),
-    k.mal > 1 && !k.je ? `${k.mal}×` : null,
-    zahl(k.wert, k.basis),
-    k.je ? el('small', {}, KARTE.je) : null,
+    `karte-wirkung${haupt ? ' karte-haupt' : ''}${w.bedingt ? ' bedingt' : ''}`,
+    symbol(w.art === 'zustand' ? zustandssymbol(w.z ?? '') : WIRKUNGSSYMBOL[w.art]),
+    n && n.mal > 1 && !n.je ? `${n.mal}×` : null,
+    n ? vor : null,
+    n ? zahl(n.wert, n.basis) : null,
+    w.dazu ? '+' : null,
+    n?.je ? el('small', {}, KARTE.je) : null,
+    w.alle ? el('small', {}, KARTE.alle) : null,
   )
 }
+/** Bis zu drei Wirkungen untereinander, die wichtigste zuoberst */
+const wirkungsreihe = (alle: Wirkung[]): HTMLElement | null =>
+  alle.length === 0 ? null : el('span', 'karte-wirkungen', ...alle.map((w, i) => wirkungsmarke(w, i === 0)))
 
 /**
- * Handkarte und Listenkarte: Kosten, Bild, Name, Hauptzahl. Mit `tipp` ein Knopf, sonst ein `div`. Ist sie gerade nicht
+ * Handkarte und Listenkarte: Kosten, Bild, Name, Wirkungen. Mit `tipp` ein Knopf, sonst ein `div`. Ist sie gerade nicht
  * bezahlbar, setzt der Aufrufer die Klasse `gesperrt`.
  */
 export function kleineKarte(o: Kartenwahl & { tipp?: (e: MouseEvent) => void }): HTMLElement {
   const d = def(o.karte)
-  const kurz = kurzzahl(d, o.karte.plus, o.lauf ?? null, o.ziel ?? null, lage(o))
+  const kann = wirkungen(d, o.karte.plus, o.lauf ?? null, o.ziel ?? null, lage(o))
   const angaben = {
     klasse: klassen(d, o.karte, 'klein'),
     sagt: kartensatz(o),
@@ -182,7 +205,7 @@ export function kleineKarte(o: Kartenwahl & { tipp?: (e: MouseEvent) => void }):
   const teile = [
     el('span', 'karte-flaeche', malerei(d), namensschild(d, o.karte.plus)),
     kostenmarke(d, o.kosten),
-    kurz ? hauptzahl(kurz) : null,
+    wirkungsreihe(kann),
     el('span', 'karte-zeichen', zeichen(d.art), seltenheit(d.selten)),
   ]
   if (!o.tipp) return el('div', { ...angaben, attr: { ...angaben.attr, role: 'img' } }, ...teile)

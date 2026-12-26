@@ -420,6 +420,8 @@ export const KARTE = {
   unspielbar: 'nicht spielbar',
   /** Hinter einer Zahl, die je Schwung oder je Schutz gilt */
   je: 'je',
+  /** Hinter einer Wirkung auf jede Maschine */
+  alle: 'alle',
 }
 
 // ---------- Hunde, Modi, Freischalten ----------
