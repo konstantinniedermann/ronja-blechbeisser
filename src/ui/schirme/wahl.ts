@@ -22,6 +22,16 @@ import { datumstext, hundename, startkarten, tagesdatum } from './logik.ts'
 import { marke, menueschirm, type App, type Schirmbau } from './schirm.ts'
 
 const ALLE: readonly HeldId[] = ['ronja', ...HUNDEFOLGE]
+/** Zeichen der Spielweise */
+const ZEICHEN: Record<HeldId, string> = {
+  ronja: 'schwung',
+  gaius: 'wucht',
+  hera: 'ball',
+  yuki: 'gewitter',
+  ivy: 'flocke',
+  ava: 'echo',
+  tschiggi: 'huegel',
+}
 
 // ---------- Hund ----------
 /** Wie ein gesperrter Hund dazukommt */
@@ -43,7 +53,7 @@ function hundetafel(held: HeldId, d: HeldDef | undefined, gesperrt: string | nul
       d ? marke('kraft', WAHL.kraft(d.kraft)) : null,
       d ? el('p', 'leise', d.spruch) : null,
     ),
-    d ? el('p', 'held-mechanik', symbol(gesperrt ? 'ort_spur' : 'schwung'), d.mechanik) : null,
+    d ? el('p', 'held-mechanik', symbol(ZEICHEN[held]), d.mechanik) : null,
     gesperrt ? el('p', 'held-mechanik grund', gesperrt) : null,
   )
 }

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { HELDEN } from '../../src/daten/index.ts'
 import type { HeldId, Lauf } from '../../src/sim/typen.ts'
+import { HUNDEFOLGE } from '../../src/ui/fortschritt.ts'
 import {
   ABSTURZ,
   AKT,
@@ -156,6 +157,25 @@ test('ein neuer Lauf über dem alten: Der Hund vom besiegten Boss geht nicht ver
   if (!waehlbar('gaius')) return
   await expect(fenster(page)).toContainText(HUNDE.neueText([HUNDENAME.gaius]))
   await expect.poll(async () => (await fortschritt(page)).neueHunde).toEqual([])
+})
+
+test('die Vorstellung hat auch für alle Hunde auf einmal Platz', async ({ page }) => {
+  const alle = HUNDEFOLGE.filter(waehlbar)
+  const stand = Object.values(etappe1('fortschritt'))[0] as object
+  await lege(page, {
+    'ronja-blechbeisser:fortschritt': { ...stand, hunde: HUNDEFOLGE, bosse: [], neueHunde: HUNDEFOLGE },
+  })
+  await page.goto('./?test')
+  await expect(page.locator('.hundereihe img')).toHaveCount(alle.length)
+  const draussen = await page.locator('.hundereihe img').evaluateAll(
+    (bilder) =>
+      bilder.filter((b) => {
+        const k = b.getBoundingClientRect()
+        const r = b.parentElement!.getBoundingClientRect()
+        return k.left < r.left - 1 || k.right > r.right + 1
+      }).length,
+  )
+  expect(draussen).toBe(0)
 })
 
 test('Tageslauf: Der erste Versuch zählt, der zweite am selben Tag ist Übung, morgen zählt wieder einer', async ({

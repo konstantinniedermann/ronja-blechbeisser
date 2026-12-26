@@ -156,6 +156,7 @@
 }
 .hundereihe {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
 }
 .hundereihe img {
