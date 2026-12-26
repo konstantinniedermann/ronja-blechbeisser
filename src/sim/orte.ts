@@ -1,5 +1,5 @@
 // Weg gehen, Lohn, Marktstand, Schlafplatz, Kiste, Spur.
-import { SPUREN, karte, leckerli, relikt, spur } from '../daten/index.ts'
+import { GEBIETE, SPUREN, karte, leckerli, relikt, spur } from '../daten/index.ts'
 import { starteKampf } from './kampf.ts'
 import {
   RELIKT_ERSATZ,
@@ -15,6 +15,7 @@ import {
   ziehLeckerli,
   ziehRelikt,
 } from './lohn.ts'
+import { aktNummer } from './punkte.ts'
 import type {
   Befehl,
   DeckWahl,
@@ -365,14 +366,32 @@ function gehe(l: Lauf, reihe: number, spalte: number, e: Ereignis[]): void {
   betrete(l, ziel.art, e)
 }
 
+/** Endlos: irgendein Gebiet aus allen Akten, nur nicht das eben verlassene */
+function naechstesGebiet(l: Lauf): void {
+  const hier = l.gebiet ?? Object.values(GEBIETE).find((g) => g.akt === l.akt && !g.haken)?.id
+  const ziel = waehleAus(
+    l,
+    'weg',
+    Object.values(GEBIETE).filter((g) => g.id !== hier),
+  )
+  l.akt = ziel.akt
+  // Die gewohnten Gebiete stehen nie im Lauf.
+  if (ziel.haken) l.gebiet = ziel.id
+  else delete l.gebiet
+}
+
 function naechsterAkt(l: Lauf, e: Ereignis[]): void {
-  l.akt++
+  if (l.endlos === undefined) l.akt++
+  else {
+    l.endlos++
+    naechstesGebiet(l)
+  }
   l.reihe = 0
   l.spalte = 0
   l.zaehler.kaempfeImAkt = 0
   l.gesehen.gruppen = []
   l.weg = baueWeg(l)
-  e.push({ art: 'aktBeginn', akt: l.akt })
+  e.push({ art: 'aktBeginn', akt: aktNummer(l) })
 }
 
 function weiter(l: Lauf, e: Ereignis[]): void {

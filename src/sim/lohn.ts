@@ -13,7 +13,7 @@ import type {
   Seltenheit,
 } from './typen.ts'
 import { schalterRegel } from './rechnen.ts'
-import { ganz, gewichtet, mische, waehleAus, wuerfel, type Strom } from './zufall.ts'
+import { ganz, gewichtet, mische, waehleAus, wuerfel, type MitZufall, type Strom } from './zufall.ts'
 
 const KNOCHEN = { normal: [10, 20], hart: [25, 35], boss: [100, 100] } as const
 /** Statt eines Relikts, wenn keines mehr übrig ist */
@@ -26,9 +26,14 @@ const LECKERLI_SCHRITT = 10
 const PLUS_JE_AKT = [0, 20, 35]
 const AUSWAHL = 3
 const LETZTER_AKT = 3
+const WUERFELDECK = { karten: 10, jeArt: 3 }
+
+/** Im Endlos bleibt sie wie in Akt 3. */
+const plusChance = (l: Lauf) => PLUS_JE_AKT[l.endlos === undefined ? l.akt - 1 : LETZTER_AKT - 1] ?? 0
 
 // ---------- Töpfe ----------
-const frei = (l: Lauf, id: string) =>
+type Topfwahl = Pick<Lauf, 'held' | 'frei'>
+const frei = (l: Topfwahl, id: string) =>
   l.frei.includes(id) || !PAKETE.some((p) => p.karten.includes(id) || p.relikte.includes(id))
 const fuerHeld = (l: Lauf, d: { held?: HeldId }) => d.held === undefined || d.held === l.held
 
@@ -102,6 +107,23 @@ export function ziehLeckerli(l: Lauf, strom: Strom, ohne: string[] = []): Lecker
 export const reliktRegel = (l: Lauf, regel: Regel): number =>
   l.relikte.reduce((summe, r) => summe + (relikt(r.id).regeln?.[regel] ?? 0), schalterRegel(l, regel))
 
+/** Zufällige eigene Karten statt des Startdecks, darunter mindestens drei Angriffe und drei Tricks. Leer: Der Hund hat keine. */
+export function wuerfeldeck(l: Topfwahl & MitZufall): string[] {
+  const eigene = mische(
+    l,
+    'lohn',
+    Object.values(KARTEN).filter((k) => k.held === l.held && k.selten !== 'start' && frei(l, k.id)),
+  )
+  const pflicht = (['angriff', 'trick'] as const).flatMap((art) =>
+    eigene.filter((k) => k.art === art).slice(0, WUERFELDECK.jeArt),
+  )
+  const wahl = [...pflicht, ...eigene.filter((k) => !pflicht.includes(k))].slice(0, WUERFELDECK.karten)
+  // Hat ein Hund noch zu wenige, kommen sie mehrmals.
+  return wahl.length === 0
+    ? []
+    : Array.from({ length: WUERFELDECK.karten }, (_, i) => wahl[i % wahl.length]!.id)
+}
+
 // ---------- Erhalten ----------
 /** Verändert die Knochen, nie unter 0. */
 export function bucheKnochen(l: Lauf, n: number, e: Ereignis[]): void {
@@ -166,7 +188,7 @@ function kartenLohn(l: Lauf): LohnPosten[] {
     if (k.selten === 'selten') l.seltenPlus = 0
     else if (gibtSeltene) l.seltenPlus++
     ids.push(k.id)
-    wahl.push({ id: k.id, plus: wuerfel(l, 'lohn') * 100 < (PLUS_JE_AKT[l.akt - 1] ?? 0) })
+    wahl.push({ id: k.id, plus: wuerfel(l, 'lohn') * 100 < plusChance(l) })
   }
   return wahl.length > 0 ? [{ art: 'karte', wahl }] : []
 }
@@ -178,7 +200,7 @@ function bossKarten(l: Lauf): LohnPosten[] {
     .slice(0, AUSWAHL)
   const wahl = karten.map((k) => ({
     id: k.id,
-    plus: wuerfel(l, 'lohn') * 100 < (PLUS_JE_AKT[l.akt - 1] ?? 0),
+    plus: wuerfel(l, 'lohn') * 100 < plusChance(l),
   }))
   return wahl.length > 0 ? [{ art: 'karte', wahl }] : []
 }
@@ -201,14 +223,31 @@ function leckerliLohn(l: Lauf): LohnPosten[] {
   return d ? [{ art: 'leckerli', id: d.id }] : []
 }
 
+const knochenLohn = (l: Lauf, n: number): LohnPosten[] =>
+  n > 0 && reliktRegel(l, 'keineKnochen') === 0 ? [{ art: 'knochen', n }] : []
+
+/** Eine von drei Karten und eines von drei Bossrelikten */
+export function bossLohn(l: Lauf): LohnPosten[] {
+  const karten = bossKarten(l)
+  const wahl = bossRelikte(l)
+  return [
+    ...karten,
+    ...(wahl.length > 0 ? [{ art: 'reliktWahl' as const, wahl }] : knochenLohn(l, RELIKT_ERSATZ)),
+  ]
+}
+
 /** Ruft kampf.ts nach einem Sieg auf, wenn `kampf` noch steht: Lohn legen, Zähler nachführen, kampf auf null, Phase wechseln. */
 export function nachSieg(l: Lauf, e: Ereignis[]): void {
-  const art = l.kampf!.art
+  const { art, gruppe } = l.kampf!
+  const imEndlos = l.endlos !== undefined
   l.kampf = null
   l.zaehler.kaempfeImAkt++
   if (art === 'hart') l.zaehler.harte++
-  if (art === 'boss') l.zaehler.bosse++
-  if (art === 'boss' && l.akt >= LETZTER_AKT) {
+  if (art === 'boss') {
+    l.zaehler.bosse++
+    if (!imEndlos) l.bosse = [...(l.bosse ?? []), gruppe]
+  }
+  if (art === 'boss' && l.akt >= LETZTER_AKT && !imEndlos) {
     l.phase = 'sieg'
     e.push({ art: 'laufEnde', sieg: true })
     return
@@ -216,17 +255,11 @@ export function nachSieg(l: Lauf, e: Ereignis[]): void {
   heile(l, art === 'boss' ? l.maxKraft : reliktRegel(l, 'heilenNachKampf'), e)
 
   const posten: LohnPosten[] = []
-  const knochen = (n: number) => {
-    if (n > 0 && reliktRegel(l, 'keineKnochen') === 0) posten.push({ art: 'knochen', n })
-  }
+  const knochen = (n: number) => posten.push(...knochenLohn(l, n))
   const [von, bis] = KNOCHEN[art]
   knochen(ganz(l, 'lohn', von, bis) + reliktRegel(l, 'knochenNachKampf'))
-  if (art === 'boss') {
-    posten.push(...bossKarten(l))
-    const wahl = bossRelikte(l)
-    if (wahl.length > 0) posten.push({ art: 'reliktWahl', wahl })
-    else knochen(RELIKT_ERSATZ)
-  } else {
+  if (art === 'boss') posten.push(...bossLohn(l))
+  else {
     if (art === 'hart') {
       const id = ziehRelikt(l, 'lohn')
       if (id === null) knochen(RELIKT_ERSATZ)

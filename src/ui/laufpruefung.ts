@@ -373,6 +373,7 @@ const LAUF = objekt<Lauf>({
   modus: darf(text),
   schalter: darf(liste(id(SCHALTER))),
   endlos: darf(nummer),
+  bosse: darf(liste(text)),
   gesehen: objekt<Lauf['gesehen']>({ gruppen: liste(text), spuren: liste(text), relikte: liste(text) }),
   zaehler: objekt<Lauf['zaehler']>({
     karten: zahl,
