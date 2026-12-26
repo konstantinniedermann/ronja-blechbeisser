@@ -67,9 +67,30 @@ const wenn =
   (x) => {
     if (!ok(x)) nein('beschaedigt')
   }
-const zahl = wenn(Number.isFinite)
-/** Nummern und Stellen */
-const nummer = wenn((x) => Number.isSafeInteger(x) && (x as number) >= 0)
+/** Weit über allem, was im Spiel vorkommt, und klein genug, dass keine Schleife und keine Anzeige daran hängen bleibt */
+const GROSS = 1_000_000
+const zwischen =
+  (von: number, bis: number, ganz = true): Pruefer =>
+  (x) => {
+    if (typeof x !== 'number' || !(x >= von && x <= bis) || (ganz && !Number.isInteger(x)))
+      nein('beschaedigt')
+  }
+/** Auch gebrochen und negativ: Werte in Bausteinen */
+const zahl = zwischen(-GROSS, GROSS, false)
+const ganzzahl = zwischen(-GROSS, GROSS)
+/** Mengen, Nummern und Stellen */
+const nummer = zwischen(0, GROSS)
+const STROM = zwischen(0, 0xffffffff)
+/** Darüber beginnt, was erst eine neuere Fassung kennt: Das bleibt liegen. */
+const hoechstens =
+  (bis: number, von = 0): Pruefer =>
+  (x) => {
+    zwischen(von, GROSS)(x)
+    if ((x as number) > bis) nein('unbekannt')
+  }
+const STUFEN = 10
+const AKTE = 3
+const REIHEN = 10
 const text = wenn((x) => typeof x === 'string')
 const janein = wenn((x) => typeof x === 'boolean')
 const wahr = wenn((x) => x === true)
@@ -125,13 +146,13 @@ const KARTE = objekt<Karte>({
   nr: nummer,
   id: id(KARTEN),
   plus: janein,
-  kostenJetzt: darf(zahl),
+  kostenJetzt: darf(ganzzahl),
   fund: darf(wahr),
 })
 const KARTEN_LISTE = liste(KARTE)
 const WAHLKARTE = objekt<{ id: string; plus: boolean }>({ id: id(KARTEN), plus: janein })
 const ZUSTAND = id(ZUSTAENDE)
-const ZUSTAENDE_HIER = tafel(zahl, ZUSTAND)
+const ZUSTAENDE_HIER = tafel(ganzzahl, ZUSTAND)
 const ZIEL = eines<Ziel>({ eins: 1, alle: 1, zufall: 1, selbst: 1 })
 const STAPEL = eines<'hand' | 'ablage' | 'zug'>({ hand: 1, ablage: 1, zug: 1 })
 const TAT = eines<OffeneWahl['tat']>({
@@ -231,8 +252,8 @@ const AUFTRAG = objekt<Auftrag>({
   tu: BAUSTEINE,
   plus: janein,
   ziel: oderNull(nummer),
-  schwung: oderNull(zahl),
-  stapel: zahl,
+  schwung: oderNull(ganzzahl),
+  stapel: ganzzahl,
   karte: darf(janein),
   abschluss: darf(
     objekt<NonNullable<Auftrag['abschluss']>>({ karte: KARTE, pirouette: janein, echo: darf(wahr) }),
@@ -246,19 +267,19 @@ const AUFTRAG = objekt<Auftrag>({
 const GEGNER_FORM = objekt<Gegner>({
   nr: nummer,
   id: id(MASCHINEN),
-  kraft: zahl,
-  maxKraft: zahl,
-  schutz: zahl,
+  kraft: nummer,
+  maxKraft: nummer,
+  schutz: nummer,
   zustaende: ZUSTAENDE_HIER,
   absicht: objekt<Gegner['absicht']>({ zug: text }),
   stelle: nummer,
   verlauf: liste(text),
   phase: nummer,
-  schadenImZug: zahl,
-  schadenJeKarte: darf(zahl),
-  schwelle: darf(zahl),
+  schadenImZug: nummer,
+  schadenJeKarte: darf(nummer),
+  schwelle: darf(ganzzahl),
   eingesaugt: darf(
-    objekt<NonNullable<Gegner['eingesaugt']>>({ karten: KARTEN_LISTE, rest: zahl, offen: darf(zahl) }),
+    objekt<NonNullable<Gegner['eingesaugt']>>({ karten: KARTEN_LISTE, rest: ganzzahl, offen: darf(nummer) }),
   ),
 })
 const GEGNER: Pruefer = (x) => {
@@ -270,9 +291,9 @@ const KAMPF = objekt<Kampf>({
   art: eines<Kampf['art']>({ normal: 1, hart: 1, boss: 1 }),
   gruppe: id(GRUPPEN),
   runde: nummer,
-  puste: zahl,
-  schwung: zahl,
-  schutz: zahl,
+  puste: ganzzahl,
+  schwung: ganzzahl,
+  schutz: nummer,
   zustaende: ZUSTAENDE_HIER,
   hand: KARTEN_LISTE,
   zug: KARTEN_LISTE,
@@ -288,35 +309,35 @@ const KAMPF = objekt<Kampf>({
     liste(objekt<Echo>({ nr: nummer, id: id(KARTEN), plus: janein, ziel: oderNull(nummer), zuege: nummer })),
   ),
   gruben: darf(liste(objekt<Grube>({ karte: KARTE, zuege: nummer }))),
-  gespieltImZug: zahl,
-  gespieltImKampf: zahl,
-  angriffeImKampf: zahl,
-  verbrauchtImKampf: zahl,
-  haken: tafel(zahl),
+  gespieltImZug: nummer,
+  gespieltImKampf: nummer,
+  angriffeImKampf: nummer,
+  verbrauchtImKampf: nummer,
+  haken: tafel(ganzzahl),
   naechsteNr: nummer,
 })
 const POSTEN = fall<LohnPosten, 'art'>('art', {
-  knochen: { n: zahl },
+  knochen: { n: nummer },
   karte: { wahl: liste(WAHLKARTE) },
   relikt: { id: id(RELIKTE) },
   reliktWahl: { wahl: liste(id(RELIKTE)) },
   leckerli: { id: id(LECKERLI) },
 })
 const WARE = fall<Ware, 'art'>('art', {
-  karte: { id: id(KARTEN), plus: janein, preis: zahl, verkauft: janein },
-  relikt: { id: id(RELIKTE), preis: zahl, verkauft: janein },
-  leckerli: { id: id(LECKERLI), preis: zahl, verkauft: janein },
+  karte: { id: id(KARTEN), plus: janein, preis: nummer, verkauft: janein },
+  relikt: { id: id(RELIKTE), preis: nummer, verkauft: janein },
+  leckerli: { id: id(LECKERLI), preis: nummer, verkauft: janein },
 })
 const LAUF = objekt<Lauf>({
   v: nummer,
   seed: text,
   eigenerSeed: janein,
   kennung: darf(text),
-  zufall: objekt<Lauf['zufall']>({ weg: zahl, kampf: zahl, lohn: zahl, orte: zahl }),
+  zufall: objekt<Lauf['zufall']>({ weg: STROM, kampf: STROM, lohn: STROM, orte: STROM }),
   held: id(HELDEN),
-  stufe: nummer,
+  stufe: hoechstens(STUFEN),
   frei: liste(text),
-  akt: nummer,
+  akt: hoechstens(AKTE, 1),
   weg: objekt<Lauf['weg']>({
     knoten: liste(
       objekt<Knoten>({
@@ -328,14 +349,14 @@ const LAUF = objekt<Lauf>({
     ),
     boss: id(GRUPPEN),
   }),
-  reihe: nummer,
+  reihe: hoechstens(REIHEN),
   spalte: nummer,
-  kraft: zahl,
-  maxKraft: zahl,
-  knochen: zahl,
+  kraft: nummer,
+  maxKraft: zwischen(1, GROSS),
+  knochen: nummer,
   deck: KARTEN_LISTE,
   naechsteNr: nummer,
-  relikte: liste(objekt<Relikt>({ id: id(RELIKTE), stand: zahl })),
+  relikte: liste(objekt<Relikt>({ id: id(RELIKTE), stand: ganzzahl })),
   leckerli: liste(oderNull(id(LECKERLI))),
   phase: eines<Phase>({
     weg: 1,
@@ -364,9 +385,9 @@ const LAUF = objekt<Lauf>({
       abbrechbar: janein,
     }),
   ),
-  seltenPlus: zahl,
-  leckerliChance: zahl,
-  entfernPreis: zahl,
+  seltenPlus: ganzzahl,
+  leckerliChance: ganzzahl,
+  entfernPreis: nummer,
   // Offene Gebiete und Modus liest die Simulation nur zum Vergleichen: Unbekanntes schadet nicht.
   gebiete: darf(liste(text)),
   gebiet: darf(id(GEBIETE)),
@@ -376,12 +397,12 @@ const LAUF = objekt<Lauf>({
   bosse: darf(liste(text)),
   gesehen: objekt<Lauf['gesehen']>({ gruppen: liste(text), spuren: liste(text), relikte: liste(text) }),
   zaehler: objekt<Lauf['zaehler']>({
-    karten: zahl,
-    reihen: zahl,
-    harte: zahl,
-    bosse: zahl,
-    kaempfeImAkt: zahl,
-    zuege: zahl,
+    karten: nummer,
+    reihen: nummer,
+    harte: nummer,
+    bosse: nummer,
+    kaempfeImAkt: nummer,
+    zuege: nummer,
   }),
   ende: oderNull(text),
 })
@@ -391,7 +412,7 @@ const BRAUCHT = ['kampf', 'lohn', 'stand', 'kiste', 'spur', 'rast'] as const
 export function pruefeLauf(x: unknown): Grund | null {
   try {
     if (!istObjekt(x)) nein('beschaedigt')
-    nummer(x.v)
+    wenn((v) => Number.isSafeInteger(v) && (v as number) >= 0)(x.v)
     if (x.v !== FASSUNG) nein((x.v as number) < FASSUNG ? 'aelter' : 'neuer')
     LAUF(x)
     const l = x as unknown as Lauf
