@@ -3,7 +3,7 @@ Zu [spec.md](spec.md) §13. Hier steht nur, was wirklich gelaufen ist. **Offen**
 
 | Punkt | Befehl | Ergebnis | Datum | Stand |
 |---|---|---|---|---|
-| 1 Ganzer Lauf über die Oberfläche | `npm run e2e -- schirme.spec.ts schirme-haerte.spec.ts zusammenspiel.spec.ts` | 116 von 116 grün. Darin je ein Lauf vom Titel bis zum Sieg in Chromium und WebKit, alles über Tippen. Die Maschinen sind dafür geschwächt. | 26.12.2026 | belegt |
+| 1 Ganzer Lauf über die Oberfläche | `npm run e2e -- schirme.spec.ts schirme-haerte.spec.ts zusammenspiel.spec.ts` | 116 von 116 grün. Darin je ein Lauf vom Titel bis zum Sieg in Chromium und WebKit, alles über Tippen. Die Maschinen sind dafür geschwächt. Dazu ein Sieg gegen ungeschwächte Maschinen in Chromium, gespielt von einem Skript über Tippen. | 26.12.2026 | belegt |
 | 2 Neu laden im Kampf, gleicher Seed | `npm test`, dazu «mitten im Kampf neu geladen» in `zusammenspiel.spec.ts` | 864 von 864 grün, Browsertest grün in beiden Browsern | 26.12.2026 | belegt |
 | 3 Alles einmal ausgeführt, 2000 Zufallsläufe | `npm test` | Inhalte: grün. Zufallsläufe: 300 ohne Fehler | 26.12.2026 | **offen:** 2000 Zufallsläufe |
 | 4 Balance | | | | **offen**, folgt mit den Bots |
