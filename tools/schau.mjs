@@ -208,6 +208,32 @@ const ANSICHTEN = {
       await ruhe(page)
     },
   },
+  'ende-frei-einer': { zeige: ende(false, { bosse: ['bossSchnitter'], gebiete: [] }) },
+  ...Object.fromEntries(
+    ['ronja', 'gaius', 'hera', 'yuki', 'ivy', 'ava', 'tschiggi'].flatMap((held) => [
+      ...[1, 2, 3].map((akt) => [
+        `hund-akt${akt}-${held}`,
+        { zeige: (page) => lauf(page, { held, akt }).then(() => ruhe(page)) },
+      ]),
+      [`hund-schlaf-${held}`, { zeige: ende(false, { held, eigenerSeed: true }) }],
+    ]),
+  ),
+  'neu-stufe10': {
+    vorher: (page) =>
+      stand(page, {
+        helden: { ronja: { laeufe: 30, siege: 20, beste: 900, gewonnen: 9 } },
+        hunde: [],
+        bosse: [],
+      }),
+    async zeige(page) {
+      await tippe(page, '.titel-unten > .knopf')
+      for (let i = 0; i < 10; i++) {
+        const mehr = page.getByRole('button', { name: 'Eine Stufe höher' })
+        if (await mehr.isEnabled()) await mehr.click()
+      }
+      await ruhe(page)
+    },
+  },
   'ende-endlos': { zeige: ende(false, { modus: 'endlos', endlos: 3 }) },
   'endlos-akt': { zeige: (page) => lauf(page, { modus: 'endlos', endlos: 2 }).then(() => ruhe(page)) },
   'endlos-menue': {
