@@ -21,7 +21,7 @@ export const WALD: readonly MaschineDef[] = [
     'Holzspalter',
     [48, 52],
     'mittel',
-    'Legt einen Klotz auf und spaltet dann, was davor steht. Spar dir den Schutz für diese Runde.',
+    'Legt einen Klotz auf und spaltet dann, was davor steht. Halte für diese Runde Schutz bereit.',
     {
       auflegen: ['Klotz auflegen', ['laden', 'schutz'], panzer(6)],
       spalten: ['Spalten', 'angriff', hau(20)],

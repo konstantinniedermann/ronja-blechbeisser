@@ -24,7 +24,7 @@ export const BACH: readonly MaschineDef[] = [
     'Tauchsieder',
     62,
     'mittel',
-    'Solange er heiss ist, tut jeder Biss auch dir weh. Nach dem Abkühlen kannst du ihn anfassen.',
+    'Solange er heiss ist, tut jeder Angriff auch dir weh. Nach dem Abkühlen kannst du ihn anfassen.',
     {
       aufkochen: ['Aufkochen', ['angriff', 'staerken'], hau(9), setz('struppig', 4)],
       sieden: ['Sieden', 'angriff', hau(8, 2)],

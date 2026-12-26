@@ -49,10 +49,10 @@ exports[`Maschinen > Kraft und Handlungen der Reihe nach, mit den Zahlen aus der
   Vollgas: macht 12 Schaden.
   Aufwirbeln: legt 2 Russ in deinen Nachziehstapel.
 Holzspalter
-  Klotz auflegen: bekommt 6 Schutz.
+  Klotz auflegen: holt aus und bekommt 6 Schutz.
   Spalten: macht 20 Schaden.
   Splitter: macht 3× 3 Schaden.
-  Klotz auflegen: bekommt 6 Schutz.
+  Klotz auflegen: holt aus und bekommt 6 Schutz.
 Hochdruckreiniger
   Vorspülen: macht 8 Schaden und gibt dir 2 Zerzaust.
   Strahl: macht 23 Schaden.
@@ -83,7 +83,7 @@ Der Häcksler
 Die Pumpe
   Ansaugen: macht 10 Schaden und bekommt 2 Biss.
   Kolben: macht 2× 9 Schaden.
-  Druck: bekommt 12 Schutz.
+  Druck: holt aus und bekommt 12 Schutz.
   Überlauf: macht 30 Schaden.
   Ansaugen: macht 10 Schaden und bekommt 2 Biss.
 Späher
@@ -93,7 +93,7 @@ Späher
   Anpeilen: gibt dir 2 Markiert.
 Ramme
   Nachdrücken: macht 14 Schaden.
-  Anlauf nehmen: bekommt 10 Schutz.
+  Anlauf nehmen: holt aus und bekommt 10 Schutz.
   Rammen: macht 32 Schaden.
   Nachdrücken: macht 14 Schaden.
 Nachschub
