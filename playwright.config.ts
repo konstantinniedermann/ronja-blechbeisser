@@ -29,5 +29,10 @@ export default defineConfig({
   ],
   webServer: extern
     ? undefined
-    : { command: `npm run preview -- --port ${port} --strictPort`, url, reuseExistingServer: false },
+    : {
+        // Mehrere Prüfserver nebeneinander sind gewollt, jeder mit eigenem Port. Vite liesse sonst nur einen zu.
+        command: `npm run preview -- --port ${port} --strictPort --bypass-lock`,
+        url,
+        reuseExistingServer: false,
+      },
 })

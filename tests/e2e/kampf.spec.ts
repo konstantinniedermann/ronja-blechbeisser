@@ -598,10 +598,10 @@ test.describe('Namen in der Hand', () => {
       for (let i = 0; i < alle.length; i += 5) {
         haende.push(Array.from({ length: 5 }, (_, j) => alle[(i + j) % alle.length]!.id))
       }
-      // Ausgebaut kommt ein Zeichen dazu. Wo der Name dann eng wird, zeigt sich nur bei den langen.
-      const lange = alle.filter((k) => k.name.length > 10 && k.art !== 'fluch' && k.art !== 'schrott')
-      for (let i = 0; i < lange.length; i += 5) {
-        haende.push(Array.from({ length: 5 }, (_, j) => `${lange[(i + j) % lange.length]!.id}+`))
+      // Ausgebaut kommt ein Zeichen dazu.
+      const ausbaubar = alle.filter((k) => k.art !== 'fluch' && k.art !== 'schrott')
+      for (let i = 0; i < ausbaubar.length; i += 5) {
+        haende.push(Array.from({ length: 5 }, (_, j) => `${ausbaubar[(i + j) % ausbaubar.length]!.id}+`))
       }
       haende.push(alle.slice(0, 10).map((k) => k.id))
       const schlecht: string[] = []

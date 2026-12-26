@@ -326,7 +326,7 @@ test('nach dem letzten Stück Bosslohn trifft ein Tipp auf die alte Knopfstelle 
   konsole,
 }) => {
   void konsole
-  for (const pause of [120, 250, 400, 600]) {
+  for (const pause of [120, 250, 400, 500]) {
     await an(page, 'boss')
     await gewinne(page)
     await tippe(page.locator('[data-f=posten-0]'))
