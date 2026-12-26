@@ -13,6 +13,7 @@ export const zeichen: Zeichenbau = () => {
   const wolke = zahlschild('gewitter')
   return {
     schild: wolke.e,
+    vorn: 'nass',
     zeichne(l) {
       const n = nasse(l).length
       wolke.setze(n)

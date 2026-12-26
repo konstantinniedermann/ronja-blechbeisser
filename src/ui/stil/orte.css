@@ -270,6 +270,28 @@
   }
 }
 
+/* Links neben dem Boss, auf seiner Höhe: Dort liegt nie ein Ort. */
+.ortsschild {
+  position: absolute;
+  top: 5%;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0 8px 0 5px;
+  border: 2px solid var(--umriss);
+  border-radius: 12px;
+  background: rgb(11 15 28 / 0.8);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.ortsschild img {
+  width: 28px;
+  height: 28px;
+}
+
 /* ---------- Aktbild ---------- */
 .aktbild {
   display: grid;

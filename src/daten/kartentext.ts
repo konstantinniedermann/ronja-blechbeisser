@@ -1,7 +1,15 @@
 // Alle Texte, die eine Wirkung beschreiben: Eingang für Karten, Relikte, Leckerli und Zustände. Sie entstehen nur aus den
 // Bausteinen, im Kampf mit den laufenden Zahlen aus rechnen.ts. Die Teile stehen in text/.
-import { hallendes } from '../sim/echo.ts'
-import { erfuellt, FAKTOR_ECHO, FAKTOR_ECHO_VOLL, fundFaktor, regel, wuchtJetzt } from '../sim/rechnen.ts'
+import { bewirkt, hallendes } from '../sim/echo.ts'
+import {
+  erfuellt,
+  FAKTOR_ECHO,
+  FAKTOR_ECHO_VOLL,
+  fundFaktor,
+  regel,
+  wuchtJetzt,
+  zahlWert,
+} from '../sim/rechnen.ts'
 import type {
   Baustein,
   Bedingung,
@@ -131,12 +139,41 @@ export function rueckwegtext(was: Karte, lauf: Lauf, ziel: number | null): Textz
   return mitBegriffen(rueckwegsatz(d.rueckweg ?? [], umfeldVon(was.plus, lauf, ziel)))
 }
 
-/** Was ein wartendes Echo beim nächsten Hallen tut. Leer: Von dieser Karte hallt nichts. */
+/** Der Lauf, wie ihn das Echo an dieser Stelle antrifft: Es selbst und die älteren warten nur noch, wenn sie danach
+ * nochmals hallen. */
+function beimHallen(l: Lauf, stelle: number): Lauf {
+  const k = l.kampf
+  return k ? { ...l, kampf: { ...k, echos: k.echos?.filter((e, i) => i > stelle || e.zuege > 1) ?? [] } } : l
+}
+/** Was von den wartenden Echos abhängt, steht beim Hallen fest: fertige Zahlen, entschiedene Bedingungen */
+const nachEchos = (tu: readonly Baustein[], l: Lauf, plus: boolean): Baustein[] => {
+  const fertig = (z: Zahl): Zahl => (z.je === 'echos' ? { n: zahlWert(l, z, plus) } : z)
+  return tu.flatMap((b): Baustein[] => {
+    if (b.t === 'schaden') return [{ ...b, wert: fertig(b.wert), ...(b.mal ? { mal: fertig(b.mal) } : {}) }]
+    if (b.t === 'schutz' || b.t === 'heilen' || b.t === 'zustand') return [{ ...b, wert: fertig(b.wert) }]
+    if (b.t !== 'wenn') return [b]
+    const [dann, sonst] = [b.dann, b.sonst ?? []].map((x) => nachEchos(x, l, plus)) as [
+      Baustein[],
+      Baustein[],
+    ]
+    if (b.bed.art === 'ab' && b.bed.was === 'echos')
+      return erfuellt(l, b.bed, { schwung: null, stapel: 0 }) ? dann : sonst
+    return [{ ...b, dann, ...(b.sonst ? { sonst } : {}) }]
+  })
+}
+
+/** Was ein wartendes Echo beim nächsten Hallen tut. Leer: Es bewirkt nichts. */
 export function echotext(echo: Echo, lauf: Lauf): Textzeile[] {
-  const u = umfeldVon(echo.plus, lauf, echo.ziel)
-  const stelle = lauf.kampf?.echos?.findIndex((e) => e.nr === echo.nr) ?? 0
-  const faktor = stelle < regel(lauf, 'echoVoll') ? FAKTOR_ECHO_VOLL : FAKTOR_ECHO
-  const tu = hallendes(karteDef(echo.id, echo.plus))
+  const echos = lauf.kampf?.echos ?? []
+  const stelle = echos.findIndex((e) => e.nr === echo.nr)
+  const wirkt = (e: Echo, i: number) =>
+    bewirkt(beimHallen(lauf, i), hallendes(karteDef(e.id, e.plus)), e.ziel)
+  // Stumme verbrauchen keine volle Kraft.
+  const vorher = echos.slice(0, Math.max(0, stelle)).filter(wirkt).length
+  const faktor = vorher < regel(lauf, 'echoVoll') ? FAKTOR_ECHO_VOLL : FAKTOR_ECHO
+  const dann = beimHallen(lauf, stelle)
+  const u = umfeldVon(echo.plus, dann, echo.ziel)
+  const tu = nachEchos(hallendes(karteDef(echo.id, echo.plus)), dann, echo.plus)
   return zeilen(tu, { ...u, faktor, echo: true }).map((t) => mitBegriffen(t))
 }
 

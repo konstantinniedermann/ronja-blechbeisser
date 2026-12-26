@@ -1,11 +1,11 @@
 // Fenster, die mehrere Schirme brauchen: Karte lesen, Relikt, Leckerli, Fachwort, Rückfrage.
 import { leckerli, relikt } from '../../daten/index.ts'
-import { begriff, leckerlitext, relikttext } from '../../daten/kartentext.ts'
-import type { Textzeile } from '../../sim/typen.ts'
+import { begriff, gebiettext, leckerlitext, relikttext } from '../../daten/kartentext.ts'
+import type { GebietDef, Textzeile } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
 import { grosseKarte, kartenname, textzeile } from '../karte.ts'
-import { DECK, fuerHund, LECKERLITEXT, RELIKTTEXT } from '../texte.ts'
+import { DECK, fuerHund, LECKERLITEXT, ORTSREGEL, RELIKTTEXT } from '../texte.ts'
 import { ausbaubar, darf, hundename, type Deckkarte } from './logik.ts'
 import type { App } from './schirm.ts'
 
@@ -108,6 +108,17 @@ export function reliktFenster(app: App, id: string, handlungen: Handlung[] = [])
     art: RELIKTTEXT[d.stufe],
     text: mitBegriffen(app, relikttext(id)),
     handlungen,
+  })
+}
+
+/** Ortsregel des Gebiets */
+export function ortsregelFenster(app: App, { id, name, regel = '' }: GebietDef): void {
+  dingFenster(app, {
+    titel: ORTSREGEL.titel(name, regel),
+    bild: `gebiet_${id}`,
+    art: ORTSREGEL.art,
+    text: mitBegriffen(app, gebiettext(id)),
+    handlungen: [],
   })
 }
 

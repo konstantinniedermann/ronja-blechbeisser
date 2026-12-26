@@ -3,7 +3,6 @@ import { ZUSTAENDE } from '../../daten/index.ts'
 import { symbol } from '../bild.ts'
 import { el, schreibe } from '../dom.ts'
 import { KAMPF } from '../texte.ts'
-import { THERMOMETER, thermometer } from './zeichen/ivy-frost.ts'
 
 export interface Verlust {
   kraft: number
@@ -84,24 +83,32 @@ export function erstelleSchwungleiste() {
   }
 }
 
-/** Zustände als Symbole mit Höhe. Was nicht Platz hat, zählt die letzte Marke zusammen. An Maschinen steht Frost zuerst,
- * als Thermometer. */
+/** Breite einer Marke samt Abstand: Symbol, dann je Ziffer 9 Pixel */
+const markenbreite = (id: string, n: number) => 21 + (ZUSTAENDE[id]?.fest ? 0 : 9 * String(n).length)
+/** Breite von «+3» */
+const MEHR = 25
+
+/** Zustände als Symbole mit Höhe, `vorn` zuerst. Was nicht Platz hat, zählt die letzte Marke zusammen; eine steht immer
+ * ganz da. */
 export function zeichneZustaende(
   e: HTMLElement,
   zustaende: Record<string, number>,
-  platz: number,
-  frost?: { schwelle: number; immer: boolean },
+  o: { marken: number; breite?: number; vorn?: string | undefined },
 ): void {
-  const kalt = frost && (frost.immer || (zustaende.frost ?? 0) > 0)
-  const alle = Object.entries(zustaende).filter(([z, n]) => n > 0 && !(kalt && z === 'frost'))
-  const hoechstens = Math.max(1, kalt ? platz - THERMOMETER : platz)
-  const stand = `${hoechstens}|${alle.join()}|${kalt ? `${zustaende.frost ?? 0}/${frost.schwelle}` : ''}`
+  const { marken, breite = Infinity, vorn } = o
+  const alle = Object.entries(zustaende)
+    .filter(([, n]) => n > 0)
+    .sort(([a], [b]) => Number(b === vorn) - Number(a === vorn))
+  const passt = (k: number) =>
+    k + (k < alle.length ? 1 : 0) <= marken &&
+    alle.slice(0, k).reduce((s, [id, n]) => s + markenbreite(id, n), k < alle.length ? MEHR : -3) <= breite
+  let k = alle.length
+  while (k > 1 && !passt(k)) k--
+  const stand = `${k}|${alle.join()}`
   if (e.dataset.stand === stand) return
   e.dataset.stand = stand
-  const zeigt = alle.length > hoechstens ? alle.slice(0, hoechstens - 1) : alle
   e.replaceChildren(
-    ...(kalt ? [thermometer(zustaende.frost ?? 0, frost.schwelle)] : []),
-    ...zeigt.map(([id, n]) => {
+    ...alle.slice(0, k).map(([id, n]) => {
       const d = ZUSTAENDE[id]
       return el(
         'span',
@@ -110,6 +117,6 @@ export function zeichneZustaende(
         d?.fest ? null : String(n),
       )
     }),
-    ...(zeigt.length < alle.length ? [el('span', 'zustand mehr', `+${alle.length - zeigt.length}`)] : []),
+    ...(k < alle.length ? [el('span', 'zustand mehr', `+${alle.length - k}`)] : []),
   )
 }

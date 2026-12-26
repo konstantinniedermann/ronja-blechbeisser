@@ -2,7 +2,10 @@
 import { symbol } from '../../bild.ts'
 import { el } from '../../dom.ts'
 
-/** Bälle, die vor einer Maschine liegen. Ab dem vierten steht die Zahl da. */
+/** Höhe der Reihe, wie in hera.css */
+export const BALL_H = 24
+
+/** Bälle, die bei einer Maschine liegen. Ab dem vierten steht die Zahl da. */
 export function zeichneBaelle(e: HTMLElement, n: number): void {
   if (e.dataset.n === String(n)) return
   e.dataset.n = String(n)

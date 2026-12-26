@@ -17,7 +17,7 @@ Mähroboter – Mähen: verliert «Tarnung» und macht 21 Schaden.
 Mähroboter – Ins Gras ducken: bekommt 9 Tarnung.
 Mikrowelle – Noch drei: holt aus.
 Mikrowelle – Noch zwei: holt aus.
-Mikrowelle – Noch eins: gibt den anderen 8 Schutz.
+Mikrowelle – Noch eins: holt aus und gibt den anderen 8 Schutz.
 Mikrowelle – Bing: macht 36 Schaden.
 Der Schnitter – Anlassen: bekommt 12 Schutz und 2 Biss.
 Der Schnitter – Mähen: macht 3× 4 Schaden.
@@ -25,6 +25,19 @@ Der Schnitter – Sprint: macht 19 Schaden.
 Der Schnitter – Kreiseln: macht 4× 3 Schaden.
 Der Schnitter – Wenden: macht 11 Schaden.
 Der Schnitter – Nachtanken: macht 6 Schaden und bekommt 8 Schutz.
+Laubbläser – Aufwirbeln: legt 2 Russ in deinen Nachziehstapel.
+Laubbläser – Gegenluft: macht 6 Schaden und gibt dir 1 Matt.
+Laubbläser – Vollgas: macht 12 Schaden.
+Holzspalter – Klotz auflegen: holt aus und bekommt 6 Schutz.
+Holzspalter – Spalten: macht 20 Schaden.
+Holzspalter – Splitter: macht 3× 3 Schaden.
+Der Häcksler – Anwerfen: bekommt 10 Schutz und 1 Biss.
+Der Häcksler – Häckseln: macht 2× 5 Schaden.
+Der Häcksler – Schneller: macht 3× 5 Schaden.
+Der Häcksler – Noch schneller: macht 4× 5 Schaden.
+Der Häcksler – Verstopft: bekommt 2 Markiert.
+Der Häcksler – Späne: macht 7 Schaden und legt 2 Russ in deine Ablage.
+Der Häcksler – Ganzer Stamm: macht 19 Schaden.
 Geschirrspüler – Besteck auswerfen: legt 2 Schrauben in deine Ablage.
 Geschirrspüler – Hauptwäsche: macht 22 Schaden.
 Geschirrspüler – Klarspülen: macht 14 Schaden und gibt dir 1 Zerzaust.
@@ -41,6 +54,18 @@ Die Kehrmaschine – Ansaugen: macht 7 Schaden und saugt 2 Handkarten ein, bis s
 Die Kehrmaschine – Kehren: macht 14 Schaden.
 Die Kehrmaschine – Bürsten: macht 4× 3 Schaden.
 Die Kehrmaschine – Kleinkram ausleeren: ruft 1 Toaster und bekommt 3 Biss.
+Hochdruckreiniger – Vorspülen: macht 8 Schaden und gibt dir 2 Zerzaust.
+Hochdruckreiniger – Strahl: macht 23 Schaden.
+Hochdruckreiniger – Fächerdüse: macht 3× 6 Schaden.
+Tauchsieder – Aufkochen: macht 9 Schaden und bekommt 4 Struppig.
+Tauchsieder – Sieden: macht 2× 8 Schaden.
+Tauchsieder – Abkühlen: bekommt 10 Schutz.
+Die Pumpe – Ansaugen: macht 10 Schaden und bekommt 2 Biss.
+Die Pumpe – Kolben: macht 2× 9 Schaden.
+Die Pumpe – Druck: holt aus und bekommt 12 Schutz.
+Die Pumpe – Überlauf: macht 30 Schaden.
+Die Pumpe – Rohrbruch: macht 12 Schaden und gibt dir 1 Zerzaust.
+Die Pumpe – Doppelkolben: macht 4× 5 Schaden.
 Laufband – Tempo erhöhen: gibt den anderen 2 Schnell.
 Laufband – Bandriss: macht 12 Schaden.
 Laufband – Steigung: macht 8 Schaden und gibt dir 1 Matt.
@@ -60,7 +85,22 @@ Das Werk – Auswerfen: ruft 1 Toaster und 1 Drohne.
 Das Werk – Stampfen: macht 14 Schaden.
 Das Werk – Förderband: macht 3× 4 Schaden und legt 1 Schraube in deine Ablage.
 Das Werk – Glühen: macht 12 Schaden und bekommt 5 Biss.
-Das Werk – Überdruck: macht 3× 4 Schaden und bekommt 5 Biss."
+Das Werk – Überdruck: macht 3× 4 Schaden und bekommt 5 Biss.
+Schneekanone – Einschneien: macht 8 Schaden und gibt dir 2 Matt.
+Schneekanone – Pulverschnee: macht 4× 5 Schaden.
+Schneekanone – Lawine: macht 23 Schaden.
+Seilwinde – Straffen: gibt den anderen 14 Schutz.
+Seilwinde – Einholen: macht 14 Schaden.
+Seilwinde – Überlast: macht 9 Schaden und gibt den anderen 2 Biss.
+Späher – Anpeilen: gibt dir 2 Markiert.
+Späher – Sturzflug: macht 13 Schaden.
+Späher – Ausweichen: weicht aus.
+Ramme – Anlauf nehmen: holt aus und bekommt 10 Schutz.
+Ramme – Rammen: macht 32 Schaden.
+Ramme – Nachdrücken: macht 14 Schaden.
+Nachschub – Tempo: gibt den anderen 1 Schnell.
+Nachschub – Versorgen: gibt den anderen 10 Schutz.
+Nachschub – Ausladen: macht 12 Schaden und legt 1 Schraube in deine Ablage."
 `;
 
 exports[`Wortlaut > Karten 1`] = `

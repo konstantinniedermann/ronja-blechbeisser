@@ -361,7 +361,8 @@ Drei Spielweisen: **Kanon** (viele Echos auf einmal warten lassen), **Nachhall**
 | Fortissimo | Summen · Kläffen · Vorgreifen · Schallwelle · Dacapo · Paukenschlag · Hohes C · Mehrstimmig · Schlussakkord |
 
 - «Hallt 1 Zug länger»: Das Echo hallt am Beginn der nächsten zwei Züge, beide Male mit halber Kraft. «Wirkt sofort» verbraucht eines davon, das andere wartet weiter.
-- «Bergecho» zählt je Hallen, auch bei sofortigem.
+- «Bergecho» zählt je Hallen, auch bei sofortigem. Ein Echo, das nichts bewirkt, verbraucht davon nichts; das gilt auch für die Kirchenglocke.
+- Das Fenster nennt bei «je wartendes Echo» und «Ab n Echos», was beim Hallen gilt: Das Echo selbst und die älteren zählen nur mit, wenn sie danach nochmals hallen.
 - «Ab 1 Echo» meint wartende Echos im Augenblick des Spielens.
 - Bekommt «Ohrwurm» selbst ein Echo, hallt nur der Schutz.
 

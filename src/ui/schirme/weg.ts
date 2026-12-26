@@ -1,18 +1,25 @@
 // Wegkarte: der ganze Akt, der Boss oben. Leuchtende Orte sind ein Tipp entfernt, alle anderen erklären sich.
-import { gruppe, maschine } from '../../daten/index.ts'
+import { GEBIETE, gruppe, maschine } from '../../daten/index.ts'
+import { aktNummer } from '../../sim/punkte.ts'
 import type { Knoten, Lauf, Ortsart } from '../../sim/typen.ts'
 import { bild, bildpfad, maschinenbild, symbol } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
-import { AKTE, ENDLOS, fuerHund, WEG } from '../texte.ts'
+import { AKTE, ENDLOS, fuerHund, ORTSREGEL, WEG } from '../texte.ts'
+import { ortsregelFenster } from './fenster.ts'
 import { kopf } from './kopf.ts'
 import { gegangen, hundename, lagen, stelle, type Lage } from './logik.ts'
-import { aktmusik, aktort, ueberschrift, type App, type Schirmbau } from './schirm.ts'
+import { aktmusik, aktort, akttext, ueberschrift, type App, type Schirmbau } from './schirm.ts'
 
 const SVG = 'http://www.w3.org/2000/svg'
 const ARTEN: Ortsart[] = ['kampf', 'hart', 'rast', 'stand', 'kiste', 'spur']
 
-const bossVon = (l: Lauf) => maschine(gruppe(l.weg.boss).maschinen[0] ?? '')
-const ortsname = (l: Lauf, k: Knoten) => (k.art === 'boss' ? bossVon(l).name : WEG.ort[k.art])
+/** Treten mehrere auf, steht die kräftigste für alle. */
+const bossVon = (l: Lauf) =>
+  gruppe(l.weg.boss)
+    .maschinen.map(maschine)
+    .reduce((a, b) => (b.kraft[1] > a.kraft[1] ? b : a))
+const ortsname = (l: Lauf, k: Knoten) =>
+  k.art === 'boss' ? (gruppe(l.weg.boss).name ?? bossVon(l).name) : WEG.ort[k.art]
 
 const SAGT: Record<Lage, string> = {
   hier: WEG.hier,
@@ -109,6 +116,18 @@ function linien(l: Lauf, lage: Map<Knoten, Lage>): SVGSVGElement {
   return svg
 }
 
+/** Schild neben dem Boss: Hier gilt eine Ortsregel. */
+function ortsschild(app: App): HTMLElement | null {
+  const gebiet = GEBIETE[app.lauf().gebiet ?? '']
+  if (!gebiet?.haken) return null
+  const regel = gebiet.regel ?? gebiet.name
+  return knopf([symbol(`gebiet_${gebiet.id}`), el('span', '', regel)], () => ortsregelFenster(app, gebiet), {
+    klasse: 'blank ortsschild',
+    sagt: `${ORTSREGEL.titel(gebiet.name, regel)}. ${ORTSREGEL.art}`,
+    attr: { 'data-f': 'ortsregel' },
+  })
+}
+
 export function wegSchirm(app: App): Schirmbau {
   const l = app.lauf()
   const lage = lagen(l, gegangen(l, app.merker.hole(l).spalten))
@@ -138,11 +157,11 @@ export function wegSchirm(app: App): Schirmbau {
     'main',
     'schirm laufschirm wegschirm',
     kopf(app),
-    ueberschrift(WEG.titel(l.akt), 'nur-vorlesen'),
+    ueberschrift(WEG.titel(aktNummer(l), akttext(l)?.name ?? ''), 'nur-vorlesen'),
     el(
       'div',
       { klasse: 'scroll wegplatz', attr: { 'data-scroll': `weg-${l.akt}`, 'data-ziel': '.moeglich' } },
-      el('div', 'wegkarte', linien(l, lage), ...orte),
+      el('div', 'wegkarte', linien(l, lage), ...orte, ortsschild(app)),
     ),
     knopf(
       ARTEN.map((art) => el('span', '', symbol(`ort_${art}`), WEG.ort[art])),
@@ -150,5 +169,5 @@ export function wegSchirm(app: App): Schirmbau {
       { klasse: 'blank legende', attr: { 'aria-description': WEG.legende, 'data-f': 'legende' } },
     ),
   )
-  return { ort: aktort(l.akt), dunkel: 'halb', musik: aktmusik(l.akt), e }
+  return { ort: aktort(l), dunkel: 'halb', musik: aktmusik(l), e }
 }

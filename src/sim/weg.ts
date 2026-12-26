@@ -119,7 +119,7 @@ function waehleGebiet(l: Lauf): void {
   // Im Endlos hat orte.ts schon aus allen gewählt.
   if (l.endlos) return
   delete l.gebiet
-  const neue = Object.values(GEBIETE).filter((g) => g.akt === l.akt && l.gebiete?.includes(g.id))
+  const neue = Object.values(GEBIETE).filter((g) => g.akt === l.akt && g.haken && l.gebiete?.includes(g.id))
   if (neue.length === 0) return
   const gebiet = waehleAus(l, 'weg', [undefined, ...neue])
   if (gebiet) l.gebiet = gebiet.id
