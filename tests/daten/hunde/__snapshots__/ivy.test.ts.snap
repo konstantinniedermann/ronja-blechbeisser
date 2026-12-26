@@ -22,7 +22,7 @@ Frostschutz (1): Friert eine Maschine ein: 8 Schutz.  +  Friert eine Maschine ei
 Raureif (1, ausgebaut 0): Bei jedem Treffer gegen dich: 1 Frost an den Angreifer.
 Frostbeule (1): Schwelle am Ziel steigt um 3. / 3 Frost.  +  Schwelle am Ziel steigt um 3. / 5 Frost.
 Frostbrand (2): 3 Schaden je Frost am Ziel an alle.  +  4 Schaden je Frost am Ziel an alle.
-Winterruhe (2): 4 Erholung und 2 Frost an alle. / Verbraucht.  +  6 Erholung und 2 Frost an alle. / Verbraucht.
+Winterruhe (2): Du bekommst 4 Erholung. / Alle Maschinen: 2 Frost. / Verbraucht.  +  Du bekommst 6 Erholung. / Alle Maschinen: 2 Frost. / Verbraucht.
 Splittern (1): 7 Schaden je eingefrorene Maschine an alle.  +  10 Schaden je eingefrorene Maschine an alle.
 Eisbahn (1): Ist das Ziel Eingefroren: Ziehe 3 Karten. Sonst: Ziehe 2 Karten.  +  Ist das Ziel Eingefroren: Ziehe 4 Karten. Sonst: Ziehe 2 Karten.
 Tauwetter (1, ausgebaut 0): 2 Puste je eingefrorene Maschine. / Verbraucht.
