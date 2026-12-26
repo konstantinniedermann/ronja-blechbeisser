@@ -6,6 +6,7 @@ Ein Handy zeigt nur die mittleren zwei Drittel der Breite. Bei y = 5 sind das x 
 """
 import math
 import random
+from functools import partial
 
 import kacheln as KA
 import numpy as np
@@ -358,29 +359,43 @@ def titelhimmel(b, h):
     return np.clip(a, 0, 1)
 
 
-def akt1():
-    """Etwas raschelt in Ronjas Garten."""
+# Alle ungefähr so gross im Bild wie Ronja; ohne Eintrag gilt die Grösse des Modells
+AKTGROESSE = {"gaius": 0.88, "ivy": 1.1}
+
+
+def spielhund(wer, pose, ort, dreh, g, phase, **ueber):
+    """Der Hund, mit dem gespielt wird, mit denselben Sachen wie auf seinen Karten (deck.py)."""
+    import hund
+
+    if pose == "muede" and hund.daten(wer)["ohr"]["typ"] != "haenge":
+        ueber["ohr"] = (3.2, 3.2)
+    zubehoer = ["geschirr", "ball"] if wer == "hera" and pose == "stand" else None
+    tier(wer, pose, ort, dreh, g * AKTGROESSE.get(wer, 1.0), phase, zubehoer, **ueber)
+
+
+def akt1(wer="ronja"):
+    """Etwas raschelt im Garten."""
     garten()
     maschine("toaster", (1.35, 2.2, 0.02), -30, 2.0)
     maschine("toaster", (0.35, 1.0, 0.02), -40, 1.9, 0.5)
     maschine("maehroboter", (0.55, 3.6, 0.02), -15, 2.0)
-    tier("ronja", "stand", (-0.72, -2.2, 0.03), 56, 1.9, 0.2, schau=-24)
+    spielhund(wer, "stand", (-0.72, -2.2, 0.03), 56, 1.9, 0.2, schau=-24)
 
 
-def akt2():
+def akt2(wer="ronja"):
     """Das Dorf ist wach, aber niemand mehr draussen."""
     gassen()
     maschine("kehrmaschine", (0.75, 5.0, 0.03), -18, 1.8)
     maschine("drohne", (-0.85, 3.0, 1.75), 20, 1.8)
     maschine("boiler", (1.55, 2.6, 0.03), -30, 1.9, 0.5)
-    tier("ronja", "stand", (-0.72, -2.2, 0.03), 56, 1.9, 0.2, schau=-24)
+    spielhund(wer, "stand", (-0.72, -2.2, 0.03), 56, 1.9, 0.2, schau=-24)
 
 
-def akt3():
+def akt3(wer="ronja"):
     """Vor dem Werk."""
     hof()
     maschine("werk", (0.3, 4.0, 0.04), -12, 2.9, phase=0)
-    tier("ronja", "stand", (-0.7, -2.3, 0.05), 60, 1.8, 0.2, schau=-20, kopf=(0, 14, 0))
+    spielhund(wer, "stand", (-0.7, -2.3, 0.05), 60, 1.8, 0.2, schau=-20, kopf=(0, 14, 0))
 
 
 def ende_sieg():
@@ -392,13 +407,13 @@ def ende_sieg():
     tier("ronja", "schmusen", (0.0, -2.6, 0.05), -80, 1.7, 0.2)
 
 
-def ende_schlaf():
-    """Ronja hat sich hingelegt. Morgen wieder."""
+def ende_schlaf(wer="ronja"):
+    """Der Hund hat sich hingelegt. Morgen wieder."""
     import kulisse as ku
 
     garten()
     stelle(ku.kuscheldecke, (-0.1, -2.2, 0.0), 10, 1.4)
-    tier("ronja", "muede", (-0.1, -2.2, 0.17), -24, 2.0, 0.0, schau=-118, rute=(182, -60, -120), becken=(-0.12, 0.115), vn=(0.24, 0, 0), vf=(0.2, 0, 0))
+    spielhund(wer, "muede", (-0.1, -2.2, 0.17), -24, 2.0, 0.0, schau=-118, rute=(182, -60, -120), becken=(-0.12, 0.115), vn=(0.24, 0, 0), vf=(0.2, 0, 0))
     stelle(lambda: ku.laterne(0.95, True), (1.45, -0.7, 0), 0, 1.2)
 
 
@@ -427,3 +442,6 @@ BILDER = {
     "ende_sieg": (ende_sieg, [(0.6, -7.0, 1.6, 230, (1.0, 0.86, 0.7))], KA.MORGEN, oben(KA.MORGENHIMMEL, 0.62), {}),
     "ende_schlaf": (ende_schlaf, [(1.35, -1.1, 1.0, 45, WARM), (-0.2, -6.0, 1.5, 130, (1.0, 0.8, 0.6)), (-2.0, 6.4, 1.2, 60, WARM)], SCHLAFNACHT, ORTE["garten"][3], {}),
 }
+# Aktbilder und Schlaf auch mit den anderen Hunden: akt1_gaius und so weiter. Ohne Zusatz ist es Ronja
+SPIELHUNDE = ("gaius", "hera", "yuki", "ivy", "ava", "tschiggi")
+BILDER |= {f"{b}_{h}": (partial(BILDER[b][0], h), *BILDER[b][1:]) for b in ("akt1", "akt2", "akt3", "ende_schlaf") for h in SPIELHUNDE}
