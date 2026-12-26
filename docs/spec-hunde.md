@@ -264,14 +264,14 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | schneegestoeber | Schneegestöber | K | Angriff | 2 | 3× 4 (5) Schaden an zufällige Gegner. 1 Frost an alle. |
 | glatteis | Glatteis | K | Trick | 1 | 2 Frost, 1 (2) Matt. |
 | eiszapfen | Eiszapfen | K | Angriff | 1 | 3 (4) Schaden je Frost am Ziel. |
-| abklopfen | Abklopfen | K | Angriff | 1 | 9 (12) Schaden. Ist das Ziel Eingefroren: 5 (7) Schutz. |
-| schlittern | Schlittern | K | Angriff | 1 | 7 (9) Schaden. Ist das Ziel Eingefroren: Ziehe 2 Karten. |
+| abklopfen | Abklopfen | K | Angriff | 1 | Ist das Ziel Eingefroren: 9 (12) Schaden und 5 (7) Schutz. Sonst: 9 (12) Schaden. |
+| schlittern | Schlittern | K | Angriff | 1 | Ist das Ziel Eingefroren: 7 (9) Schaden. Ziehe 2 Karten. Sonst: 7 (9) Schaden. |
 | unterwolle | Unterwolle | K | Trick | 1 | 7 (10) Schutz. Ist eine Maschine Eingefroren: Ziehe 1 Karte. |
 | blitzeis | Blitzeis | M | Angriff | 1 | 5 (7) Schaden, 3 (4) Frost. Verbraucht. |
 | frostluft | Frostluft | M | Trick | 1 | 1 (2) Frost an alle. Alle Schwellen sinken um 2. |
 | frostschutz | Frostschutz | M | Talent | 1 | Friert eine Maschine ein: 8 (11) Schutz. |
 | raureif | Raureif | M | Talent | 1/0 | Bei jedem Treffer gegen dich: 1 Frost an den Angreifer. |
-| frostbeule | Frostbeule | M | Trick | 1 | 3 (5) Frost. Schwelle am Ziel steigt um 3. |
+| frostbeule | Frostbeule | M | Trick | 1 | Schwelle am Ziel steigt um 3. 3 (5) Frost. |
 | frostbrand | Frostbrand | M | Angriff | 2 | 3 (4) Schaden je Frost am Ziel an alle. |
 | winterruhe | Winterruhe | M | Trick | 2 | 4 (6) Erholung, 2 Frost an alle. Verbraucht. |
 | splittern | Splittern | M | Angriff | 1 | 7 (10) Schaden je eingefrorene Maschine an alle. |
@@ -281,7 +281,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | ewigesEis | Ewiges Eis | S | Talent | 2 | Beim Einfrieren bleiben 3 (4) Frost. |
 | nordwind | Nordwind | S | Angriff | 2 | 6 (8) Schaden und 2 Frost an alle. Alle Schwellen steigen um 2. |
 | bruchkante | Bruchkante | S | Talent | 1 | Eingefrorene nehmen je Treffer 4 (6) Schaden mehr. |
-| schneepflug | Schneepflug | S | Angriff | 2 | 12 (16) Schaden an alle. 1 Puste je eingefrorene Maschine. Verbraucht. |
+| schneepflug | Schneepflug | S | Angriff | 2 | 1 Puste je eingefrorene Maschine. 12 (16) Schaden an alle. Verbraucht. |
 
 | Spielweise | Karten |
 |---|---|
@@ -289,6 +289,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | Dauerfrost | Schneegestöber · Glatteis · Eiszapfen · Raureif · Frostbeule · Frostbrand · Winterruhe · Ewiges Eis · Nordwind |
 | Eisbrecher | Abklopfen · Schlittern · Unterwolle · Splittern · Eisbahn · Tauwetter · Bruchkante · Schneepflug |
 
+- Was eine Karte für Eingefrorene gibt (Schutz, Karten, Puste), zählt den Zustand vor ihrem Treffer, auch wenn der Treffer die Maschine erledigt.
 - «Ewiges Eis»: Der übrige Frost zählt schon für die nächste, höhere Schwelle.
 - «Raureif»: Angreifer ist die Maschine, die gerade zuschlägt. Mehrere Treffer geben mehrmals Frost; die laufende Handlung führt sie zu Ende, ihr Schaden sinkt dabei schon. Die Absicht nennt dann jeden Treffer einzeln: «5, 4, 3 und 2 Schaden».
 - «Bruchkante» gilt nur für Angriffe und rechnet wie Biss.

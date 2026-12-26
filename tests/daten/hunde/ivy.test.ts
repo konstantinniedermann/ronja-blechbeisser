@@ -134,6 +134,22 @@ describe('Karten mit besonderer Regel', () => {
     expect(p.ids('hand')).toEqual(['ducken', 'ducken'])
   })
 
+  it.each(['abklopfen', 'schlittern', 'schneepflug'])(
+    '%s: Der Lohn zählt den Zustand vor dem Treffer, auch wenn er die Maschine erledigt',
+    (id) => {
+      const p = gefroren(ivy([id], drei), 0, 1)
+      p.g[0]!.kraft = p.g[1]!.kraft = 1
+      p.spiele(id, id === 'schneepflug' ? undefined : p.g[0])
+      const [weg, schutz, hand, puste] = {
+        abklopfen: [1, 5, 0, 8],
+        schlittern: [1, 0, 2, 8],
+        schneepflug: [2, 0, 0, 9 - 2 + 2],
+      }[id]!
+      expect(3 - p.g.length).toBe(weg)
+      expect([p.k.schutz, p.k.hand.length, p.k.puste]).toEqual([schutz, hand, puste])
+    },
+  )
+
   it('Unterwolle fragt nach irgendeiner Eingefrorenen', () => {
     const p = ivy(['unterwolle', 'unterwolle'], zwei).spiele('unterwolle')
     expect([p.k.schutz, p.k.hand.length]).toEqual([7, 1])
@@ -152,12 +168,17 @@ describe('Karten mit besonderer Regel', () => {
     ])
   })
 
-  it('Frostbeule: 5 Frost liegen, ohne zu brechen; erst danach steigt die Schwelle', () => {
+  it('Frostbeule hebt zuerst die Schwelle: Der Frost bricht nicht', () => {
     const p = ivy(['frostbeule+', 'frostbeule'])
     p.spiele('frostbeule')
     expect([frost(p), eis(p), schwellen(p)]).toEqual([[5], [0], [9]])
     p.spiele('frostbeule')
     expect([frost(p), eis(p), schwellen(p)]).toEqual([[8], [0], [12]])
+    // Vorher hätten 4 und 3 Frost die Schwelle 6 erreicht.
+    const q = ivy(['frostbeule'])
+    q.g0.zustaende.frost = 4
+    q.spiele('frostbeule')
+    expect([frost(q), eis(q), schwellen(q)]).toEqual([[7], [0], [9]])
   })
 
   it('Nordwind: Schaden, Frost, dann steigen alle Schwellen', () => {

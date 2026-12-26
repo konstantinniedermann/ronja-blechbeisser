@@ -143,7 +143,7 @@ for (const [width, height] of GROESSEN)
         wenigerBewegung: 'an',
         gegner: ['toaster', 'waschmaschine', 'toaster', 'toaster'],
         maschinen: [
-          { zustaende: { eingefroren: 1, frost: 3 }, schwelle: 9 },
+          { zustaende: { eingefroren: 1, frost: 8 }, schwelle: 9 },
           { zustaende: { frost: 5, matt: 2, markiert: 1 } },
           { zustaende: { frost: 11 }, schwelle: 12 },
         ],
@@ -151,6 +151,10 @@ for (const [width, height] of GROESSEN)
         hand: ['eiszapfen', 'splittern', 'frostluft', 'schneegestoeber', 'eisbahn'],
       })
       await expect(kampf.gegner(1).locator('.thermometer')).toHaveText('5/5')
+      // Kurz vor der Schwelle leuchtet es, aber nicht bei einer, die schon eingefroren ist.
+      const schein = (i: number) => kampf.gegner(i).locator('.thermometer-rohr')
+      await expect(schein(0)).toHaveCSS('box-shadow', 'none')
+      await expect(schein(1)).not.toHaveCSS('box-shadow', 'none')
       // Auch zweistellig bleibt die Zahl ganz zu sehen.
       const lang = kampf.gegner(2).locator('.thermometer')
       await expect(lang).toHaveText('11/11')
