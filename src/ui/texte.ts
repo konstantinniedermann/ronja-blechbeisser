@@ -537,6 +537,7 @@ export const ZEICHEN = {
   hera: {
     sagt: (n: number) => (n ? mehrzahl(n, 'Ball liegt', 'Bälle liegen') : 'Kein Ball liegt'),
     leer: 'Gespielte Bälle bleiben bei der Maschine, bis Hera sie holt.',
+    reihenfolge: 'Zurück kommen sie in dieser Reihenfolge.',
     bei: (ball: string, maschine: string) => `${ball} (${maschine})`,
   },
   yuki: {
