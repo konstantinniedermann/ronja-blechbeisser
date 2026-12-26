@@ -35,7 +35,12 @@ export function erstelleKopfzeile(
       kraftmarke,
       el('span', 'marke', symbol('knochen'), knochen),
       deck,
-      o.menue ? knopf(symbol('menue'), o.menue, { klasse: 'blank tippbar', sagt: KAMPF.menue }) : null,
+      o.menue
+        ? knopf([symbol('menue'), el('span', 'ersatz', '☰')], o.menue, {
+            klasse: 'blank tippbar',
+            sagt: KAMPF.menue,
+          })
+        : null,
     ),
     el('div', 'k-taschen', relikte, taschen),
   )

@@ -386,7 +386,7 @@
 .k-held .stand img {
   visibility: hidden;
 }
-.k-held .stand img.an {
+.k-held .stand img.an:not(.fehlt) {
   visibility: visible;
 }
 .k-schweben {

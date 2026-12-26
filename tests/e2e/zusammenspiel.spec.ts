@@ -292,6 +292,159 @@ test('nach dem letzten Schlag: Trommeln und Ziehen nehmen nichts vom Lohn', asyn
   await unberuehrt()
 })
 
+/** Tippt im Takt auf wechselnde Stellen. Gibt die längste Pause zwischen zwei Tipps zurück, gemessen auf der Seite. */
+async function tippeReihum(page: Page, orte: { x: number; y: number }[], takt: number): Promise<number> {
+  await page.evaluate(() => {
+    const w = window as unknown as { __tipps?: number[] }
+    if (!w.__tipps) addEventListener('pointerdown', () => w.__tipps!.push(performance.now()), true)
+    w.__tipps = []
+  })
+  // Nach der Uhr, nicht nach jedem Tipp: Sonst kommt die Dauer des Tippens zur Pause dazu.
+  const beginn = Date.now()
+  for (const [i, { x, y }] of orte.entries()) {
+    await page.waitForTimeout(Math.max(0, beginn + i * takt - Date.now()))
+    await page.touchscreen.tap(x, y)
+  }
+  return page.evaluate(() => {
+    const zeiten = (window as unknown as { __tipps: number[] }).__tipps
+    return Math.max(...zeiten.slice(1).map((z, i) => z - zeiten[i]!))
+  })
+}
+/** Unterkanten aller Handkarten und beide Stapel, jede Stelle doppelt: So tippt, wer zügig weiterspielt. */
+const spielstellen = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('.k-hand .karte'), ...document.querySelectorAll('.k-stapel:not([hidden])')]
+      .map((e) => {
+        const r = e.getBoundingClientRect()
+        const karte = e.matches('.karte')
+        return {
+          x: karte ? r.x + 14 : r.x + r.width / 2,
+          y: Math.min(innerHeight - 4, karte ? r.bottom - 6 : r.y + r.height / 2),
+        }
+      })
+      .flatMap((o) => [o, o]),
+  )
+/** Führt `versuch` aus, bis der Rechner den Takt halten konnte: Eine lange Pause gibt den Schirm zu Recht frei. */
+async function imTakt(versuch: () => Promise<number>): Promise<void> {
+  for (let i = 0; i < 10; i++) if ((await versuch()) < 340) return
+  throw new Error('Der Rechner ist zu langsam für diesen Takt')
+}
+/** Eine Karte, die den Kampf sofort gewinnt, liegt in der Hand; Stelle dieser Karte. */
+async function vorDemSieg(page: Page): Promise<number> {
+  await an(page, 'kampf')
+  const l = (await lauf(page))!
+  l.kampf!.gegner.forEach((g, i) => Object.assign(g, { kraft: i ? 0 : 1, schutz: 0, zustaende: {} }))
+  const ziel = l.kampf!.gegner[0]!.nr
+  const stelle = l.kampf!.hand.findIndex((c) =>
+    [{ ziel }, {}].some((z) => tu(l, { art: 'spiele', nr: c.nr, ...z }).lauf.phase === 'lohn'),
+  )
+  expect(stelle).toBeGreaterThanOrEqual(0)
+  await page.evaluate((neu) => window.__blech!.setze(neu), l)
+  await page.waitForTimeout(400)
+  await kampfseite(page).ruhe()
+  return stelle
+}
+async function siegschlag(page: Page): Promise<void> {
+  const { x, y } = await kampfseite(page).punkt(await vorDemSieg(page))
+  await page.touchscreen.tap(x, y)
+  await page.touchscreen.tap(x, y)
+}
+
+for (const [width, height] of [
+  [360, 640],
+  [390, 844],
+  [430, 932],
+] as const)
+  test(`zügig weitergetippt nach Sieg und Niederlage: nichts geht verloren, ${width}`, async ({
+    page,
+    konsole,
+  }) => {
+    void konsole
+    test.setTimeout(240_000)
+    page.setDefaultTimeout(20_000)
+    await page.setViewportSize({ width, height })
+    await nichtNeu(page)
+    for (const takt of [80, 150, 220, 300])
+      await test.step(`Takt ${takt}`, () =>
+        imTakt(async () => {
+          const { x, y } = await kampfseite(page).punkt(await vorDemSieg(page))
+          const orte = await spielstellen(page)
+          const pause = await tippeReihum(page, [{ x, y }, { x, y }, ...orte], takt)
+          if (pause >= 340) return pause
+          await expect(titel(page)).toHaveText(LOHN.titel)
+          await page.waitForTimeout(500)
+          const l = (await lauf(page))!
+          expect(l.phase).toBe('lohn')
+          expect(l.lohn!.posten.every((p) => p !== null)).toBe(true)
+          await expect(page.getByRole('dialog')).toHaveCount(0)
+          return pause
+        }))
+
+    await test.step('Niederlage', () =>
+      imTakt(async () => {
+        await an(page, 'kampf')
+        const l = (await lauf(page))!
+        // Der Zug, nach dem Ronja einschläft
+        Object.assign(l, { kraft: 1, relikte: [] })
+        Object.assign(l.kampf!, { schutz: 0, zustaende: {} })
+        const zuEnde = (x: Lauf) => tu(x, { art: 'zugEnde' }).lauf
+        let vorher = l
+        for (let i = 0; i < 8 && zuEnde(vorher).phase === 'kampf'; i++) vorher = zuEnde(vorher)
+        expect(zuEnde(vorher).phase).toBe('niederlage')
+        await page.evaluate((neu) => window.__blech!.setze(neu), vorher)
+        await page.waitForTimeout(400)
+        await kampfseite(page).ruhe()
+        const orte = await spielstellen(page)
+        await kampfseite(page).zugEnde.tap()
+        const pause = await tippeReihum(page, orte, 150)
+        if (pause >= 340) return pause
+        await expect(titel(page)).toHaveText(ENDE.schlaf)
+        await expect(page.getByRole('dialog')).toHaveCount(0)
+        return pause
+      }))
+  })
+
+test('nach dem Sieg wirkt auch die Tastatur erst nach der Sperre, ein ruhiger Tipp dann sofort', async ({
+  page,
+  konsole,
+}) => {
+  void konsole
+  await nichtNeu(page)
+  await siegschlag(page)
+  // Sobald der Knopf da ist, drückt ihn jemand mit der Tastatur; so nah am Wechsel, wie es nur geht.
+  await page.evaluate(
+    () =>
+      new Promise<void>((ok) => {
+        const druecke = () => {
+          const k = document.querySelector<HTMLElement>('main .fuss [data-weiter]')
+          if (!k) return void requestAnimationFrame(druecke)
+          k.click()
+          ok()
+        }
+        druecke()
+      }),
+  )
+  await expect(titel(page)).toHaveText(LOHN.titel)
+  expect((await lauf(page))!.phase).toBe('lohn')
+  await page.waitForTimeout(1000)
+  const r = (await page.locator('main .fuss [data-weiter]').boundingBox())!
+  await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2)
+  expect((await lauf(page))!.phase).toBe('weg')
+})
+
+test('fehlende Bilder: Ronja ohne kaputtes Symbol, der Menüknopf bleibt erkennbar', async ({ page }) => {
+  await nichtNeu(page)
+  await page.route(/ronja_ruhe|symbole\/menue/, (r) => r.abort())
+  await an(page, 'kampf')
+  const ronja = page.locator('.k-held .stand img[src*=ronja_ruhe]')
+  await expect(ronja).toHaveClass(/fehlt/)
+  await expect(ronja).toHaveCSS('visibility', 'hidden')
+  const menue = page.locator('.k-kopf').getByRole('button', { name: KOPF.menue })
+  await expect(menue.locator('.ersatz')).toBeVisible()
+  await tippe(menue)
+  await expect(page.getByRole('dialog', { name: MENUE.titel })).toBeVisible()
+})
+
 test('ein doppelter Tipp auf den Weg spielt im Kampf darunter keine Karte', async ({ page, konsole }) => {
   void konsole
   await nichtNeu(page)

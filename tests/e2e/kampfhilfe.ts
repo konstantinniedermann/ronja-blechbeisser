@@ -75,5 +75,7 @@ export async function spieleKampf(page: Page): Promise<number> {
     await kampfschritt(page)
   }
   await expect(page.locator('.kampf')).toHaveCount(0)
+  // So lange nimmt der Schirm nach einem Kampf nichts an (NACH_KAMPF in app.ts).
+  await page.waitForTimeout(750)
   return schritte
 }

@@ -35,7 +35,7 @@ export function kopfzeile(o: Kopfwahl): HTMLElement {
         sagt: KOPF.deck(l.deck.length),
         attr: { 'data-f': 'deck' },
       }),
-      knopf(symbol('menue'), o.menue, {
+      knopf([symbol('menue'), el('span', 'ersatz', '☰')], o.menue, {
         klasse: 'blank kopf-knopf',
         sagt: KOPF.menue,
         attr: { 'data-f': 'menue' },

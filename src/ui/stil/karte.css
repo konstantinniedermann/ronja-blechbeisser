@@ -88,6 +88,15 @@ button.karte {
 .fehlt {
   visibility: hidden;
 }
+/* Zeichen für Knöpfe, die sonst leer dastünden */
+.fehlt:has(+ .ersatz),
+:not(.fehlt) + .ersatz {
+  display: none;
+}
+.ersatz {
+  font-size: 1.5rem;
+  line-height: 1;
+}
 .karte-kosten {
   position: absolute;
   display: grid;

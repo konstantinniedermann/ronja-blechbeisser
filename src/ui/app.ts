@@ -31,6 +31,11 @@ import { ALLG, HINWEISE, UEBERHOLT, VERWORFEN } from './texte.ts'
 
 /** So lange (ms) und so nahe (px) gilt ein zweiter Tipp nach einem Wechsel als Doppeltipp und tut nichts. */
 const DOPPELT = { zeit: 350, weite: 30 }
+/**
+ * Wer zügig spielt, tippt nach dem letzten Schlag schon die nächste Karte an, also anderswo. Darum nimmt der Schirm nach
+ * dem Kampf so lange (ms) überhaupt nichts an; jeder verworfene Tipp verlängert um `DOPPELT.zeit`.
+ */
+const NACH_KAMPF = 700
 const MELDUNG_MS = 4500
 
 export function starteApp(wurzel: HTMLElement): void {
@@ -59,6 +64,8 @@ export function starteApp(wurzel: HTMLElement): void {
   const fenster: Fenster[] = []
 
   let letzterWechsel = -Infinity
+  /** Bis dahin gilt keine Eingabe, egal wo */
+  let gesperrtBis = -Infinity
   let letzterTipp = { x: 0, y: 0, zeit: -Infinity }
   /** Die laufende Berührung: wann sie begann, und ob sie schon beim Aufsetzen nicht galt */
   let druck = { zeit: -Infinity, gilt: true }
@@ -294,11 +301,13 @@ export function starteApp(wurzel: HTMLElement): void {
     if (neu === schluessel) return zeige(s, true)
     wartet = true
     letzterWechsel = performance.now()
+    if (kampfFertig) gesperrtBis = letzterWechsel + NACH_KAMPF
     void bilderDa(s.e, [ortsbild(s.ort)]).then(() => {
       if (nr !== bauNr) return
       wartet = false
       schluessel = neu
       letzterWechsel = performance.now()
+      if (kampfFertig) gesperrtBis = letzterWechsel + NACH_KAMPF
       zeige(s, false)
       window.setTimeout(() => ladeGemach(voraus(ansicht, lauf)), 200)
     })
@@ -349,6 +358,7 @@ export function starteApp(wurzel: HTMLElement): void {
   }
   addEventListener('popstate', () => {
     // Fenster des Kampfs kennt nur der Kampf; Escape schliesst sie, ausser der offenen Wahl.
+    if (gesperrt()) return schuetze()
     const oben = [...wurzel.querySelectorAll('.vorhang')].at(-1)
     const wahlImKampf = fenster.length === 0 && lauf?.kampf?.wahl
     if (oben) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
@@ -444,8 +454,10 @@ export function starteApp(wurzel: HTMLElement): void {
   }
 
   // ---------- Berührungen ----------
+  const gesperrt = () => performance.now() < gesperrtBis
   /** Gilt dem alten Schirm oder ist die zweite Hälfte eines Doppeltipps, dessen erste ihn gewechselt hat */
   const zuFrueh = ({ clientX: x, clientY: y, target }: MouseEvent) =>
+    gesperrt() ||
     (wartet && platz.contains(target as Node)) ||
     (letzterTipp.zeit <= letzterWechsel &&
       Math.hypot(x - letzterTipp.x, y - letzterTipp.y) < DOPPELT.weite &&
@@ -453,6 +465,7 @@ export function starteApp(wurzel: HTMLElement): void {
   function schlucke(e: MouseEvent): void {
     // Wer weitertrommelt, wartet länger: Erst eine Pause gibt den Schirm frei.
     letzterWechsel = performance.now()
+    if (gesperrt()) gesperrtBis = Math.max(gesperrtBis, letzterWechsel + DOPPELT.zeit)
     e.stopPropagation()
     e.preventDefault()
   }
@@ -474,7 +487,7 @@ export function starteApp(wurzel: HTMLElement): void {
       // Tastatur und Vorlesehilfen lösen ohne Zähler aus, dort gibt es keinen Doppeltipp auf Verrutschtes. Wechselte
       // der Schirm unter dem Finger, galt der Tipp noch dem alten.
       const daneben = e.detail > 0 && (!druck.gilt || druck.zeit < letzterWechsel)
-      if (daneben || (wartet && platz.contains(e.target as Node))) return schlucke(e)
+      if (daneben || gesperrt() || (wartet && platz.contains(e.target as Node))) return schlucke(e)
       // Im Kampf klingen die Karten selbst.
       const imKampf = ansicht === 'lauf' && lauf?.phase === 'kampf' && fenster.length === 0
       if (!imKampf && (e.target as Element).closest('button')) ton.spiele('knopf')
