@@ -10,7 +10,7 @@ import type {
   Zahl,
   ZustandDef,
 } from '../../sim/typen.ts'
-import { ab, dazu, gib, je, jeZ, puste, rempeln, schaden, schutz, z, ziehen } from '../bausteine.ts'
+import { ab, dazu, gib, je, jeStapel, jeZ, puste, rempeln, schaden, schutz, z, ziehen } from '../bausteine.ts'
 
 type Mehr = Partial<KarteDef>
 type Bild = [pose: string, symbol: string]
@@ -269,7 +269,7 @@ const talent = (id: string, name: string, was: Wirkung): ZustandDef => ({
 })
 const denkmal = (id: string, teiler: number): ZustandDef => ({
   ...talent(id, 'Denkmal', {
-    haken: [{ wann: 'zugEnde', tu: [schaden(je('schutz', 1, 0, teiler), 'alle')] }],
+    haken: [{ wann: 'zugEnde', tu: [schaden(jeStapel(je('schutz', 1, 0, teiler)), 'alle')] }],
   }),
   bild: 'denkmal',
 })

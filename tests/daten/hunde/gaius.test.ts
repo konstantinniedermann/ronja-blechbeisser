@@ -1,5 +1,6 @@
 // Gaius: Sollzahlen und Proben (docs/spec-hunde.md §2). Was für alle Hunde gilt, prüft pruefung.ts.
 import { describe, expect, it } from 'vitest'
+import { alsText, zustandstext } from '../../../src/daten/kartentext.ts'
 import { kostenVon } from '../../../src/sim/kampf.ts'
 import { standfest, wuchtJetzt } from '../../../src/sim/rechnen.ts'
 import type { Aufbau } from '../../sim/hilfe-kampf.ts'
@@ -163,6 +164,19 @@ describe('Schutz', () => {
   ])('%s: bei 22 Schutz %i Schaden an alle, der Schutz bleibt dabei', (id, schaden) => {
     const p = nach(id, { ...DREI, schutz: 22 }).zugEnde()
     expect([p.verlust(), p.k.schutz]).toEqual([[schaden, schaden, schaden], 10])
+  })
+
+  it('Zwei Denkmäler wirken doppelt, gerundet wird je Denkmal; ausgebaut zählt es für sich', () => {
+    const schaden = (...hand: string[]) => {
+      const p = gaius({ hand, schutz: 23 })
+      for (const id of hand) p.spiele(id.replace('+', ''))
+      return p.zugEnde().verlust()
+    }
+    // 23 Schutz: 7 je Denkmal, 11 je ausgebautes
+    expect(schaden('denkmal', 'denkmal')).toEqual([14])
+    expect(schaden('denkmal+', 'denkmal+')).toEqual([22])
+    expect(schaden('denkmal', 'denkmal+')).toEqual([18])
+    expect(alsText(zustandstext('denkmal', 2))).toBe('Zugende: 2 Schaden je 3 Schutz an alle.')
   })
 
   it('Machtwort: je 10, ausgebaut je 8 Schutz', () => {
