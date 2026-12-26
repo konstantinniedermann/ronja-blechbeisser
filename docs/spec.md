@@ -106,7 +106,7 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Letzte Runde S | Angriff | 3 | Entladen: 8 (10) Schaden je Schwung an ein Ziel, Verbraucht |
 
 Dazu **8 neutrale Karten** (jeder Hund): Leckerli teilen, Bellen, Tief durchatmen, Alter Knochen, Gute Nase, Sturkopf, Mittagsschlaf, Ausreisser. Wirkung legt Task 2 fest, einfach gehalten.
-**Schrott und Flüche:** Schraube (unspielbar), Russ (unspielbar, Flüchtig), Ölfleck (für 1 Puste spielbar, Verbraucht; Zugende auf der Hand: 2 Schaden), Kurzschluss (beim Ziehen −1 Puste); Flohstich (Zugende: 1 Kraft), Verfilzt (unspielbar), Schlechtes Gewissen (unspielbar, nicht entfernbar im Laden).
+**Schrott und Flüche:** Schraube (unspielbar), Russ (unspielbar, Flüchtig), Ölfleck (für 1 Puste spielbar, Verbraucht; Zugende auf der Hand: 2 Schaden), Wackelkontakt (beim Ziehen −1 Puste); Flohstich (Zugende: 1 Kraft), Verfilzt (unspielbar), Schlechtes Gewissen (unspielbar, nicht entfernbar im Laden).
 
 ## 6. Weg durch den Akt
 Drei Akte zu 9 Reihen plus Boss, 4 bis 5 Spalten, verzweigte Wege ohne Kreuzungen. Der ganze Akt ist von Anfang an sichtbar.
@@ -136,7 +136,7 @@ Etappe 1: Startrelikt, 12 kleine, 8 mittlere, 5 seltene, 5 vom Boss. Jedes hat e
 | Flickendecke | bei jedem 2. Zugende, an dem du Schutz hast: nächster Zug 1 Karte mehr |
 | Megafon | Ruf-Karten kosten 1 weniger |
 | Werkzeugkasten (Boss) | +1 Puste, Kampfbeginn 2 Ölflecke im Nachziehstapel |
-| Batterie (Boss) | +1 Puste, Kampfbeginn 1 Kurzschluss im Nachziehstapel |
+| Batterie (Boss) | +1 Puste, Kampfbeginn 1 Wackelkontakt im Nachziehstapel |
 
 Jede Spielweise von Ronja hat mindestens drei passende Relikte.
 

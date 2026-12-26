@@ -95,68 +95,68 @@ export function neuerLauf(o: { seed: string; held: HeldId; stufe: number; frei: 
 export function tu(l: Lauf, b: Befehl): { lauf: Lauf; ereignisse: Ereignis[] } // unerlaubter Befehl: unveränderter Zustand, leere Liste
 export function erlaubt(l: Lauf): Befehl[]
 ```
-- [ ] Zufall mit getrennten Strömen im Zustand (`zufall.ts`); Test: gleiche Folge in Node, Chromium und WebKit
-- [ ] Leere Seite baut, `make help`, Lint und Test laufen; Commit
+- [x] Zufall mit getrennten Strömen im Zustand (`zufall.ts`); Test: gleiche Folge in Node, Chromium und WebKit
+- [x] Leere Seite baut, `make help`, Lint und Test laufen; Commit
 
 ### Task 1: Kampfregeln
 **Files:** `src/sim/{kampf,wirkung,haken,gegner,lauf}.ts`, `tests/sim/kampf*.test.ts`
-- [ ] Tests zuerst, je Regel aus Spec §4 und §5 ein `it`, dazu Review Focus 1, 3, 4
-- [ ] Schwung, Entladen, In Fahrt; Reihenfolge: Kosten zahlen → Wirkung → Haken → Schwung → Ablage
-- [ ] Offene Wahl (`waehlen`) ist Teil des Zustands und übersteht Speichern und Laden
-- [ ] Gegner: Muster als Folge oder gewichtete Wahl, Absicht wird vor dem Zug festgelegt und gespeichert
+- [x] Tests zuerst, je Regel aus Spec §4 und §5 ein `it`, dazu Review Focus 1, 3, 4
+- [x] Schwung, Entladen, In Fahrt; Reihenfolge: Kosten zahlen → Wirkung → Haken → Schwung → Ablage
+- [x] Offene Wahl (`waehlen`) ist Teil des Zustands und übersteht Speichern und Laden
+- [x] Gegner: Muster als Folge oder gewichtete Wahl, Absicht wird vor dem Zug festgelegt und gespeichert
 
 ### Task 2: Karten, Relikte, Maschinen
 **Files:** `src/daten/**`, `tests/daten/*.test.ts`
-- [ ] Alle Inhalte aus Spec §5, §7, §8 und 12 Ereignisse mit je 2 bis 3 Möglichkeiten
-- [ ] `kartentext.ts`: Text aus Bausteinen mit laufenden Zahlen. Test: jede Karte normal und ausgebaut höchstens drei Zeilen zu 34 Zeichen, die Snapshots einmal ganz durchlesen
-- [ ] Jede Karte, jedes Relikt, jedes Leckerli und jede Gegnerhandlung einmal ausführen (Spec §13.3)
+- [x] Alle Inhalte aus Spec §5, §7, §8 und 12 Ereignisse mit je 2 bis 3 Möglichkeiten
+- [x] `kartentext.ts`: Text aus Bausteinen mit laufenden Zahlen. Test: jede Karte normal und ausgebaut höchstens drei Zeilen zu 34 Zeichen, die Snapshots einmal ganz durchlesen
+- [x] Jede Karte, jedes Relikt, jedes Leckerli und jede Gegnerhandlung einmal ausführen (Spec §13.3)
 
 ### Task 3: Weg, Lohn und Orte
 **Files:** `src/sim/{weg,lohn,orte,punkte}.ts`, `tests/sim/{weg,lohn,orte}.test.ts`
-- [ ] 1000 Karten je Akt prüfen: jede Reihe erreichbar, Regeln aus Spec §6 eingehalten, keine Kreuzungen
-- [ ] Laden, Schlafplatz, Kiste, Spur, Bosslohn; doppeltes Kaufen bucht einmal
+- [x] 1000 Karten je Akt prüfen: jede Reihe erreichbar, Regeln aus Spec §6 eingehalten, keine Kreuzungen
+- [x] Laden, Schlafplatz, Kiste, Spur, Bosslohn; doppeltes Kaufen bucht einmal
 
 ### Task 4: Bilder
 **Files:** `grafik/deck.py`, `public/assets/{figuren,karten,orte,symbole}/`, `public/icons/`, `docs/referenz/`
-- [ ] `grafik/deck.py` ist geprüft für: Hunde in Kampfhaltung, Toaster, Schnitter, Werk, Orte Garten und Berg im Hochformat. Sätze `hunde` und `maschinen` noch nie ganz gelaufen
-- [ ] Zuerst Ronja, alle Maschinen, Orte garten, obst, markt, gassen, berg, hof. Weg im Garten vorne bis unter den Bildrand verlängern (`weg_vorn` in `geschichte.py`)
-- [ ] Laufband und Presse als neue Modelle, erkennbar an der Silhouette
-- [ ] Fehlende Symbole (Schwung, Puste, Biss, Struppig, Schlaf, Marktstand, Spur und so weiter) nach dem Vorbild von `symbole.py`; Titelbild hoch, App-Symbole. Jeder Satz mit Kontrollblatt, angesehen in Spielgrösse
+- [x] `grafik/deck.py` ist geprüft für: Hunde in Kampfhaltung, Toaster, Schnitter, Werk, Orte Garten und Berg im Hochformat. Sätze `hunde` und `maschinen` noch nie ganz gelaufen
+- [x] Zuerst Ronja, alle Maschinen, Orte garten, obst, markt, gassen, berg, hof. Weg im Garten vorne bis unter den Bildrand verlängern (`weg_vorn` in `geschichte.py`)
+- [x] Laufband und Presse als neue Modelle, erkennbar an der Silhouette
+- [x] Fehlende Symbole (Schwung, Puste, Biss, Struppig, Schlaf, Marktstand, Spur und so weiter) nach dem Vorbild von `symbole.py`; Titelbild hoch, App-Symbole. Jeder Satz mit Kontrollblatt, angesehen in Spielgrösse
 
 ### Task 5: Fortschritt und Speicher
 **Files:** `src/ui/{speicher,fortschritt}.ts`, `tests/ui/*.test.ts`
-- [ ] Zwischenstand nach jedem Befehl, Freischalten, letzte Läufe, Einstellungen nach Spec §10
-- [ ] Beschädigte, fremde und ältere Stände; voller oder gesperrter Speicher: Spiel läuft weiter. Review Focus 5
+- [x] Zwischenstand nach jedem Befehl, Freischalten, letzte Läufe, Einstellungen nach Spec §10
+- [x] Beschädigte, fremde und ältere Stände; voller oder gesperrter Speicher: Spiel läuft weiter. Review Focus 5
 
 ### Task 6: Kampfbildschirm
 **Files:** `src/ui/kampf/*.ts`, `src/ui/stil/kampf.css`, `tests/e2e/kampf.spec.ts`
-- [ ] Zuerst Hand, Lesekarte und Ziehen mit festen Daten; Bilder in 360 × 640 und 390 × 844 mit 1, 5 und 10 Karten ansehen, dann weiter
-- [ ] Ereignisse nacheinander abspielen, Tippen springt vor. Review Focus 2
-- [ ] Spec §9 vollständig, Nachweis §13.7 als Test
+- [x] Zuerst Hand, Lesekarte und Ziehen mit festen Daten; Bilder in 360 × 640 und 390 × 844 mit 1, 5 und 10 Karten ansehen, dann weiter
+- [x] Ereignisse nacheinander abspielen, Tippen springt vor. Review Focus 2
+- [x] Spec §9 vollständig, Nachweis §13.7 als Test
 
 ### Task 7: Übrige Schirme
 **Files:** `src/ui/schirme/*.ts`, `src/ui/{app,texte}.ts`
-- [ ] Titel, Heldenwahl (in Etappe 1 nur Ronja, kein leerer Platzhalter), Weg, Lohn, Stand, Schlafplatz, Kiste, Spur, Deckansicht, Sammlung, letzte Läufe, Einstellungen, Ende, Einführung, Aktbilder
+- [x] Titel, Heldenwahl (in Etappe 1 nur Ronja, kein leerer Platzhalter), Weg, Lohn, Stand, Schlafplatz, Kiste, Spur, Deckansicht, Sammlung, letzte Läufe, Einstellungen, Ende, Einführung, Aktbilder
 
 ### Task 8: Ton
 **Files:** `src/audio/*.ts`
-- [ ] Musik je Akt, Boss und Menü mit weichem Wechsel, erst nach der ersten Berührung; nicht gebrauchte Stücke aus `public/assets/musik/` entfernen
-- [ ] Geräusche für jede Kartenart, Treffer, Schutz, Pirouette, k.o., Knöpfe; Schalter getrennt
+- [x] Musik je Akt, Boss und Menü mit weichem Wechsel, erst nach der ersten Berührung; nicht gebrauchte Stücke aus `public/assets/musik/` entfernen
+- [x] Geräusche für jede Kartenart, Treffer, Schutz, Pirouette, k.o., Knöpfe; Schalter getrennt
 
 ### Task 9: Bots und Balance
 **Files:** `src/sim/bots/*.ts`, `tools/balance.mjs`, `docs/balance.md`
-- [ ] Zufallsbot für 2000 Läufe; Suchbot, der einen Zug durchsucht, Karten nach Spielweise nimmt und Wege wägt
-- [ ] Zahlen anpassen, bis Spec §13.4 und §13.5 erfüllt sind. Ergebnis mit Datum und Befehl nach `docs/balance.md`
+- [x] Zufallsbot für 2000 Läufe; Suchbot, der einen Zug durchsucht, Karten nach Spielweise nimmt und Wege wägt
+- [x] Zahlen anpassen, bis Spec §13.4 und §13.5 erfüllt sind. Ergebnis mit Datum und Befehl nach `docs/balance.md`
 
 ### Task 10: Zusammenbau und Nachweise
-- [ ] Spec §13 Etappe 1 Punkt für Punkt belegen, Tabelle in `docs/nachweise.md` mit Befehl und Ergebnis
-- [ ] Selbst drei Läufe über die Oberfläche spielen und Störendes beheben
-- [ ] README mit Spielanleitung, `docs/entwicklung.md` nach arc42 (nur aussagekräftige Kapitel), `merge-reviewer`
+- [x] Spec §13 Etappe 1 Punkt für Punkt belegen, Tabelle in `docs/nachweise.md` mit Befehl und Ergebnis
+- [x] Selbst drei Läufe über die Oberfläche spielen und Störendes beheben
+- [x] README mit Spielanleitung, `docs/entwicklung.md` nach arc42 (nur aussagekräftige Kapitel), `merge-reviewer`
 
 ### Task 11: Etappe 1 veröffentlichen
-- [ ] Verlauf auf Fotos, Schlüssel und Privates prüfen, dann `gh repo create konstantinniedermann/ronja-blechbeisser --public`, Pages auf GitHub Actions stellen, `main` pushen
-- [ ] E2E und Offline-Prüfung gegen `https://konstantinniedermann.github.io/ronja-blechbeisser/`; die anderen beiden Spiele laufen unverändert
-- [ ] Markierung `etappe-1` setzen, `docs/stand.md`, Adresse und Bilder an den Nutzer
+- [x] Verlauf auf Fotos, Schlüssel und Privates prüfen, dann `gh repo create konstantinniedermann/ronja-blechbeisser --public`, Pages auf GitHub Actions stellen, `main` pushen
+- [x] E2E und Offline-Prüfung gegen `https://konstantinniedermann.github.io/ronja-blechbeisser/`; die anderen beiden Spiele laufen unverändert
+- [x] Markierung `etappe-1` setzen, `docs/stand.md`, Adresse und Bilder an den Nutzer
 
 ---
 
@@ -164,23 +164,23 @@ export function erlaubt(l: Lauf): Befehl[]
 Weiterarbeit auf einem Zweig `etappe-2`, damit `main` die veröffentlichte Fassung bleibt. Vor Welle G `docs/spec-hunde.md` schreiben: je Hund alle Karten, Relikte und das Startdeck in der Form von Spec §5. Der Orchestrator prüft sie gegen Spec §11, bevor gebaut wird.
 
 ### Task 12: Bausteine für die Hunde
-- [ ] Standfest, Bälle, Nass und Kurzschluss, Frost, Echo, Vergraben in `src/sim/` mit Tests; `typen.ts` erweitern, Spielstände aus Etappe 1 bleiben lesbar (Test mit einem echten Stand)
-- [ ] Je Hund ein eigenes Zeichen auf dem Kampfbildschirm
+- [x] Standfest, Bälle, Nass und Kurzschluss, Frost, Echo, Vergraben in `src/sim/` mit Tests; `typen.ts` erweitern, Spielstände aus Etappe 1 bleiben lesbar (Test mit einem echten Stand)
+- [x] Je Hund ein eigenes Zeichen auf dem Kampfbildschirm
 
 ### Task 13: Bilder Etappe 2
-- [ ] `grafik/deck.py hunde` für die sechs anderen, Orte wald, lichtung, furt, muehle, pass, heimweg, Häcksler und Pumpe, die sechs übrigen neuen Maschinen aus `docs/spec-hunde.md` §9 (Laubbläser, Holzspalter, Hochdruckreiniger, Tauchsieder, Schneekanone, Seilwinde), neue Symbole nach §8
+- [x] `grafik/deck.py hunde` für die sechs anderen, Orte wald, lichtung, furt, muehle, pass, heimweg, Häcksler und Pumpe, die sechs übrigen neuen Maschinen aus `docs/spec-hunde.md` §9 (Laubbläser, Holzspalter, Hochdruckreiniger, Tauchsieder, Schneekanone, Seilwinde), neue Symbole nach §8
 
 ### Task 14a bis 14f: Gaius, Hera, Yuki, Ivy, Ava, Tschiggi
-- [ ] Je Hund Karten, Relikte, Startdeck, Kartentexte, Tests und ein Durchlauf über die Oberfläche. Jeder Hund in eigenen Dateien, damit alle sechs gleichzeitig gehen
+- [x] Je Hund Karten, Relikte, Startdeck, Kartentexte, Tests und ein Durchlauf über die Oberfläche. Jeder Hund in eigenen Dateien, damit alle sechs gleichzeitig gehen
 
 ### Task 15: Orte und Maschinen
-- [ ] Zweite Variante je Akt mit Ortsregel, Gruppen und Boss nach Spec §11
+- [x] Zweite Variante je Akt mit Ortsregel, Gruppen und Boss nach Spec §11
 
 ### Task 16: Modi, Stufen, Ereignisse
-- [ ] Tageslauf, Endlos, Eigene Regeln, Stufen 6 bis 10, Ereignisse, Leckerli, neutrale Karten, Freischalten der Hunde
+- [x] Tageslauf, Endlos, Eigene Regeln, Stufen 6 bis 10, Ereignisse, Leckerli, neutrale Karten, Freischalten der Hunde
 
 ### Task 17: Balance
-- [ ] Alle Hunde, Orte und Stufen nach Spec §13; Suchbot kennt jede Mechanik
+- [x] Alle Hunde, Orte und Stufen nach Spec §13; Suchbot kennt jede Mechanik
 
 ### Task 18: Nachweise und Veröffentlichung
 - [ ] Spec §13 Etappe 2 belegen, `merge-reviewer`, nach `main` zusammenführen, veröffentlichen, live prüfen, Markierung `etappe-2`, Doku und Stand nachführen
