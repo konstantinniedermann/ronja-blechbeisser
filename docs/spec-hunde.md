@@ -708,7 +708,7 @@ Vorhanden: 8. «Tief durchatmen» und «Gute Nase» brauchen Schwung und erschei
 | volleBreitseite | Volle Breitseite | S | Angriff | 3 | 13 (17) Schaden an alle, 8 (10) Schutz. |
 
 ## 13. Relikte, Leckerli
-**Relikte.** Vorhanden: 31. Discokugel, Trillerpfeife, Brummkreisel, Windrad und Megafon nützen nur Ronja und bekommen `held: 'ronja'`. Neu: 36 der Hunde (§2 bis §7) und diese 10 für alle:
+**Relikte.** Vorhanden: 31. Discokugel, Trillerpfeife, Brummkreisel, Windrad, Megafon und Wärmflasche brauchen Schwung, Pirouetten oder Rufkarten und bekommen `held: 'ronja'`. Neu: 36 der Hunde (§2 bis §7) und diese 10 für alle:
 
 | id | Relikt | Stufe | Wirkung |
 |---|---|---|---|
@@ -760,7 +760,7 @@ Vorhanden: 12. Neu: 12, alle mit den vorhandenen Folgen. Der Folgentext entsteht
    - Hera beim Suchen helfen (+12 Kraft): «Der Ball war in ihrem Maul.»
 6. **Der Altglascontainer** (`altglas`, Akt 2, Bild `boiler_ko`). «Darin rumpelt es im Takt. Auf dem Deckel steht «Nicht nach 20 Uhr».»
    - Hineinklettern (−10 Kraft, 1 mittleres Relikt): «Ganz unten lag etwas Ganzes.»
-   - Den Pfand einlösen (+45 Knochen, Fluch «Verfilzt»): «Klebrig, aber lohnend.»
+   - Das Pfand einlösen (+45 Knochen, Fluch «Verfilzt»): «Klebrig, aber lohnend.»
    - Im Takt mitwippen (+8 Kraft): «Gar nicht schlecht für Altglas.»
 7. **Die Tanzstunde** (`tanzstunde`, Akt 2 und 3, Bild `ava_heulen`). «Ava gibt Unterricht. Die Waschmaschine in der ersten Reihe hat Talent.»
    - Vortanzen (−8 Kraft, 1 Karte ausbauen): «Ava sagt: nochmals, mit Gefühl.»
@@ -811,6 +811,8 @@ Vorhanden: 12. Neu: 12, alle mit den vorhandenen Folgen. Der Folgentext entsteht
 | Neutrale Karten | 8 | 14 | 22 |
 | Schrott und Flüche | 7 | 0 | 7 |
 | Relikte | 31 | 6 × 6 + 10 = 46 | 77 |
+| davon für alle | 25 | 10 | 35 |
+| davon nur für einen Hund | 6 (Ronja) | 6 × 6 = 36 | 42 |
 | Leckerli | 10 | 8 | 18 |
 | Ereignisse | 12 | 12 | 24 |
 | Gebiete | 3 | 3 | 6 |

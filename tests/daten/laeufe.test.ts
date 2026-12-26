@@ -7,6 +7,7 @@ import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import { type MitZufall, stroeme, waehleAus } from '../../src/sim/zufall.ts'
 import type { Befehl, Lauf } from '../../src/sim/typen.ts'
 import { baueWeg } from '../../src/sim/weg.ts'
+import { pruefeLauf } from '../../src/ui/laufpruefung.ts'
 
 const alleFrei = PAKETE.flatMap((p) => [...p.karten, ...p.relikte])
 
@@ -96,4 +97,14 @@ it('Flüche im Startdeck: ab Stufe 5 einer, ab Stufe 9 zwei', () => {
 it('Karten tragen verschiedene Namen', () => {
   const namen = Object.values(KARTEN).map((k) => k.name)
   expect(new Set(namen).size).toBe(namen.length)
+})
+
+it('ein Lauf mit einem anderen Hund, der die Wärmflasche schon hat, bleibt ladbar und spielbar', () => {
+  const l = neuerLauf({ seed: 'WARM', held: 'gaius', stufe: 0, frei: [] })
+  l.relikte.push({ id: 'waermflasche', stand: 0 })
+  expect(pruefeLauf(l)).toBeNull()
+  starteKampf(l, 'zweiToaster', [])
+  const nachher = tu(l, { art: 'zugEnde' }).lauf
+  expect(nachher).not.toBe(l)
+  expect(pruefeLauf(nachher)).toBeNull()
 })
