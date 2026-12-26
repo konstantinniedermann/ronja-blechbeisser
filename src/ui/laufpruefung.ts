@@ -167,6 +167,7 @@ const ZAHL = objekt<Zahl>({
   mal: darf(zahl),
   malPlus: darf(zahl),
   teiler: darf(zahl),
+  jeStapel: darf(wahr),
 })
 const BEDINGUNG = fall<Bedingung, 'art'>('art', {
   inFahrt: {},

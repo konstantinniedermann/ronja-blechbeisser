@@ -5,6 +5,7 @@ import { symbol } from '../../bild.ts'
 import { kartenname } from '../../karte.ts'
 import { ZEICHEN } from '../../texte.ts'
 import { bildchen, dingreihe, eintrag, type Zeichenbau } from './bau.ts'
+import './ava.css'
 
 export const zeichen: Zeichenbau = () => {
   const zeile = dingreihe()
