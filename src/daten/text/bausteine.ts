@@ -35,6 +35,8 @@ interface Teil {
   jetzt?: string
   /** Bindewort zum folgenden Nomen, sonst «dazu» */
   bindewort?: string
+  /** Wer einen Zustand bekommt: «Du bekommst» oder «Alle Maschinen:» */
+  fuer?: string
   /** Beginnt und beendet die Aufzählung der Taten: «Ziehe 2 Karten. Vergrabe 1 Karte.» */
   allein?: boolean
 }
@@ -42,6 +44,8 @@ const nomen = (text: string, wen = '', jetzt = ''): Teil => ({ art: 'nomen', tex
 const tat = (text: string, bindewort = 'dazu'): Teil => ({ art: 'tat', text, bindewort })
 const eigeneTat = (text: string): Teil => ({ art: 'tat', text, allein: true })
 const satz = (text: string): Teil => ({ art: 'satz', text })
+
+const DU = 'Du bekommst'
 
 const jetzt = (u: Umfeld, w: Wert) => (u.l ? ` (jetzt ${marke(w)})` : '')
 /** Solange kein Ziel feststeht, lässt sich nicht sagen, was dort liegt. */
@@ -140,18 +144,32 @@ function zustandTeil(b: Extract<Baustein, { t: 'zustand' }>, d: ZustandDef, w: W
     eins: u.angreifer ? ' an den Angreifer' : '',
     selbst: '',
   }[b.ziel]
-  if (!zaehlt(b.wert)) return nomen(`${marke(faktorWert(u, w))} ${d.name}`, wen)
+  const fuer = {
+    alle: 'Alle Maschinen:',
+    zufall: 'Eine zufällige Maschine:',
+    eins: u.angreifer ? 'Angreifer:' : 'Ziel:',
+    selbst: DU,
+  }[b.ziel]
+  if (!zaehlt(b.wert)) return { ...nomen(`${marke(faktorWert(u, w))} ${d.name}`, wen), fuer }
   if (hatGrundwert(u, b.wert)) return mitGrundwert(u, b.wert, d.name, wen, null)
-  return { ...nomen(`${marke(jeEinheit(u, b.wert))} ${d.name}`, wen), je: ` ${jeZaehler(b.wert)}` }
+  return { ...nomen(`${marke(jeEinheit(u, b.wert))} ${d.name}`, wen), fuer, je: ` ${jeZaehler(b.wert)}` }
 }
 
-function kurzschlussTeil(b: Extract<Baustein, { t: 'kurzschluss' }>, u: Umfeld): Teil {
+/** `ersterTreffer`: Hat die Karte schon zugeschlagen, ist der Zuschlag für den ersten Angriff verbraucht. */
+function kurzschlussTeil(
+  b: Extract<Baustein, { t: 'kurzschluss' }>,
+  u: Umfeld,
+  ersterTreffer: boolean,
+): Teil {
   const grund = zahl(u, b.wert)
   const w = { wert: grund.wert + (u.l ? regel(u.l, 'kurzschlussPlus') : 0), basis: grund.basis }
   const nass = u.ziel && hatZustand(u.ziel, 'nass') ? (u.ziel.zustaende.nass ?? 0) : 0
   const summe =
     b.ziel === 'eins' && u.ziel
-      ? jetzt(u, { ...(nass ? schadenWert(u, fest(nass * w.wert), true) : fest(0)), basis: nass * w.basis })
+      ? jetzt(u, {
+          ...(nass ? schadenWert(u, fest(nass * w.wert), ersterTreffer) : fest(0)),
+          basis: nass * w.basis,
+        })
       : ''
   const rest = b.rest === 'haelfte' ? ' Die Hälfte des Nass bleibt.' : ''
   return satz(
@@ -179,7 +197,8 @@ function hallenTeil(b: Extract<Baustein, { t: 'hallen' }>, u: Umfeld): Teil {
   return satz(`${zahlwort(n, 'Echo', 'Echos')} ${mehrzahl(n.wert, 'wirkt', 'wirken')} sofort${oft}.`)
 }
 
-function teil(b: Baustein, u: Umfeld, davor: Baustein | undefined): Teil[] {
+function teil(b: Baustein, u: Umfeld, vorher: readonly Baustein[]): Teil[] {
+  const davor = vorher.at(-1)
   switch (b.t) {
     case 'schaden':
       return [schadenTeil(b, u)]
@@ -241,7 +260,7 @@ function teil(b: Baustein, u: Umfeld, davor: Baustein | undefined): Teil[] {
     case 'holen':
       return [holenTeil(b, u)]
     case 'kurzschluss':
-      return [kurzschlussTeil(b, u)]
+      return [kurzschlussTeil(b, u, !vorher.some((v) => v.t === 'schaden' && v.ziel !== 'selbst'))]
     case 'schwelle':
       return [schwelleTeil(b, u)]
     case 'hallen':
@@ -309,6 +328,23 @@ function fuegeZusammen(teile: Teil[]): string {
   return saetze.join(' ')
 }
 
+/** Bekommst erst du und dann eine Maschine einen Zustand, hat jeder seinen Satz: «Du bekommst 1 Dickes Blech.»,
+ * «Ziel: 3 Nass.» Andersherum trennt schon «an alle»: «2 Matt an alle und 4 Erholung.» */
+function jedemSeinen(teile: Teil[]): string[] {
+  const du = teile.findIndex((t) => t.fuer === DU)
+  if (du < 0 || !teile.slice(du).some((t) => t.fuer && t.fuer !== DU)) return [fuegeZusammen(teile)]
+  const gruppen: Teil[][] = []
+  for (const t of teile) {
+    const letzte = gruppen.at(-1)
+    if (letzte && (letzte[0]?.fuer ?? '') === (t.fuer ?? '')) letzte.push(t)
+    else gruppen.push([t])
+  }
+  return gruppen.map((g) => {
+    const fuer = g[0]?.fuer
+    return fuer ? `${fuer} ${reihe(g.map((t) => t.text + (t.je ?? '')))}.` : fuegeZusammen(g)
+  })
+}
+
 /** Derselbe Zustand erst an alle Maschinen, dann an den Helden: «2 Markiert an alle, auch an dich» */
 const auchAnDich = (b: Baustein | undefined, dann: Baustein | undefined): boolean =>
   b?.t === 'zustand' &&
@@ -321,8 +357,10 @@ const auchAnDich = (b: Baustein | undefined, dann: Baustein | undefined): boolea
 export function zeilen(tu: readonly Baustein[], u: Umfeld): string[] {
   const alle = tu.flatMap((b, i) => {
     if (auchAnDich(tu[i - 1], b)) return []
-    const teile = teil(b, u, tu[i - 1])
-    return auchAnDich(b, tu[i + 1]) ? teile.map((t) => ({ ...t, wen: ' an alle, auch an dich' })) : teile
+    const teile = teil(b, u, tu.slice(0, i))
+    return auchAnDich(b, tu[i + 1])
+      ? teile.map((t) => ({ ...t, wen: ' an alle, auch an dich', fuer: '' }))
+      : teile
   })
   const fertig: string[] = []
   for (let i = 0; i < alle.length;) {
@@ -334,7 +372,7 @@ export function zeilen(tu: readonly Baustein[], u: Umfeld): string[] {
     }
     const von = i
     while (i < alle.length && alle[i]?.art !== 'satz') i++
-    fertig.push(fuegeZusammen(alle.slice(von, i)))
+    fertig.push(...jedemSeinen(alle.slice(von, i)))
   }
   return fertig
 }

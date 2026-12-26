@@ -334,6 +334,33 @@ describe('Haken', () => {
   ])('%s', (text, h) => expect(alsText(relikttextVon([h]))).toBe(text))
 })
 
+describe('Wer was bekommt', () => {
+  it.each<[string[], Baustein[]]>([
+    [
+      ['Du bekommst 3 Erholung.', 'Alle Maschinen: 2 Nass.'],
+      [gib('erholung', z(3)), gib('nass', z(2), 'alle')],
+    ],
+    [
+      ['Du bekommst 1 Dickes Blech.', 'Ziel: 3 Nass.'],
+      [gib('blech', z(1)), gib('nass', z(3), 'eins')],
+    ],
+    [
+      ['5 Schutz.', 'Du bekommst 1 Biss und 1 Flink.', 'Ziel: 2 Matt.', 'Ziehe 1 Karte.'],
+      [schutz(z(5)), gib('biss', z(1)), gib('flink', z(1)), gib('matt', z(2), 'eins'), ziehen(z(1))],
+    ],
+    [['2 Markiert an alle, auch an dich.'], [gib('markiert', z(2), 'alle'), gib('markiert', z(2))]],
+  ])('%j', (text, tu) => expect(kartentext(karteDef(karte('werWas', tu)), false).map(alsText)).toEqual(text))
+})
+
+it('Tennisball: Nach dem ersten Schlag der Karte rechnet ihr Kurzschluss ohne Zuschlag', () => {
+  const schlag = karte('ballSchlag', [schaden(z(6)), kurzschluss(z(1))])
+  const nur = karte('ballNur', [kurzschluss(z(1))])
+  const p = probe({ hand: [schlag, nur], relikte: ['tennisball'], gegner: ['puppe'] })
+  p.g[0]!.zustaende.nass = 4
+  const jetzt = p.k.hand.map((c) => alsText(kartentext(c, false, p.l, p.g[0]!.nr).at(-1)!))
+  expect(jetzt.map((t) => /jetzt (\d+)/.exec(t)?.[1])).toEqual(['4', '14'])
+})
+
 describe('Talente mit «je» zeigen die fertige Zahl', () => {
   const jeDrei = [schaden(jeStapel(je('schutz', 1, 0, 3)), 'alle')]
   zustand('jeT', { haken: [{ wann: 'zugEnde', tu: jeDrei }] })

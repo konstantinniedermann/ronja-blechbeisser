@@ -16,7 +16,7 @@ import {
 } from '../../src/daten/bausteine.ts'
 import type { Anlass, Haken, HeldId } from '../../src/sim/typen.ts'
 import { karte, relikt, zustand } from '../sim/hunde/hilfe.ts'
-import { gratisAusloeser, hakenBegrenzt, kartenJeZug, NOTBREMSE, oft } from './schleifenhilfe.ts'
+import { ENDLOS, gratisAusloeser, hakenBegrenzt, kartenJeZug, NOTBREMSE, oft } from './schleifenhilfe.ts'
 
 const trick = { kosten: 0, art: 'trick' } as const
 karte('schubsS', [rempeln(schaden(je('wucht', 1)))], { kosten: 0 })
@@ -71,6 +71,12 @@ describe('Was die Bauregel verbietet, läuft wirklich im Kreis', () => {
   ])('%s', (_, held, karten, h, zustaende) => {
     expect(meiste(held, oft(5, ...karten), h, zustaende)).toBeGreaterThanOrEqual(NOTBREMSE)
     expect(hakenBegrenzt(h)).toBe(false)
+  })
+
+  it('ohne Notbremse hört es nie auf', () => {
+    const relikte = [relikt('schleifeOhne', [{ wann: 'aufgetaucht', jede: 3, tu: KARTE }])]
+    const deck = oft(5, 'spuernaseS', 'ausbuddelnS')
+    expect(kartenJeZug(deck, true, { held: 'tschiggi', relikte }, true, false)).toContain(ENDLOS)
   })
 })
 

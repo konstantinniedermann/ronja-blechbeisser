@@ -22,7 +22,9 @@ import {
   zustandstext,
 } from '../../src/daten/kartentext.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
+import { entfernKosten } from '../../src/sim/orte.ts'
 import type { Ereignis, Lauf } from '../../src/sim/typen.ts'
+import { pruefeLauf } from '../../src/ui/laufpruefung.ts'
 import { type Probe, probe } from '../sim/hilfe-kampf.ts'
 import { gemeinsame } from './herkunft.ts'
 
@@ -50,6 +52,9 @@ function gueltig(text: string, inFahrt: boolean, mitSchutz: boolean): string {
   text = text.replace(wahl, (_, wann: string, ja: string, nein: string) =>
     (wann === 'In Fahrt' ? inFahrt : mitSchutz) ? ja : nein,
   )
+  // Hier ist es immer die erste Karte des Zugs, und mehr als die Hälfte der Kraft ist noch da.
+  text = text.replace(/Als erste Karte im Zug: (.*?) Sonst: [^.]*\./, '$1')
+  text = text.replace(/Unter 50 % Kraft: .*? Sonst: /, '')
   return inFahrt ? text.replace('In Fahrt: ', '') : text.replace(/In Fahrt: [^.]*\./, '')
 }
 
@@ -104,6 +109,11 @@ describe('Karten', () => {
             if (tat === 'abwerfen')
               expect(
                 p.finde('abgeworfen').map((e) => e.nr),
+                wo,
+              ).toContain(nrn[0])
+            else if (tat === 'verbrauchen')
+              expect(
+                p.finde('verbraucht').map((e) => e.nr),
                 wo,
               ).toContain(nrn[0])
             else
@@ -186,6 +196,60 @@ describe('Karten', () => {
     const tschiggi = grosse({ hand: ['rufTschiggi'], ablage: ['rempler', 'ducken'] }).spiele('rufTschiggi')
     tschiggi.waehle('rempler').spiele('rempler')
     expect(tschiggi.k.puste).toBe(2)
+  })
+
+  it('Vorfreude bringt Puste und Karte erst im nächsten Zug', () => {
+    const p = grosse({ hand: ['vorfreude'], zug: Array<string>(14).fill('ducken') }).spiele('vorfreude')
+    expect([p.k.puste, p.k.hand.length]).toEqual([2, 0])
+    expect([p.zugEnde().k.puste, p.k.hand.length]).toEqual([4, 6])
+    expect([p.zugEnde().k.puste, p.k.hand.length]).toEqual([3, 5])
+  })
+
+  it('Erster sein: 13, danach 6; die grosse Zahl auf der Karte wechselt mit', () => {
+    const p = grosse({ hand: ['ersterSein', 'ersterSein'] })
+    const kurz = () => kurzzahl(p.k.hand[0]!, false, p.l)
+    expect(kurz()).toMatchObject({ art: 'schaden', wert: 13 })
+    p.spiele('ersterSein')
+    expect(kurz()).toMatchObject({ art: 'schaden', wert: 6 })
+    expect(p.spiele('ersterSein').g0.kraft).toBe(1000 - 13 - 6)
+  })
+
+  it.each([
+    [35, 8, 5, 0],
+    [36, 3, 3, 1],
+  ])('Halbe Portion und Letzte Reserve mit %i von 72 Kraft', (kraft, schutz, puste, karten) => {
+    const p = grosse({ hand: ['halbePortion', 'letzteReserve'], zug: ['ducken'], kraft })
+    expect(kurzzahl(p.k.hand[0]!, false, p.l)).toMatchObject({ art: 'schutz', wert: schutz })
+    expect(p.spiele('halbePortion').k.schutz).toBe(schutz)
+    p.spiele('letzteReserve')
+    expect([p.k.puste, p.k.hand.length, p.ids('verbraucht')]).toEqual([puste, karten, ['letzteReserve']])
+  })
+
+  it('Aufräumen: Die gewählte Karte ist weg, auch ohne andere Karte heilt es', () => {
+    const p = grosse({ hand: ['aufraeumen', 'russ', 'ducken'], kraft: 40 }).spiele('aufraeumen')
+    expect([p.l.kraft, p.k.wahl?.nrn.length]).toEqual([40, 2])
+    p.waehle('russ')
+    expect([p.l.kraft, p.ids('hand'), p.ids('verbraucht')]).toEqual([42, ['ducken'], ['russ', 'aufraeumen']])
+    expect(grosse({ hand: ['aufraeumen+'], kraft: 40 }).spiele('aufraeumen').l.kraft).toBe(44)
+  })
+
+  it('Unschuldsblick reisst allen den Schutz weg', () => {
+    const p = grosse({ gegner: ['puppe', 'puppe'], hand: ['unschuldsblick'] })
+    for (const g of p.g) g.schutz = 9
+    expect(p.spiele('unschuldsblick').g.map((g) => [g.schutz, g.zustaende])).toEqual([
+      [0, { matt: 1 }],
+      [0, { matt: 1 }],
+    ])
+  })
+
+  it('Jagdfieber: Biss je ausgefallene Maschine', () => {
+    for (const [name, n] of [
+      ['jagdfieber', 1],
+      ['jagdfieber+', 2],
+    ] as const) {
+      const p = probe({ gegner: ['zwerg', 'zwerg', 'puppe'], hand: [name, 'schuetteln'] })
+      expect(p.spiele('jagdfieber').spiele('schuetteln').k.zustaende).toEqual({ jagdfieber: n, biss: 2 * n })
+    }
   })
 
   it('Schrott und Flüche: unspielbar, mit ihrer Wirkung', () => {
@@ -349,6 +413,85 @@ describe('Relikte', () => {
     magnet: () => {
       expect(mit('magnet').k.puste).toBe(4)
       expect(ausKiste('magnet')).toMatchObject({ kraft: 58, maxKraft: 58 })
+    },
+    klapperkiste: () => {
+      const p = mit('klapperkiste', {
+        gegner: ['puppe', 'puppe'],
+        hand: ['schwanzjagd'],
+        ablage: ['ducken', 'ducken'],
+      })
+      expect(p.spiele('schwanzjagd').g.map((g) => g.kraft)).toEqual([996, 996])
+    },
+    regenmantel: () => expect(mit('regenmantel').k).toMatchObject({ schutz: 2, zustaende: { erholung: 2 } }),
+    pfotenwachs: () => {
+      const p = probe({
+        relikte: ['pfotenwachs'],
+        gegner: ['zwerg', 'zwerg', 'puppe'],
+        hand: ['schuetteln'],
+      })
+      expect(p.spiele('schuetteln').k.schutz).toBe(8)
+    },
+    rabattmarken: () => {
+      const l = ausKiste('rabattmarken')
+      expect(entfernKosten(l)).toBe(53)
+      const stand = (x: Lauf) =>
+        tu(
+          {
+            ...x,
+            phase: 'weg',
+            reihe: 5,
+            spalte: 0,
+            weg: {
+              boss: x.weg.boss,
+              knoten: [
+                { reihe: 5, spalte: 0, art: 'kiste', nach: [0] },
+                { reihe: 6, spalte: 0, art: 'stand', nach: [0] },
+              ],
+            },
+          },
+          { art: 'gehe', reihe: 6, spalte: 0 },
+        ).lauf.stand!.waren.map((w) => w.preis)
+      const voll = frisch()
+      voll.gesehen.relikte.push('rabattmarken')
+      expect(stand(l)).toEqual(stand(voll).map((n) => Math.round(n * 0.7)))
+    },
+    eieruhr: () => {
+      const p = mit('eieruhr')
+      const schutz = [1, 2, 3, 4, 5, 6].map(() =>
+        summe(
+          p
+            .zugEnde()
+            .finde('schutz')
+            .map((e) => e.n),
+        ),
+      )
+      expect(schutz).toEqual([0, 0, 6, 0, 0, 6])
+    },
+    wetterhahn: () => {
+      const p = mit('wetterhahn', { gegner: ['hammer', 'puppe'] }).zugEnde()
+      expect(p.finde('zustand').filter((e) => e.z === 'matt' && e.n > 0)).toHaveLength(2)
+      expect(
+        p
+          .zugEnde()
+          .finde('zustand')
+          .filter((e) => e.z === 'matt' && e.n > 0),
+      ).toEqual([])
+    },
+    goldzahn: () => {
+      const p = mit('goldzahn', { gegner: ['puppe', 'puppe'], hand: Array<string>(5).fill('pfotenhieb') })
+      for (let i = 0; i < 4; i++) p.spiele('pfotenhieb', p.g0)
+      expect(p.g.map((g) => g.kraft)).toEqual([984, 1000])
+      expect(p.spiele('pfotenhieb', p.g0).g.map((g) => g.kraft)).toEqual([976, 996])
+    },
+    fotokopie: () => {
+      const p = mit('fotokopie', { hand: ['schnapper', 'schnapper'] }).spiele('schnapper')
+      expect(p.g0.kraft).toBe(1000 - 12)
+      expect(p.spiele('schnapper').g0.kraft).toBe(1000 - 18)
+    },
+    baustrahler: () => expect(mit('baustrahler').k).toMatchObject({ puste: 4, zustaende: { markiert: 2 } }),
+    wanderrucksack: () => {
+      expect(mit('wanderrucksack').k.hand).toHaveLength(7)
+      expect(ausKiste('wanderrucksack')).toMatchObject({ kraft: 60, maxKraft: 60 })
     },
   }
 
@@ -529,18 +672,21 @@ describe('Spuren', () => {
     }
     if (m === 'Kraft zurück') return expect(neu.kraft - l.kraft).toBe(n)
     if (m === '% Kraft zurück') return expect(neu.kraft - l.kraft).toBe(Math.trunc((l.maxKraft * n) / 100))
-    const volle = /^volle Kraft steigt um (\d+)$/.exec(m)
-    if (volle) return expect(neu.maxKraft - l.maxKraft).toBe(Number(volle[1]))
+    const volle = /^volle Kraft (steigt|sinkt) um (\d+)$/i.exec(m)
+    if (volle)
+      return expect(neu.maxKraft - l.maxKraft).toBe(Number(volle[2]) * (volle[1] === 'sinkt' ? -1 : 1))
     if (m === 'Knochen') return expect(neu.knochen - l.knochen).toBe(n)
     if (m === 'Knochen bezahlen') return expect(l.knochen - neu.knochen).toBe(n)
     if (m === 'Leckerli') return expect(neu.leckerli.filter(Boolean)).toHaveLength(n)
     const deck = /^Karten? (entfernen|ausbauen|verwandeln|verdoppeln)$/.exec(m)
     if (deck) return expect(neu.wahl).toMatchObject({ tat: deck[1], anzahl: n })
     if (/^zufällige Karten? ausbauen$/.test(m)) return expect(neu.deck.filter((k) => k.plus)).toHaveLength(n)
-    const zufall = /^zufällige (mittlere|seltene) Karte( \(ausgebaut\))?$/.exec(m)
+    const zufall = /^zufällige (kleine|mittlere|seltene) Karte( \(ausgebaut\))?$/.exec(m)
     if (zufall) {
       expect(neueKarten).toHaveLength(n)
-      expect(KARTEN[neueKarten[0]!.id]!.selten).toBe(zufall[1] === 'mittlere' ? 'mittel' : 'selten')
+      expect(KARTEN[neueKarten[0]!.id]!.selten).toBe(
+        { kleine: 'klein', mittlere: 'mittel', seltene: 'selten' }[zufall[1]!],
+      )
       return expect(neueKarten[0]!.plus).toBe(zufall[2] !== undefined)
     }
     const relikt = /^(kleines|mittleres) Relikt$/.exec(m)
@@ -580,6 +726,40 @@ describe('Spuren', () => {
       for (const angabe of gilt.split(', ')) pruefeFolge(l, neu, ereignisse, angabe)
     }
     expect([...erlebt].sort()).toEqual([m.danach, ...(m.danachSonst ? [m.danachSonst] : [])].sort())
+  })
+
+  it('jede Wahl führt zurück auf den Weg, auch mit leerem Deck, vollen Taschen und ohne Relikte im Topf', () => {
+    const karg: Record<string, Partial<Lauf>> = {
+      'ohne Karten': { deck: [] },
+      'nur Flüche': { deck: [{ nr: 1, id: 'schlechtesGewissen', plus: false }] },
+      'volle Plätze': { leckerli: ['klette', 'klette', 'klette'] },
+      'arm und müde': { knochen: 0, kraft: 1 },
+      'alles gesehen': {
+        gesehen: { gruppen: [], spuren: [], relikte: Object.keys(RELIKTE) },
+        kraft: 72,
+        knochen: 500,
+      },
+    }
+    for (const [id, nr] of faelle)
+      for (const [lage, teil] of Object.entries(karg))
+        for (let i = 0; i < 4; i++) {
+          const wo = `${id} ${nr}, ${lage}`
+          let l: Lauf = { ...vor(id, `K${i}`), ...structuredClone(teil) }
+          const offen = erlaubt(l).some((b) => b.art === 'option' && b.nr === nr)
+          const { kraft = 0, knochen = 0, leckerliplatz } = SPUREN[id]!.wahl[nr]!.braucht ?? {}
+          const zahlbar = l.kraft >= kraft && l.knochen >= knochen
+          expect(offen, wo).toBe(zahlbar && !(leckerliplatz && !l.leckerli.includes(null)))
+          if (!offen) continue
+          l = tu(l, { art: 'option', nr }).lauf
+          for (let n = 0; l.phase === 'spur'; n++) {
+            expect(n, wo).toBeLessThan(4)
+            expect([l.kraft > 0, l.knochen >= 0], wo).toEqual([true, true])
+            const b = erlaubt(l).find((x) => x.art === 'waehle' || x.art === 'weiter')!
+            l = tu(l, b).lauf
+          }
+          expect(['weg', 'kampf'], wo).toContain(l.phase)
+          expect(pruefeLauf(l), wo).toBeNull()
+        }
   })
 
   it('ohne Knochen und fast ohne Kraft ist das Teure gesperrt, etwas geht immer', () => {

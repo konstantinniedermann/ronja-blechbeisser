@@ -45,11 +45,11 @@ describe('Offene Wahl', () => {
 
   it('geht nach Speichern und Laden mitten in der Wahl identisch weiter', () => {
     const p = probe({
-      hand: ['aufraeumen', 'ducken', 'schnapper', 'anlauf', 'russ', 'pfotenhieb'],
+      hand: ['ausmisten', 'ducken', 'schnapper', 'anlauf', 'russ', 'pfotenhieb'],
       zug: viele(4),
       relikte: ['adressbuch', 'rudelfoto'],
       zustaende: { doppelt: 1, leitwoelfin: 5 },
-    }).spiele('aufraeumen')
+    }).spiele('ausmisten')
     const q = geladen(p)
     expect(q.l).toEqual(p.l)
     for (const wer of [p, q]) {
@@ -62,7 +62,7 @@ describe('Offene Wahl', () => {
     for (const wer of [p, r]) wer.waehle('schnapper', 'anlauf')
     expect(r.l).toEqual(p.l)
     expect(r.e).toEqual(p.e)
-    expect([p.k.wahl, p.k.rest, p.ids('ablage')]).toEqual([null, [], ['aufraeumen']])
+    expect([p.k.wahl, p.k.rest, p.ids('ablage')]).toEqual([null, [], ['ausmisten']])
     // Viermal 1 aus dem Rudelfoto, zweimal 1 aus der Karte
     expect([p.k.schutz, p.g0.kraft, p.k.verbrauchtImKampf]).toEqual([6, 92, 4])
   })
@@ -210,7 +210,7 @@ describe('erlaubtKampf', () => {
   })
 
   it('bei offener Wahl je Karte ein gültiges Beispiel', () => {
-    const p = probe({ hand: ['aufraeumen', 'ducken', 'schnapper', 'anlauf'] }).spiele('aufraeumen')
+    const p = probe({ hand: ['ausmisten', 'ducken', 'schnapper', 'anlauf'] }).spiele('ausmisten')
     const befehle = erlaubtKampf(p.l)
     expect(befehle).toHaveLength(3)
     for (const b of befehle) expect(geladen(p).tu(b)).toBe(true)

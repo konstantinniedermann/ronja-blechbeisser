@@ -244,19 +244,26 @@ function staerkeVon(l: Lauf): number {
 }
 const mitSchalter = (l: Lauf, r: Regel): number => 1 + schalterRegel(l, r) / 100
 
-/** Kraft einer Maschine nach Verstärkung und Stufe */
-export function maschinenKraft(l: Lauf, grund: number): number {
-  const staerke = staerkeVon(l) * mitSchalter(l, 'maschinenKraft')
-  return Math.round(grund * staerke * (l.stufe >= 2 ? 1.04 : 1))
+/** Was ein Boss ruft, zählt nicht als Boss. */
+const istBoss = (l: Lauf, id: string): boolean => {
+  const g = GRUPPEN[l.kampf?.gruppe ?? '']
+  return g?.art === 'boss' && g.maschinen.includes(id)
 }
 
-/** Grundschaden einer Maschine nach Verstärkung und Stufe, vor Biss. Was ein Boss ruft, zählt nicht als Boss. */
+/** Kraft einer Maschine nach Verstärkung und Stufe. In harten Kämpfen zählt auch, was gerufen wird. */
+export function maschinenKraft(l: Lauf, id: string, grund: number): number {
+  const g = GRUPPEN[l.kampf?.gruppe ?? '']
+  let stufe = l.stufe >= 2 ? 1.04 : 1
+  if (l.stufe >= 6 && g?.art === 'hart') stufe *= 1.15
+  if (l.stufe >= 8 && istBoss(l, id)) stufe *= 1.08
+  return Math.round(grund * staerkeVon(l) * mitSchalter(l, 'maschinenKraft') * stufe)
+}
+
+/** Grundschaden einer Maschine nach Verstärkung und Stufe, vor Biss */
 export function maschinenSchaden(l: Lauf, id: string, roh: number): number {
   const grund = roh * mitSchalter(l, 'maschinenSchaden')
-  const g = GRUPPEN[l.kampf?.gruppe ?? '']
   const staerke = staerkeVon(l)
-  const boss = g?.art === 'boss' && g.maschinen.includes(id)
-  const stufe = boss ? (l.stufe >= 3 ? 1.1 : 1) : l.stufe >= 1 ? 1.1 : 1
+  const stufe = (l.stufe >= (istBoss(l, id) ? 3 : 1) ? 1.1 : 1) * (l.stufe >= 10 ? 1.1 : 1)
   return Math.round(grund * (staerke > 1 ? 1 + (staerke - 1) / 2 : 1) * stufe)
 }
 

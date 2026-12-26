@@ -21,7 +21,7 @@ import { erstelleLesekarte } from './lesekarte.ts'
 import { messe, type Masse } from './masse.ts'
 import { horcheAufTasten } from './tastatur.ts'
 import type { Verlust } from './teile.ts'
-import { verbundene } from './zeichen/yuki-funken.ts'
+import { schlaege, verbundene } from './zeichen/yuki-funken.ts'
 import { erstelleZiellinie } from './ziehen.ts'
 
 export interface Kampfangaben {
@@ -248,21 +248,23 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       return buehne.zeigeVorschau(null)
     }
     const gegner = new Map<number, Verlust>()
-    let schutz = 0
+    /** Ohne Ziel je Maschine einer: Der Schutz kann vom Ziel abhängen. */
+    const schutz: number[] = []
     if (aufEins && gezielt === null) {
       // Noch kein Ziel: Jede Maschine zeigt, was sie als Ziel verlöre.
       if (!nurZiel) {
         for (const g of lebende()) {
           const v = vorschau(lauf, c.nr, g.nr)
-          schutz = v.schutz
+          schutz.push(v.schutz)
           const eigen = v.gegner.find((e) => e.nr === g.nr)
           if (eigen) gegner.set(g.nr, eigen)
         }
       }
-      buehne.verbinde(nurZiel ? [] : verbundene(lauf, c, null))
+      if (nurZiel) buehne.verbinde([])
+      else buehne.verbinde(verbundene(lauf, c, null), schlaege(lauf, c))
     } else {
       const v = vorschau(lauf, c.nr, gezielt ?? undefined)
-      schutz = v.schutz
+      schutz.push(v.schutz)
       for (const e of v.gegner) gegner.set(e.nr, e)
       buehne.verbinde(verbundene(lauf, c, v))
     }

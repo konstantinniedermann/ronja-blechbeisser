@@ -52,9 +52,9 @@ describe('Eigene Regeln', () => {
   it('Maschinen: 25 % mehr Kraft, 25 % mehr Schaden', () => {
     const gruppe = Object.values(GRUPPEN).find((g) => g.akt === 1 && !g.staerke)!.id
     const mit = (s: string[]) => imKampf(anfang(s), gruppe)
-    expect(maschinenKraft(mit([]), 40)).toBe(40)
-    expect(maschinenKraft(mit(['gutGebaut']), 40)).toBe(50)
-    expect(maschinenKraft(mit(['schlechterTag']), 40)).toBe(40)
+    expect(maschinenKraft(mit([]), 'toaster', 40)).toBe(40)
+    expect(maschinenKraft(mit(['gutGebaut']), 'toaster', 40)).toBe(50)
+    expect(maschinenKraft(mit(['schlechterTag']), 'toaster', 40)).toBe(40)
     expect(maschinenSchaden(mit(['schlechterTag']), 'toaster', 8)).toBe(10)
     expect(maschinenSchaden(mit(['gutGebaut']), 'toaster', 8)).toBe(8)
   })
@@ -194,12 +194,17 @@ describe('Endlos', () => {
       const id = Object.values(GRUPPEN).find((g) => g.akt === akt && g.art === 'boss')!.id
       return imKampf({ ...anfang(), akt, endlos }, id)
     }
-    expect(maschinenKraft(von(1, 1), 100)).toBe(300)
-    expect(maschinenKraft(von(2, 1), 100)).toBe(170)
-    expect(maschinenKraft(von(3, 1), 100)).toBe(125)
-    expect(maschinenKraft(von(1, 3), 100)).toBe(420)
+    expect(maschinenKraft(von(1, 1), 'toaster', 100)).toBe(300)
+    expect(maschinenKraft(von(2, 1), 'toaster', 100)).toBe(170)
+    expect(maschinenKraft(von(3, 1), 'toaster', 100)).toBe(125)
+    expect(maschinenKraft(von(1, 3), 'toaster', 100)).toBe(420)
     expect(maschinenSchaden(von(1, 1), 'toaster', 10)).toBe(20)
-    expect(maschinenKraft(von(1, 0), 100)).toBe(100)
+    expect(maschinenKraft(von(1, 0), 'toaster', 100)).toBe(100)
+    // Die Stufen kommen obendrauf.
+    const hoch = { ...von(1, 1), stufe: 10 }
+    const boss = GRUPPEN[hoch.kampf!.gruppe]!.maschinen[0]!
+    expect(maschinenKraft(hoch, boss, 100)).toBe(337)
+    expect(maschinenSchaden(hoch, boss, 10)).toBe(24)
   })
   it('zählt Reihen wie ein Lauf, und die Bosse danach zählen nicht zum Freischalten', () => {
     const start = gesiegt()

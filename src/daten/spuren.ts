@@ -1,11 +1,20 @@
 // Ereignisse am Weg. Die Folgen stehen nie im Text: kartentext.ts schreibt sie aus den Bausteinen daneben.
-import type { Folge, Moeglichkeit, SpurDef } from '../sim/typen.ts'
+import type { Folge, Moeglichkeit, Seltenheit, SpurDef } from '../sim/typen.ts'
 
 const kraft = (n: number): Folge => ({ t: 'kraft', n })
 const knochen = (n: number): Folge => ({ t: 'knochen', n })
 const deck = (tat: Extract<Folge, { t: 'deck' }>['tat'], anzahl = 1): Folge => ({ t: 'deck', tat, anzahl })
 const fluch = (id: string): Folge => ({ t: 'karte', id })
 const relikt = (stufe: 'klein' | 'mittel' | 'selten'): Folge => ({ t: 'relikt', stufe })
+const zufallskarte = (selten: Seltenheit, plus = false): Folge => ({
+  t: 'zufallskarte',
+  selten,
+  anzahl: 1,
+  ...(plus ? { plus } : {}),
+})
+const ausbauenZufall = (anzahl: number): Folge => ({ t: 'ausbauenZufall', anzahl })
+const kraftAnteil = (prozent: number): Folge => ({ t: 'kraftAnteil', prozent })
+const LECKERLI: Folge = { t: 'leckerli' }
 const chance = (prozent: number, dann: Folge[], sonst: Folge[]): Folge => ({
   t: 'chance',
   prozent,
@@ -22,8 +31,10 @@ function braucht(folgen: Folge[]): Moeglichkeit['braucht'] {
     if (f.t === 'kraft' && f.n < 0) b.kraft = 1 - f.n
     if (f.t === 'leckerli') b.leckerliplatz = true
     if (f.t === 'chance') {
-      const unten = braucht(f.sonst)
-      if (unten?.kraft) b.kraft = Math.max(b.kraft ?? 0, unten.kraft)
+      for (const fall of [braucht(f.dann), braucht(f.sonst)]) {
+        if (fall?.kraft) b.kraft = Math.max(b.kraft ?? 0, fall.kraft)
+        if (fall?.leckerliplatz) b.leckerliplatz = true
+      }
     }
   }
   return Object.keys(b).length > 0 ? b : undefined
@@ -228,6 +239,180 @@ export const SPURENLISTE: readonly SpurDef[] = [
         'Auf dem Lieferschein steht Gaius.',
       ),
       wahl('Mitfahren und dösen', [kraft(14)], 'Die Fahrt war kurz, der Schlaf auch.'),
+    ],
+  },
+  {
+    id: 'briefkasten',
+    name: 'Der Briefkasten',
+    text: 'Der Briefkasten klappert, obwohl nie Post kommt. Gaius bewacht ihn trotzdem.',
+    akte: [1],
+    bild: 'gaius_sitz',
+    wahl: [
+      wahl(
+        'Hineingreifen',
+        [chance(60, [LECKERLI], [kraft(-6)])],
+        'Jemand hat Proviant verschickt.',
+        'Es war eine Mausefalle. Express.',
+      ),
+      wahl('Gaius ablösen', [kraft(10)], 'Man sitzt gut hier.'),
+    ],
+  },
+  {
+    id: 'kompost',
+    name: 'Der Komposthaufen',
+    text: 'Der Haufen dampft. Tschiggi sagt, das muss so.',
+    akte: [1],
+    bild: 'tschiggi_graben',
+    wahl: [
+      wahl('Etwas hineinwerfen', [kraft(-5), deck('entfernen')], 'In einem Jahr ist es Erde.'),
+      wahl('Etwas herausholen', [relikt('klein'), fluch('flohstich')], 'Es lebt noch einiges daran.'),
+      wahl('Sich daneben wärmen', [kraft(9)], 'Besser als jede Heizung. Ausser am Geruch.'),
+    ],
+  },
+  {
+    id: 'vogelhaus',
+    name: 'Das Vogelhaus',
+    text: 'Im Vogelhaus sitzt eine Drohne und tut, als wäre sie eine Meise.',
+    akte: [1, 2],
+    bild: 'ronja_sprung',
+    wahl: [
+      wahl('Ihr das Futter abkaufen', [knochen(-30), zufallskarte('mittel')], 'Sie verhandelt schlecht.'),
+      wahl('Mitpfeifen', [ausbauenZufall(1), kraft(-4)], 'Ihr trefft beide keinen Ton.'),
+      wahl('Weitergehen und nichts gesehen haben', [knochen(15)], 'Schweigegeld.'),
+    ],
+  },
+  {
+    id: 'rasensprenger',
+    name: 'Der Rasensprenger',
+    text: 'Er dreht sich seit gestern. Yuki dreht sich seit gestern mit.',
+    akte: [1, 2],
+    bild: 'yuki_sprung',
+    wahl: [
+      wahl('Mitdrehen', [deck('verwandeln')], 'Danach steht nichts mehr, wo es war.'),
+      wahl('Den Hahn zudrehen', [knochen(35), kraft(-5)], 'Der Nachbar zahlt. Yuki schmollt.'),
+      wahl('Kurz abkühlen', [kraft(8)], 'Erfrischend. Und einseitig.'),
+    ],
+  },
+  {
+    id: 'fundbuero',
+    name: 'Das Fundbüro',
+    text: 'Hera steht am Schalter und meldet einen Ball vermisst. Der Schalter ist ein Toaster.',
+    akte: [2],
+    bild: 'hera_sitz',
+    wahl: [
+      wahl('Etwas Fremdes abholen', [knochen(-60), relikt('klein')], 'Niemand hat nach dem Namen gefragt.'),
+      wahl('Etwas abgeben', [deck('entfernen'), kraft(-7)], 'Es wird ein Jahr aufbewahrt. Leider.'),
+      wahl('Hera beim Suchen helfen', [kraft(12)], 'Der Ball war in ihrem Maul.'),
+    ],
+  },
+  {
+    id: 'altglas',
+    name: 'Der Altglascontainer',
+    text: 'Darin rumpelt es im Takt. Auf dem Deckel steht «Nicht nach 20 Uhr».',
+    akte: [2],
+    bild: 'boiler_ko',
+    wahl: [
+      wahl('Hineinklettern', [kraft(-10), relikt('mittel')], 'Ganz unten lag etwas Ganzes.'),
+      wahl('Das Pfand einlösen', [knochen(45), fluch('verfilzt')], 'Klebrig, aber lohnend.'),
+      wahl('Im Takt mitwippen', [kraft(8)], 'Gar nicht schlecht für Altglas.'),
+    ],
+  },
+  {
+    id: 'tanzstunde',
+    name: 'Die Tanzstunde',
+    text: 'Ava gibt Unterricht. Die Waschmaschine in der ersten Reihe hat Talent.',
+    akte: [2, 3],
+    bild: 'ava_heulen',
+    wahl: [
+      wahl('Vortanzen', [kraft(-8), deck('ausbauen')], 'Ava sagt: nochmals, mit Gefühl.'),
+      wahl('Abschauen', [zufallskarte('klein', true)], 'Schritt, Schritt, Schleudern.'),
+      wahl('Am Buffet warten', [LECKERLI], 'Der wichtigste Teil jeder Tanzstunde.'),
+    ],
+  },
+  {
+    id: 'automat',
+    name: 'Der Fahrkartenautomat',
+    text: 'Der Automat verkauft Fahrkarten nach oben. Ivy steht seit drei Stunden an, vor ihr ist niemand.',
+    akte: [2, 3],
+    bild: 'ivy_sitz',
+    wahl: [
+      wahl(
+        'Einfache Fahrt lösen',
+        [knochen(-40), kraftAnteil(35)],
+        'Die Bahn fährt nicht, aber der Warteraum hat Kissen.',
+      ),
+      wahl(
+        'Am Automaten rütteln',
+        [chance(50, [knochen(80)], [kraft(-9)])],
+        'Er gibt nach.',
+        'Er rüttelt zurück.',
+      ),
+      wahl('Ivy vorlassen', [kraft(7)], 'Sie nimmt den Stehplatz.'),
+    ],
+  },
+  {
+    id: 'schwarzesBrett',
+    name: 'Das Schwarze Brett',
+    text: 'Jemand sucht einen Rasenmäher, zahm. Darunter hängen zwei andere Zettel.',
+    akte: [1, 2, 3],
+    bild: 'ronja_wache',
+    wahl: [
+      wahl(
+        'Tausche dies gegen das',
+        [deck('verwandeln', 2), knochen(-20)],
+        'Beide Seiten fühlen sich betrogen.',
+      ),
+      wahl('Aushilfe gesucht', [kraft(-8), knochen(50)], 'Die Arbeit war genau so, wie sie klang.'),
+      wahl('Den eigenen Zettel aufhängen', [kraft(6)], 'Suche Ruhe. Biete Knochen, eventuell.'),
+    ],
+  },
+  {
+    id: 'seilbahn',
+    name: 'Die Seilbahn',
+    text: 'Die Gondel trägt höchstens 200 Kilo. Gaius sitzt schon drin.',
+    akte: [3],
+    bild: 'gaius_wache',
+    wahl: [
+      wahl(
+        'Dazusetzen',
+        [kraft(-12), zufallskarte('selten')],
+        'Aussteigen war nicht vorgesehen. Ihr habt es trotzdem getan.',
+      ),
+      wahl('Gepäck zurücklassen', [knochen(-30), deck('entfernen')], 'Die Gondel dankt.'),
+      wahl('Zu Fuss gehen', [kraft(10)], 'Oben wartet Gaius und fragt, wo du bleibst.'),
+    ],
+  },
+  {
+    id: 'ersatzteile',
+    name: 'Das Ersatzteillager',
+    text: 'Regale bis zur Decke, alles beschriftet, nichts am richtigen Ort.',
+    akte: [3],
+    bild: 'presse_0',
+    wahl: [
+      wahl('Etwas einbauen', [{ t: 'maxKraft', n: -6 }, relikt('mittel')], 'Passt nicht ganz. Hält aber.'),
+      wahl(
+        'Aufräumen',
+        [kraft(-10), deck('ausbauen', 2)],
+        'Jetzt findet es niemand mehr. Früher auch nicht.',
+      ),
+      wahl('Schrauben verkaufen', [knochen(45)], 'Stückpreis: verhandelbar.'),
+    ],
+  },
+  {
+    id: 'nachtwaechter',
+    name: 'Der Nachtwächter',
+    text: 'Ein Kühlschrank mit Mütze. Er hat Feierabend und will nur reden.',
+    akte: [3],
+    bild: 'kuehlschrank_0',
+    wahl: [
+      wahl('Zuhören', [kraft(-6), deck('verdoppeln')], 'Er erzählt alles zweimal.'),
+      wahl(
+        'Die Mütze nehmen',
+        [chance(60, [relikt('mittel')], [fluch('schlechtesGewissen')])],
+        'Steht dir.',
+        'Stand ihm besser.',
+      ),
+      wahl('Etwas Kaltes trinken', [kraftAnteil(20)], 'Er besteht darauf.'),
     ],
   },
 ]

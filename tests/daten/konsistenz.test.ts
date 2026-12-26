@@ -54,11 +54,35 @@ const alleFolgen = (liste: readonly Folge[]): Folge[] =>
   liste.flatMap((f) => [f, ...(f.t === 'chance' ? [...alleFolgen(f.dann), ...alleFolgen(f.sonst)] : [])])
 const muster = (m: MaschineDef): Muster[] => [m.muster, ...(m.phasen ?? []).map((p) => p.muster)]
 
+/** Bausteine, Anlässe, Regeln, Bedingungen, Zähler und Zustände, mit denen nur ein Hund etwas anfangen kann */
+const MECHANIK: Record<string, string> = Object.fromEntries(
+  Object.entries({
+    ronja: 'schwung entladen inFahrt pirouette ruf rufRabatt schwungRest halberSchwungBleibt',
+    gaius: 'rempeln wucht rempler standfestPlus wuchtPlus remplerGratis',
+    hera: 'holen rueckweg baelle rueckwegPlus ballRabatt',
+    yuki: 'kurzschluss nass kurzschlussPlus nassRest nassDaempft',
+    ivy: 'schwelle frost eingefroren schwellePlus frostRest eisbruch',
+    ava: 'hallen echo echos naechsteEcho echoPlus echoVoll echoDauer',
+    tschiggi: 'ausbuddeln vergraben vergraebtSich gruben fundstueck aufgetaucht fundPlus grabZeit',
+  }).flatMap(([hund, w]) => w.split(' ').map((x) => [x, hund])),
+)
+/** Alle Feldnamen und Kennungen einer Definition, samt denen der Zustände, die sie vergibt; ohne Namen und Bild */
+function woerter(d: object, gesehen = new Set<string>()): string[] {
+  return Object.entries(d).flatMap(([feld, wert]: [string, unknown]): string[] => {
+    if (['id', 'name', 'bild'].includes(feld)) return []
+    if (typeof wert === 'object' && wert !== null) return [feld, ...woerter(wert, gesehen)]
+    if (typeof wert !== 'string') return [feld]
+    const z = feld === 'z' && !gesehen.has(wert) ? ZUSTAENDE[wert] : undefined
+    gesehen.add(wert)
+    return [feld, wert, ...(z ? woerter(z, gesehen) : [])]
+  })
+}
+
 describe('Mengen', () => {
   it('Karten nach Herkunft und Seltenheit', () => {
     expect(zaehle(gemeinsame(KARTEN).map((k) => k.held))).toEqual({
       ronja: 38,
-      neutral: 8,
+      neutral: 22,
       schrott: 4,
       fluch: 3,
     })
@@ -70,15 +94,55 @@ describe('Mengen', () => {
     })
   })
 
-  it('31 Relikte, 10 Leckerli, 12 Spuren', () => {
+  it('41 Relikte, 12 Leckerli, 24 Spuren', () => {
     expect(zaehle(gemeinsame(RELIKTE).map((r) => r.stufe))).toEqual({
       start: 1,
-      klein: 12,
-      mittel: 8,
-      selten: 5,
-      boss: 5,
+      klein: 15,
+      mittel: 11,
+      selten: 7,
+      boss: 7,
     })
-    expect([gemeinsame(LECKERLI).length, spuren.length]).toEqual([10, 12])
+    expect([gemeinsame(LECKERLI).length, spuren.length]).toEqual([12, 24])
+  })
+
+  it('was Schwung braucht, gibt es nur bei Ronja', () => {
+    const neutral = karten.filter((k) => k.held === 'neutral' && k.name !== k.id)
+    expect(neutral.filter((k) => k.nurHeld === 'ronja').map((k) => k.id)).toEqual([
+      'tiefDurchatmen',
+      'guteNase',
+    ])
+    expect(neutral.filter((k) => k.nurHeld === undefined)).toHaveLength(20)
+    const nurRonja = (d: { held?: string }) => d.held === 'ronja'
+    expect(
+      gemeinsame(RELIKTE)
+        .filter(nurRonja)
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual(['brummkreisel', 'discokugel', 'megafon', 'trillerpfeife', 'waermflasche', 'windrad'])
+    expect(gemeinsame(RELIKTE).filter((r) => r.held === undefined && r.stufe !== 'start')).toHaveLength(34)
+    expect(
+      gemeinsame(LECKERLI)
+        .filter(nurRonja)
+        .map((l) => l.id),
+    ).toEqual(['drehwurm'])
+  })
+
+  it('Gemeinsames verspricht keine Mechanik eines einzelnen Hundes', () => {
+    const neutral = karten.filter((k) => k.held === 'neutral' && k.name !== k.id && !k.nurHeld)
+    const relikteAlle = gemeinsame(RELIKTE).filter((r) => r.held === undefined && r.stufe !== 'start')
+    const leckerliAlle = gemeinsame(LECKERLI).filter((l) => l.held === undefined)
+    for (const d of [...neutral, ...relikteAlle, ...leckerliAlle])
+      expect(
+        woerter(d).filter((w) => w in MECHANIK),
+        d.id,
+      ).toEqual([])
+    // Die Liste taugt nur, wenn sie bei jedem Hund selbst anschlägt.
+    for (const hund of ['ronja', ...Object.keys(HUNDE)]) {
+      const eigene = [...karten, ...relikte].filter((d) => d.held === hund)
+      if (eigene.length === 0) continue
+      const gefunden = new Set(eigene.flatMap((d) => woerter(d)).map((w) => MECHANIK[w]))
+      expect(gefunden, hund).toContain(hund)
+    }
   })
 
   it('je Gebiet genug Gruppen, jede mit 1 bis 4 Maschinen und einem Angriff', () => {
@@ -208,7 +272,7 @@ describe('Bilder', () => {
   const ZUSTANDSBILDER =
     'biss flink matt markiert zerzaust struppig erholung decke blech vorrat taeuschung doppelt leitwoelfin ' +
     'dauerdreher nichtZuBremsen zugluft kuschelkoenigin tarnung ausweichen eisfach druck blechpanzer bund schnell ' +
-    'nass frost eingefroren'
+    'nass frost eingefroren jagdfieber'
   const FIGUREN =
     'toaster waschmaschine drohne tumbler maehroboter mikrowelle schnitter geschirrspueler boiler backofen ' +
     'kuehlschrank kehrmaschine laufband presse werk laubblaeser holzspalter hochdruckreiniger tauchsieder ' +

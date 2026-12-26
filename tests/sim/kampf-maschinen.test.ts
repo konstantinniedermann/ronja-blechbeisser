@@ -1,7 +1,9 @@
 // Maschinen aus Spec §8: Muster, Absicht und Besonderheiten
 import { describe, expect, it, vi } from 'vitest'
 import { absichtSchaden, kostenVon, starteKampf, vorschau } from '../../src/sim/kampf.ts'
-import { maschinenSchaden } from '../../src/sim/rechnen.ts'
+import { maschine } from '../../src/daten/index.ts'
+import { maschinenKraft, maschinenSchaden } from '../../src/sim/rechnen.ts'
+import type { Kampfart } from '../../src/sim/typen.ts'
 import { lauf, probe, type Probe } from './hilfe-kampf.ts'
 
 vi.mock('../../src/sim/lohn.ts', () => ({
@@ -125,6 +127,34 @@ describe('Angezeigter Schaden gleich wirklicher Schaden', () => {
     expect(boss(0)).toEqual([174, { schaden: 21, mal: 1 }])
     expect(boss(2)).toEqual([181, { schaden: 21, mal: 1 }])
     expect(boss(3)).toEqual([181, { schaden: 23, mal: 1 }])
+  })
+
+  it('Stufe 6: in harten Kämpfen 15 % mehr Kraft, auch wer gerufen wird', () => {
+    const kraft = (art: Kampfart, stufe: number) => probe({ gegner: ['hammer'], art, stufe }).g0.maxKraft
+    expect([5, 6].map((s) => kraft('hart', s))).toEqual([104, 120])
+    expect([5, 6].map((s) => kraft('normal', s))).toEqual([104, 104])
+    const p = probe({ gegner: ['kuehlschrank'], art: 'hart', stufe: 6 })
+    p.g0.absicht = { zug: 'ausgeben' }
+    const gerufen = p.zugEnde().g.slice(1)
+    expect(gerufen).toHaveLength(2)
+    const [von, bis] = maschine('toaster').kraft
+    for (const g of gerufen) {
+      expect(g.maxKraft).toBeGreaterThanOrEqual(Math.round(von * 1.04 * 1.15))
+      expect(g.maxKraft).toBeLessThanOrEqual(Math.round(bis * 1.04 * 1.15))
+    }
+  })
+
+  it('Stufe 8: Bosse 8 % mehr Kraft, nicht, was sie rufen', () => {
+    const l = (stufe: number) => probe({ gruppe: 'bossSchnitter', stufe }).l
+    expect([7, 8].map((s) => maschinenKraft(l(s), 'schnitter', 100))).toEqual([104, 112])
+    expect([7, 8].map((s) => maschinenKraft(l(s), 'toaster', 100))).toEqual([104, 104])
+  })
+
+  it('Stufe 10: alle machen nochmals 10 % mehr Schaden', () => {
+    const l = (stufe: number) => probe({ gruppe: 'bossSchnitter', stufe }).l
+    for (const id of ['schnitter', 'toaster'])
+      expect([9, 10].map((s) => maschinenSchaden(l(s), id, 100))).toEqual([110, 121])
+    expect([9, 10].map((stufe) => pruefe(probe({ gegner: ['hammer'], stufe })))).toEqual([11, 12])
   })
 
   it('null, wenn die Absicht kein Angriff ist oder die Maschine fehlt', () => {
@@ -293,6 +323,42 @@ describe('Akt 2', () => {
     triff(p, 4)
     expect(p.g0).not.toHaveProperty('eingesaugt')
     expect(p.k.hand.map((c) => c.nr)).toEqual(expect.arrayContaining(weg))
+  })
+
+  it('Klapperkiste holt beim Mischen Eingesaugtes zurück: Die Hand bleibt bei 10, keine Karte geht verloren', () => {
+    const p = probe({
+      gegner: ['kehrmaschine'],
+      relikte: ['klapperkiste'],
+      hand: ['schwanzjagd', ...Array<string>(9).fill('ducken')],
+      ablage: ['schnapper', 'schnapper', 'schnapper'],
+      puste: 3,
+    })
+    const [a, b] = p.k.ablage.splice(0, 2)
+    p.k.ablage.push({ nr: p.k.naechsteNr++, id: 'schnapper', plus: false })
+    Object.assign(p.g0, { schutz: 0, eingesaugt: { karten: [a!, b!], rest: 3 } })
+    const alle = () => [p.k.hand, p.k.zug, p.k.ablage, p.k.verbraucht].flat().length
+    const vorher = alle() + 2
+    p.spiele('schwanzjagd', p.g0)
+    expect(p.finde('gemischt')).toHaveLength(1)
+    expect(p.finde('karteZurueck')).toHaveLength(2)
+    expect(p.k.hand).toHaveLength(10)
+    expect(p.finde('handVoll')).toHaveLength(1)
+    expect(alle()).toBe(vorher)
+  })
+
+  it('beendet die Klapperkiste beim Mischen den Kampf, wird nicht weitergezogen', () => {
+    const p = probe({
+      gegner: ['puppe'],
+      relikte: ['klapperkiste'],
+      hand: ['schnueffeln'],
+      ablage: ['ducken', 'ducken', 'ducken'],
+      puste: 3,
+    })
+    Object.assign(p.g0, { kraft: 4, schutz: 0 })
+    p.spiele('schnueffeln')
+    expect(p.finde('gemischt')).toHaveLength(1)
+    expect(p.finde('gezogen')).toEqual([])
+    expect(p.l.phase).toBe('lohn')
   })
 
   it('Kehrmaschine: Fällt sie aus, kommen die Karten zurück, bei voller Hand in die Ablage', () => {

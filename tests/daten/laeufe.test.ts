@@ -7,6 +7,7 @@ import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import { type MitZufall, stroeme, waehleAus } from '../../src/sim/zufall.ts'
 import type { Befehl, Lauf } from '../../src/sim/typen.ts'
 import { baueWeg } from '../../src/sim/weg.ts'
+import { pruefeLauf } from '../../src/ui/laufpruefung.ts'
 
 const alleFrei = PAKETE.flatMap((p) => [...p.karten, ...p.relikte])
 
@@ -22,7 +23,7 @@ it('300 Zufallsläufe ohne Fehler, mit allen Gruppen, Maschinen und Spuren', () 
   const gesehen = { gruppen: new Set<string>(), maschinen: new Set<string>(), spuren: new Set<string>() }
   const enden = { sieg: 0, niederlage: 0 }
   for (let i = 0; i < 300; i++) {
-    let l = neuerLauf({ seed: `Z${i}`, held: 'ronja', stufe: i % 6, frei: i % 2 ? alleFrei : [] })
+    let l = neuerLauf({ seed: `Z${i}`, held: 'ronja', stufe: i % 11, frei: i % 2 ? alleFrei : [] })
     // Jeder dritte Lauf ist zäh genug für alle drei Akte: Zufall allein kommt selten so weit.
     if (i % 3 === 0) l = { ...l, kraft: 20_000, maxKraft: 20_000 }
     // Die neuen Gebiete sind bei der Hälfte offen.
@@ -76,7 +77,34 @@ it('der erste Kampf gelingt auch, wer Karten nur zufällig spielt', () => {
   }
 })
 
+it('Flüche im Startdeck: ab Stufe 5 einer, ab Stufe 9 zwei', () => {
+  const flueche = (stufe: number) =>
+    neuerLauf({ seed: 'F', held: 'ronja', stufe, frei: [] })
+      .deck.filter((c) => KARTEN[c.id]!.art === 'fluch')
+      .map((c) => c.id)
+  expect([4, 5, 8, 9, 10].map(flueche)).toEqual([
+    [],
+    ['schlechtesGewissen'],
+    ['schlechtesGewissen'],
+    ['schlechtesGewissen', 'verfilzt'],
+    ['schlechtesGewissen', 'verfilzt'],
+  ])
+  const { deck, naechsteNr } = neuerLauf({ seed: 'F', held: 'ronja', stufe: 9, frei: [] })
+  expect(deck.map((c) => c.nr)).toEqual(deck.map((_, i) => i + 1))
+  expect(naechsteNr).toBe(deck.length + 1)
+})
+
 it('Karten tragen verschiedene Namen', () => {
   const namen = Object.values(KARTEN).map((k) => k.name)
   expect(new Set(namen).size).toBe(namen.length)
+})
+
+it('ein Lauf mit einem anderen Hund, der die Wärmflasche schon hat, bleibt ladbar und spielbar', () => {
+  const l = neuerLauf({ seed: 'WARM', held: 'gaius', stufe: 0, frei: [] })
+  l.relikte.push({ id: 'waermflasche', stand: 0 })
+  expect(pruefeLauf(l)).toBeNull()
+  starteKampf(l, 'zweiToaster', [])
+  const nachher = tu(l, { art: 'zugEnde' }).lauf
+  expect(nachher).not.toBe(l)
+  expect(pruefeLauf(nachher)).toBeNull()
 })

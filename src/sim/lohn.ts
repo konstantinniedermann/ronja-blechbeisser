@@ -26,6 +26,8 @@ const LECKERLI_CHANCE = { klein: 65, mittel: 25, selten: 10 }
 const LECKERLI_SCHRITT = 10
 /** Chance in Prozent, dass eine Lohnkarte schon ausgebaut ist, je Akt */
 const PLUS_JE_AKT = [0, 20, 35]
+/** Ab dieser Stufe nie */
+const OHNE_PLUS = 7
 const AUSWAHL = 3
 const LETZTER_AKT = 3
 
@@ -179,6 +181,10 @@ export function sieheRelikt(l: Lauf, id: string): void {
   if (!l.gesehen.relikte.includes(id)) l.gesehen.relikte.push(id)
 }
 
+/** Gewürfelt wird auch, wenn es nie gelingt: Der Rest des Lohns bleibt so auf jeder Stufe gleich. */
+const schonAusgebaut = (l: Lauf): boolean =>
+  wuerfel(l, 'lohn') * 100 < (l.stufe >= OHNE_PLUS ? 0 : plusChance(l))
+
 function kartenLohn(l: Lauf): LohnPosten[] {
   const ids: string[] = []
   const wahl: { id: string; plus: boolean }[] = []
@@ -189,7 +195,7 @@ function kartenLohn(l: Lauf): LohnPosten[] {
     if (k.selten === 'selten') l.seltenPlus = 0
     else if (gibtSeltene) l.seltenPlus++
     ids.push(k.id)
-    wahl.push({ id: k.id, plus: wuerfel(l, 'lohn') * 100 < plusChance(l) })
+    wahl.push({ id: k.id, plus: schonAusgebaut(l) })
   }
   return wahl.length > 0 ? [{ art: 'karte', wahl }] : []
 }
@@ -199,10 +205,7 @@ function bossKarten(l: Lauf): LohnPosten[] {
   const karten = (['selten', 'mittel', 'klein'] as const)
     .flatMap((s) => mische(l, 'lohn', kartenTopf(l, l.held, s, [])))
     .slice(0, AUSWAHL)
-  const wahl = karten.map((k) => ({
-    id: k.id,
-    plus: wuerfel(l, 'lohn') * 100 < plusChance(l),
-  }))
+  const wahl = karten.map((k) => ({ id: k.id, plus: schonAusgebaut(l) }))
   return wahl.length > 0 ? [{ art: 'karte', wahl }] : []
 }
 

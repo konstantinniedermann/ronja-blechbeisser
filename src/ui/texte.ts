@@ -58,7 +58,7 @@ export const INSTALLIEREN = {
 
 /** Trennstellen für lange Namen auf schmalen Schildern. Der Browser trennt Deutsch nicht überall gleich. */
 const HINTEN =
-  /(?<=\p{L}{4})(?=(?:tenes|jagd|schnapper|beisser|rennen|dreher|dreh|königin|wölfin|schlaf|tanz|schluss|wind|kissen|zucker|jacke|kasten|spüler|flasche|beutel|kranz|maschine|pfeife|decke|kreisel|anlage|schrank|kugel|zange|roboter|welle|zipfel|knochen|buch|sack|foto|erbse|ente|keks|ofen)$)/u
+  /(?<=\p{L}{4})(?=(?:tenes|jagd|schnapper|beisser|rennen|dreher|dreh|königin|wölfin|schlaf|tanz|schluss|wind|kissen|zucker|jacke|kasten|spüler|flasche|beutel|kranz|maschine|pfeife|decke|kreisel|anlage|schrank|kugel|zange|roboter|welle|zipfel|knochen|buch|sack|foto|erbse|ente|keks|ofen|sprung|blick|seite|spiel|rucksack|marken|mantel|kiste|strahler|wachs)$)/u
 export const trenne = (name: string) =>
   name
     .split(' ')
@@ -126,6 +126,11 @@ export const WAHL = {
     'Bosse machen 10 % mehr Schaden.',
     'Schlafen heilt 15 % statt 50 %.',
     'Du beginnst mit dem Fluch «Schlechtes Gewissen».',
+    'Maschinen in harten Kämpfen haben 15 % mehr Kraft.',
+    'Karten nach Kämpfen sind nie schon ausgebaut.',
+    'Bosse haben 8 % mehr Kraft.',
+    'Du beginnst mit einem zweiten Fluch: «Verfilzt».',
+    'Alle Maschinen, auch Bosse, machen nochmals 10 % mehr Schaden.',
   ],
   dazu: 'Dazu alles von den Stufen darunter.',
   naechste: (n: number) => `Gewinnst du auf dieser Stufe, öffnet sich Stufe ${n}.`,
@@ -520,7 +525,7 @@ export const TRENNUNG: Record<string, string> = Object.fromEntries(
     'schnee|ball schnee|gestöber schnee|pflug schnüf|feln schulter|stoss schüt|teln schwanz|jagd ' +
     'schwer|punkt seifen|blase selbst|bewusst sitz|streik spiel|stunde stachel|walze stimm|gabel ' +
     'stolper|falle strand|ball täu|schen trocken|schütteln über|gewicht über|schäumen über|schlag ' +
-    'über|schwemmung über|spannung unbe|irrbar unschulds|blick unter|wolle ver|stecken voll|treffer ' +
+    'überschwem|mung über|spannung unbe|irrbar unschulds|blick unter|wolle ver|stecken voll|treffer ' +
     'vorbei|rennen vor|greifen wackel|kontakt waden|beisser warm|gespielt wasser|fall wetter|leuchten ' +
     'wiegen|lied winter|ruhe winter|schlaf winter|speck wirbel|wind zeit|kapsel zottel|fell '
   )
@@ -546,6 +551,7 @@ export const KAMPF = {
   zugEndeBereit: 'Zug beenden, es ist nichts mehr spielbar',
   schwung: (n: number, fahrt: boolean) => `Schwung ${n} von 10${fahrt ? ', in Fahrt' : ''}`,
   schutz: (n: number) => `${n} Schutz`,
+  schutzSpanne: (von: number, bis: number) => `+${von} bis\u00a0${bis}`,
   stapel: {
     zug: 'Nachziehstapel',
     ablage: 'Ablage',
@@ -640,6 +646,9 @@ export const ZEICHEN = {
   yuki: {
     sagt: (n: number) => (n ? mehrzahl(n, 'nasse Maschine', 'nasse Maschinen') : 'Alles trocken'),
     nass: (maschine: string, n: number) => `${maschine}: ${n} Nass`,
+    schlag: (n: number) => `Ein Schlag hier macht zusammen ${n} Schaden`,
+    alle: 'alle',
+    marke: 'Blaue Zahl: So viel Schaden nehmen alle zusammen, wenn du diese Maschine triffst.',
   },
   ivy: {
     stand: (maschine: string, frost: number, schwelle: number, eis: boolean) =>

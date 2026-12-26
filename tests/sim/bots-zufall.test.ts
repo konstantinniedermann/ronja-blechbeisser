@@ -8,7 +8,7 @@ import { neuerLauf } from '../../src/sim/lauf.ts'
 const alleFrei = PAKETE.flatMap((p) => [...p.karten, ...p.relikte])
 /** Zufall allein kommt selten über Akt 1 hinaus: Jeder vierte Lauf ist zäh genug für das ganze Spiel. */
 const start = (i: number) => {
-  const l = neuerLauf({ seed: `R${i}`, held: 'ronja', stufe: i % 6, frei: i % 2 ? alleFrei : [] })
+  const l = neuerLauf({ seed: `R${i}`, held: 'ronja', stufe: i % 11, frei: i % 2 ? alleFrei : [] })
   return i % 4 === 0 ? { ...l, kraft: 5000, maxKraft: 5000 } : l
 }
 

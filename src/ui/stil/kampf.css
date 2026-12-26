@@ -506,6 +506,18 @@
   font-weight: 800;
   line-height: 1;
 }
+/* Hängt der Schutz vom Ziel ab: zwei Zeilen, damit es neben die Lesekarte passt */
+.schutz-plus.spanne {
+  top: calc(var(--zeile) - 38px);
+  width: min-content;
+  padding: 3px 4px;
+  font-size: 0.8rem;
+  line-height: 1.1;
+}
+.schutz-plus.spanne img {
+  width: 15px;
+  height: 15px;
+}
 .schutz-plus[hidden] {
   display: none;
 }

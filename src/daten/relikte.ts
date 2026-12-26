@@ -14,6 +14,8 @@ const klein = von('klein')
 const mittel = von('mittel')
 const selten = von('selten')
 const boss = von('boss')
+/** Braucht Schwung, Pirouetten oder Rufkarten */
+const nurRonja = (d: ReliktDef): ReliktDef => ({ ...d, held: 'ronja' })
 
 export const RELIKTLISTE: readonly ReliktDef[] = [
   von('start')('kuscheldecke', 'Alte Kuscheldecke', beginn(schutz(z(6)), gib('decke', z(1)))),
@@ -32,16 +34,24 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
   klein('thermosflasche', 'Thermosflasche', [
     { wann: 'zugEnde', nurErste: true, tu: [gib('vorrat', z(1)), gib('nachschub', z(1))] },
   ]),
-  klein('waermflasche', 'Wärmflasche', [
-    { wann: 'zugEnde', tu: [{ t: 'wenn', bed: { art: 'keinSchutz' }, dann: [schutz(z(3)), schwung(z(1))] }] },
-  ]),
+  nurRonja(
+    klein('waermflasche', 'Wärmflasche', [
+      {
+        wann: 'zugEnde',
+        tu: [{ t: 'wenn', bed: { art: 'keinSchutz' }, dann: [schutz(z(3)), schwung(z(1))] }],
+      },
+    ]),
+  ),
   klein('hundepfeife', 'Hundepfeife', beginn(gib('matt', z(1), 'alle'))),
   klein('kauseil', 'Kauseil', [{ wann: 'karteGespielt', art: 'angriff', jede: 8, tu: [gib('biss', z(1))] }]),
+  klein('klapperkiste', 'Klapperkiste', [{ wann: 'gemischt', tu: [schaden(z(4), 'alle')] }]),
+  klein('regenmantel', 'Regenmantel', beginn(gib('erholung', z(2)), schutz(z(2)))),
+  klein('pfotenwachs', 'Pfotenwachs', [{ wann: 'gegnerBesiegt', tu: [schutz(z(4))] }]),
 
   // Wirbel
-  mittel('discokugel', 'Discokugel', beginn(schwung(z(5)))),
-  mittel('trillerpfeife', 'Trillerpfeife', [{ wann: 'pirouette', jede: 3, tu: [puste(z(1))] }]),
-  mittel('brummkreisel', 'Brummkreisel', [{ wann: 'pirouette', tu: [schutz(z(2))] }]),
+  nurRonja(mittel('discokugel', 'Discokugel', beginn(schwung(z(5))))),
+  nurRonja(mittel('trillerpfeife', 'Trillerpfeife', [{ wann: 'pirouette', jede: 3, tu: [puste(z(1))] }])),
+  nurRonja(mittel('brummkreisel', 'Brummkreisel', [{ wann: 'pirouette', tu: [schutz(z(2))] }])),
   // Decke
   mittel('flickendecke', 'Flickendecke', [
     {
@@ -53,14 +63,24 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
   mittel('kirschkernkissen', 'Kirschkernkissen', beginn(gib('decke', z(2)))),
   mittel('naehkorb', 'Nähkorb', [{ wann: 'karteGespielt', art: 'trick', jede: 6, tu: [gib('decke', z(1))] }]),
   // Rudelruf
-  mittel('megafon', 'Megafon', { rufRabatt: 1 }),
+  nurRonja(mittel('megafon', 'Megafon', { rufRabatt: 1 })),
   mittel('rudelfoto', 'Rudelfoto', [{ wann: 'verbraucht', tu: [schaden(z(2), 'alle'), schutz(z(1))] }]),
+  // Für alle Spielweisen
+  mittel('rabattmarken', 'Rabattmarken', { ladenRabatt: 30 }),
+  mittel('eieruhr', 'Eieruhr', [{ wann: 'zugEnde', jede: 3, tu: [schutz(z(6))] }]),
+  mittel('wetterhahn', 'Wetterhahn', [
+    { wann: 'getroffen', nurErste: true, tu: [gib('matt', z(2), 'alle')] },
+  ]),
 
   selten('adressbuch', 'Adressbuch', [{ wann: 'verbraucht', jeZugEinmal: true, tu: [ziehen(z(1))] }]),
-  selten('windrad', 'Windrad', [{ wann: 'zugBeginn', tu: [inFahrt([ziehen(z(1))])] }]),
+  nurRonja(selten('windrad', 'Windrad', [{ wann: 'zugBeginn', tu: [inFahrt([ziehen(z(1))])] }])),
   selten('daunenjacke', 'Daunenjacke', { schutzBleibt: 4 }),
   selten('napfgold', 'Goldener Napf', beginn(gib('biss', z(1)), gib('flink', z(1)))),
   selten('notfallkeks', 'Notfallkeks', { aufstehen: 30 }),
+  selten('goldzahn', 'Goldzahn', [
+    { wann: 'karteGespielt', art: 'angriff', jede: 5, tu: [schaden(z(4), 'alle')] },
+  ]),
+  selten('fotokopie', 'Fotokopie', beginn(gib('doppelt', z(1)))),
 
   boss(
     'werkzeugkasten',
@@ -76,4 +96,6 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
   boss('kette', 'Schwere Kette', { pusteJeZug: 1, kartenJeZug: -1 }),
   boss('alarmanlage', 'Alarmanlage', beginn(gib('struppig', z(1), 'alle')), { pusteJeZug: 1 }),
   boss('magnet', 'Magnet', { pusteJeZug: 1, maxKraft: -14 }),
+  boss('baustrahler', 'Baustrahler', beginn(gib('markiert', z(2))), { pusteJeZug: 1 }),
+  boss('wanderrucksack', 'Wanderrucksack', { kartenJeZug: 2, maxKraft: -12 }),
 ]

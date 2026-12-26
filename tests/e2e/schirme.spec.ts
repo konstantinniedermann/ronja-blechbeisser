@@ -70,7 +70,7 @@ test('ein ganzer Lauf vom Titel bis zum Sieg an allen Ortsarten vorbei', async (
   void konsole
   test.setTimeout(300_000)
   // Immer derselbe Lauf, und zwar einer, der an allen Ortsarten vorbeikommt.
-  await page.addInitScript(() => (Math.random = () => 0.5))
+  await page.addInitScript(() => (Math.random = () => 0.4))
   await page.goto('./?test')
   await tippe(knopf(page, TITEL.neu))
   await tippe(page.locator('.fuss .haupt'))
