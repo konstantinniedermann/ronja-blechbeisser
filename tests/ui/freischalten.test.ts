@@ -220,6 +220,9 @@ describe('Stand aus Etappe 1', () => {
     expect(rund(f)).toEqual(f)
     expect(rund(neueHundeGezeigt(f, HUNDEFOLGE)).neueHunde).toEqual([])
     expect(rund(mit(eintrag(2))).hunde).toEqual(['gaius'])
+    // Wie bei jedem neuen Hund beginnt das Zählen bis zum nächsten von vorn, sonst bleibt es stehen.
+    expect(rund({ ...mit(eintrag(3, { sieg: true })), laeufeSeitHund: 1 }).laeufeSeitHund).toBe(0)
+    expect(rund({ ...mit(eintrag(2)), laeufeSeitHund: 1 }).laeufeSeitHund).toBe(1)
     expect(rund(mit(eintrag(3, { sieg: true, eigenerSeed: true }))).hunde).toEqual(['gaius'])
     // Akt 3 über ein neues Gebiet heisst nicht, dass der gewohnte Boss besiegt ist.
     const wald = beende(leererFortschritt(), { akt: 3, bosse: ['bossHaecksler'] }).fortschritt

@@ -459,7 +459,7 @@ export function liesFortschritt(
     helden,
     hunde: [...standHunde, ...spaeteHunde],
     bosse: [...standBosse, ...spaet],
-    laeufeSeitHund: anzahl(roh.laeufeSeitHund),
+    laeufeSeitHund: spaeteHunde.length > 0 ? 0 : anzahl(roh.laeufeSeitHund),
     tage: Object.fromEntries(tage) as Record<string, number>,
     neueHunde: [
       ...(roh.neueHunde === undefined && roh.hunde === undefined ? standHunde : texte(roh.neueHunde)),
