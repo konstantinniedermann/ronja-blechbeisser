@@ -1,6 +1,6 @@
 // Ava: Echos (docs/spec-hunde.md §6)
 import { describe, expect, it } from 'vitest'
-import { hallen, schaden, z } from '../../../src/daten/bausteine.ts'
+import { ab, hallen, schaden, z, ziehen } from '../../../src/daten/bausteine.ts'
 import { karte, maschine, probe } from './hilfe.ts'
 import './proben.ts'
 
@@ -126,6 +126,17 @@ describe('Sofort', () => {
     expect([p.verlust(), p.echos()]).toEqual([[5 + 8 + 3], ['sofortMitEcho']])
   })
 
+  it('jedes Echo ist eine eigene Karte: Tarnung zählt für jedes neu, auch hinter der Karte, die es auslöst', () => {
+    karte('schlagUndAlle', [schaden(z(8)), hallen()], { kosten: 0 })
+    const p = ava({ hand: ['ruf5', 'ruf5', 'schlagUndAlle', 'ruf5', 'ruf5'], zustaende: {} })
+    p.spiele('ruf5').spiele('ruf5')
+    p.g0.zustaende.tarnung = 2
+    expect(p.spiele('schlagUndAlle').verlust()).toEqual([10 + 2 + 2 + 2])
+    p.spiele('ruf5').spiele('ruf5')
+    expect(p.verlust()).toEqual([20])
+    expect(p.zugEnde().verlust()).toEqual([24])
+  })
+
   it('nur das älteste, ohne Echo geschieht nichts', () => {
     const p = ava({ hand: ['jetztEins', 'schutz5', 'ruf5', 'jetztEins'] }).spiele('jetztEins')
     expect(p.finde('echoHallt')).toEqual([])
@@ -169,6 +180,14 @@ describe('Regeln', () => {
     const p = ava({ hand: ['ruf5', 'ruf5', 'jetztAlle'], zustaende: { vollP: 1 } })
     p.spiele('ruf5').spiele('ruf5').spiele('jetztAlle')
     expect([p.verlust(), p.k.zustaende]).toEqual([[10 + 5 + 3], {}])
+  })
+
+  it('mit voller Kraft: Was nichts bewirkt, verbraucht keinen Stapel, zählt aber als Echo', () => {
+    karte('stummP', [ziehen(z(1))], { echo: true, kosten: 0 })
+    karte('nieP', [ab('echos', 9, [schaden(z(9))])], { echo: true, kosten: 0 })
+    const p = ava({ hand: ['stummP', 'nieP', 'ruf5'], zustaende: { vollP: 1 } })
+    p.spiele('stummP').spiele('nieP').spiele('ruf5').zugEnde()
+    expect([p.verlust(), p.k.zustaende, p.finde('echoHallt').length]).toEqual([[10], {}, 3])
   })
 
   it('einen Zug länger: hallt zweimal, «sofort» verbraucht eines davon; alte Echos bleiben kurz', () => {

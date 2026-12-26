@@ -22,8 +22,9 @@ import type { Punkt } from './hand.ts'
 import { zeigeHundeereignis } from './hundeereignisse.ts'
 import { TAFEL_H, type Masse } from './masse.ts'
 import { erstelleBalken, zeichneZustaende, type Balken, type Verlust } from './teile.ts'
-import { zeichneBaelle } from './zeichen/hera-baelle.ts'
+import { BALL_H, zeichneBaelle } from './zeichen/hera-baelle.ts'
 import { HUNDEZEICHEN } from './zeichen/index.ts'
+import { THERMOMETER_H, zeichneThermometer } from './zeichen/ivy-frost.ts'
 import { erstelleFunken } from './zeichen/yuki-funken.ts'
 
 interface Ansicht {
@@ -45,6 +46,9 @@ interface Ansicht {
   baelle: number
   ballreihe: HTMLElement
   schwelle: number
+  thermometer: HTMLElement
+  /** Breite für die Zustände, ohne die Nachbarin zu berühren */
+  platz: number
   /** Mitte und Masse der Figur */
   x: number
   oben: number
@@ -71,8 +75,10 @@ export function kampfort(l: Lauf): string {
 const MARKE = 27.5
 /** Mitte der Absicht ab Oberkante der Tafel */
 const ABSICHT_MITTE = 12
-/** Schmalste Spalte je Maschine */
+/** Schmalste Spalte je Maschine, solange der Schirm reicht */
 const SPALTE = 84
+/** Unter so viel Luft zwischen vier Maschinen rücken Absicht und Schutz zusammen. */
+const ENG = 18
 
 export function erstelleBuehne(
   wohin: HTMLElement,
@@ -92,6 +98,7 @@ export function erstelleBuehne(
   )
   const heldBalken = erstelleBalken('gross')
   const zeichen = HUNDEZEICHEN[o.held]()
+  reihe.classList.toggle('kalt', zeichen.thermometer === true)
   const heldZustaende = el('span', 'zustaende')
   const gewinnZahl = el('span', '')
   const gewinn = el('span', { klasse: 'schutz-plus', attr: { hidden: true } }, symbol('schutz'), gewinnZahl)
@@ -149,6 +156,7 @@ export function erstelleBuehne(
     const zeile = el('span', 'zustaende')
     const tafelE = el('span', 'g-tafel', absicht, balken.e, zeile)
     const ballreihe = el('span', 'g-baelle')
+    const thermometer = el('span', { klasse: 'thermometer', attr: { 'data-z': 'frost' } })
     const e = el(
       'button',
       {
@@ -157,8 +165,10 @@ export function erstelleBuehne(
         attr: { type: 'button', 'data-nr': g.nr },
         tipp: () => o.tippGegner(g.nr),
       },
-      el('span', 'g-figur', el('span', 'schatten'), stand, ballreihe),
+      el('span', 'g-figur', el('span', 'schatten'), stand),
       tafelE,
+      thermometer,
+      ballreihe,
     )
     for (const b of Object.values(bilder)) b.addEventListener('load', () => richte())
     return {
@@ -179,6 +189,8 @@ export function erstelleBuehne(
       baelle: 0,
       ballreihe,
       schwelle: g.schwelle ?? SCHWELLE_ANFANG,
+      thermometer,
+      platz: SPALTE,
       x: 0,
       oben: 0,
       b: 0,
@@ -200,19 +212,27 @@ export function erstelleBuehne(
     const s = m.skala * Math.min(1, platz / summe, hoch / hoechste)
     const breiten = natur.map((x) => Math.max(SPALTE, x.b * s * 0.9))
     const gesamt = breiten.reduce((a, b) => a + b, 0)
-    const enger = Math.min(1, platz / gesamt)
-    const luft = Math.min(26, Math.max(0, platz - gesamt) / (n + 1))
+    // Reicht es nicht, geben die breiten Spalten ab, die schmalsten zuletzt.
+    const mindest = Math.min(SPALTE, platz / Math.max(1, n))
+    const enger = gesamt > platz ? (platz - mindest * n) / (gesamt - mindest * n) : 1
+    const spalten = breiten.map((b) => mindest + (b - mindest) * enger)
+    const belegt = spalten.reduce((a, b) => a + b, 0)
+    const luft = Math.min(26, Math.max(0, platz - belegt) / (n + 1))
     // Ein einzelner Gegner steht etwas rechts, gegenüber von Ronja.
-    let x = (m.b - gesamt * enger - luft * (n - 1)) / 2 + (n === 1 ? Math.min(26, (platz - gesamt) / 4) : 0)
+    let x = (m.b - belegt - luft * (n - 1)) / 2 + (n === 1 ? Math.min(26, (platz - gesamt) / 4) : 0)
+    reihe.classList.toggle('eng', n > 3 && luft < ENG)
+    const hh = 454 * m.heldSkala
+    const unterTafel = zeichen.thermometer ? THERMOMETER_H : 0
     ansichten.forEach((a, i) => {
-      const spalte = (breiten[i] as number) * enger
+      const spalte = spalten[i] as number
+      a.platz = spalte + luft - 3
       const { b, h } = natur[i] as { b: number; h: number }
       a.b = b * s
       a.h = h * s
       a.x = x + spalte / 2
       const boden = m.boden * (n > 2 && i % 2 ? 1.045 : 1.01)
       a.oben = boden - a.h
-      const tafelUnten = Math.max(m.kopf + TAFEL_H, Math.min(a.oben + 4, m.tafelBis))
+      const tafelUnten = Math.max(m.kopf + TAFEL_H, Math.min(a.oben + 4, m.tafelBis) - unterTafel)
       const oben = tafelUnten - TAFEL_H
       setzeStil(a.e, {
         left: `${x}px`,
@@ -221,12 +241,13 @@ export function erstelleBuehne(
         height: `${boden - oben + 6}px`,
         '--fb': `${a.b}px`,
         '--fh': `${a.h}px`,
+        '--tiefe': boden > m.boden * 1.02 ? '2' : '1',
+        // Oben auf der Maschine: Weiter unten stünde der Hund davor.
+        '--ball': `${Math.min(Math.max(a.oben, tafelUnten + THERMOMETER_H) + 2, m.heldBoden - hh - BALL_H - 2) - oben}px`,
       })
-      a.e.style.zIndex = String(boden > m.boden * 1.02 ? 2 : 1)
       x += spalte + luft
     })
     const hb = 664 * m.heldSkala
-    const hh = 454 * m.heldSkala
     setzeStil(held, {
       left: `${m.b * 0.36 - hb / 2}px`,
       top: `${m.heldBoden - hh}px`,
@@ -248,9 +269,10 @@ export function erstelleBuehne(
     const spalte = Math.max(SPALTE, parseFloat(a.e.style.width) || SPALTE)
     const aus = a.kraft <= 0
     const eis = !aus && (a.zustaende.eingefroren ?? 0) > 0
-    zeichneZustaende(a.zeile, a.zustaende, Math.floor(spalte / MARKE), {
-      schwelle: a.schwelle,
-      immer: zeichen.thermometer === true,
+    const { frost = 0, ...sonst } = a.zustaende
+    zeichneThermometer(a.thermometer, !aus && (zeichen.thermometer || frost > 0) ? frost : null, a.schwelle)
+    zeichneZustaende(a.zeile, sonst, {
+      ...{ marken: Math.floor(spalte / MARKE), breite: a.platz, vorn: zeichen.vorn },
     })
     zeichneBaelle(a.ballreihe, a.baelle)
     a.e.classList.toggle('eis', eis)
@@ -273,7 +295,7 @@ export function erstelleBuehne(
     heldBalken.setze(ich.kraft, ich.max, ich.schutz)
     zeichen.laufend?.(ich)
     const breite = parseFloat(tafel.style.width) || 200
-    zeichneZustaende(heldZustaende, ich.zustaende, Math.floor(breite / 32))
+    zeichneZustaende(heldZustaende, ich.zustaende, { marken: Math.floor(breite / 32) })
     tafel.setAttribute(
       'aria-label',
       [
@@ -406,6 +428,8 @@ export function erstelleBuehne(
   const zeichenort = (): Punkt => {
     if (!schild) return mitte('held')
     const [a, b] = [schild.getBoundingClientRect(), wohin.getBoundingClientRect()]
+    // Leer ist es ausgeblendet: Dann gilt die Stelle, an der es mit einem Ding stünde.
+    if (!a.width) return { x: o.masse().b - 32, y: o.masse().zeile - 30 }
     return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2 }
   }
   const werkzeug = {

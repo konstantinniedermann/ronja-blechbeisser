@@ -134,7 +134,11 @@ function greiftHeldAn(
   zug: string,
 ): void {
   const schaden = angriffSchaden(x.l, g, b)
-  if (x.voraus && !x.voraus.has(g.nr)) x.voraus.set(g.nr, { zug, schaden })
+  if (x.voraus) {
+    const bisher = x.voraus.get(g.nr)
+    if (!bisher) x.voraus.set(g.nr, { zug, treffer: [schaden] })
+    else if (bisher.zug === zug) bisher.treffer.push(schaden)
+  }
   melde(x, { art: 'angriff', wer: g.nr, ziel: 'held', zug })
   heldVerliert(x, schaden, 'angriff', { von: g.id })
   if (x.ende) return

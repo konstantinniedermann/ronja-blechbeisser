@@ -74,6 +74,11 @@ describe('Kurzschluss', () => {
     expect(stand(p)).toEqual([rest])
   })
 
+  it('der Haken löst auf jedem nassen Ziel aus, auch wenn alles Nass bleibt', () => {
+    const p = nass(['puppe'], [2], { hand: ['funke'], relikte: ['regentonneP', 'schaumP'] }).spiele('funke')
+    expect([stand(p), p.k.schutz]).toEqual([[2], 4])
+  })
+
   it('wirkt die Karte zweimal, findet der zweite nur den Rest', () => {
     const einmal = nass(['puppe'], [4], { hand: ['funke'], zustaende: { doppelt: 1 }, relikte: ['schaumP'] })
     expect([einmal.spiele('funke').verlust(), einmal.k.schutz]).toEqual([[12], 4])

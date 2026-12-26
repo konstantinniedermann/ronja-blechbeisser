@@ -90,7 +90,7 @@ export function zeigeHundeereignis<A extends Maschine>(
       fliege('echo', w.zeichenort(), w.mitte(e.ziel ?? 'held'))
       return 200
     case 'aufgetaucht':
-      fliege('huegel', w.mitte('held'), w.zeichenort())
+      fliege('huegel', w.zeichenort(), w.mitte('held'))
       return 90
     default:
       return null
