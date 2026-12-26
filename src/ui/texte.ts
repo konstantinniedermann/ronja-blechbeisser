@@ -520,7 +520,8 @@ export const ZEICHEN = {
     nass: (maschine: string, n: number) => `${maschine}: ${n} Nass`,
   },
   ivy: {
-    stand: (maschine: string, frost: number, schwelle: number) => `${maschine}: ${frost} von ${schwelle}`,
+    stand: (maschine: string, frost: number, schwelle: number, eis: boolean) =>
+      `${maschine}: ${frost} von ${schwelle}${eis ? ', eingefroren' : ''}`,
   },
   ava: {
     sagt: (n: number) => (n ? mehrzahl(n, 'Echo wartet', 'Echos warten') : 'Kein Echo wartet'),
