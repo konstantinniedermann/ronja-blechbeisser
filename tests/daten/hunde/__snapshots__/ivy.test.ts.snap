@@ -13,14 +13,14 @@ Kälteschock (2): 12 Schaden. / Hat das Ziel Frost: 2 Frost.  +  16 Schaden. / H
 Schneegestöber (2): 3× 4 Schaden an zufällige Gegner und 1 Frost an alle.  +  3× 5 Schaden an zufällige Gegner und 1 Frost an alle.
 Glatteis (1): 2 Frost und 1 Matt.  +  2 Frost und 2 Matt.
 Eiszapfen (1): 3 Schaden je Frost am Ziel.  +  4 Schaden je Frost am Ziel.
-Abklopfen (1): 9 Schaden. / Ist das Ziel Eingefroren: 5 Schutz.  +  12 Schaden. / Ist das Ziel Eingefroren: 7 Schutz.
-Schlittern (1): 7 Schaden. / Ist das Ziel Eingefroren: Ziehe 2 Karten.  +  9 Schaden. / Ist das Ziel Eingefroren: Ziehe 2 Karten.
+Abklopfen (1): Ist das Ziel Eingefroren: 9 Schaden und 5 Schutz. Sonst: 9 Schaden.  +  Ist das Ziel Eingefroren: 12 Schaden und 7 Schutz. Sonst: 12 Schaden.
+Schlittern (1): Ist das Ziel Eingefroren: 7 Schaden. Ziehe 2 Karten. Sonst: 7 Schaden.  +  Ist das Ziel Eingefroren: 9 Schaden. Ziehe 2 Karten. Sonst: 9 Schaden.
 Unterwolle (1): 7 Schutz. / Ist eine Maschine Eingefroren: Ziehe 1 Karte.  +  10 Schutz. / Ist eine Maschine Eingefroren: Ziehe 1 Karte.
 Blitzeis (1): 5 Schaden und 3 Frost. / Verbraucht.  +  7 Schaden und 4 Frost. / Verbraucht.
 Frostluft (1): 1 Frost an alle. / Alle Schwellen sinken um 2.  +  2 Frost an alle. / Alle Schwellen sinken um 2.
 Frostschutz (1): Friert eine Maschine ein: 8 Schutz.  +  Friert eine Maschine ein: 11 Schutz.
 Raureif (1, ausgebaut 0): Bei jedem Treffer gegen dich: 1 Frost an den Angreifer.
-Frostbeule (1): 3 Frost. / Schwelle am Ziel steigt um 3.  +  5 Frost. / Schwelle am Ziel steigt um 3.
+Frostbeule (1): Schwelle am Ziel steigt um 3. / 3 Frost.  +  Schwelle am Ziel steigt um 3. / 5 Frost.
 Frostbrand (2): 3 Schaden je Frost am Ziel an alle.  +  4 Schaden je Frost am Ziel an alle.
 Winterruhe (2): 4 Erholung und 2 Frost an alle. / Verbraucht.  +  6 Erholung und 2 Frost an alle. / Verbraucht.
 Splittern (1): 7 Schaden je eingefrorene Maschine an alle.  +  10 Schaden je eingefrorene Maschine an alle.
@@ -30,7 +30,7 @@ Eiszeit (3, ausgebaut 2): 6 Frost an alle. / Verbraucht.
 Ewiges Eis (2): Beim Einfrieren bleiben 3 Frost.  +  Beim Einfrieren bleiben 4 Frost.
 Nordwind (2): 6 Schaden und 2 Frost an alle. / Alle Schwellen steigen um 2.  +  8 Schaden und 2 Frost an alle. / Alle Schwellen steigen um 2.
 Bruchkante (1): Eingefrorene nehmen je Treffer 4 Schaden mehr.  +  Eingefrorene nehmen je Treffer 6 Schaden mehr.
-Schneepflug (2): 12 Schaden an alle und 1 Puste je eingefrorene Maschine. / Verbraucht.  +  16 Schaden an alle und 1 Puste je eingefrorene Maschine. / Verbraucht."
+Schneepflug (2): 1 Puste je eingefrorene Maschine und 12 Schaden an alle. / Verbraucht.  +  1 Puste je eingefrorene Maschine und 16 Schaden an alle. / Verbraucht."
 `;
 
 exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `

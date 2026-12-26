@@ -43,6 +43,7 @@ const zielGefroren = (dann: Baustein[], sonst?: Baustein[]) =>
 const jeFrost = (mal: number, plus: number) => jeZ('amZiel', 'frost', mal, plus)
 const jeGefrorene = (mal: number, plus = 0) => jeZ('maschinenMit', 'eingefroren', mal, plus)
 
+/** Ob ein Ziel eingefroren ist, entscheidet sich vor dem Schaden: So zählt der Lohn auch, wenn der Treffer es erledigt. */
 export const KARTEN: readonly KarteDef[] = [
   start.angriff(
     'kalteSchnauze',
@@ -122,14 +123,14 @@ export const KARTEN: readonly KarteDef[] = [
     'abklopfen',
     'Abklopfen',
     1,
-    [schaden(z(9, 3)), zielGefroren([schutz(z(5, 2))])],
+    [zielGefroren([schaden(z(9, 3)), schutz(z(5, 2))], [schaden(z(9, 3))])],
     ['stampfen', 'handschuh'],
   ),
   klein.angriff(
     'schlittern',
     'Schlittern',
     1,
-    [schaden(z(7, 2)), zielGefroren([ziehen(z(2))])],
+    [zielGefroren([schaden(z(7, 2)), ziehen(z(2))], [schaden(z(7, 2))])],
     ['lauf', 'relikt_schlittschuhe'],
   ),
   klein.trick(
@@ -169,7 +170,7 @@ export const KARTEN: readonly KarteDef[] = [
     'frostbeule',
     'Frostbeule',
     1,
-    [gib('frost', z(3, 2), 'eins'), schwelle(z(3))],
+    [schwelle(z(3)), gib('frost', z(3, 2), 'eins')],
     ['bellen', 'zustand_frost'],
   ),
   mittel.angriff('frostbrand', 'Frostbrand', 2, [schaden(jeFrost(3, 1), 'alle')], ['heulen', 'flocke']),
@@ -211,7 +212,7 @@ export const KARTEN: readonly KarteDef[] = [
     'schneepflug',
     'Schneepflug',
     2,
-    [schaden(z(12, 4), 'alle'), puste(jeGefrorene(1))],
+    [puste(jeGefrorene(1)), schaden(z(12, 4), 'alle')],
     ['lauf', 'schaufel'],
     WEG,
   ),

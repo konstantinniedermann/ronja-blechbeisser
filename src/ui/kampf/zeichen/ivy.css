@@ -42,12 +42,12 @@
   inset: 0;
   background: linear-gradient(#8fdcff, #2f8fcb);
 }
-/* Noch höchstens 2 Frost bis zum Einfrieren */
-.thermometer.bald .thermometer-rohr {
+/* Noch höchstens 2 Frost bis zum Einfrieren. Eingefrorene frieren nicht nochmals ein. */
+.gegner:not(.eis) .thermometer.bald .thermometer-rohr {
   border-color: #d6f4ff;
   box-shadow: 0 0 5px 1px #8fdcff;
 }
-.kampf:not(.ruhig) .thermometer.bald > img {
+.kampf:not(.ruhig) .gegner:not(.eis) .thermometer.bald > img {
   animation: frost-pocht calc(1s * var(--tempo)) ease-in-out infinite;
 }
 @keyframes frost-pocht {
