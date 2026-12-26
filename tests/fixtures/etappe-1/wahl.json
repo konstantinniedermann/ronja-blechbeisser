@@ -1,0 +1,634 @@
+{
+  "ronja-blechbeisser:lauf": {
+    "zaehler": 4,
+    "lauf": {
+      "v": 1,
+      "seed": "E1wahl0",
+      "eigenerSeed": false,
+      "zufall": {
+        "weg": 3508026043,
+        "kampf": 3545523110,
+        "lohn": 2236541552,
+        "orte": 2486703241
+      },
+      "held": "ronja",
+      "stufe": 0,
+      "frei": [],
+      "akt": 3,
+      "weg": {
+        "knoten": [
+          {
+            "reihe": 1,
+            "spalte": 0,
+            "art": "kampf",
+            "nach": [0, 1]
+          },
+          {
+            "reihe": 1,
+            "spalte": 2,
+            "art": "kampf",
+            "nach": [3]
+          },
+          {
+            "reihe": 1,
+            "spalte": 3,
+            "art": "kampf",
+            "nach": [3]
+          },
+          {
+            "reihe": 1,
+            "spalte": 4,
+            "art": "kampf",
+            "nach": [3]
+          },
+          {
+            "reihe": 2,
+            "spalte": 0,
+            "art": "kampf",
+            "nach": [0]
+          },
+          {
+            "reihe": 2,
+            "spalte": 1,
+            "art": "spur",
+            "nach": [0]
+          },
+          {
+            "reihe": 2,
+            "spalte": 3,
+            "art": "kampf",
+            "nach": [2, 3, 4]
+          },
+          {
+            "reihe": 3,
+            "spalte": 0,
+            "art": "kampf",
+            "nach": [0, 1]
+          },
+          {
+            "reihe": 3,
+            "spalte": 2,
+            "art": "stand",
+            "nach": [3]
+          },
+          {
+            "reihe": 3,
+            "spalte": 3,
+            "art": "kampf",
+            "nach": [3]
+          },
+          {
+            "reihe": 3,
+            "spalte": 4,
+            "art": "kampf",
+            "nach": [3]
+          },
+          {
+            "reihe": 4,
+            "spalte": 0,
+            "art": "spur",
+            "nach": [0]
+          },
+          {
+            "reihe": 4,
+            "spalte": 1,
+            "art": "kampf",
+            "nach": [2]
+          },
+          {
+            "reihe": 4,
+            "spalte": 3,
+            "art": "rast",
+            "nach": [2, 3, 4]
+          },
+          {
+            "reihe": 5,
+            "spalte": 0,
+            "art": "kiste",
+            "nach": [0]
+          },
+          {
+            "reihe": 5,
+            "spalte": 2,
+            "art": "kiste",
+            "nach": [1, 2]
+          },
+          {
+            "reihe": 5,
+            "spalte": 3,
+            "art": "kiste",
+            "nach": [2]
+          },
+          {
+            "reihe": 5,
+            "spalte": 4,
+            "art": "kiste",
+            "nach": [3]
+          },
+          {
+            "reihe": 6,
+            "spalte": 0,
+            "art": "hart",
+            "nach": [1]
+          },
+          {
+            "reihe": 6,
+            "spalte": 1,
+            "art": "hart",
+            "nach": [2]
+          },
+          {
+            "reihe": 6,
+            "spalte": 2,
+            "art": "spur",
+            "nach": [2, 3]
+          },
+          {
+            "reihe": 6,
+            "spalte": 3,
+            "art": "spur",
+            "nach": [4]
+          },
+          {
+            "reihe": 7,
+            "spalte": 1,
+            "art": "stand",
+            "nach": [2]
+          },
+          {
+            "reihe": 7,
+            "spalte": 2,
+            "art": "kampf",
+            "nach": [2, 3]
+          },
+          {
+            "reihe": 7,
+            "spalte": 3,
+            "art": "rast",
+            "nach": [4]
+          },
+          {
+            "reihe": 7,
+            "spalte": 4,
+            "art": "rast",
+            "nach": [4]
+          },
+          {
+            "reihe": 8,
+            "spalte": 2,
+            "art": "kampf",
+            "nach": [1, 3]
+          },
+          {
+            "reihe": 8,
+            "spalte": 3,
+            "art": "hart",
+            "nach": [4]
+          },
+          {
+            "reihe": 8,
+            "spalte": 4,
+            "art": "spur",
+            "nach": [4]
+          },
+          {
+            "reihe": 9,
+            "spalte": 1,
+            "art": "rast",
+            "nach": [2]
+          },
+          {
+            "reihe": 9,
+            "spalte": 3,
+            "art": "rast",
+            "nach": [2]
+          },
+          {
+            "reihe": 9,
+            "spalte": 4,
+            "art": "rast",
+            "nach": [2]
+          },
+          {
+            "reihe": 10,
+            "spalte": 2,
+            "art": "boss",
+            "nach": []
+          }
+        ],
+        "boss": "bossWerk"
+      },
+      "reihe": 2,
+      "spalte": 3,
+      "kraft": 500,
+      "maxKraft": 500,
+      "knochen": 177,
+      "deck": [
+        {
+          "nr": 4,
+          "id": "schnapper",
+          "plus": false
+        },
+        {
+          "nr": 5,
+          "id": "ducken",
+          "plus": false
+        },
+        {
+          "nr": 6,
+          "id": "ducken",
+          "plus": false
+        },
+        {
+          "nr": 7,
+          "id": "ducken",
+          "plus": false
+        },
+        {
+          "nr": 8,
+          "id": "ducken",
+          "plus": false
+        },
+        {
+          "nr": 9,
+          "id": "pirouette",
+          "plus": true
+        },
+        {
+          "nr": 10,
+          "id": "anlauf",
+          "plus": false
+        },
+        {
+          "nr": 11,
+          "id": "einrollen",
+          "plus": false
+        },
+        {
+          "nr": 12,
+          "id": "deckenwurf",
+          "plus": false
+        },
+        {
+          "nr": 13,
+          "id": "rufYuki",
+          "plus": false
+        },
+        {
+          "nr": 14,
+          "id": "rufAva",
+          "plus": true
+        },
+        {
+          "nr": 15,
+          "id": "wirbelwind",
+          "plus": false
+        },
+        {
+          "nr": 16,
+          "id": "rempler",
+          "plus": true
+        },
+        {
+          "nr": 17,
+          "id": "letzteRunde",
+          "plus": true
+        },
+        {
+          "nr": 18,
+          "id": "rufHera",
+          "plus": true
+        },
+        {
+          "nr": 19,
+          "id": "rufYuki",
+          "plus": false
+        },
+        {
+          "nr": 20,
+          "id": "rueckwaertsdreh",
+          "plus": false
+        },
+        {
+          "nr": 21,
+          "id": "wirbelwind",
+          "plus": false
+        },
+        {
+          "nr": 22,
+          "id": "rufGaius",
+          "plus": true
+        },
+        {
+          "nr": 23,
+          "id": "letzteRunde",
+          "plus": false
+        },
+        {
+          "nr": 24,
+          "id": "schnueffeln",
+          "plus": true
+        }
+      ],
+      "naechsteNr": 25,
+      "relikte": [
+        {
+          "id": "kuscheldecke",
+          "stand": 0
+        },
+        {
+          "id": "zeckenzange",
+          "stand": 0
+        },
+        {
+          "id": "napfgold",
+          "stand": 0
+        },
+        {
+          "id": "flickendecke",
+          "stand": 0
+        },
+        {
+          "id": "batterie",
+          "stand": 0
+        },
+        {
+          "id": "waermflasche",
+          "stand": 0
+        },
+        {
+          "id": "megafon",
+          "stand": 0
+        },
+        {
+          "id": "kauseil",
+          "stand": 6
+        },
+        {
+          "id": "werkzeugkasten",
+          "stand": 0
+        }
+      ],
+      "leckerli": [null, null, null],
+      "phase": "kampf",
+      "kampf": {
+        "art": "normal",
+        "gruppe": "presseMitToaster",
+        "runde": 3,
+        "puste": 0,
+        "schwung": 4,
+        "schutz": 26,
+        "zustaende": {
+          "blech": 1,
+          "biss": 1,
+          "flink": 1,
+          "decke": 1
+        },
+        "hand": [
+          {
+            "nr": 15,
+            "id": "wirbelwind",
+            "plus": false
+          },
+          {
+            "nr": 27,
+            "id": "kurzschluss",
+            "plus": false
+          }
+        ],
+        "zug": [
+          {
+            "nr": 16,
+            "id": "rempler",
+            "plus": true
+          },
+          {
+            "nr": 17,
+            "id": "letzteRunde",
+            "plus": true
+          },
+          {
+            "nr": 29,
+            "id": "oelfleck",
+            "plus": false
+          },
+          {
+            "nr": 21,
+            "id": "wirbelwind",
+            "plus": false
+          },
+          {
+            "nr": 4,
+            "id": "schnapper",
+            "plus": false
+          },
+          {
+            "nr": 6,
+            "id": "ducken",
+            "plus": false
+          },
+          {
+            "nr": 20,
+            "id": "rueckwaertsdreh",
+            "plus": false
+          },
+          {
+            "nr": 14,
+            "id": "rufAva",
+            "plus": true
+          }
+        ],
+        "ablage": [
+          {
+            "nr": 11,
+            "id": "einrollen",
+            "plus": false
+          },
+          {
+            "nr": 5,
+            "id": "ducken",
+            "plus": false
+          },
+          {
+            "nr": 10,
+            "id": "anlauf",
+            "plus": false
+          },
+          {
+            "nr": 9,
+            "id": "pirouette",
+            "plus": true
+          },
+          {
+            "nr": 8,
+            "id": "ducken",
+            "plus": false
+          },
+          {
+            "nr": 28,
+            "id": "oelfleck",
+            "plus": false
+          },
+          {
+            "nr": 7,
+            "id": "ducken",
+            "plus": false
+          },
+          {
+            "nr": 12,
+            "id": "deckenwurf",
+            "plus": false
+          }
+        ],
+        "verbraucht": [
+          {
+            "nr": 18,
+            "id": "rufHera",
+            "plus": true
+          },
+          {
+            "nr": 19,
+            "id": "rufYuki",
+            "plus": false
+          },
+          {
+            "nr": 23,
+            "id": "letzteRunde",
+            "plus": false
+          },
+          {
+            "nr": 13,
+            "id": "rufYuki",
+            "plus": false
+          },
+          {
+            "nr": 22,
+            "id": "rufGaius",
+            "plus": true
+          }
+        ],
+        "gegner": [
+          {
+            "nr": 25,
+            "id": "presse",
+            "kraft": 74,
+            "maxKraft": 160,
+            "schutz": 0,
+            "zustaende": {},
+            "absicht": {
+              "zug": "runter"
+            },
+            "stelle": 2,
+            "verlauf": ["hoeher", "runter"],
+            "phase": 0,
+            "schadenImZug": 16
+          },
+          {
+            "nr": 26,
+            "id": "toaster",
+            "kraft": 0,
+            "maxKraft": 21,
+            "schutz": 0,
+            "zustaende": {},
+            "absicht": {
+              "zug": "toasten"
+            },
+            "stelle": 0,
+            "verlauf": ["toasten"],
+            "phase": 0,
+            "schadenImZug": 0
+          }
+        ],
+        "wahl": {
+          "aus": "hand",
+          "nrn": [15, 27],
+          "anzahl": 1,
+          "tat": "abwerfen"
+        },
+        "rest": [
+          {
+            "tu": [
+              {
+                "t": "schwung",
+                "wert": {
+                  "n": 2
+                }
+              },
+              {
+                "t": "ziehen",
+                "wert": {
+                  "n": 2,
+                  "plus": 1
+                }
+              }
+            ],
+            "plus": true,
+            "ziel": null,
+            "schwung": null,
+            "stapel": 0,
+            "karte": true
+          },
+          {
+            "tu": [],
+            "plus": true,
+            "ziel": null,
+            "schwung": null,
+            "stapel": 0,
+            "abschluss": {
+              "karte": {
+                "nr": 24,
+                "id": "schnueffeln",
+                "plus": true
+              },
+              "pirouette": false
+            }
+          }
+        ],
+        "gespieltImZug": 3,
+        "gespieltImKampf": 11,
+        "angriffeImKampf": 6,
+        "verbrauchtImKampf": 5,
+        "haken": {
+          "ersterAngriff": 1,
+          "r:kauseil:0": 6,
+          "r:flickendecke:0": 0
+        },
+        "naechsteNr": 30
+      },
+      "lohn": null,
+      "stand": null,
+      "kiste": null,
+      "spur": null,
+      "rast": null,
+      "wahl": null,
+      "seltenPlus": 9,
+      "leckerliChance": 50,
+      "entfernPreis": 100,
+      "gesehen": {
+        "gruppen": ["bossWerk", "schnelleToaster", "presseMitToaster"],
+        "spuren": ["yukiImBach", "gaiusImWeg"],
+        "relikte": [
+          "kuscheldecke",
+          "zeckenzange",
+          "napfgold",
+          "flickendecke",
+          "batterie",
+          "waermflasche",
+          "megafon",
+          "kauseil",
+          "werkzeugkasten"
+        ]
+      },
+      "zaehler": {
+        "karten": 195,
+        "reihen": 22,
+        "harte": 3,
+        "bosse": 2,
+        "kaempfeImAkt": 1,
+        "zuege": 61
+      },
+      "ende": null,
+      "kennung": "my4b286a-27xkmnqwwfm"
+    }
+  }
+}
