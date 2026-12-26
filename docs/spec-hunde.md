@@ -258,7 +258,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | eispickel | Eispickel | Start | Angriff | 1 | Ist das Ziel Eingefroren: 16 (21) Schaden. Sonst: 7 (9) Schaden. |
 | schneeball | Schneeball | K | Angriff | 0 | 2× 2 (3) Schaden, 1 Frost. |
 | anhauchen | Anhauchen | K | Trick | 0 | 2 (3) Frost. Verbraucht. |
-| eisblock | Eisblock | K | Trick | 2 | 10 (13) Schutz, 2 Frost. |
+| eisblock | Eisblock | K | Trick | 2 | 10 (15) Schutz, 2 Frost. |
 | kaltstellen | Kaltstellen | K | Trick | 1 | 6 (9) Schutz. Schwelle am Ziel sinkt um 1. |
 | kaelteschock | Kälteschock | K | Angriff | 2 | 12 (16) Schaden. Hat das Ziel Frost: 2 Frost. |
 | schneegestoeber | Schneegestöber | K | Angriff | 2 | 3× 4 (5) Schaden an zufällige Gegner. 1 Frost an alle. |
@@ -268,7 +268,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | schlittern | Schlittern | K | Angriff | 1 | Ist das Ziel Eingefroren: 7 (9) Schaden. Ziehe 2 Karten. Sonst: 7 (9) Schaden. |
 | unterwolle | Unterwolle | K | Trick | 1 | 7 (10) Schutz. Ist eine Maschine Eingefroren: Ziehe 1 Karte. |
 | blitzeis | Blitzeis | M | Angriff | 1 | 5 (7) Schaden, 3 (4) Frost. Verbraucht. |
-| frostluft | Frostluft | M | Trick | 1 | 1 (2) Frost an alle. Alle Schwellen sinken um 1. |
+| frostluft | Frostluft | M | Trick | 1 | 2 (3) Frost an alle. Alle Schwellen sinken um 1. |
 | frostschutz | Frostschutz | M | Talent | 1 | Friert eine Maschine ein: 6 (9) Schutz. |
 | raureif | Raureif | M | Talent | 2/1 | Bei jedem Treffer gegen dich: 1 Frost an den Angreifer. |
 | frostbeule | Frostbeule | M | Trick | 1 | Schwelle am Ziel steigt um 3. 3 (5) Frost. |

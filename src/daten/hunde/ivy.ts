@@ -87,7 +87,7 @@ export const KARTEN: readonly KarteDef[] = [
     'eisblock',
     'Eisblock',
     2,
-    [schutz(z(10, 3)), gib('frost', z(2), 'eins')],
+    [schutz(z(10, 5)), gib('frost', z(2), 'eins')],
     ['wache', 'zustand_eingefroren'],
   ),
   klein.trick(
@@ -153,7 +153,7 @@ export const KARTEN: readonly KarteDef[] = [
     'frostluft',
     'Frostluft',
     1,
-    [gib('frost', z(1, 1), 'alle'), schwelle(z(-1), 'alle')],
+    [gib('frost', z(2, 1), 'alle'), schwelle(z(-1), 'alle')],
     ['heulen', 'relikt_thermometer'],
   ),
   mittel.talent(
