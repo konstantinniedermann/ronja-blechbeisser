@@ -321,6 +321,32 @@ test('Weg: alle Orte gross genug, ferne erklären sich, Legende, Deck und Relikt
   expect((await lauf(page))!.leckerli[0]).toBeNull()
 })
 
+test('nach dem letzten Stück Bosslohn trifft ein Tipp auf die alte Knopfstelle nichts', async ({
+  page,
+  konsole,
+}) => {
+  void konsole
+  for (const pause of [120, 250, 400, 600]) {
+    await an(page, 'boss')
+    await gewinne(page)
+    await tippe(page.locator('[data-f=posten-0]'))
+    await tippe(page.locator('[data-f=posten-1-0]'))
+    await tippe(fenster(page).getByRole('button', { name: ALLG.nehmen }))
+    const r = (await page.locator('.fuss [data-weiter]').boundingBox())!
+    await tippe(page.locator('[data-f=posten-2-0]'))
+    await tippe(fenster(page).getByRole('button', { name: ALLG.nehmen }))
+    await expect(page.locator('.aktbild')).toBeVisible()
+    await page.waitForTimeout(pause)
+    await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2)
+    await page.waitForTimeout(300)
+    await expect(page.locator('.aktbild'), `Pause ${pause}`).toBeVisible()
+    // Nach einer Pause gilt der Tipp.
+    await page.waitForTimeout(800)
+    await tippe(knopf(page, AKT.los))
+    await expect(page.locator('.wegschirm')).toBeVisible()
+  }
+})
+
 test('viele Relikte: Die Reihe sagt, wie viele rechts noch kommen', async ({ page, konsole }) => {
   void konsole
   const relikte = Object.keys(RELIKTE)

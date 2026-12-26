@@ -22,8 +22,8 @@ export interface App {
   lauf(): Lauf
   /** Lauf, der sich weiterspielen lässt */
   offen(): Lauf | null
-  /** Befehl ausführen, speichern, vertonen, neu zeichnen */
-  tu(b: Befehl): void
+  /** Befehl ausführen, speichern, vertonen, neu zeichnen. `vonSelbst`: Der Wechsel folgt nicht aus einem Tipp darauf. */
+  tu(b: Befehl, wie?: { vonSelbst?: boolean }): void
   /** Was seit der Ankunft an diesem Ort geschah */
   geschehen(): readonly Ereignis[]
   geh(a: Ansicht): void

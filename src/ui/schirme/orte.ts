@@ -89,7 +89,7 @@ export function lohnSchirm(app: App): Schirmbau {
   const nimm = (was: string) => () => {
     app.tu({ art: 'nimm', was })
     // Liegt nichts mehr da, braucht es dafür keinen Tipp.
-    if (app.lauf().lohn?.posten.every((p) => p === null)) weiter()
+    if (app.lauf().lohn?.posten.every((p) => p === null)) app.tu({ art: 'weiter' }, { vonSelbst: true })
   }
   const teil = (p: LohnPosten | null, i: number): HTMLElement => {
     const f = `posten-${i}`

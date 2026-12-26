@@ -69,6 +69,7 @@ export async function verliere(page: Page): Promise<void> {
 export async function spieleLauf(page: Page, kaempfe: () => Promise<unknown>): Promise<Set<string>> {
   const besucht = new Set<string>()
   const haupt = page.locator('.fuss [data-weiter]')
+  let vomLohn = false
   for (let schritt = 0; schritt < 600; schritt++) {
     const l = (await lauf(page))!
     if (l.phase === 'sieg') break
@@ -85,6 +86,11 @@ export async function spieleLauf(page: Page, kaempfe: () => Promise<unknown>): P
       }
       if (anzahl > 1) await tippe(page.locator('.fuss .haupt'))
     } else if (l.phase === 'weg') {
+      // Der Zustand ist dem Bild voraus: Erst nachsehen, wenn der Schirm steht.
+      await expect(page.locator('.aktbild, .wegschirm')).toBeVisible()
+      // Nach dem letzten Stück Lohn geht es von selbst weiter, und der neue Schirm nimmt erst nichts an.
+      if (vomLohn) await page.waitForTimeout(400)
+      vomLohn = false
       if (await page.locator('.aktbild').count()) {
         besucht.add(`akt${l.akt}`)
         await tippe(knopf(page, AKT.los))
@@ -101,7 +107,7 @@ export async function spieleLauf(page: Page, kaempfe: () => Promise<unknown>): P
       await tippe(orte.nth(wohin))
     } else if (l.phase === 'kampf') await kaempfe()
     else if (l.phase === 'lohn') {
-      // Der Zustand ist dem Bild voraus: Erst nachsehen, was daliegt, wenn der Schirm steht.
+      vomLohn = true
       await expect(page.locator('.lohn')).toBeVisible()
       const offen = page.locator('main .liste button:enabled:not(.karte)')
       const karten = page.locator('main .raster .karte')

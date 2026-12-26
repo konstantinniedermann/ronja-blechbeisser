@@ -33,9 +33,10 @@ import { ALLG, HINWEISE, UEBERHOLT, VERWORFEN } from './texte.ts'
 const DOPPELT = { zeit: 350, weite: 30 }
 /**
  * Wer zügig spielt, tippt nach dem letzten Schlag schon die nächste Karte an, also anderswo. Darum nimmt der Schirm nach
- * dem Kampf so lange (ms) überhaupt nichts an; jeder verworfene Tipp verlängert um `DOPPELT.zeit`.
+ * dem Kampf so lange (ms) überhaupt nichts an; jeder verworfene Tipp verlängert um `DOPPELT.zeit`. Dasselbe gilt, wenn
+ * es nach dem Lohn von selbst weitergeht: Dort will der Finger gerade auf «Weiter».
  */
-const NACH_KAMPF = 700
+const UNGEFRAGT = 700
 const MELDUNG_MS = 4500
 
 export function starteApp(wurzel: HTMLElement): void {
@@ -173,7 +174,7 @@ export function starteApp(wurzel: HTMLElement): void {
     return r
   }
   const ortVon = (l: Lauf) => [l.phase, l.akt, l.reihe, l.spalte].join()
-  function befehl(b: Befehl): boolean {
+  function befehl(b: Befehl, { vonSelbst = false } = {}): boolean {
     const vorher = offenerLauf()
     const { lauf: nachher, ereignisse } = fuehreAus(b)
     if (nachher === vorher) return false
@@ -184,7 +185,7 @@ export function starteApp(wurzel: HTMLElement): void {
     // Bis und mit Kampfbeginn; alles Weitere vertont der Kampfschirm.
     const bis = ereignisse.findIndex((e) => e.art === 'kampfBeginn')
     for (const e of bis < 0 ? ereignisse : ereignisse.slice(0, bis + 1)) ton.ereignis(e, lageAus(null))
-    zeichne()
+    zeichne(false, vonSelbst)
     return true
   }
   function offenerLauf(): Lauf {
@@ -282,9 +283,10 @@ export function starteApp(wurzel: HTMLElement): void {
   /**
    * Baut den Schirm neu. Bleibt es derselbe, bleiben auch Rollstand und Fokus, und nichts bewegt sich. Ein anderer
    * erscheint erst mit seinen Bildern, wartet aber nicht lange auf sie. So lange bleibt der alte stehen, ein Kampf nur,
-   * wenn er fertig gespielt ist: Sonst hörte er weiter auf Tasten und Finger.
+   * wenn er fertig gespielt ist: Sonst hörte er weiter auf Tasten und Finger. Kommt der neue ungefragt, nimmt er erst
+   * nach `UNGEFRAGT` etwas an.
    */
-  function zeichne(kampfFertig = false): void {
+  function zeichne(kampfFertig = false, ungefragt = kampfFertig): void {
     const neu = schluesselJetzt()
     const nr = ++bauNr
     wartet = false
@@ -301,13 +303,13 @@ export function starteApp(wurzel: HTMLElement): void {
     if (neu === schluessel) return zeige(s, true)
     wartet = true
     letzterWechsel = performance.now()
-    if (kampfFertig) gesperrtBis = letzterWechsel + NACH_KAMPF
+    if (ungefragt) gesperrtBis = letzterWechsel + UNGEFRAGT
     void bilderDa(s.e, [ortsbild(s.ort)]).then(() => {
       if (nr !== bauNr) return
       wartet = false
       schluessel = neu
       letzterWechsel = performance.now()
-      if (kampfFertig) gesperrtBis = letzterWechsel + NACH_KAMPF
+      if (ungefragt) gesperrtBis = letzterWechsel + UNGEFRAGT
       zeige(s, false)
       window.setTimeout(() => ladeGemach(voraus(ansicht, lauf)), 200)
     })
