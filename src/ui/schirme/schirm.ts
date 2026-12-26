@@ -59,7 +59,11 @@ export const aktort = ({ akt, gebiet }: Pick<Lauf, 'akt' | 'gebiet'>) =>
   GEBIETE[gebiet ?? '']?.bilder.kampf ?? ['garten', 'markt', 'berg'][akt - 1] ?? 'garten'
 export const akttext = ({ akt, gebiet }: Pick<Lauf, 'akt' | 'gebiet'>) =>
   GEBIETSTEXT[gebiet ?? ''] ?? AKTE[akt - 1]
-export const aktmusik = (akt: number): Stueck => (['garten', 'dorf', 'werk'] as const)[akt - 1] ?? 'garten'
+/** Wald und Bach haben ein eigenes Stück, am Pass klingt schon das Werk. */
+export const aktmusik = ({ akt, gebiet }: Pick<Lauf, 'akt' | 'gebiet'>): Stueck =>
+  gebiet === 'wald' || gebiet === 'bach'
+    ? gebiet
+    : ((['garten', 'dorf', 'werk'] as const)[akt - 1] ?? 'garten')
 
 /** Überschrift, die beim Wechsel den Fokus bekommt */
 export const ueberschrift = (text: string, klasse = '') =>

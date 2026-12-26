@@ -159,5 +159,5 @@ export function wegSchirm(app: App): Schirmbau {
       { klasse: 'blank legende', attr: { 'aria-description': WEG.legende, 'data-f': 'legende' } },
     ),
   )
-  return { ort: aktort(l), dunkel: 'halb', musik: aktmusik(l.akt), e }
+  return { ort: aktort(l), dunkel: 'halb', musik: aktmusik(l), e }
 }

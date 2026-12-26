@@ -25,5 +25,5 @@ export function aktSchirm(app: App): Schirmbau {
   e.addEventListener('click', (x) => {
     if (!(x.target as Element).closest('button')) weiter()
   })
-  return { ort: l.gebiet ? aktort(l) : `akt${l.akt}`, dunkel: 'kaum', musik: aktmusik(l.akt), e }
+  return { ort: l.gebiet ? aktort(l) : `akt${l.akt}`, dunkel: 'kaum', musik: aktmusik(l), e }
 }

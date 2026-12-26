@@ -104,7 +104,7 @@ export function deckwahlSchirm(app: App, w: DeckWahl): Schirmbau {
   return {
     ort: aktort(l),
     dunkel: 'stark',
-    musik: aktmusik(l.akt),
+    musik: aktmusik(l),
     e: el(
       'main',
       'schirm laufschirm',

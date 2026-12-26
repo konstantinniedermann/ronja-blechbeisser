@@ -10,6 +10,7 @@ import { nachSieg } from '../../src/sim/lohn.ts'
 import type { Lauf } from '../../src/sim/typen.ts'
 import { baueWeg, waehleGruppe } from '../../src/sim/weg.ts'
 import { stroeme } from '../../src/sim/zufall.ts'
+import { aktmusik } from '../../src/ui/schirme/schirm.ts'
 import { pruefeLauf } from '../../src/ui/laufpruefung.ts'
 import { frist } from '../../tools/grenzen.ts'
 
@@ -57,6 +58,11 @@ it('nach der Vorhut ist der Lauf gewonnen wie nach dem Werk', () => {
     nachSieg(l, [])
     expect([l.phase, l.zaehler.bosse]).toEqual(['sieg', 1])
   }
+})
+
+it('Wald und Bach haben ihr eigenes Stück, am Pass spielt das Werk', () => {
+  expect(NEU.map((gebiet, i) => aktmusik({ akt: i + 1, gebiet }))).toEqual(['wald', 'bach', 'werk'])
+  expect([1, 2, 3].map((akt) => aktmusik({ akt }))).toEqual(['garten', 'dorf', 'werk'])
 })
 
 /** Spielt jeden Akt im neuen Gebiet: Kommt das gewohnte, wird nochmals gelost. */
