@@ -1,9 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Texte > Wortlaut > Karten 1`] = `
-"Gelber Ball (1): 5 Schaden. / Rückweg: 3 Schaden. / Ball.  +  7 Schaden. / Rückweg: 4 Schaden. / Ball.
-Wegducken (1): Ab 4 Handkarten: 7 Schutz. Sonst: 5 Schutz.  +  Ab 4 Handkarten: 10 Schutz. Sonst: 7 Schutz.
-Hinterherhechten (1): 4 Schaden, dazu 2 je liegender Ball.  +  6 Schaden, dazu 2 je liegender Ball.
+"Gelber Ball (1): 6 Schaden. / Rückweg: 4 Schaden. / Ball.  +  8 Schaden. / Rückweg: 5 Schaden. / Ball.
+Wegducken (1): Ab 4 Handkarten: 8 Schutz. Sonst: 6 Schutz.  +  Ab 4 Handkarten: 11 Schutz. Sonst: 8 Schutz.
+Hinterherhechten (1): 6 Schaden, dazu 2 je liegender Ball.  +  8 Schaden, dazu 2 je liegender Ball.
 Bring! (1, ausgebaut 0): Hole alle Bälle zurück.
 Flummi (0): 2 Schaden. / Rückweg: 2 Schaden. / Ball.  +  4 Schaden. / Rückweg: 3 Schaden. / Ball.
 Medizinball (2): 12 Schaden. / Rückweg: 8 Schaden. / Ball.  +  15 Schaden. / Rückweg: 10 Schaden. / Ball.

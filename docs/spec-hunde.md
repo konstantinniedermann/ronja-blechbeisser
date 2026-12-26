@@ -110,9 +110,9 @@ Drei Spielweisen: **Dauerwurf** (werfen, holen, werfen), **Ballmeer** (viele Bä
 
 | id | Karte | | Art | Kosten | Wirkung |
 |---|---|---|---|---|---|
-| gelberBall | Gelber Ball | Start | Angriff | 1 | 5 (7) Schaden. Rückweg: 3 (4) Schaden. Ball. |
-| wegducken | Wegducken | Start | Trick | 1 | Ab 4 Handkarten: 7 (10) Schutz. Sonst: 5 (7) Schutz. |
-| hinterherhechten | Hinterherhechten | Start | Angriff | 1 | 4 (6) Schaden, dazu 2 je liegender Ball. |
+| gelberBall | Gelber Ball | Start | Angriff | 1 | 6 (8) Schaden. Rückweg: 4 (5) Schaden. Ball. |
+| wegducken | Wegducken | Start | Trick | 1 | Ab 4 Handkarten: 8 (11) Schutz. Sonst: 6 (8) Schutz. |
+| hinterherhechten | Hinterherhechten | Start | Angriff | 1 | 6 (8) Schaden, dazu 2 je liegender Ball. |
 | bring | Bring! | Start | Trick | 1/0 | Hole alle Bälle zurück. |
 | flummi | Flummi | K | Angriff | 0 | 2 (4) Schaden. Rückweg: 2 (3) Schaden. Ball. |
 | medizinball | Medizinball | K | Angriff | 2 | 12 (15) Schaden. Rückweg: 8 (10) Schaden. Ball. |
