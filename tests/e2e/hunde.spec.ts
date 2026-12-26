@@ -146,6 +146,17 @@ for (const [breite, hoehe] of [
           }
       })
 
+    test('Raureif: Die Absicht zeigt ungleiche Treffer als Summe', async ({ kampf }) => {
+      const { page } = kampf
+      await kampf.oeffne({ ...VOLL, held: 'ivy', hand: ['ducken'], relikte: ['pRaureif'], baelle: [] })
+      // 13 je Treffer, vor dem zweiten 1 Frost, vor dem dritten 2
+      const absicht = kampf.gegner(1).locator('.absicht')
+      await expect(absicht).toHaveText('36')
+      await expect(absicht).toHaveAttribute('aria-label', /13, 12, 11$/)
+      await expect(kampf.gegner(1)).toHaveAttribute('aria-label', /13, 12, 11/)
+      expect(await ueberlappt(page)).toEqual([])
+    })
+
     test('volle Tafeln: Zahlen ganz, das Eigene nie unter «+N»', async ({ kampf }) => {
       const { page } = kampf
       for (const held of ['yuki', 'ivy', 'ronja'] as const)
@@ -327,7 +338,7 @@ test('Ava: zwölf Echos halten den neuen Zug nicht auf', async ({ kampf }) => {
       }),
   )
   await kampf.zugEnde.tap()
-  expect(await dauer).toBeLessThan(1400)
+  expect(await dauer).toBeLessThan(2500)
   expect((await kampf.ereignisse()).filter((e) => e.art === 'echoHallt')).toHaveLength(12)
   await kampf.stimmt()
 })

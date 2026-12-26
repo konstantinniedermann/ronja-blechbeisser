@@ -311,7 +311,14 @@ export function erstelleBuehne(
   function zeichneAbsicht(a: Ansicht, g: Gegner, schaden: AbsichtSchaden | null) {
     const zug = MASCHINEN[g.id]?.zuege[g.absicht.zug]
     const arten = (zug?.absicht ?? []).slice(0, 2)
-    const zahl = schaden ? (schaden.mal > 1 ? `${schaden.mal}×${schaden.schaden}` : `${schaden.schaden}`) : ''
+    // Ungleiche Treffer stehen als Summe da, die Reihe hätte neben drei anderen Maschinen nicht Platz.
+    const einzeln = schaden?.treffer
+    const zahl = !schaden
+      ? ''
+      : einzeln
+        ? String(einzeln.reduce((a, b) => a + b, 0))
+        : `${schaden.mal > 1 ? `${schaden.mal}×` : ''}${schaden.schaden}`
+    const sagt = einzeln ? einzeln.join(', ') : zahl
     a.absicht.replaceChildren(
       ...arten.map((art) => symbol(`absicht_${art}`)),
       ...(zahl ? [el('b', '', zahl)] : []),
@@ -319,7 +326,7 @@ export function erstelleBuehne(
     a.absicht.classList.toggle('angriff', Boolean(schaden))
     a.absicht.classList.remove('vorbei')
     a.absicht.hidden = arten.length === 0
-    a.absicht.setAttribute('aria-label', zug ? `${KAMPF.hatVor}: ${zug.name}${zahl ? ` ${zahl}` : ''}` : '')
+    a.absicht.setAttribute('aria-label', zug ? `${KAMPF.hatVor}: ${zug.name}${sagt ? ` ${sagt}` : ''}` : '')
   }
 
   function stelleHeld(b: Heldenbild) {
