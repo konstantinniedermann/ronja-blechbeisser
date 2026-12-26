@@ -1,7 +1,13 @@
 // Ivy: Sollzahlen und Proben (docs/spec-hunde.md §5). Was für alle Hunde gilt, prüft pruefung.ts.
 import { describe, expect, it } from 'vitest'
+import { spielerin } from '../../../src/sim/bots/spielerin.ts'
+import { suchbot } from '../../../src/sim/bots/suchbot.ts'
+import { erlaubt } from '../../../src/sim/lauf.ts'
 import { schwelleVon } from '../../../src/sim/rechnen.ts'
+import type { Befehl, Lauf } from '../../../src/sim/typen.ts'
+import { frist } from '../../../tools/grenzen.ts'
 import { type Hundeprobe, probe } from '../../sim/hunde/hilfe.ts'
+import { Probe } from '../../sim/hilfe-kampf.ts'
 import { pruefeHund } from './pruefung.ts'
 
 type Aufbau = NonNullable<Parameters<typeof probe>[0]>
@@ -273,3 +279,49 @@ it('Wassereis: 3 Frost an alle', () => {
   p.tu({ art: 'leckerli', platz: 0 })
   expect(frost(p)).toEqual([3, 3, 3])
 })
+
+/** Immer die Karte mit dem meisten Frost, sonst irgendeine */
+function nurFrost(l: Lauf): Befehl {
+  const wert: Record<string, number> = { frostluft: 9, eishauch: 8, blitzeis: 7, anhauchen: 6, eisblock: 5 }
+  const k = l.kampf!
+  const offen = erlaubt(l).filter((b) => b.art === 'spiele')
+  const rang = (b: (typeof offen)[number]) => wert[k.hand.find((c) => c.nr === b.nr)!.id] ?? 1
+  return offen.sort((a, b) => rang(b) - rang(a))[0] ?? { art: 'zugEnde' }
+}
+
+it(
+  'Kein Dauerfrost: Auch ein schlankes Frostdeck hält das Werk nie lange still',
+  { timeout: frist(120_000) },
+  () => {
+    const laengste: number[] = []
+    for (let i = 0; i < 24; i++) {
+      const p = new Probe({
+        held: 'ivy',
+        gruppe: 'bossWerk',
+        seed: `FROST${i}`,
+        deck: [
+          ...['frostluft+', 'frostluft+', 'eishauch+', 'eishauch+', 'anhauchen+', 'blitzeis+', 'eisblock+'],
+          ...['kalteSchnauze+', 'kalteSchnauze+', 'kuehlBleiben+'],
+        ],
+        relikte: ['kuehlakku', 'gefrierbeutel', 'thermometer'],
+      })
+      p.l.kraft = p.l.maxKraft = 5000
+      const bots = [{ waehle: nurFrost }, suchbot('frei', `${i}`), spielerin('umsichtig', `${i}`)]
+      const bot = bots[i % bots.length]!
+      let folge = 0
+      let hoechste = 0
+      for (let n = 0; p.l.phase === 'kampf'; n++) {
+        expect(n, 'Der Kampf nimmt kein Ende').toBeLessThan(3000)
+        expect(p.tu(bot.waehle(p.l))).toBe(true)
+        for (const e of p.e) {
+          if (e.art === 'aufgetaut') hoechste = Math.max(hoechste, ++folge)
+          if (e.art === 'gegnerZug') folge = 0
+        }
+      }
+      laengste.push(hoechste)
+    }
+    // Mit diesen Seeds sind es höchstens 8, mit einem Bot, der nur auf Frost achtet. Null hiesse: Das Deck friert nichts ein, und der Test prüft nichts.
+    expect(Math.max(...laengste), laengste.join()).toBeLessThanOrEqual(8)
+    expect(Math.min(...laengste), laengste.join()).toBeGreaterThanOrEqual(1)
+  },
+)
