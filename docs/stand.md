@@ -3,6 +3,8 @@
 
 **Etappe 1 ist online:** https://konstantinniedermann.github.io/ronja-blechbeisser/ (Markierung `etappe-1`).
 
-**In Arbeit:** Etappe 2 auf dem Zweig `etappe-2`, zuerst `docs/spec-hunde.md`. Daneben ein dritter selbst gespielter Lauf auf der veröffentlichten Seite.
+Ein dritter, ganz selbst gespielter Lauf auf der veröffentlichten Seite ist gewonnen.
 
-**Nächster Schritt:** Task 12 Bausteine und 13 Bilder (Welle G).
+**In Arbeit:** Etappe 2 auf dem Zweig `etappe-2`: Inhalte (`docs/spec-hunde.md`) und Bilder (Task 13) sind fertig, Task 12 Bausteine läuft.
+
+**Nächster Schritt:** die sechs Hunde (Task 14a bis 14f), Orte (15) und Modi (16).

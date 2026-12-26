@@ -6,11 +6,12 @@ import { tu } from '../../src/sim/lauf.ts'
 import type { Lauf } from '../../src/sim/typen.ts'
 import { EINSTELLUNGEN, ENDE, KAMPF, KOPF, LOHN, MENUE, TITEL } from '../../src/ui/texte.ts'
 import { expect, test } from './ablage.ts'
-import { nurLokal } from './fremd.ts'
+import { AUCH_LIVE, nurLokalAusser } from './fremd.ts'
 import { gespeichert, kampfschritt, kampfseite, schwaeche, spieleKampf } from './kampfhilfe.ts'
 import { an, fenster, knopf, lauf, spieleLauf, tippe, titel, verliere } from './schirmhilfe.ts'
 
-test.skip(...nurLokal)
+// eslint-disable-next-line no-empty-pattern
+test.beforeEach(({}, info) => test.skip(...nurLokalAusser(info)))
 test.use({ viewport: { width: 360, height: 640 } })
 
 const nichtNeu = (page: Page) =>
@@ -52,28 +53,29 @@ async function zeigtKampf(page: Page, l: Lauf): Promise<void> {
   await expect(page.locator('.k-puste b')).toHaveText(String(k.puste))
 }
 
-test('mitten im Kampf neu geladen: gleiche Hand, gleiche Maschinen, es geht weiter', async ({
-  page,
-  konsole,
-}) => {
-  void konsole
-  test.setTimeout(90_000)
-  await nichtNeu(page)
-  await an(page, 'kampf')
-  await kampfschritt(page)
-  const vorher = (await lauf(page))!
-  expect(vorher.kampf!.gespieltImKampf).toBe(1)
-  await page.reload()
-  expect(await lauf(page)).toEqual(vorher)
-  await zeigtKampf(page, vorher)
-  // Auch im Zug der Maschinen: Gespeichert ist schon, was danach gilt.
-  await page.waitForTimeout(460)
-  await kampfseite(page).zugEnde.tap()
-  await expect.poll(async () => (await lauf(page))!.kampf!.runde).toBe(2)
-  await page.reload()
-  await zeigtKampf(page, (await lauf(page))!)
-  await kampfschritt(page)
-})
+test(
+  'mitten im Kampf neu geladen: gleiche Hand, gleiche Maschinen, es geht weiter',
+  AUCH_LIVE,
+  async ({ page, konsole }) => {
+    void konsole
+    test.setTimeout(90_000)
+    await nichtNeu(page)
+    await an(page, 'kampf')
+    await kampfschritt(page)
+    const vorher = (await lauf(page))!
+    expect(vorher.kampf!.gespieltImKampf).toBe(1)
+    await page.reload()
+    expect(await lauf(page)).toEqual(vorher)
+    await zeigtKampf(page, vorher)
+    // Auch im Zug der Maschinen: Gespeichert ist schon, was danach gilt.
+    await page.waitForTimeout(460)
+    await kampfseite(page).zugEnde.tap()
+    await expect.poll(async () => (await lauf(page))!.kampf!.runde).toBe(2)
+    await page.reload()
+    await zeigtKampf(page, (await lauf(page))!)
+    await kampfschritt(page)
+  },
+)
 
 test('mit offener Wahl neu geladen: Die Wahl ist wieder da und lässt sich treffen', async ({
   page,
@@ -573,38 +575,39 @@ test('nach dem Kampf bleiben keine Lauscher, Uhren und Bewegungen zurück', asyn
   expect(await ruhig()).toEqual(vorher)
 })
 
-test('ein ganzer Lauf vom Titel bis zum Sieg mit echten Kämpfen, nur über Tippen', async ({
-  page,
-  konsole,
-}) => {
-  void konsole
-  test.setTimeout(1_500_000)
-  page.setDefaultTimeout(20_000)
-  // Immer derselbe Lauf
-  await page.addInitScript(() => (Math.random = () => 0.5))
-  await page.goto('./?test')
-  await tippe(knopf(page, TITEL.einstellungen))
-  await tippe(page.locator('[data-schalter=schnell]'))
-  await page.goBack()
-  await tippe(knopf(page, TITEL.neu))
-  await tippe(page.locator('.fuss .haupt'))
-  await expect(page.locator('.aktbild')).toBeVisible()
-  // Die einzige Hilfe: genug Kraft, damit Ronja sicher durchhält.
-  await page.evaluate(() => {
-    const b = window.__blech!
-    b.setze({ ...b.lauf()!, kraft: 500, maxKraft: 500 })
-  })
-  const bosse: string[] = []
-  let kaempfe = 0
-  const besucht = await spieleLauf(page, async () => {
-    const { gruppe, art } = (await lauf(page))!.kampf!
-    kaempfe++
-    if (art === 'boss') bosse.push(gruppe)
-    expect(await spieleKampf(page)).toBeGreaterThan(0)
-    expect((await lauf(page))!.phase).not.toBe('niederlage')
-  })
-  expect(new Set(bosse).size).toBe(3)
-  expect(kaempfe).toBeGreaterThanOrEqual(6)
-  for (const was of ['akt1', 'akt2', 'akt3', 'kampf', 'boss']) expect([...besucht]).toContain(was)
-  expect(await lauf(page)).toMatchObject({ phase: 'sieg', zaehler: { bosse: 3 } })
-})
+test(
+  'ein ganzer Lauf vom Titel bis zum Sieg mit echten Kämpfen, nur über Tippen',
+  AUCH_LIVE,
+  async ({ page, konsole }) => {
+    void konsole
+    test.setTimeout(1_500_000)
+    page.setDefaultTimeout(20_000)
+    // Immer derselbe Lauf
+    await page.addInitScript(() => (Math.random = () => 0.5))
+    await page.goto('./?test')
+    await tippe(knopf(page, TITEL.einstellungen))
+    await tippe(page.locator('[data-schalter=schnell]'))
+    await page.goBack()
+    await tippe(knopf(page, TITEL.neu))
+    await tippe(page.locator('.fuss .haupt'))
+    await expect(page.locator('.aktbild')).toBeVisible()
+    // Die einzige Hilfe: genug Kraft, damit Ronja sicher durchhält.
+    await page.evaluate(() => {
+      const b = window.__blech!
+      b.setze({ ...b.lauf()!, kraft: 500, maxKraft: 500 })
+    })
+    const bosse: string[] = []
+    let kaempfe = 0
+    const besucht = await spieleLauf(page, async () => {
+      const { gruppe, art } = (await lauf(page))!.kampf!
+      kaempfe++
+      if (art === 'boss') bosse.push(gruppe)
+      expect(await spieleKampf(page)).toBeGreaterThan(0)
+      expect((await lauf(page))!.phase).not.toBe('niederlage')
+    })
+    expect(new Set(bosse).size).toBe(3)
+    expect(kaempfe).toBeGreaterThanOrEqual(6)
+    for (const was of ['akt1', 'akt2', 'akt3', 'kampf', 'boss']) expect([...besucht]).toContain(was)
+    expect(await lauf(page)).toMatchObject({ phase: 'sieg', zaehler: { bosse: 3 } })
+  },
+)
