@@ -56,7 +56,7 @@ describe('Mengen', () => {
   it('Karten nach Herkunft und Seltenheit', () => {
     expect(zaehle(gemeinsame(KARTEN).map((k) => k.held))).toEqual({
       ronja: 38,
-      neutral: 8,
+      neutral: 22,
       schrott: 4,
       fluch: 3,
     })
@@ -68,15 +68,36 @@ describe('Mengen', () => {
     })
   })
 
-  it('31 Relikte, 10 Leckerli, 12 Spuren', () => {
+  it('41 Relikte, 12 Leckerli, 24 Spuren', () => {
     expect(zaehle(gemeinsame(RELIKTE).map((r) => r.stufe))).toEqual({
       start: 1,
-      klein: 12,
-      mittel: 8,
-      selten: 5,
-      boss: 5,
+      klein: 15,
+      mittel: 11,
+      selten: 7,
+      boss: 7,
     })
-    expect([gemeinsame(LECKERLI).length, spuren.length]).toEqual([10, 12])
+    expect([gemeinsame(LECKERLI).length, spuren.length]).toEqual([12, 24])
+  })
+
+  it('was Schwung braucht, gibt es nur bei Ronja', () => {
+    const neutral = karten.filter((k) => k.held === 'neutral' && k.name !== k.id)
+    expect(neutral.filter((k) => k.nurHeld === 'ronja').map((k) => k.id)).toEqual([
+      'tiefDurchatmen',
+      'guteNase',
+    ])
+    expect(neutral.filter((k) => k.nurHeld === undefined)).toHaveLength(20)
+    const nurRonja = (d: { held?: string }) => d.held === 'ronja'
+    expect(
+      gemeinsame(RELIKTE)
+        .filter(nurRonja)
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual(['brummkreisel', 'discokugel', 'megafon', 'trillerpfeife', 'windrad'])
+    expect(
+      gemeinsame(LECKERLI)
+        .filter(nurRonja)
+        .map((l) => l.id),
+    ).toEqual(['drehwurm'])
   })
 
   it('je Akt genug Gruppen, jede mit 1 bis 4 Maschinen und einem Angriff', () => {
@@ -203,7 +224,7 @@ describe('Bilder', () => {
   const ZUSTANDSBILDER =
     'biss flink matt markiert zerzaust struppig erholung decke blech vorrat taeuschung doppelt leitwoelfin ' +
     'dauerdreher nichtZuBremsen zugluft kuschelkoenigin tarnung ausweichen eisfach druck blechpanzer bund schnell ' +
-    'nass frost eingefroren'
+    'nass frost eingefroren jagdfieber'
   const FIGUREN =
     'toaster waschmaschine drohne tumbler maehroboter mikrowelle schnitter geschirrspueler boiler backofen ' +
     'kuehlschrank kehrmaschine laufband presse werk'

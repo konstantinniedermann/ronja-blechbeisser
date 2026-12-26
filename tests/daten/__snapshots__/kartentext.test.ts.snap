@@ -110,6 +110,20 @@ Gute Nase (1): Nimm 1 Karte aus dem Nachziehstapel auf die Hand, dazu 2 Schwung.
 Sturkopf (1): 7 Schutz und 1 Dickes Blech.  +  10 Schutz und 1 Dickes Blech.
 Mittagsschlaf (1): 4 Erholung. / Verbraucht.  +  6 Erholung. / Verbraucht.
 Ausreisser (0): 8 Schaden. / Flüchtig. Verbraucht.  +  11 Schaden. / Flüchtig. Verbraucht.
+Pfützensprung (1): 5 Schaden an alle und 2 Schutz.  +  7 Schaden an alle und 3 Schutz.
+Zähne zeigen (1): 4 Schutz und 2 Markiert.  +  6 Schutz und 2 Markiert.
+Fell sträuben (1): 4 Schutz und 2 Struppig. / Verbraucht.  +  6 Schutz und 2 Struppig. / Verbraucht.
+Nickerchen (2): 11 Schutz und 2 Erholung. / Verbraucht.  +  14 Schutz und 3 Erholung. / Verbraucht.
+Zerrspiel (2): 2× 7 Schaden.  +  2× 9 Schaden.
+Halbe Portion (0): Unter 50 % Kraft: 8 Schutz. Sonst: 3 Schutz.  +  Unter 50 % Kraft: 11 Schutz. Sonst: 4 Schutz.
+Erster sein (1): Als erste Karte im Zug: 13 Schaden. Sonst: 6 Schaden.  +  Als erste Karte im Zug: 17 Schaden. Sonst: 8 Schaden.
+Vorkosten (1): Ziehe 2 Karten, heile 2 Kraft. / Verbraucht.  +  Ziehe 2 Karten, heile 4 Kraft. / Verbraucht.
+Aufräumen (0): Verbrauche 1 Karte von der Hand, heile 2 Kraft. / Verbraucht.  +  Verbrauche 1 Karte von der Hand, heile 4 Kraft. / Verbraucht.
+Vorfreude (1): 4 Schutz. / Im nächsten Zug 1 Puste mehr. / Im nächsten Zug 1 Karte mehr.  +  7 Schutz. / Im nächsten Zug 1 Puste mehr. / Im nächsten Zug 1 Karte mehr.
+Unschuldsblick (1): 1 Matt an alle. Reiss allen den Schutz weg.  +  2 Matt an alle. Reiss allen den Schutz weg.
+Letzte Reserve (0): Unter 50 % Kraft: 2 Puste. Sonst: Ziehe 1 Karte. / Verbraucht.  +  Unter 50 % Kraft: 2 Puste. Sonst: Ziehe 2 Karten. / Verbraucht.
+Jagdfieber (1): Fällt eine Maschine aus: 1 Biss.  +  Fällt eine Maschine aus: 2 Biss.
+Volle Breitseite (3): 13 Schaden an alle und 8 Schutz.  +  17 Schaden an alle und 10 Schutz.
 Schraube (-): Unspielbar.
 Russ (-): Unspielbar. Flüchtig.
 Ölfleck (1): Zugende auf der Hand: Du nimmst 2 Schaden. / Verbraucht.
@@ -133,6 +147,9 @@ Thermosflasche: Im 2. Zug: 1 Puste und 1 Karte mehr.
 Wärmflasche: Zugende ohne Schutz: 3 Schutz und 1 Schwung.
 Hundepfeife: Kampfbeginn: 1 Matt an alle.
 Kauseil: Jeder 8. Angriff: 1 Biss.
+Klapperkiste: Beim Mischen: 4 Schaden an alle.
+Regenmantel: Kampfbeginn: 2 Erholung und 2 Schutz.
+Pfotenwachs: Fällt eine Maschine aus: 4 Schutz.
 Discokugel: Kampfbeginn: 5 Schwung.
 Trillerpfeife: Jede 3. Pirouette: 1 Puste.
 Brummkreisel: Nach jeder Pirouette: 2 Schutz.
@@ -141,16 +158,23 @@ Kirschkernkissen: Kampfbeginn: 2 Kuscheldecke.
 Nähkorb: Jeder 6. Trick: 1 Kuscheldecke.
 Megafon: Ruf-Karten kosten 1 weniger.
 Rudelfoto: Je verbrauchte Karte: 2 Schaden an alle und 1 Schutz.
+Rabattmarken: Der Marktstand ist 30 % billiger.
+Eieruhr: Jedes 3. Zugende: 6 Schutz.
+Wetterhahn: Beim ersten Treffer gegen dich: 2 Matt an alle.
 Adressbuch: Erste verbrauchte Karte je Zug: Ziehe 1 Karte.
 Windrad: Beginnt dein Zug in Fahrt: Ziehe 1 Karte.
 Daunenjacke: Bis zu 4 Schutz verfallen nie.
 Goldener Napf: Kampfbeginn: 1 Biss und 1 Flink.
 Notfallkeks: Einmal je Lauf: Statt einzuschlafen, stehst du mit 30 % Kraft auf.
+Goldzahn: Jeder 5. Angriff: 4 Schaden an alle.
+Fotokopie: Kampfbeginn: Die nächste Karte wirkt zweimal.
 Werkzeugkasten: 1 Puste mehr je Zug. Kampfbeginn: 2 Ölflecke in den Nachziehstapel.
 Batterie: 1 Puste mehr je Zug. Kampfbeginn: 1 Wackelkontakt in den Nachziehstapel.
 Schwere Kette: 1 Puste mehr je Zug. 1 Karte weniger je Zug.
 Alarmanlage: 1 Puste mehr je Zug. Kampfbeginn: 1 Struppig an alle Maschinen.
-Magnet: 1 Puste mehr je Zug. Deine volle Kraft sinkt um 14."
+Magnet: 1 Puste mehr je Zug. Deine volle Kraft sinkt um 14.
+Baustrahler: 1 Puste mehr je Zug. Kampfbeginn: Du bekommst 2 Markiert.
+Wanderrucksack: 2 Karten mehr je Zug. Deine volle Kraft sinkt um 12."
 `;
 
 exports[`Wortlaut > Relikte, Leckerli, Zustände 2`] = `
@@ -159,11 +183,13 @@ Knallerbse: 12 Schaden an alle.
 Quietschente: 3 Matt an alle.
 Traubenzucker: Ziehe 2 Karten, dazu 1 Puste.
 Klette: 4 Struppig.
+Lakritze: 5 Schaden und 2 Markiert an alle.
 Rinderohr: 1 Puste und 8 Schutz.
 Wurstzipfel: Heile 15 Kraft. Geht auch ausserhalb des Kampfs.
 Drehwurm: 6 Schwung.
 Pfefferkeks: 1 Biss und 3 Struppig.
-Bürste: 2 Dickes Blech."
+Bürste: 2 Dickes Blech.
+Kräuterkeks: 1 Flink und 6 Schutz."
 `;
 
 exports[`Wortlaut > Relikte, Leckerli, Zustände 3`] = `
@@ -189,6 +215,7 @@ Nicht zu bremsen: Beginnt dein Zug in Fahrt: 1 Puste und 3 Schutz.  3:  Beginnt 
 Zugluft: Jede 4. Karte: 3 Schaden an alle.  3:  Jede 4. Karte: 9 Schaden an alle.
 Zugluft: Jede 3. Karte: 3 Schaden an alle.  3:  Jede 3. Karte: 9 Schaden an alle.
 Kuschelkönigin: Zugende: 1 Schutz. Bis zu 8 Schutz verfallen nie.  3:  Zugende: 3 Schutz. Bis zu 8 Schutz verfallen nie.
+Jagdfieber: Fällt eine Maschine aus: 1 Biss.  3:  Fällt eine Maschine aus: 3 Biss.
 Tarnung: Verliert je Karte höchstens 1 Kraft. Endet mit dem eigenen Angriff.  3:  Verliert je Karte höchstens 3 Kraft. Endet mit dem eigenen Angriff.
 Ausweichen: Nimmt bis zum nächsten eigenen Zug nur halben Schaden.  3:  Nimmt bis zum nächsten eigenen Zug nur halben Schaden.
 Eisfach: Deine erste Karte jedes Zugs kostet 1 mehr.  3:  Deine erste Karte jedes Zugs kostet 3 mehr.
@@ -243,5 +270,52 @@ Das Schaltpult: Drei Knöpfe, keine Beschriftung. Auf dem grünen hat jemand ges
 Das Fliessband: Das Band trägt Kisten ins Werk. Eine riecht nach Leder, eine nach Ärger.
   Die mit dem Leder [14 Kraft verlieren, 1 zufällige seltene Karte.] Darin lag ein guter Einfall.
   Die mit dem Ärger [1 mittleres Relikt, Fluch «Schlechtes Gewissen».] Auf dem Lieferschein steht Gaius.
-  Mitfahren und dösen [14 Kraft zurück.] Die Fahrt war kurz, der Schlaf auch."
+  Mitfahren und dösen [14 Kraft zurück.] Die Fahrt war kurz, der Schlaf auch.
+Der Briefkasten: Der Briefkasten klappert, obwohl nie Post kommt. Gaius bewacht ihn trotzdem.
+  Hineingreifen [60 % Chance: 1 Leckerli. Sonst: 6 Kraft verlieren.] Jemand hat Proviant verschickt. | Es war eine Mausefalle. Express.
+  Gaius ablösen [10 Kraft zurück.] Man sitzt gut hier.
+Der Komposthaufen: Der Haufen dampft. Tschiggi sagt, das muss so.
+  Etwas hineinwerfen [5 Kraft verlieren, 1 Karte entfernen.] In einem Jahr ist es Erde.
+  Etwas herausholen [1 kleines Relikt, Fluch «Flohstich».] Es lebt noch einiges daran.
+  Sich daneben wärmen [9 Kraft zurück.] Besser als jede Heizung. Ausser am Geruch.
+Das Vogelhaus: Im Vogelhaus sitzt eine Drohne und tut, als wäre sie eine Meise.
+  Ihr das Futter abkaufen [30 Knochen bezahlen, 1 zufällige mittlere Karte.] Sie verhandelt schlecht.
+  Mitpfeifen [1 zufällige Karte ausbauen, 4 Kraft verlieren.] Ihr trefft beide keinen Ton.
+  Weitergehen und nichts gesehen haben [15 Knochen.] Schweigegeld.
+Der Rasensprenger: Er dreht sich seit gestern. Yuki dreht sich seit gestern mit.
+  Mitdrehen [1 Karte verwandeln.] Danach steht nichts mehr, wo es war.
+  Den Hahn zudrehen [35 Knochen, 5 Kraft verlieren.] Der Nachbar zahlt. Yuki schmollt.
+  Kurz abkühlen [8 Kraft zurück.] Erfrischend. Und einseitig.
+Das Fundbüro: Hera steht am Schalter und meldet einen Ball vermisst. Der Schalter ist ein Toaster.
+  Etwas Fremdes abholen [60 Knochen bezahlen, 1 kleines Relikt.] Niemand hat nach dem Namen gefragt.
+  Etwas abgeben [1 Karte entfernen, 7 Kraft verlieren.] Es wird ein Jahr aufbewahrt. Leider.
+  Hera beim Suchen helfen [12 Kraft zurück.] Der Ball war in ihrem Maul.
+Der Altglascontainer: Darin rumpelt es im Takt. Auf dem Deckel steht «Nicht nach 20 Uhr».
+  Hineinklettern [10 Kraft verlieren, 1 mittleres Relikt.] Ganz unten lag etwas Ganzes.
+  Das Pfand einlösen [45 Knochen, Fluch «Verfilzt».] Klebrig, aber lohnend.
+  Im Takt mitwippen [8 Kraft zurück.] Gar nicht schlecht für Altglas.
+Die Tanzstunde: Ava gibt Unterricht. Die Waschmaschine in der ersten Reihe hat Talent.
+  Vortanzen [8 Kraft verlieren, 1 Karte ausbauen.] Ava sagt: nochmals, mit Gefühl.
+  Abschauen [1 zufällige kleine Karte (ausgebaut).] Schritt, Schritt, Schleudern.
+  Am Buffet warten [1 Leckerli.] Der wichtigste Teil jeder Tanzstunde.
+Der Fahrkartenautomat: Der Automat verkauft Fahrkarten nach oben. Ivy steht seit drei Stunden an, vor ihr ist niemand.
+  Einfache Fahrt lösen [40 Knochen bezahlen, 35 % Kraft zurück.] Die Bahn fährt nicht, aber der Warteraum hat Kissen.
+  Am Automaten rütteln [50 % Chance: 80 Knochen. Sonst: 9 Kraft verlieren.] Er gibt nach. | Er rüttelt zurück.
+  Ivy vorlassen [7 Kraft zurück.] Sie nimmt den Stehplatz.
+Das Schwarze Brett: Jemand sucht einen Rasenmäher, zahm. Darunter hängen zwei andere Zettel.
+  Tausche dies gegen das [2 Karten verwandeln, 20 Knochen bezahlen.] Beide Seiten fühlen sich betrogen.
+  Aushilfe gesucht [8 Kraft verlieren, 50 Knochen.] Die Arbeit war genau so, wie sie klang.
+  Den eigenen Zettel aufhängen [6 Kraft zurück.] Suche Ruhe. Biete Knochen, eventuell.
+Die Seilbahn: Die Gondel trägt höchstens 200 Kilo. Gaius sitzt schon drin.
+  Dazusetzen [12 Kraft verlieren, 1 zufällige seltene Karte.] Aussteigen war nicht vorgesehen. Ihr habt es trotzdem getan.
+  Gepäck zurücklassen [30 Knochen bezahlen, 1 Karte entfernen.] Die Gondel dankt.
+  Zu Fuss gehen [10 Kraft zurück.] Oben wartet Gaius und fragt, wo du bleibst.
+Das Ersatzteillager: Regale bis zur Decke, alles beschriftet, nichts am richtigen Ort.
+  Etwas einbauen [Volle Kraft sinkt um 6, 1 mittleres Relikt.] Passt nicht ganz. Hält aber.
+  Aufräumen [10 Kraft verlieren, 2 Karten ausbauen.] Jetzt findet es niemand mehr. Früher auch nicht.
+  Schrauben verkaufen [45 Knochen.] Stückpreis: verhandelbar.
+Der Nachtwächter: Ein Kühlschrank mit Mütze. Er hat Feierabend und will nur reden.
+  Zuhören [6 Kraft verlieren, 1 Karte verdoppeln.] Er erzählt alles zweimal.
+  Die Mütze nehmen [60 % Chance: 1 mittleres Relikt. Sonst: Fluch «Schlechtes Gewissen».] Steht dir. | Stand ihm besser.
+  Etwas Kaltes trinken [20 % Kraft zurück.] Er besteht darauf."
 `;

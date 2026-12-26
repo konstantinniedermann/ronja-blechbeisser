@@ -41,7 +41,7 @@ const zahlen = (zeilen: Textzeile[]) =>
 
 describe('Länge', () => {
   it('jede Karte, normal und ausgebaut, in Ruhe und im Kampf: höchstens drei Zeilen zu 34 Zeichen', () => {
-    expect(karten).toHaveLength(53)
+    expect(karten).toHaveLength(67)
     const p = probe({ schwung: 10, schutz: 99, zustaende: { biss: 12, flink: 12 } })
     for (const k of karten)
       for (const plus of [false, true])
