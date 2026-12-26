@@ -4,6 +4,7 @@ import { GRUPPEN, HELDEN, RELIKTE, SPUREN } from '../../src/daten/index.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import type { Befehl, Ereignis, Lauf, LohnPosten, Ortsart } from '../../src/sim/typen.ts'
 import { stroeme, waehleAus } from '../../src/sim/zufall.ts'
+import { frist } from '../../tools/grenzen.ts'
 import './hilfe-kampf.ts'
 
 const MASCHINEN_JE_ART = {
@@ -165,32 +166,36 @@ describe('Kampf und Weg zusammen', () => {
   })
 })
 
-it('ganze Läufe über drei Akte mit zufälligen Befehlen ausserhalb des Kampfs', () => {
-  stelleHeldAuf(['wucht', 'schnapper', 'ducken', 'wucht'])
-  const w = { zufall: stroeme('REISE') }
-  const orte = new Set<string>()
-  const enden = { sieg: 0, niederlage: 0 }
-  for (let i = 0; i < 12; i++) {
-    const r = new Reise(`R${i}`)
-    for (let schritte = 0; !['sieg', 'niederlage'].includes(r.l.phase); schritte++) {
-      if (schritte > 2000) throw new Error('Der Lauf endet nicht')
-      orte.add(r.l.phase)
-      if (r.l.phase === 'kampf') {
-        orte.add(r.l.kampf!.art)
-        r.kaempfe()
-      } else r.tu(waehleAus(w, 'weg', erlaubt(r.l)))
-      const nrn = r.l.deck.map((c) => c.nr)
-      expect(new Set(nrn).size).toBe(nrn.length)
-      expect(Math.max(...nrn)).toBeLessThan(r.l.naechsteNr)
-      expect(r.l.kraft >= 0 && r.l.kraft <= r.l.maxKraft).toBe(true)
+it(
+  'ganze Läufe über drei Akte mit zufälligen Befehlen ausserhalb des Kampfs',
+  { timeout: frist(60_000) },
+  () => {
+    stelleHeldAuf(['wucht', 'schnapper', 'ducken', 'wucht'])
+    const w = { zufall: stroeme('REISE') }
+    const orte = new Set<string>()
+    const enden = { sieg: 0, niederlage: 0 }
+    for (let i = 0; i < 12; i++) {
+      const r = new Reise(`R${i}`)
+      for (let schritte = 0; !['sieg', 'niederlage'].includes(r.l.phase); schritte++) {
+        if (schritte > 2000) throw new Error('Der Lauf endet nicht')
+        orte.add(r.l.phase)
+        if (r.l.phase === 'kampf') {
+          orte.add(r.l.kampf!.art)
+          r.kaempfe()
+        } else r.tu(waehleAus(w, 'weg', erlaubt(r.l)))
+        const nrn = r.l.deck.map((c) => c.nr)
+        expect(new Set(nrn).size).toBe(nrn.length)
+        expect(Math.max(...nrn)).toBeLessThan(r.l.naechsteNr)
+        expect(r.l.kraft >= 0 && r.l.kraft <= r.l.maxKraft).toBe(true)
+      }
+      enden[r.l.phase as 'sieg' | 'niederlage']++
+      if (r.l.phase === 'sieg') {
+        expect(r.l).toMatchObject({ akt: 3, kampf: null, zaehler: { bosse: 3 } })
+        expect(r.e.filter((e) => e.art === 'laufEnde')).toEqual([{ art: 'laufEnde', sieg: true }])
+      }
     }
-    enden[r.l.phase as 'sieg' | 'niederlage']++
-    if (r.l.phase === 'sieg') {
-      expect(r.l).toMatchObject({ akt: 3, kampf: null, zaehler: { bosse: 3 } })
-      expect(r.e.filter((e) => e.art === 'laufEnde')).toEqual([{ art: 'laufEnde', sieg: true }])
-    }
-  }
-  expect(enden.sieg).toBeGreaterThan(0)
-  for (const ort of ['weg', 'lohn', 'rast', 'stand', 'kiste', 'normal', 'hart', 'boss'])
-    expect(orte).toContain(ort)
-}, 60_000)
+    expect(enden.sieg).toBeGreaterThan(0)
+    for (const ort of ['weg', 'lohn', 'rast', 'stand', 'kiste', 'normal', 'hart', 'boss'])
+      expect(orte).toContain(ort)
+  },
+)

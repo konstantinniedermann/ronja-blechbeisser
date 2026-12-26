@@ -7,6 +7,7 @@ import { ganz, stroeme, waehleAus } from '../../src/sim/zufall.ts'
 import { erstelleSpeicher, type Ablage } from '../../src/ui/speicher.ts'
 import { probe } from '../sim/hilfe-kampf.ts'
 import { GRUPPENLISTE, KARTENLISTE, LECKERLILISTE, MASCHINENLISTE, RELIKTLISTE } from '../sim/inhalt-kampf.ts'
+import { frist } from '../../tools/grenzen.ts'
 
 /** Spielt bis zum Ende oder so viele Befehle. Jeder Befehl geht vom frisch geladenen Lauf aus. */
 function spiele(
@@ -38,7 +39,7 @@ function spiele(
   }
 }
 
-it('zufällige Kämpfe mit allen Karten, Relikten und Maschinen', () => {
+it('zufällige Kämpfe mit allen Karten, Relikten und Maschinen', { timeout: frist(60_000) }, () => {
   const w = { zufall: stroeme('SPEICHER') }
   const zieh = <T>(liste: readonly T[], n: number) =>
     Array.from({ length: n }, () => waehleAus(w, 'weg', liste))
@@ -82,9 +83,9 @@ it('zufällige Kämpfe mit allen Karten, Relikten und Maschinen', () => {
   for (const was of ['wahl', 'rest', 'karte', 'abschluss', 'eingesaugt', 'schadenJeKarte'])
     expect(gesehen).toContain(was)
   for (const phase of ['kampf', 'lohn', 'niederlage']) expect(gesehen).toContain(phase)
-}, 60_000)
+})
 
-it('ganze Läufe über Weg, Lohn, Orte und Spuren mit den echten Inhalten', () => {
+it('ganze Läufe über Weg, Lohn, Orte und Spuren mit den echten Inhalten', { timeout: frist(60_000) }, () => {
   // Die Proben aus hilfe-kampf dürfen hier nicht in Beute und Laden kommen.
   for (const d of KARTENLISTE) delete KARTEN[d.id]
   for (const d of RELIKTLISTE) delete RELIKTE[d.id]
@@ -118,4 +119,4 @@ it('ganze Läufe über Weg, Lohn, Orte und Spuren mit den echten Inhalten', () =
   for (const was of ['weg', 'kampf', 'lohn', 'rast', 'stand', 'kiste', 'spur', 'sieg'])
     expect(gesehen).toContain(was)
   expect(spuren.size).toBeGreaterThan(Object.keys(SPUREN).length / 2)
-}, 60_000)
+})

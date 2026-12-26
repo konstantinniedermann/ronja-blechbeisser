@@ -42,6 +42,19 @@ test('lässt sich auf den Startbildschirm legen', async ({ page }) => {
     start_url: './',
     scope: './',
   })
+  expect(m.icons.map((i: { purpose: string }) => i.purpose)).toEqual(['any', 'any', 'maskable'])
+  // Jedes Symbol gibt es, und es ist so gross wie angegeben.
+  const masse = await page.evaluate(
+    (symbole) =>
+      Promise.all(
+        symbole.map(async (src) => {
+          const b = await createImageBitmap(await (await fetch(src)).blob())
+          return `${b.width}x${b.height}`
+        }),
+      ),
+    m.icons.map((i: { src: string }) => i.src) as string[],
+  )
+  expect(masse).toEqual(m.icons.map((i: { sizes: string }) => i.sizes))
   expect(await page.locator('html').getAttribute('lang')).toBe('de-CH')
   expect(await page.locator('meta[name=theme-color]').getAttribute('content')).toBe(m.theme_color)
 })

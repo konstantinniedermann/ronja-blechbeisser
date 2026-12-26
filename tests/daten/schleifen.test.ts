@@ -4,6 +4,7 @@ import { KARTEN, karte, LECKERLI, RELIKTE, ZUSTAENDE } from '../../src/daten/ind
 import { befehlKampf, erlaubtKampf, kostenVon } from '../../src/sim/kampf.ts'
 import type { Baustein, Haken, KarteDef, Karte } from '../../src/sim/typen.ts'
 import { type Aufbau, probe } from '../sim/hilfe-kampf.ts'
+import { frist } from '../../tools/grenzen.ts'
 
 const echte = <T extends { id: string; name: string }>(tafel: Record<string, T>) =>
   Object.values(tafel).filter((d) => d.name !== d.id)
@@ -114,38 +115,46 @@ describe('Kleine Decks', () => {
     )
   })
 
-  it('Suche: in zehn Zügen höchstens einmal mehr als 25 Karten in einem Zug', () => {
-    expect(pool.length).toBeGreaterThan(15)
-    const schlimm: string[] = []
-    for (let a = 0; a < pool.length; a++)
-      for (let b = a; b < pool.length; b++)
-        for (let c = b; c < pool.length; c++) {
-          const deck = oft(4, pool[a]!, pool[b]!, pool[c]!)
-          const n = kartenJeZug(deck, true)
-          if (n.filter((x) => x > 25).length > 1) schlimm.push(`${deck.join()}: ${n.join(' ')}`)
-        }
-    expect(schlimm).toEqual([])
-  }, 120_000)
+  it(
+    'Suche: in zehn Zügen höchstens einmal mehr als 25 Karten in einem Zug',
+    { timeout: frist(120_000) },
+    () => {
+      expect(pool.length).toBeGreaterThan(15)
+      const schlimm: string[] = []
+      for (let a = 0; a < pool.length; a++)
+        for (let b = a; b < pool.length; b++)
+          for (let c = b; c < pool.length; c++) {
+            const deck = oft(4, pool[a]!, pool[b]!, pool[c]!)
+            const n = kartenJeZug(deck, true)
+            if (n.filter((x) => x > 25).length > 1) schlimm.push(`${deck.join()}: ${n.join(' ')}`)
+          }
+      expect(schlimm).toEqual([])
+    },
+  )
 
-  it('auch mit allen passenden Relikten und Talenten erreicht kein Zug die Notbremse von 60 Karten', () => {
-    const o: Aufbau = {
-      relikte: [
-        'trillerpfeife',
-        'adressbuch',
-        'windrad',
-        'megafon',
-        'discokugel',
-        'thermosflasche',
-        'batterie',
-      ],
-      zustaende: { dauerdreher: 1, leitwoelfin: 5, nichtZuBremsen: 1 },
-    }
-    let meiste = 0
-    for (let a = 0; a < pool.length; a++)
-      for (let b = a; b < pool.length; b++) {
-        const deck = oft(5, pool[a]!, pool[b]!)
-        meiste = Math.max(meiste, ...kartenJeZug(deck, true, o), ...kartenJeZug(deck, false, o))
+  it(
+    'auch mit allen passenden Relikten und Talenten erreicht kein Zug die Notbremse von 60 Karten',
+    { timeout: frist(120_000) },
+    () => {
+      const o: Aufbau = {
+        relikte: [
+          'trillerpfeife',
+          'adressbuch',
+          'windrad',
+          'megafon',
+          'discokugel',
+          'thermosflasche',
+          'batterie',
+        ],
+        zustaende: { dauerdreher: 1, leitwoelfin: 5, nichtZuBremsen: 1 },
       }
-    expect(meiste).toBeLessThan(60)
-  }, 120_000)
+      let meiste = 0
+      for (let a = 0; a < pool.length; a++)
+        for (let b = a; b < pool.length; b++) {
+          const deck = oft(5, pool[a]!, pool[b]!)
+          meiste = Math.max(meiste, ...kartenJeZug(deck, true, o), ...kartenJeZug(deck, false, o))
+        }
+      expect(meiste).toBeLessThan(60)
+    },
+  )
 })

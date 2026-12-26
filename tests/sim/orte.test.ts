@@ -5,6 +5,7 @@ import { entfernKosten, erhalteRelikt } from '../../src/sim/orte.ts'
 import type { Befehl, Ereignis, Folge, Lauf, Moeglichkeit } from '../../src/sim/typen.ts'
 import { ganz, stroeme, waehleAus } from '../../src/sim/zufall.ts'
 import { lauf, moeglichkeit, probeInhalt, vor } from '../fixtures/orte.ts'
+import { frist } from '../../tools/grenzen.ts'
 
 vi.mock('../../src/sim/kampf.ts', () => import('../fixtures/kampf-attrappe.ts'))
 beforeEach(probeInhalt)
@@ -448,7 +449,7 @@ describe('Leckerli ausserhalb des Kampfs', () => {
   })
 })
 
-it('500 Zufallsläufe bis zum Sieg', { timeout: 60_000 }, () => {
+it('500 Zufallsläufe bis zum Sieg', { timeout: frist(60_000) }, () => {
   const unsinn: Befehl[] = [
     { art: 'zugEnde' },
     { art: 'spiele', nr: 1 },

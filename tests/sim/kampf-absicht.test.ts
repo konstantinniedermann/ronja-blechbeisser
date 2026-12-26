@@ -4,6 +4,7 @@ import { KARTEN, MASCHINEN, RELIKTE } from '../../src/daten/index.ts'
 import { absichtSchaden, absichten } from '../../src/sim/kampf.ts'
 import type { ReliktDef } from '../../src/sim/typen.ts'
 import { type Aufbau, type Probe, probe } from './hilfe-kampf.ts'
+import { frist } from '../../tools/grenzen.ts'
 
 const angezeigt = (p: Probe) => p.g.map((g) => absichtSchaden(p.l, g.nr)?.schaden ?? null)
 
@@ -52,33 +53,37 @@ describe('Anzeige gleich Treffer', () => {
 
   // Alle echten Maschinen und die Proben
   const ids = Object.keys(MASCHINEN)
-  it('alle Paare über sechs Runden', () => {
+  it('alle Paare über sechs Runden', { timeout: frist(60_000) }, () => {
     expect(ids).toEqual(expect.arrayContaining(['laufband', 'schichtofen', 'werk', 'hammer']))
     for (const a of ids) for (const b of ids) pruefe({ gegner: [a, b] }, 6)
-  }, 60_000)
+  })
 
-  it('Dreier- und Vierergruppen, auch mit Dickem Blech, Matt und Markiert', () => {
-    const zustaendeDesHelden: Record<string, number>[] = [
-      {},
-      { blech: 1 },
-      { blech: 2, markiert: 1 },
-      { markiert: 3, matt: 2 },
-    ]
-    const gruppen = [
-      ['drohne', 'laufband', 'hammer'],
-      ['laufband', 'laufband', 'presse'],
-      ['drohne', 'waschmaschine', 'kombi'],
-      ['kuehlschrank', 'drohne', 'schnitter'],
-      ['backofen', 'backofen', 'backofen'],
-      ['toaster', 'laufband', 'drohne', 'tumbler'],
-      ['kombi', 'kombi', 'hammer'],
-    ]
-    for (const gegner of gruppen) {
-      for (const zustaende of zustaendeDesHelden) {
-        for (const seed of ['A', 'B', 'C']) pruefe({ gegner, zustaende, seed }, 9)
+  it(
+    'Dreier- und Vierergruppen, auch mit Dickem Blech, Matt und Markiert',
+    { timeout: frist(60_000) },
+    () => {
+      const zustaendeDesHelden: Record<string, number>[] = [
+        {},
+        { blech: 1 },
+        { blech: 2, markiert: 1 },
+        { markiert: 3, matt: 2 },
+      ]
+      const gruppen = [
+        ['drohne', 'laufband', 'hammer'],
+        ['laufband', 'laufband', 'presse'],
+        ['drohne', 'waschmaschine', 'kombi'],
+        ['kuehlschrank', 'drohne', 'schnitter'],
+        ['backofen', 'backofen', 'backofen'],
+        ['toaster', 'laufband', 'drohne', 'tumbler'],
+        ['kombi', 'kombi', 'hammer'],
+      ]
+      for (const gegner of gruppen) {
+        for (const zustaende of zustaendeDesHelden) {
+          for (const seed of ['A', 'B', 'C']) pruefe({ gegner, zustaende, seed }, 9)
+        }
       }
-    }
-  }, 60_000)
+    },
+  )
 
   it('Dickes Blech fängt das Anpeilen ab', () => {
     expect(angezeigt(probe({ gegner: ['drohne', 'hammer'], zustaende: { blech: 1 } }))).toEqual([null, 10])

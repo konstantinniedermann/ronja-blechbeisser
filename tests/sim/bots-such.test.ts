@@ -10,6 +10,7 @@ import { starteKampf } from '../../src/sim/kampf.ts'
 import { neuerLauf } from '../../src/sim/lauf.ts'
 import type { Kampf, Lauf } from '../../src/sim/typen.ts'
 import { anders } from './hilfe-bots.ts'
+import { frist } from '../../tools/grenzen.ts'
 
 const alleFrei = PAKETE.flatMap((p) => [...p.karten, ...p.relikte])
 const neu = (seed: string, stufe = 0, frei: string[] = []) => neuerLauf({ seed, held: 'ronja', stufe, frei })
@@ -27,30 +28,34 @@ const gespielt = (l: Lauf) =>
   suche(l).befehle.map((b) => (b.art === 'spiele' ? l.deck.find((c) => c.nr === b.nr)!.id : b.art))
 
 describe('kennt nur, was der Spieler sieht', () => {
-  it('andere Reihenfolge im Stapel und anderer Zufall ändern keinen Entscheid', () => {
-    let imKampf = 0
-    let unterwegs = 0
-    let mitZiehen = 0
-    for (let i = 0; i < 8; i++) {
-      const neigung = (['frei', ...SPIELWEISEN] as Neigung[])[i % 4]!
-      let n = 0
-      spieleZuEnde(neu(`SICHT${i}`, i % 6, i % 2 ? alleFrei : []), suchbot(neigung, `${i}`), {
-        sieh(l, _b, _nachher, ereignisse) {
-          if (ereignisse.some((e) => e.art === 'gezogen') && l.kampf) mitZiehen++
-          if (++n % 3 !== 0) return
-          // Frische Bots, damit kein alter Plan mitredet
-          const wahl = suchbot(neigung, `${i}`).waehle(l)
-          for (let v = 0; v < 2; v++)
-            expect(suchbot(neigung, `${i}`).waehle(anders(l, v)), `Lauf ${i}, Schritt ${n}`).toEqual(wahl)
-          if (l.kampf) imKampf++
-          else unterwegs++
-        },
-      })
-    }
-    expect(imKampf).toBeGreaterThan(300)
-    expect(unterwegs).toBeGreaterThan(100)
-    expect(mitZiehen).toBeGreaterThan(200)
-  }, 60_000)
+  it(
+    'andere Reihenfolge im Stapel und anderer Zufall ändern keinen Entscheid',
+    { timeout: frist(60_000) },
+    () => {
+      let imKampf = 0
+      let unterwegs = 0
+      let mitZiehen = 0
+      for (let i = 0; i < 8; i++) {
+        const neigung = (['frei', ...SPIELWEISEN] as Neigung[])[i % 4]!
+        let n = 0
+        spieleZuEnde(neu(`SICHT${i}`, i % 6, i % 2 ? alleFrei : []), suchbot(neigung, `${i}`), {
+          sieh(l, _b, _nachher, ereignisse) {
+            if (ereignisse.some((e) => e.art === 'gezogen') && l.kampf) mitZiehen++
+            if (++n % 3 !== 0) return
+            // Frische Bots, damit kein alter Plan mitredet
+            const wahl = suchbot(neigung, `${i}`).waehle(l)
+            for (let v = 0; v < 2; v++)
+              expect(suchbot(neigung, `${i}`).waehle(anders(l, v)), `Lauf ${i}, Schritt ${n}`).toEqual(wahl)
+            if (l.kampf) imKampf++
+            else unterwegs++
+          },
+        })
+      }
+      expect(imKampf).toBeGreaterThan(300)
+      expect(unterwegs).toBeGreaterThan(100)
+      expect(mitZiehen).toBeGreaterThan(200)
+    },
+  )
 
   it('die verdeckte Kopie ist für gleich aussehende Läufe dieselbe und nennt keine Karte des Stapels', () => {
     const l = neu('VERDECKT')

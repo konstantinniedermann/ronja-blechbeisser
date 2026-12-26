@@ -6,6 +6,7 @@ import { kopiere } from '../../src/sim/kopie.ts'
 import type { Karte, Lauf } from '../../src/sim/typen.ts'
 import { ganz, mische, stroeme, waehleAus } from '../../src/sim/zufall.ts'
 import { type Probe, probe } from './hilfe-kampf.ts'
+import { frist, MINDESTTEMPO } from '../../tools/grenzen.ts'
 
 vi.mock('../../src/sim/lohn.ts', () => ({
   nachSieg: vi.fn((l: { phase: string }) => {
@@ -44,67 +45,71 @@ function pruefe(p: Probe, soll: Set<number>): void {
   expect(JSON.parse(JSON.stringify(l))).toEqual(l)
 }
 
-it('500 zufällige Kämpfe: keine Karte geht verloren, nichts wird negativ, jeder endet', () => {
-  const w = { zufall: stroeme('KAEMPFE') }
-  const zieh = <T>(liste: readonly T[], n: number) =>
-    Array.from({ length: n }, () => waehleAus(w, 'weg', liste))
-  const karten = Object.keys(KARTEN).filter((id) => !id.startsWith('wucht'))
-  // Nur Maschinen, die angreifen: Sonst kann ein Kampf ohne Angriffskarten wirklich ewig dauern.
-  const maschinen = Object.values(MASCHINEN)
-    .filter((m) => Object.values(m.zuege).some((zug) => zug.tu.some((b) => b.t === 'angriff')))
-    .map((m) => m.id)
-  const relikte = Object.keys(RELIKTE)
-  const gesehen = new Set<string>()
-  const enden = { lohn: 0, niederlage: 0 }
-  for (let i = 0; i < 500; i++) {
-    const p = probe({
-      seed: `K${i}`,
-      deck: zieh(karten, ganz(w, 'weg', 8, 25)).map((id) => (ganz(w, 'weg', 0, 2) === 0 ? `${id}+` : id)),
-      gegner: zieh(maschinen, ganz(w, 'weg', 1, 4)),
-      relikte: [...new Set(zieh(relikte, ganz(w, 'weg', 0, 5)))],
-      leckerli: zieh(Object.keys(LECKERLI), 2),
-      art: ganz(w, 'weg', 0, 1) ? 'normal' : 'boss',
-      stufe: ganz(w, 'weg', 0, 5),
-    })
-    for (const g of p.g) g.kraft = Math.ceil(g.kraft / ganz(w, 'weg', 1, 8))
-    const soll = new Set(alleKarten(p.l).map((c) => c.nr))
-    let befehle = 0
-    pruefe(p, soll)
-    while (p.l.phase === 'kampf') {
-      expect(++befehle).toBeLessThan(3000)
-      const vorher = p.l
-      const b = waehleAus(w, 'weg', erlaubtKampf(p.l))
-      // Bots sehen denselben Zustand wie das Spiel.
-      const ohneEreignisse = probiere(p.l, b)
-      const talent = b.art === 'spiele' ? vorher.kampf!.hand.find((c) => c.nr === b.nr) : undefined
-      expect(p.tu(b)).toBe(true)
-      expect(ohneEreignisse).toEqual(p.l)
-      if (talent && karte(talent.id, talent.plus).art === 'talent') soll.delete(talent.nr)
-      for (const e of p.e) {
-        gesehen.add(e.art)
-        if (e.art === 'karteNeu') soll.add(e.karte.nr)
-      }
-      if (p.l.phase === 'kampf' && befehle % 5 === 0) {
-        // Dieselbe sichtbare Lage: anderer Zufall, andere Reihenfolge im Nachziehstapel
-        const gezeigt = [...absichten(p.l)]
-        for (let v = 0; v < 3; v++) {
-          const q = structuredClone(p.l)
-          q.zufall.kampf = ganz(w, 'orte', 0, 0xffffffff)
-          q.kampf!.zug = mische(w, 'orte', q.kampf!.zug)
-          expect([...absichten(q)]).toEqual(gezeigt)
-        }
-      }
+it(
+  '500 zufällige Kämpfe: keine Karte geht verloren, nichts wird negativ, jeder endet',
+  { timeout: frist(120_000) },
+  () => {
+    const w = { zufall: stroeme('KAEMPFE') }
+    const zieh = <T>(liste: readonly T[], n: number) =>
+      Array.from({ length: n }, () => waehleAus(w, 'weg', liste))
+    const karten = Object.keys(KARTEN).filter((id) => !id.startsWith('wucht'))
+    // Nur Maschinen, die angreifen: Sonst kann ein Kampf ohne Angriffskarten wirklich ewig dauern.
+    const maschinen = Object.values(MASCHINEN)
+      .filter((m) => Object.values(m.zuege).some((zug) => zug.tu.some((b) => b.t === 'angriff')))
+      .map((m) => m.id)
+    const relikte = Object.keys(RELIKTE)
+    const gesehen = new Set<string>()
+    const enden = { lohn: 0, niederlage: 0 }
+    for (let i = 0; i < 500; i++) {
+      const p = probe({
+        seed: `K${i}`,
+        deck: zieh(karten, ganz(w, 'weg', 8, 25)).map((id) => (ganz(w, 'weg', 0, 2) === 0 ? `${id}+` : id)),
+        gegner: zieh(maschinen, ganz(w, 'weg', 1, 4)),
+        relikte: [...new Set(zieh(relikte, ganz(w, 'weg', 0, 5)))],
+        leckerli: zieh(Object.keys(LECKERLI), 2),
+        art: ganz(w, 'weg', 0, 1) ? 'normal' : 'boss',
+        stufe: ganz(w, 'weg', 0, 5),
+      })
+      for (const g of p.g) g.kraft = Math.ceil(g.kraft / ganz(w, 'weg', 1, 8))
+      const soll = new Set(alleKarten(p.l).map((c) => c.nr))
+      let befehle = 0
       pruefe(p, soll)
+      while (p.l.phase === 'kampf') {
+        expect(++befehle).toBeLessThan(3000)
+        const vorher = p.l
+        const b = waehleAus(w, 'weg', erlaubtKampf(p.l))
+        // Bots sehen denselben Zustand wie das Spiel.
+        const ohneEreignisse = probiere(p.l, b)
+        const talent = b.art === 'spiele' ? vorher.kampf!.hand.find((c) => c.nr === b.nr) : undefined
+        expect(p.tu(b)).toBe(true)
+        expect(ohneEreignisse).toEqual(p.l)
+        if (talent && karte(talent.id, talent.plus).art === 'talent') soll.delete(talent.nr)
+        for (const e of p.e) {
+          gesehen.add(e.art)
+          if (e.art === 'karteNeu') soll.add(e.karte.nr)
+        }
+        if (p.l.phase === 'kampf' && befehle % 5 === 0) {
+          // Dieselbe sichtbare Lage: anderer Zufall, andere Reihenfolge im Nachziehstapel
+          const gezeigt = [...absichten(p.l)]
+          for (let v = 0; v < 3; v++) {
+            const q = structuredClone(p.l)
+            q.zufall.kampf = ganz(w, 'orte', 0, 0xffffffff)
+            q.kampf!.zug = mische(w, 'orte', q.kampf!.zug)
+            expect([...absichten(q)]).toEqual(gezeigt)
+          }
+        }
+        pruefe(p, soll)
+      }
+      enden[p.l.phase as 'lohn' | 'niederlage']++
     }
-    enden[p.l.phase as 'lohn' | 'niederlage']++
-  }
-  expect(enden.lohn).toBeGreaterThan(25)
-  expect(enden.niederlage).toBeGreaterThan(25)
-  // Belegt, dass die Kämpfe wirklich alles streifen.
-  for (const art of ['wahlOffen', 'eingesaugt', 'karteZurueck', 'geplatzt', 'gegnerNeu', 'gegnerPhase']) {
-    expect(gesehen).toContain(art)
-  }
-}, 120_000)
+    expect(enden.lohn).toBeGreaterThan(25)
+    expect(enden.niederlage).toBeGreaterThan(25)
+    // Belegt, dass die Kämpfe wirklich alles streifen.
+    for (const art of ['wahlOffen', 'eingesaugt', 'karteZurueck', 'geplatzt', 'gegnerNeu', 'gegnerPhase']) {
+      expect(gesehen).toContain(art)
+    }
+  },
+)
 
 describe('kopiere', () => {
   const beispiel = () => {
@@ -177,5 +182,5 @@ it('ein Bot schafft genug Karten je Sekunde', () => {
   miss(5000)
   const jeSekunde = Math.max(miss(20_000), miss(20_000), miss(20_000))
   // Ziel sind 50 000. Die Schwelle liegt tiefer, damit ein ausgelasteter Rechner den Test nicht umwirft.
-  expect(jeSekunde).toBeGreaterThan(15_000)
+  expect(jeSekunde).toBeGreaterThan(MINDESTTEMPO)
 })

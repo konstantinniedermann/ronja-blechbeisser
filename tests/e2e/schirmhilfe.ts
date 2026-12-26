@@ -16,8 +16,8 @@ export async function tippe(ziel: Locator): Promise<void> {
   await ziel.tap()
 }
 export const lauf = (page: Page) => page.evaluate(() => window.__blech!.lauf())
-export const oeffne = async (page: Page, teil: Partial<Lauf> = {}) => {
-  await page.goto('./?test')
+export const oeffne = async (page: Page, teil: Partial<Lauf> = {}, adresse = './?test') => {
+  await page.goto(adresse)
   await page.evaluate((mehr) => {
     const b = window.__blech!
     b.setze({ ...b.neu({ seed: 'ORTE1' }), ...mehr })
@@ -26,8 +26,13 @@ export const oeffne = async (page: Page, teil: Partial<Lauf> = {}) => {
   await expect(page.locator('.wegschirm')).toBeVisible()
 }
 /** Stellt Ronja an einen Ort dieser Art in der ersten Reihe. */
-export async function an(page: Page, art: Ortsart, teil: Partial<Lauf> = {}): Promise<void> {
-  await oeffne(page, teil)
+export async function an(
+  page: Page,
+  art: Ortsart,
+  teil: Partial<Lauf> = {},
+  adresse?: string,
+): Promise<void> {
+  await oeffne(page, teil, adresse)
   await page.evaluate((was) => {
     const b = window.__blech!
     const l = b.lauf()!

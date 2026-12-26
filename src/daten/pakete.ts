@@ -1,6 +1,6 @@
 // Freischalten (Spec §10). `punkte`: Gesamtsumme aller gesammelten Punkte, ab der das Paket aufgeht.
-// Ein Lauf bis und mit Boss von Akt 1 gibt 100 bis 115 Punkte, ein Lauf des Suchbots im Mittel rund 250:
-// das erste Paket kommt nach etwa einem Lauf, das letzte nach etwa neun.
+// Ein Lauf bis und mit Boss von Akt 1 gibt 100 bis 115 Punkte, ein Lauf des Suchbots im Mittel rund 325:
+// das erste Paket kommt nach etwa einem Lauf, das letzte nach etwa sieben.
 import type { PaketDef } from '../sim/typen.ts'
 
 export const PAKETLISTE: readonly PaketDef[] = [

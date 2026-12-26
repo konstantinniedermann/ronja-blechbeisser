@@ -7,6 +7,7 @@ import { zufallsbot } from '../../src/sim/bots/zufallsbot.ts'
 import { neuerLauf } from '../../src/sim/lauf.ts'
 import { anders } from './hilfe-bots.ts'
 import { type Aufbau, probe } from './hilfe-kampf.ts'
+import { frist } from '../../tools/grenzen.ts'
 
 const alleFrei = PAKETE.flatMap((p) => [...p.karten, ...p.relikte])
 const neu = (seed: string, stufe = 0, frei: string[] = []) => neuerLauf({ seed, held: 'ronja', stufe, frei })
@@ -57,35 +58,43 @@ describe('Umsichtige Spielerin', () => {
   })
 })
 
-it('beide kennen nur, was man sieht: Anderer Stapel und anderer Zufall ändern keinen Entscheid', () => {
-  let imKampf = 0
-  let unterwegs = 0
-  for (let i = 0; i < 8; i++) {
-    const art = i % 2 ? 'einfach' : 'umsichtig'
-    spieleZuEnde(neu(`SICHT${i}`, i % 6, i % 4 > 1 ? alleFrei : []), spielerin(art, `${i}`), {
-      sieh(l, wahl) {
-        for (let v = 0; v < 2; v++)
-          expect(spielerin(art, `${i}`).waehle(anders(l, v)), `Lauf ${i}, ${l.phase}`).toEqual(wahl)
-        if (l.kampf) imKampf++
-        else unterwegs++
-      },
-    })
-  }
-  expect(imKampf).toBeGreaterThan(300)
-  expect(unterwegs).toBeGreaterThan(100)
-}, 60_000)
-
-it('beide spielen auf jeder Stufe zu Ende, gleich bei gleichem Seed und weiter als der Zufall', () => {
-  const reihen = { einfach: 0, umsichtig: 0, zufall: 0 }
-  for (let i = 0; i < 30; i++) {
-    const l = neu(`LATTE${i}`, i % 6, i % 2 ? alleFrei : [])
-    for (const art of ['einfach', 'umsichtig'] as const) {
-      const { lauf } = spieleZuEnde(l, spielerin(art, `${i}`))
-      expect(zuEnde(lauf)).toBe(true)
-      if (i < 3) expect(spieleZuEnde(l, spielerin(art, `${i}`)).lauf).toEqual(lauf)
-      reihen[art] += lauf.zaehler.reihen
+it(
+  'beide kennen nur, was man sieht: Anderer Stapel und anderer Zufall ändern keinen Entscheid',
+  { timeout: frist(60_000) },
+  () => {
+    let imKampf = 0
+    let unterwegs = 0
+    for (let i = 0; i < 8; i++) {
+      const art = i % 2 ? 'einfach' : 'umsichtig'
+      spieleZuEnde(neu(`SICHT${i}`, i % 6, i % 4 > 1 ? alleFrei : []), spielerin(art, `${i}`), {
+        sieh(l, wahl) {
+          for (let v = 0; v < 2; v++)
+            expect(spielerin(art, `${i}`).waehle(anders(l, v)), `Lauf ${i}, ${l.phase}`).toEqual(wahl)
+          if (l.kampf) imKampf++
+          else unterwegs++
+        },
+      })
     }
-    reihen.zufall += spieleZuEnde(l, zufallsbot(`${i}`)).lauf.zaehler.reihen
-  }
-  expect(Math.min(reihen.einfach, reihen.umsichtig)).toBeGreaterThan(reihen.zufall)
-}, 60_000)
+    expect(imKampf).toBeGreaterThan(300)
+    expect(unterwegs).toBeGreaterThan(100)
+  },
+)
+
+it(
+  'beide spielen auf jeder Stufe zu Ende, gleich bei gleichem Seed und weiter als der Zufall',
+  { timeout: frist(60_000) },
+  () => {
+    const reihen = { einfach: 0, umsichtig: 0, zufall: 0 }
+    for (let i = 0; i < 30; i++) {
+      const l = neu(`LATTE${i}`, i % 6, i % 2 ? alleFrei : [])
+      for (const art of ['einfach', 'umsichtig'] as const) {
+        const { lauf } = spieleZuEnde(l, spielerin(art, `${i}`))
+        expect(zuEnde(lauf)).toBe(true)
+        if (i < 3) expect(spieleZuEnde(l, spielerin(art, `${i}`)).lauf).toEqual(lauf)
+        reihen[art] += lauf.zaehler.reihen
+      }
+      reihen.zufall += spieleZuEnde(l, zufallsbot(`${i}`)).lauf.zaehler.reihen
+    }
+    expect(Math.min(reihen.einfach, reihen.umsichtig)).toBeGreaterThan(reihen.zufall)
+  },
+)

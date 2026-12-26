@@ -3,8 +3,11 @@ import { readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { schreibeServiceWorker } from '../../tools/offline-plugin.ts'
+import { KOPF, MENUE } from '../../src/ui/texte.ts'
 import { expect, test, type Ablage } from './ablage.ts'
 import { nurLokal } from './fremd.ts'
+import { gespeichert, kampfschritt } from './kampfhilfe.ts'
+import { an, fenster, knopf, lauf, tippe, verliere } from './schirmhilfe.ts'
 
 test.use({ serviceWorkers: 'allow' })
 test.skip(...nurLokal)
@@ -48,6 +51,16 @@ const suchNeues = (page: Page) =>
   page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => void r!.update().catch(() => {})))
 const eigeneCaches = (page: Page) =>
   page.evaluate(async (p) => (await caches.keys()).filter((n) => n.startsWith(p)), PRAEFIX)
+
+/** Alles, was das Spiel im Browser abgelegt hat */
+const spielstand = (page: Page) =>
+  page.evaluate(() =>
+    Object.fromEntries(
+      Object.entries({ ...localStorage })
+        .filter(([k]) => k.startsWith('ronja-blechbeisser:test:'))
+        .map(([k, v]) => [k.split(':').pop()!, JSON.parse(v as string)]),
+    ),
+  )
 
 /** Neue Fassung: andere Startseite, ein anderes Bild, umbenanntes Codepaket; alles andere gleich. */
 async function neueFassung(ablage: Ablage, nr: number): Promise<string> {
@@ -125,7 +138,7 @@ test('ein kurzer Aussetzer im Kern stört die Installation nicht', async ({ page
   await vollstaendig(page, ablage.ordner)
 })
 
-test('neue Fassung: erst nach dem Neuladen, nur Geändertes geholt, nur eigene Caches gelöscht', async ({
+test('neue Fassung: erst nach dem Neuladen, Spielstand bleibt, nur Geändertes geholt, nur eigene Caches gelöscht', async ({
   page,
   ablage,
   konsole,
@@ -133,7 +146,20 @@ test('neue Fassung: erst nach dem Neuladen, nur Geändertes geholt, nur eigene C
   test.setTimeout(90_000)
   void konsole
   const FREMDE = ['anderes-projekt', 'ronja-offline-seiten', 'ronja-td-offline-0123456789abcdef']
-  await page.goto(ablage.url)
+  // Ein verlorener Lauf steht im Fortschritt, der nächste ist mitten im Kampf, eine Einstellung ist geändert.
+  const adresse = ablage.url + '?test'
+  await an(page, 'kampf', {}, adresse)
+  await verliere(page)
+  await an(page, 'kampf', {}, adresse)
+  await tippe(knopf(page, KOPF.menue))
+  await tippe(fenster(page).locator('[data-schalter=schnell]'))
+  await tippe(knopf(page, MENUE.weiter))
+  await kampfschritt(page)
+  const vorher = (await lauf(page))!
+  expect(vorher.kampf!.gespieltImKampf).toBe(1)
+  const stand = await spielstand(page)
+  expect(stand.einstellungen.schnell).toBe(true)
+  expect(stand.fortschritt.letzte).toHaveLength(1)
   await uebernommen(page)
   await vollstaendig(page, ablage.ordner)
   await page.evaluate(async (namen) => {
@@ -156,6 +182,14 @@ test('neue Fassung: erst nach dem Neuladen, nur Geändertes geholt, nur eigene C
   await page.reload()
   expect(await fassung(page)).toBe('2')
   expect(await hole(page, BILD)).toBe(2)
+  // Derselbe Lauf ist offen und geht weiter, Einstellungen und Fortschritt sind noch da.
+  await expect(page.locator('.kampf')).toBeVisible()
+  await expect(page.locator('.kampf')).toHaveCSS('--tempo', '0.5')
+  expect(await lauf(page)).toEqual(vorher)
+  expect(await gespeichert(page)).toEqual(vorher)
+  expect(await spielstand(page)).toEqual(stand)
+  await kampfschritt(page)
+  expect(await lauf(page)).not.toEqual(vorher)
   await expect
     .poll(() => eigeneCaches(page), FRIST)
     .toEqual([PRAEFIX + (await standIn(ablage.ordner)).version])
