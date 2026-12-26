@@ -114,10 +114,12 @@ export function zaehlerWert(l: Lauf, z: Zaehler, u?: Zahlumfeld, zustand: Zustan
 
 /** Wert einer Zahl, ohne Biss, Flink und so weiter. Ohne Lauf (Sammlung) stehen alle Zähler auf 0. */
 export function zahlWert(l: Lauf | null, z: Zahl, plus: boolean, u?: Zahlumfeld): number {
+  // Ausserhalb eines Hakens gibt es keine Höhe, dort zählt die Zahl einfach.
+  const hoehe = z.jeStapel ? u?.stapel || 1 : 1
   const n = z.n + (plus ? (z.plus ?? 0) : 0)
-  if (!z.je || !l) return n
+  if (!z.je || !l) return n * hoehe
   const mal = (z.mal ?? 1) + (plus ? (z.malPlus ?? 0) : 0)
-  return n + mal * Math.floor(zaehlerWert(l, z.je, u, z.z) / (z.teiler ?? 1))
+  return (n + mal * Math.floor(zaehlerWert(l, z.je, u, z.z) / (z.teiler ?? 1))) * hoehe
 }
 
 type Umstaende = Zahlumfeld & Pick<Auftrag, 'faktor' | 'echo'>
