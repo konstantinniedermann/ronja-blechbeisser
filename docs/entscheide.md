@@ -20,3 +20,6 @@ Je Zeile ein Entscheid während der Umsetzung. Grundsätzliches steht in `docs/a
 - Ein zweiter Tipp spielt nur, wenn er wirklich der gewählten Karte gilt. Zwei Tipps auf verschiedene Karten wählen immer nur aus.
 - «Ein Angriff höchstens 450 ms» gilt je Schlag; eine ganze Karte mit mehreren Treffern dauert höchstens 900 ms.
 - Ab sechs Handkarten sind die sichtbaren Streifen schmaler als 44 Pixel. Dort wählt man durch Gleiten.
+- Akt 1 wird an Spielerinnen ohne Vorausrechnen gemessen, nicht am Suchbot: Die umsichtige soll ihn in 65 bis 85 % der Läufe schaffen, die einfache in mindestens 55 %. Der Suchbot spielt besser als ein Mensch und darf in Akt 1 über den 85 % aus Spec §13.4 liegen. «Akt 1 ist gut zu schaffen» (Spec §1) geht vor. Für Sieg, Spielweisen und Lauflänge gilt der Suchbot weiter.
+- Stufe 1 bringt ausser mehr harten Kämpfen auch etwas mehr Schaden aller Maschinen ausser Bossen. Harten Kämpfen kann man ausweichen, und sie geben Relikte.
+- Auf Stufe 4 heilt Schlafen 15 statt 25 %. Mit 25 % war sie nicht messbar schwerer als Stufe 3.
