@@ -582,8 +582,8 @@ test(
     void konsole
     test.setTimeout(1_500_000)
     page.setDefaultTimeout(20_000)
-    // Immer derselbe Lauf
-    await page.addInitScript(() => (Math.random = () => 0.5))
+    // Immer derselbe Lauf, und zwar einer mit Reserve: Auch wer immer nur angreift, behält über die Hälfte der Kraft.
+    await page.addInitScript(() => (Math.random = () => 0.45))
     await page.goto('./?test')
     await tippe(knopf(page, TITEL.einstellungen))
     await tippe(page.locator('[data-schalter=schnell]'))

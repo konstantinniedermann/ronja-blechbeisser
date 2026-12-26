@@ -70,6 +70,8 @@ export async function kampfschritt(page: Page): Promise<void> {
 /** Spielt den offenen Kampf zu Ende, bis der nächste Schirm steht. Gibt die Zahl der Schritte zurück. */
 export async function spieleKampf(page: Page): Promise<number> {
   let schritte = 0
+  // Liegt die erste Karte dort, wo eben der Ort auf dem Weg angetippt wurde, gilt ein Tipp so lange als Doppeltipp.
+  await page.waitForTimeout(380)
   while ((await lauf(page))!.phase === 'kampf') {
     expect(schritte++, 'Der Kampf nimmt kein Ende').toBeLessThan(400)
     await kampfschritt(page)
