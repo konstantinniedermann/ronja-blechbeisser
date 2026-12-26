@@ -78,7 +78,7 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 | Fels | Anlehnen · Nachlegen · Sitzstreik · Winterspeck · Schwerpunkt · Massiv · Winterschlaf · Igelfell · Denkmal · Machtwort |
 | Kratzbürste | Quer liegen · Grollen · Borstenhieb · Igelfell · Nachtragend · Stachelwalze · Festbeissen · Miese Laune |
 
-- «Denkmal» und «Machtwort» ändern ausgebaut den Teiler: Denkmal über einen zweiten Zustand `denkmalPlus` (Muster `zugluftPlus`), Machtwort über `plus.tu`.
+- «Denkmal» und «Machtwort» ändern ausgebaut den Teiler: Denkmal über einen zweiten Zustand `denkmalPlus` (Muster `zugluftPlus`), Machtwort über `plus.tu`. Beide Zustände zählen mit `jeStapel` (§8): Ein zweites Denkmal wirkt nochmals, gerundet wird je Denkmal.
 - «Ab 15 Schutz» bei Nachlegen zählt den eben erhaltenen Schutz mit.
 - «Bei jedem Treffer gegen dich» gilt auch, wenn der Schutz alles abfängt.
 
@@ -147,7 +147,7 @@ Drei Spielweisen: **Dauerwurf** (werfen, holen, werfen), **Ballmeer** (viele Bä
 | Ballmeer | Klettball · Slalom · Stolperfalle · Ballbesitz · Bällebad · Kreuzfeuer · Siebzehn Bälle · Überall Bälle |
 | Volle Schnauze | Flummi · Einsammeln · Maul voll · Spurt · Hopser · Volltreffer · Frechdachs · Hamsterbacken · Spielstunde · Grosse Klappe |
 
-- «Ballbesitz», «Hamsterbacken» und «Siebzehn Bälle» tragen ausgebaut einen zweiten Zustand (`…Plus`), weil Haken mit «je» die Höhe nicht auch noch malnehmen.
+- «Ballbesitz», «Hamsterbacken» und «Siebzehn Bälle» tragen ausgebaut einen zweiten Zustand (`…Plus`). Ihre Zahlen haben `jeStapel` (§8): Die Höhe sagt, wie oft das Talent gespielt wurde, und jedes weitere wirkt nochmals.
 - «Hole 1 Ball zurück» holt den ältesten. Liegt keiner, geschieht nichts.
 - «Kreuzfeuer» braucht kein Ziel und löst je Ball den Haken «Rückweg» aus.
 
@@ -218,6 +218,7 @@ Drei Spielweisen: **Regenwetter** (alle nass halten), **Volle Ladung** (viel Nas
 | Seifenlauge | Einseifen · Rutschpartie · Trockenschütteln · Vollbad · Schaumbad · Aufwischen · Seifenblase · Glatt · Überschäumen |
 
 - «Donnerwetter» verbraucht das Nass nicht.
+- «Überschäumen» trägt ausgebaut einen zweiten Zustand `ueberschaeumenPlus`. Beide zählen mit `jeStapel` (§8), ein zweites Überschäumen wirkt also nochmals.
 - «Überspannung» lässt die abgerundete Hälfte stehen. Es zählt der grössere Rest aus Karte und Relikt, nie die Summe.
 - «Glatt» wirkt im Rechenweg wie negativer Biss der Maschine und wird in der Absicht angezeigt.
 
@@ -467,7 +468,9 @@ Alles in diesem Abschnitt baut **Task 12**, samt Kartentext, Fachwörtern, Prüf
 | `vergraebtSich: true` | geht in den Boden statt in die Ablage | «Vergräbt sich.» in der letzten Zeile |
 
 ### Neue Zähler und Bedingungen
-`Zahl` bekommt das freiwillige Feld `z` (Zustand) für die drei letzten Zähler.
+`Zahl` bekommt zwei freiwillige Felder:
+- `z` (Zustand) für die drei letzten Zähler.
+- `jeStapel: true` im Haken eines Zustands: Das fertige Ergebnis, nach dem Abrunden, gilt mal die Höhe dieses Zustands. So wirkt ein zweites gleiches Talent nochmals. Der Zustandstext zeigt die fertige Zahl: Zwei Denkmäler heissen «Zugende: 2 Schaden je 3 Schutz an alle». Gilt für Denkmal, Ballbesitz, Hamsterbacken, Siebzehn Bälle und Überschäumen samt ihren `…Plus`. In `bausteine.ts` heisst der Helfer `jeStapel(je(…))`.
 
 | Zähler | zählt | Text |
 |---|---|---|
