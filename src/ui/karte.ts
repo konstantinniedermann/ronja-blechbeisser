@@ -112,9 +112,10 @@ function namensschild(d: KarteDef, plus: boolean): HTMLElement {
   const worte = d.name.split(' ')
   const klasse = Math.max(...worte.map((w) => w.length)) > 11 ? 'karte-name eng' : 'karte-name'
   const stuecke = worte.map((w) => {
-    const teile = TRENNUNG[w.toLowerCase()]?.split('|')
-    return teile ? [w.slice(0, teile[0]!.length), w.slice(teile[0]!.length)] : [w]
+    let ab = 0
+    return (TRENNUNG[w.toLowerCase()] ?? w).split('|').map((t) => w.slice(ab, (ab += t.length)))
   })
+  const dreiteilig = stuecke.some((teile) => teile.length > 2) ? ' dreiteilig' : ''
   // Daraus rechnet der Fächer die Schriftgrösse (kampf.css): Zeichen im längsten untrennbaren Stück samt Trennstrich.
   // Das fette Plus hinter dem letzten Wort ist so breit wie zwei Zeichen …
   const zeichen = Math.max(
@@ -143,7 +144,10 @@ function namensschild(d: KarteDef, plus: boolean): HTMLElement {
   const text = stuecke.map((s) => s.join('\u00ad')).join(' ')
   return el(
     'span',
-    { klasse, stil: { '--zeichen': String(zeichen), '--zweizeilig': String(Math.max(zeichen, zweizeilig)) } },
+    {
+      klasse: klasse + dreiteilig,
+      stil: { '--zeichen': String(zeichen), '--zweizeilig': String(Math.max(zeichen, zweizeilig)) },
+    },
     el('span', {}, text, plus ? el('b', 'karte-plus', '+') : null),
   )
 }

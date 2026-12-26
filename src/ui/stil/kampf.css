@@ -679,6 +679,10 @@
   letter-spacing: -0.02em;
   text-align: left;
 }
+/* Ein Wort mit zwei Trennstellen braucht im schmalen Streifen drei Zeilen. */
+.k-huelle .karte.klein .karte-name.dreiteilig {
+  line-height: 0.86;
+}
 .k-huelle .karte-name > span {
   max-width: var(--platz);
 }
