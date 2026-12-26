@@ -10,7 +10,7 @@ import type {
   ReliktDef,
   ZustandDef,
 } from '../../sim/typen.ts'
-import { ab, dazu, gib, holen, je, puste, schaden, schutz, z, ziehen } from '../bausteine.ts'
+import { ab, dazu, gib, holen, je, jeStapel, puste, schaden, schutz, z, ziehen } from '../bausteine.ts'
 
 type Mehr = Partial<KarteDef>
 const mache =
@@ -240,7 +240,7 @@ export const RELIKTE: readonly ReliktDef[] = [
   }),
 ]
 
-/** Talent am Zugende. Haken mit «je» nehmen die Höhe nicht mal, darum hat die ausgebaute Fassung eine eigene Kennung. */
+/** Talent am Zugende, die ausgebaute Fassung mit eigener Kennung. Ein zweites gleiches wirkt nochmals. */
 const zugende = (id: string, name: string, wirkung: (mal: number) => Baustein, mal: number): ZustandDef[] =>
   [id, `${id}Plus`].map((kennung, i) => ({
     id: kennung,
@@ -254,9 +254,9 @@ const zugende = (id: string, name: string, wirkung: (mal: number) => Baustein, m
 /** Talente und Kartenfolgen */
 export const ZUSTAENDE: readonly ZustandDef[] = [
   { id: 'warmgespielt', name: 'Warmgespielt', art: 'talent', abbau: 'nie', regeln: { rueckwegPlus: 1 } },
-  ...zugende('ballbesitz', 'Ballbesitz', (n) => schutz(je('baelle', n)), 1),
-  ...zugende('hamsterbacken', 'Hamsterbacken', (n) => schaden(je('hand', n), 'alle'), 1),
-  ...zugende('siebzehnBaelle', 'Siebzehn Bälle', (n) => schaden(je('baelle', n), 'alle'), 2),
+  ...zugende('ballbesitz', 'Ballbesitz', (n) => schutz(jeStapel(je('baelle', n))), 1),
+  ...zugende('hamsterbacken', 'Hamsterbacken', (n) => schaden(jeStapel(je('hand', n)), 'alle'), 1),
+  ...zugende('siebzehnBaelle', 'Siebzehn Bälle', (n) => schaden(jeStapel(je('baelle', n)), 'alle'), 2),
   { id: 'spielstunde', name: 'Spielstunde', art: 'gut', abbau: 'ganzZugEnde', regeln: { ballRabatt: 1 } },
 ]
 

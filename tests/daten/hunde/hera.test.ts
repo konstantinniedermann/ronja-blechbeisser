@@ -252,6 +252,22 @@ describe('Bälle liegen lassen', () => {
     expect(ende('siebzehnBaelle+')).toEqual([[], [9, 9]])
   })
 
+  it('zwei gleiche Talente wirken doppelt, normal und ausgebaut nebeneinander', () => {
+    const p = hera({ hand: ['siebzehnBaelle', 'siebzehnBaelle', 'siebzehnBaelle+'], liegt: gelb(3) })
+    p.spiele('siebzehnBaelle').spiele('siebzehnBaelle').spiele('siebzehnBaelle')
+    expect(p.zugEnde().verlust()).toEqual([2 * 6 + 9])
+    const q = hera({ hand: ['ballbesitz', 'ballbesitz'], liegt: gelb(3) })
+    q.spiele('ballbesitz').spiele('ballbesitz').zugEnde()
+    expect(
+      q
+        .finde('schutz')
+        .filter((e) => e.wer === 'held')
+        .map((e) => e.n),
+    ).toEqual([6])
+    const r = hera({ hand: ['hamsterbacken', 'hamsterbacken', 'ducken'] })
+    expect(r.spiele('hamsterbacken').spiele('hamsterbacken').zugEnde().verlust()).toEqual([2])
+  })
+
   it('Warmgespielt wirkt je Treffer und nur auf Rückwege mit Schaden', () => {
     const p = hera({ hand: ['warmgespielt+', 'gummiball', 'bring'], liegt: [['igelball', 0]] })
     p.spiele('warmgespielt').spiele('gummiball')
