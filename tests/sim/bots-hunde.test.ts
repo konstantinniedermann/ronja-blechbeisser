@@ -89,6 +89,21 @@ describe('Kartenwert aus Bausteinen', () => {
     expect(werte.filter((w) => w > 1.5).length).toBeGreaterThan(0.6 * werte.length)
     for (const w of werte) expect(Number.isFinite(w)).toBe(true)
   })
+  it('zählt von zwei Zweigen einer Karte nie beide', () => {
+    // Je Runde drei Karten zu 1 Puste: Schaden im Deckbild ist dreimal der einer Karte.
+    const jeKarte = (held: HeldId, id: string) => {
+      const l = neu(held)
+      l.relikte = []
+      l.deck = karten(Array<string>(10).fill(id), 1)
+      return deckbild(l).schaden / 3
+    }
+    // 13 als erste Karte, sonst 6
+    expect(jeKarte('ronja', 'ersterSein')).toBeGreaterThan(6)
+    expect(jeKarte('ronja', 'ersterSein')).toBeLessThan(13)
+    expect(jeKarte('ivy', 'eispickel')).toBeGreaterThan(6.9)
+    expect(jeKarte('ivy', 'eispickel')).toBeLessThan(16)
+    for (const id of ['abklopfen', 'schlittern']) expect(jeKarte('ivy', id), id).toBeLessThan(10)
+  })
   it('Kurzschluss ist ohne Nass nichts wert, mit Nass viel', () => {
     const trocken = neu('yuki')
     trocken.deck = karten(Array<string>(10).fill('alterKnochen'), 1)

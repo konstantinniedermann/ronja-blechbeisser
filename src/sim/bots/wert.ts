@@ -134,21 +134,23 @@ export function deckbild(l: Lauf): Deckbild {
   )
   return bild
 }
+/** So oft ist eine Bedingung von Ronja oder einer neutralen Karte erfüllt */
+const MEIST = 0.6
 /** Schaden und Schutz einer Karte in üblicher Lage, samt Echo, Rückweg und Fundstück */
 function rundum(d: KarteDef, plus: boolean, bild: Deckbild): { schaden: number; schutz: number } {
   const m = bild.mechanik
   const summe = { schaden: 0, schutz: 0 }
-  const halb = d.tu.some((x) => x.t === 'wenn' && chance(x.bed, m) === null) ? 2 : 1
   const zaehle = (tu: readonly Baustein[], mal: number) => {
     for (const b of tu) {
       if (b.t === 'schaden') summe.schaden += mal * zahl(b.wert, plus, m) * (b.mal ? zahl(b.mal, plus, m) : 1)
-      else if (b.t === 'schutz') summe.schutz += (mal * zahl(b.wert, plus, m)) / halb
+      else if (b.t === 'schutz') summe.schutz += mal * zahl(b.wert, plus, m)
       else if (b.t === 'kurzschluss') summe.schaden += mal * zahl(b.wert, plus, m) * m.nass
       else if (b.t === 'entladen' || b.t === 'rempeln') zaehle(b.tu, mal)
       else if (b.t === 'wenn') {
-        const p = chance(b.bed, m, d.vergraebtSich)
-        zaehle(b.dann, mal * (p ?? 1))
-        zaehle(b.sonst ?? [], mal * (p === null ? 1 : 1 - p))
+        // Es wirkt immer nur ein Zweig.
+        const p = chance(b.bed, m, d.vergraebtSich) ?? MEIST
+        zaehle(b.dann, mal * p)
+        zaehle(b.sonst ?? [], mal * (1 - p))
       }
     }
   }
@@ -344,7 +346,7 @@ function wirkung(tu: readonly Baustein[], plus: boolean, b: Deckbild, stapel = 1
         break
       case 'wenn':
         {
-          const p = chance(t.bed, m, tief) ?? 0.6
+          const p = chance(t.bed, m, tief) ?? MEIST
           s +=
             p * wirkung(t.dann, plus, b, stapel, tief) +
             (1 - p) * wirkung(t.sonst ?? [], plus, b, stapel, tief)
