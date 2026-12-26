@@ -393,6 +393,10 @@ export interface SpurDef {
   akte: number[]
   /** Hund oder Maschine auf dem Bild: Name in public/assets/figuren oder karten */
   bild?: string
+  /** Statt `bild`: Der gespielte Hund ist selbst zu sehen, in dieser Pose */
+  pose?: string
+  /** Dieser Hund kommt darin vor: Ihm selbst begegnet die Spur nie. */
+  hund?: HeldId
   wahl: Moeglichkeit[]
 }
 

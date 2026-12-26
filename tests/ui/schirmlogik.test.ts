@@ -1,10 +1,10 @@
 // Ableitungen der Schirme: Gründe für Gesperrtes, Ordnung im Deck, Lage auf dem Weg.
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { heldDef, karte, KARTEN, MASCHINEN, relikt, SCHALTER, SPUREN } from '../../src/daten/index.ts'
+import { HELDEN, heldDef, karte, KARTEN, MASCHINEN, relikt, SCHALTER, SPUREN } from '../../src/daten/index.ts'
 import { alsText, schaltertext } from '../../src/daten/kartentext.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
-import type { Folge, Lauf, Moeglichkeit, Ware } from '../../src/sim/typen.ts'
+import type { Folge, HeldId, Lauf, Moeglichkeit, Ware } from '../../src/sim/typen.ts'
 import {
   datumstext,
   gegangen,
@@ -16,7 +16,7 @@ import {
   ordne,
   schlafBringt,
   spurGrund,
-  spurOrdner,
+  spurbild,
   startkarten,
   stelle,
   tagesdatum,
@@ -185,7 +185,10 @@ it('Neues und Ausgebautes lässt sich nachlesen, Verschwundenes nicht', () => {
 it('jedes Bild einer Spur und jeder Maschine liegt da, jede Stufe und jeder Akt hat Text', () => {
   const da = (o: string) => readdirSync(`public/assets/${o}`)
   for (const s of Object.values(SPUREN))
-    if (s.bild) expect(da(spurOrdner(s.bild))).toContain(`${s.bild}.webp`)
+    for (const h of Object.keys(HELDEN) as HeldId[])
+      expect(existsSync(`public/${spurbild(s, h)!.replace(/^.*?assets/, 'assets')}`), `${s.id} ${h}`).toBe(
+        true,
+      )
   for (const m of Object.values(MASCHINEN))
     expect(da('figuren')).toContain(`${m.bild ?? m.id}${m.id === 'werk' ? '_p1' : ''}_0.webp`)
   expect(WAHL.stufen).toHaveLength(HOECHSTE_STUFE + 1)
@@ -229,4 +232,13 @@ describe('Modi', () => {
         expect(da).toContain(`${h}_${pose}.webp`)
     }
   })
+})
+
+it('wo du selbst im Bild einer Spur bist, steht dein Hund', () => {
+  const eigene = Object.values(SPUREN).filter((s) => s.pose)
+  expect(eigene.map((s) => s.id).sort()).toEqual(['dorfbrunnen', 'schaltpult', 'schwarzesBrett', 'vogelhaus'])
+  for (const s of eigene)
+    for (const h of Object.keys(HELDEN) as HeldId[]) expect(spurbild(s, h)).toMatch(`karten/${h}_${s.pose}.`)
+  expect(spurbild(SPUREN.gaiusImWeg!, 'hera')).toMatch('karten/gaius_wache.')
+  expect(spurbild(SPUREN.werkstatt!, 'hera')).toMatch('figuren/tumbler_0.')
 })

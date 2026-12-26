@@ -51,6 +51,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Hera bewacht siebzehn Bälle und zählt gerade nach. Sie ist bei zwölf.',
     akte: [1, 2, 3],
     bild: 'hera_wurf',
+    hund: 'hera',
     wahl: [
       wahl('Mitspielen, bis die Pfoten brennen', [kraft(-7), deck('ausbauen')], 'Hera nennt das Aufwärmen.'),
       wahl(
@@ -67,6 +68,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Gaius schläft quer über den Weg. Vorbei kommt hier nichts, auch keine Maschine.',
     akte: [1, 2, 3],
     bild: 'gaius_wache',
+    hund: 'gaius',
     wahl: [
       wahl('Dazulegen', [{ t: 'kraftAnteil', prozent: 25 }], 'Er macht keinen Platz. Es reicht trotzdem.'),
       wahl(
@@ -82,6 +84,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Yuki steht bis zum Bauch im Wasser und wartet auf ein Gewitter. Der Himmel ist blau.',
     akte: [1, 2],
     bild: 'yuki_stampfen',
+    hund: 'yuki',
     wahl: [
       wahl('Hineinspringen', [deck('verwandeln', 2)], 'Nass sieht alles anders aus. Auch du.'),
       wahl('Am Ufer trinken', [kraft(12)], 'Schmeckt nach Yuki.'),
@@ -93,6 +96,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Tschiggi hat ein tiefes Loch gegraben und weiss nicht mehr, wofür. Er bietet es dir an.',
     akte: [1, 2],
     bild: 'tschiggi_graben',
+    hund: 'tschiggi',
     wahl: [
       wahl(
         'Etwas darin vergraben',
@@ -114,6 +118,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Ava übt Tonleitern, und das ganze Tal übt mit. Das Echo ist besser als sie.',
     akte: [1, 2, 3],
     bild: 'ava_heulen',
+    hund: 'ava',
     wahl: [
       wahl('Auf das Echo warten', [deck('verdoppeln')], 'Alles kommt zweimal. Alles kommt zweimal.'),
       wahl(
@@ -146,6 +151,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Ivy hat einen Kühlschrank gezähmt. Sie sitzt darin und findet es zu warm.',
     akte: [2, 3],
     bild: 'ivy_wache',
+    hund: 'ivy',
     wahl: [
       wahl('Eine Weile mitfrieren', [kraft(-15), { t: 'maxKraft', n: 7 }], 'Kälte härtet ab, sagt Ivy.'),
       wahl('Etwas aus dem Gemüsefach nehmen', [{ t: 'leckerli' }], 'Es war kein Gemüse.'),
@@ -173,7 +179,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     name: 'Der Dorfbrunnen',
     text: 'Im Brunnen liegen Knochen, einer für jeden Wunsch. Das Wasser ist trüb.',
     akte: [2],
-    bild: 'ronja_wache',
+    pose: 'wache',
     wahl: [
       wahl(
         'Sich etwas wünschen',
@@ -209,7 +215,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     name: 'Das Schaltpult',
     text: 'Drei Knöpfe, keine Beschriftung. Auf dem grünen hat jemand geschlafen.',
     akte: [3],
-    bild: 'ronja_sitz',
+    pose: 'sitz',
     wahl: [
       wahl(
         'Der rote',
@@ -227,6 +233,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Das Band trägt Kisten ins Werk. Eine riecht nach Leder, eine nach Ärger.',
     akte: [3],
     bild: 'laufband_0',
+    hund: 'gaius',
     wahl: [
       wahl(
         'Die mit dem Leder',
@@ -247,6 +254,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Der Briefkasten klappert, obwohl nie Post kommt. Gaius bewacht ihn trotzdem.',
     akte: [1],
     bild: 'gaius_sitz',
+    hund: 'gaius',
     wahl: [
       wahl(
         'Hineingreifen',
@@ -263,6 +271,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Der Haufen dampft. Tschiggi sagt, das muss so.',
     akte: [1],
     bild: 'tschiggi_graben',
+    hund: 'tschiggi',
     wahl: [
       wahl('Etwas hineinwerfen', [kraft(-5), deck('entfernen')], 'In einem Jahr ist es Erde.'),
       wahl('Etwas herausholen', [relikt('klein'), fluch('flohstich')], 'Es lebt noch einiges daran.'),
@@ -274,7 +283,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     name: 'Das Vogelhaus',
     text: 'Im Vogelhaus sitzt eine Drohne und tut, als wäre sie eine Meise.',
     akte: [1, 2],
-    bild: 'ronja_sprung',
+    pose: 'sprung',
     wahl: [
       wahl('Ihr das Futter abkaufen', [knochen(-30), zufallskarte('mittel')], 'Sie verhandelt schlecht.'),
       wahl('Mitpfeifen', [ausbauenZufall(1), kraft(-4)], 'Ihr trefft beide keinen Ton.'),
@@ -287,6 +296,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Er dreht sich seit gestern. Yuki dreht sich seit gestern mit.',
     akte: [1, 2],
     bild: 'yuki_sprung',
+    hund: 'yuki',
     wahl: [
       wahl('Mitdrehen', [deck('verwandeln')], 'Danach steht nichts mehr, wo es war.'),
       wahl('Den Hahn zudrehen', [knochen(35), kraft(-5)], 'Der Nachbar zahlt. Yuki schmollt.'),
@@ -299,6 +309,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Hera steht am Schalter und meldet einen Ball vermisst. Der Schalter ist ein Toaster.',
     akte: [2],
     bild: 'hera_sitz',
+    hund: 'hera',
     wahl: [
       wahl('Etwas Fremdes abholen', [knochen(-60), relikt('klein')], 'Niemand hat nach dem Namen gefragt.'),
       wahl('Etwas abgeben', [deck('entfernen'), kraft(-7)], 'Es wird ein Jahr aufbewahrt. Leider.'),
@@ -323,6 +334,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Ava gibt Unterricht. Die Waschmaschine in der ersten Reihe hat Talent.',
     akte: [2, 3],
     bild: 'ava_heulen',
+    hund: 'ava',
     wahl: [
       wahl('Vortanzen', [kraft(-8), deck('ausbauen')], 'Ava sagt: nochmals, mit Gefühl.'),
       wahl('Abschauen', [zufallskarte('klein', true)], 'Schritt, Schritt, Schleudern.'),
@@ -335,6 +347,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Der Automat verkauft Fahrkarten nach oben. Ivy steht seit drei Stunden an, vor ihr ist niemand.',
     akte: [2, 3],
     bild: 'ivy_sitz',
+    hund: 'ivy',
     wahl: [
       wahl(
         'Einfache Fahrt lösen',
@@ -355,7 +368,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     name: 'Das Schwarze Brett',
     text: 'Jemand sucht einen Rasenmäher, zahm. Darunter hängen zwei andere Zettel.',
     akte: [1, 2, 3],
-    bild: 'ronja_wache',
+    pose: 'wache',
     wahl: [
       wahl(
         'Tausche dies gegen das',
@@ -372,6 +385,7 @@ export const SPURENLISTE: readonly SpurDef[] = [
     text: 'Die Gondel trägt höchstens 200 Kilo. Gaius sitzt schon drin.',
     akte: [3],
     bild: 'gaius_wache',
+    hund: 'gaius',
     wahl: [
       wahl(
         'Dazusetzen',

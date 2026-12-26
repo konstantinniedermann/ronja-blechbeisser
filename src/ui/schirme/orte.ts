@@ -18,7 +18,7 @@ import {
   reliktMit,
   schlafBringt,
   spurGrund,
-  spurOrdner,
+  spurbild,
   wareGrund,
   type Zeile,
 } from './logik.ts'
@@ -398,6 +398,7 @@ export function spurSchirm(app: App): Schirmbau {
   const l = app.lauf()
   const s = l.spur!
   const d = SPUREN[s.id]!
+  const zeigt = spurbild(d, l.held)
   const offen = s.ergebnis === null
   const moeglich = (m: Moeglichkeit, nr: number) => {
     const folgen: Textzeile = moeglichkeitstext(m)
@@ -431,7 +432,7 @@ export function spurSchirm(app: App): Schirmbau {
       text: offen ? d.text : s.ergebnis!,
       klasse: 'spurschirm',
       inhalt: [
-        d.bild ? bild(bildpfad(spurOrdner(d.bild), d.bild), 'ortsbild') : null,
+        zeigt ? bild(zeigt, 'ortsbild') : null,
         offen ? el('div', 'liste', ...d.wahl.map(moeglich)) : ergebnis(app),
         ...lesen.map(({ art, id }) =>
           knopf(

@@ -339,7 +339,7 @@ function betrete(l: Lauf, ort: Ortsart, e: Ereignis[]): void {
     case 'spur': {
       const { ort: was } = gewichtet(l, 'orte', SPUR_ORTE)
       if (was !== 'spur') return betrete(l, was, e)
-      const passend = Object.values(SPUREN).filter((s) => s.akte.includes(l.akt))
+      const passend = Object.values(SPUREN).filter((s) => s.akte.includes(l.akt) && s.hund !== l.held)
       if (passend.length === 0) return betrete(l, 'kampf', e)
       const { id } = waehleAus(l, 'orte', reihum(passend, l.gesehen.spuren))
       merke(l.gesehen.spuren, id)

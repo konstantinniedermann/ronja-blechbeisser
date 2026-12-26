@@ -264,6 +264,33 @@ describe('Spur', () => {
       for (let i = 1; i < 6; i++) expect(ids[i]).not.toBe(ids[i - 1])
     }
   })
+  it('kein Hund begegnet sich selbst, auch nicht im Tageslauf, im Endlos und mit Eigenen Regeln', () => {
+    const ids = Object.values(SPUREN).filter((s) => s.akte.includes(1))
+    const [ich, andere] = [ids[0]!, ids[1]!]
+    SPUREN[ich.id] = { ...ich, hund: 'gaius' }
+    SPUREN[andere.id] = { ...andere, hund: 'hera' }
+    const gesehen = (d: Partial<Lauf>) => {
+      const da = new Set<string>()
+      for (let i = 0; i < 60; i++) da.add(an('spur', `H${i}`, d).spur?.id ?? '')
+      return da
+    }
+    for (const d of [
+      {},
+      { modus: 'tag' },
+      { modus: 'eigen' },
+      { modus: 'endlos', endlos: 1 },
+    ] as Partial<Lauf>[]) {
+      const da = gesehen({ ...d, held: 'gaius' })
+      expect([da.has(ich.id), da.has(andere.id)], d.modus).toEqual([false, true])
+    }
+    expect(gesehen({}).has(ich.id)).toBe(true)
+  })
+  it('eine schon offene Begegnung mit sich selbst bleibt spielbar', () => {
+    const id = Object.keys(SPUREN)[0]!
+    SPUREN[id] = { ...SPUREN[id]!, hund: 'gaius', wahl: [moeglichkeit([])] }
+    const l = Object.assign(lauf('ALT'), { held: 'gaius', phase: 'spur', spur: { id, ergebnis: null } })
+    expect(ja(ja(l, { art: 'option', nr: 0 }), weiter)).toMatchObject({ phase: 'weg', spur: null })
+  })
   it('ohne Ereignisse für den Akt gibt es einen Kampf', () => {
     for (const id of Object.keys(SPUREN)) delete SPUREN[id]
     for (let i = 0; i < 20; i++) expect(an('spur', `K${i}`).phase).not.toBe('spur')

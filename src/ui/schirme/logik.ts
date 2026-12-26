@@ -12,6 +12,7 @@ import type {
   Moeglichkeit,
   Regel,
   Relikt,
+  SpurDef,
   Ware,
 } from '../../sim/typen.ts'
 import { bildpfad, hundeort, kartenbild, ortsbild, symbolpfad } from '../bild.ts'
@@ -192,8 +193,11 @@ export function lagen(l: Lauf, pfad: readonly Knoten[]): Map<Knoten, Lage> {
 }
 
 /** Bild einer Spur: Hunde liegen bei den Karten, Maschinen bei den Figuren. */
-export const spurOrdner = (bild: string): 'karten' | 'figuren' =>
-  /^(ronja|gaius|hera|yuki|ivy|ava|tschiggi)_/.test(bild) ? 'karten' : 'figuren'
+export function spurbild(s: SpurDef, held: HeldId): string | null {
+  if (s.pose) return bildpfad('karten', `${held}_${s.pose}`)
+  if (!s.bild) return null
+  return bildpfad(HUNDE.some((h) => s.bild?.startsWith(`${h}_`)) ? 'karten' : 'figuren', s.bild)
+}
 
 // ---------- Bilder im Voraus ----------
 const ORTE = ['kampf', 'hart', 'rast', 'stand', 'kiste', 'spur', 'boss'].map((art) =>

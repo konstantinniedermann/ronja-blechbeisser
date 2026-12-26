@@ -372,10 +372,31 @@ describe('Bilder', () => {
     for (const s of spuren) {
       const [wer = '', was = ''] = (s.bild ?? '').split('_')
       expect(
-        HUNDE.includes(wer) ? posen.has(was) : figuren.has(wer) && ['0', '1', 'ko'].includes(was),
+        s.pose
+          ? posen.has(s.pose)
+          : HUNDE.includes(wer)
+            ? posen.has(was)
+            : figuren.has(wer) && ['0', '1', 'ko'].includes(was),
         s.id,
       ).toBe(true)
     }
+  })
+
+  it('kein Hund begegnet sich selbst: Wer in einer Spur vorkommt, steht im Feld «hund»', () => {
+    for (const s of spuren) {
+      const texte = [s.name, s.text, ...s.wahl.flatMap((m) => [m.text, m.danach, m.danachSonst ?? ''])]
+      const genannt = HUNDE.filter((h) => new RegExp(`\\b${h}s?\\b`, 'i').test(texte.join(' ')))
+      const gezeigt = HUNDE.filter((h) => s.bild?.startsWith(`${h}_`))
+      expect([...new Set([...genannt, ...gezeigt])], s.id).toEqual(s.hund ? [s.hund] : [])
+      // Den gespielten Hund zeigt nur `pose`.
+      expect(s.bild === undefined, s.id).toBe(s.pose !== undefined)
+    }
+    for (const h of HUNDE)
+      for (const akt of [1, 2, 3])
+        expect(
+          spuren.filter((s) => s.akte.includes(akt) && s.hund !== h).length,
+          `${h} ${akt}`,
+        ).toBeGreaterThanOrEqual(8)
   })
 })
 
