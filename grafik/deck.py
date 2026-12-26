@@ -29,7 +29,7 @@ LAGER = WURZEL / "node_modules" / ".cache" / "grafik"
 ASSETS = WURZEL / "public" / "assets"
 HUNDE = ("ronja", "gaius", "hera", "yuki", "ivy", "ava", "tschiggi")
 GROESSE = {"ronja": 1.1, "ivy": 1.06}
-KAMPFGROESSE = {"gaius": 0.9, ("gaius", "pirouette"): 0.81}  # Der Grösste ragt sonst aus dem Rahmen, den sich alle teilen
+KAMPFGROESSE = {"gaius": 0.9, ("gaius", "pirouette"): 0.81, ("ava", "pirouette"): 0.93}  # Der Grösste ragt sonst aus dem Rahmen, den sich alle teilen
 ZUBEHOER = {"yuki": ["weste"]}
 KAMPFBREITE, KAMPFHOEHE = 400, 330  # Leinwand im Massstab 1, gerendert wird doppelt
 RAHMEN = (68, 153, 732, 607)  # Ausschnitt aller Kampfbilder, 664 x 454: Darauf rechnet src/ui/kampf/buehne.ts, die Pfoten stehen immer gleich hoch
@@ -42,6 +42,8 @@ KAMPF = {
     "treffer": ("treffer", 0.45, 24, -20),
     "muede": ("muede", 0.0, -14, -30),
 }
+# Beim Ausholen dreht sich der Kopf mit. Damit das Gesicht zu sehen bleibt, schauen diese zwei weiter zu uns
+SCHAU = {("hera", "ausholen"): -76, ("ivy", "ausholen"): -60}
 #            Pose, Phase, Drehung, Kopfdrehung
 KARTEN = {
     "biss": ("schnappen", 3 / 7, 14, -24), "bellen": ("bellen", 4 / 7, -34, -10), "heulen": ("heulen", 4 / 7, -30, 0),
@@ -69,7 +71,7 @@ def hundebild(pfad, name, pose, phase, drehung, schau, breite=KAMPFBREITE, hoehe
     if pose == "muede" and hund.daten(name)["ohr"]["typ"] != "haenge":
         ueber["ohr"] = (3.2, 3.2)
     zubehoer = list(ZUBEHOER.get(name) or hund.daten(name).get("traegt", ["geschirr"]))
-    if name == "hera" and pose in ("stand", "wache", "sitz", "lauf"):
+    if name == "hera" and (pose in ("stand", "wache", "sitz", "lauf") or pose == "wurf" and phase < 0.5):
         zubehoer.append("ball")
     sc = stil.leer()
     sc.cycles.samples = 24
@@ -94,7 +96,7 @@ def kampfbilder(name):
     lagen = {art: (pose or ANGRIFF[name], *rest) for art, (pose, *rest) in KAMPF.items()}
     lagen |= {f"dreh{i}": ("pirouette", i / 6, 0, 0) for i in range(6)}
     for art, (pose, phase, dreh, schau) in lagen.items():
-        im = hundebild(LAGER / "hunde" / f"{name}_{art}.png", name, pose, phase, dreh, schau, mal=KAMPFGROESSE.get((name, pose), KAMPFGROESSE.get(name, 1.0)))
+        im = hundebild(LAGER / "hunde" / f"{name}_{art}.png", name, pose, phase, dreh, SCHAU.get((name, art), schau), mal=KAMPFGROESSE.get((name, pose), KAMPFGROESSE.get(name, 1.0)))
         x0, y0, x1, y1 = im.getchannel("A").getbbox()
         if x0 < RAHMEN[0] or y0 < RAHMEN[1] or x1 > RAHMEN[2] or y1 > RAHMEN[3]:
             print(f"{name}_{art}: ragt aus dem Rahmen {(x0, y0, x1, y1)}")
