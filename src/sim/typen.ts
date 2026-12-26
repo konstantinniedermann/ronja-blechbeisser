@@ -45,6 +45,8 @@ export interface Zahl {
   mal?: number
   malPlus?: number
   teiler?: number
+  /** Im Haken eines Zustands: das Ergebnis mal seine Höhe. So wirkt ein zweites gleiches Talent nochmals. */
+  jeStapel?: true
 }
 export type Ziel = 'eins' | 'alle' | 'zufall' | 'selbst'
 export type Bedingung =
@@ -151,7 +153,7 @@ export type Anlass =
   | 'gemischt'
   | 'rempler' // nach der Wirkung eines Remplers
   | 'rueckweg' // je Ball nach seinem Rückweg
-  | 'kurzschluss' // hat etwas verbraucht
+  | 'kurzschluss' // auf ein nasses Ziel, auch wenn alles Nass bleibt
   | 'eingefroren' // Ziel ist die Maschine
   | 'echo' // je Echo nach dem Hallen
   | 'aufgetaucht' // je Karte, die aus dem Boden auf die Hand kommt
@@ -186,6 +188,8 @@ export type Regel =
   | 'maschinenBiss' // Maschinen beginnen mit so viel Biss
   | 'aufstehen' // einmal je Lauf statt einschlafen: Kraft in Prozent
   | 'ladenRabatt' // Prozent
+  | 'maschinenKraft' // Prozent mehr
+  | 'maschinenSchaden' // Prozent mehr
   // Zustände von Held und Maschinen
   | 'schadenPlus' // so viel mehr Schaden je Treffer
   | 'schutzPlus' // so viel mehr Schutz aus Karten
@@ -342,6 +346,15 @@ export interface SchalterDef {
   id: string
   name: string
   regeln?: Regeln
+  /** Wirkt einmal beim Anlegen des Laufs */
+  beginn?: {
+    /** So viele Knochen im Ganzen, nicht zusätzlich */
+    knochen?: number
+    /** Zufälliges Startdeck aus eigenen Karten: so viele im Ganzen, davon mindestens so viele Angriffe und Tricks */
+    deck?: { karten: number; angriffe: number; tricks: number }
+    /** Zufällige Relikte */
+    relikte?: number
+  }
 }
 
 // ---------- Ereignisse am Weg («Spur») ----------

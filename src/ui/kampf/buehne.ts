@@ -18,12 +18,13 @@ import {
 import { el, schreibe, setzeStil } from '../dom.ts'
 import { KAMPF } from '../texte.ts'
 import type { Bewegung } from './bewegung.ts'
-import { erstelleFunken } from './funken.ts'
 import type { Punkt } from './hand.ts'
 import { zeigeHundeereignis } from './hundeereignisse.ts'
 import { TAFEL_H, type Masse } from './masse.ts'
-import { erstelleBalken, zeichneBaelle, zeichneZustaende, type Balken, type Verlust } from './teile.ts'
+import { erstelleBalken, zeichneZustaende, type Balken, type Verlust } from './teile.ts'
+import { zeichneBaelle } from './zeichen/hera-baelle.ts'
 import { HUNDEZEICHEN } from './zeichen/index.ts'
+import { erstelleFunken } from './zeichen/yuki-funken.ts'
 
 interface Ansicht {
   nr: number

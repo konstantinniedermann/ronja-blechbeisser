@@ -21,7 +21,7 @@ Stand 2026-12-26. Ergänzt `docs/spec.md` (vor allem §11) und `docs/inhalt.md`.
 - **«Die nächste Karte wirkt zweimal»:** Die Wirkung geschieht zweimal. Der Ball liegt trotzdem nur einmal, das Echo wartet nur einmal, die Karte vergräbt sich einmal. Wucht wird wie Schwung nur beim ersten Mal bestimmt und bezahlt; ein zweiter Kurzschluss findet nur noch, was an Nass übrig ist.
 - **Speichern mitten im Kampf:** Alles Neue steht als reines JSON in `kampf` (§8). Eine offene Wahl hält die Reihenfolge an, der Rest wartet wie bisher als Auftrag in `kampf.rest`.
 - **Faktor:** Echo wirkt ×0.5, ein Fundstück ×1.5. Malgenommen werden Schaden, Schutz, Kraft und die Höhe von Zuständen mit eigener Erklärung, nach allen «je»-Zuschlägen und **vor** Biss, Flink, Matt, Markiert und Zerzaust; gerundet wird auf. Nie malgenommen werden Zahl der Treffer, Karten, Puste und Talente.
-- **Bauregeln gegen Schleifen** (wie in `tests/daten/schleifen.test.ts`): Was Karten zieht und wiederkommt, kostet auch ausgebaut mindestens 1. Was sofort Puste gibt, ist Verbraucht. Echos ziehen nie Karten und geben nie Puste. Kein Haken gibt Puste für Rückwege.
+- **Bauregeln gegen Schleifen** (wie in `tests/daten/schleifen.test.ts`): Was Karten zieht und wiederkommt, kostet auch ausgebaut mindestens 1. Was sofort Puste gibt, ist Verbraucht. Echos ziehen nie Karten und geben nie Puste. Kein Haken gibt Puste für Rückwege. Haken auf Rückweg oder Auftauchen, die Karten oder Puste geben, wirken höchstens einmal je Zug (`jeZugEinmal`), Haken mit Puste auf Rempler ebenso; bei Echo höchstens jedes 6. Mal.
 
 ## 2. Gaius
 84 Kraft. **Standfest:** Bis zu 10 Schutz verfallen zu Beginn des Zugs nicht. **Rempeln:** Die Hälfte deines Schutzes geht weg und wird zu **Wucht**; der Rempler macht Schaden je Wucht. Die Spannung: stehen bleiben oder zuschlagen?
@@ -78,7 +78,7 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 | Fels | Anlehnen · Nachlegen · Sitzstreik · Winterspeck · Schwerpunkt · Massiv · Winterschlaf · Igelfell · Denkmal · Machtwort |
 | Kratzbürste | Quer liegen · Grollen · Borstenhieb · Igelfell · Nachtragend · Stachelwalze · Festbeissen · Miese Laune |
 
-- «Denkmal» und «Machtwort» ändern ausgebaut den Teiler: Denkmal über einen zweiten Zustand `denkmalPlus` (Muster `zugluftPlus`), Machtwort über `plus.tu`.
+- «Denkmal» und «Machtwort» ändern ausgebaut den Teiler: Denkmal über einen zweiten Zustand `denkmalPlus` (Muster `zugluftPlus`), Machtwort über `plus.tu`. Beide Zustände zählen mit `jeStapel` (§8): Ein zweites Denkmal wirkt nochmals, gerundet wird je Denkmal.
 - «Ab 15 Schutz» bei Nachlegen zählt den eben erhaltenen Schutz mit.
 - «Bei jedem Treffer gegen dich» gilt auch, wenn der Schutz alles abfängt.
 
@@ -147,7 +147,7 @@ Drei Spielweisen: **Dauerwurf** (werfen, holen, werfen), **Ballmeer** (viele Bä
 | Ballmeer | Klettball · Slalom · Stolperfalle · Ballbesitz · Bällebad · Kreuzfeuer · Siebzehn Bälle · Überall Bälle |
 | Volle Schnauze | Flummi · Einsammeln · Maul voll · Spurt · Hopser · Volltreffer · Frechdachs · Hamsterbacken · Spielstunde · Grosse Klappe |
 
-- «Ballbesitz», «Hamsterbacken» und «Siebzehn Bälle» tragen ausgebaut einen zweiten Zustand (`…Plus`), weil Haken mit «je» die Höhe nicht auch noch malnehmen.
+- «Ballbesitz», «Hamsterbacken» und «Siebzehn Bälle» tragen ausgebaut einen zweiten Zustand (`…Plus`). Ihre Zahlen haben `jeStapel` (§8): Die Höhe sagt, wie oft das Talent gespielt wurde, und jedes weitere wirkt nochmals.
 - «Hole 1 Ball zurück» holt den ältesten. Liegt keiner, geschieht nichts.
 - «Kreuzfeuer» braucht kein Ziel und löst je Ball den Haken «Rückweg» aus.
 
@@ -218,6 +218,7 @@ Drei Spielweisen: **Regenwetter** (alle nass halten), **Volle Ladung** (viel Nas
 | Seifenlauge | Einseifen · Rutschpartie · Trockenschütteln · Vollbad · Schaumbad · Aufwischen · Seifenblase · Glatt · Überschäumen |
 
 - «Donnerwetter» verbraucht das Nass nicht.
+- «Überschäumen» trägt ausgebaut einen zweiten Zustand `ueberschaeumenPlus`. Beide zählen mit `jeStapel` (§8), ein zweites Überschäumen wirkt also nochmals.
 - «Überspannung» lässt die abgerundete Hälfte stehen. Es zählt der grössere Rest aus Karte und Relikt, nie die Summe.
 - «Glatt» wirkt im Rechenweg wie negativer Biss der Maschine und wird in der Absicht angezeigt.
 
@@ -289,7 +290,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | Eisbrecher | Abklopfen · Schlittern · Unterwolle · Splittern · Eisbahn · Tauwetter · Bruchkante · Schneepflug |
 
 - «Ewiges Eis»: Der übrige Frost zählt schon für die nächste, höhere Schwelle.
-- «Raureif»: Angreifer ist die Maschine, die gerade zuschlägt. Mehrere Treffer geben mehrmals Frost; die laufende Handlung führt sie zu Ende, ihr Schaden sinkt dabei schon.
+- «Raureif»: Angreifer ist die Maschine, die gerade zuschlägt. Mehrere Treffer geben mehrmals Frost; die laufende Handlung führt sie zu Ende, ihr Schaden sinkt dabei schon. Die Absicht nennt dann jeden Treffer einzeln: «5, 4, 3 und 2 Schaden».
 - «Bruchkante» gilt nur für Angriffe und rechnet wie Biss.
 
 | id | Relikt | Stufe | Wirkung |
@@ -308,7 +309,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 - Wer eine Karte mit Echo spielt, legt nach ihrer Wirkung ein **wartendes Echo** an: Kennung, ausgebaut oder nicht, Ziel. Die Karte selbst geht ihren normalen Weg. Auch Verbrauchte hallen.
 - Beim Hallen wirkt die Karte mit Faktor 0.5 (§1). Es hallen nur Schaden, Schutz, Kraft, Zustände mit eigener Erklärung und das Wegreissen von Schutz. Alles andere fällt weg: Karten, Puste (auch «Im nächsten Zug …»), Wahlen, «wirkt sofort», «Die nächste Karte hat Echo». Bedingungen gelten im Augenblick des Hallens, ebenso Biss, Matt und Markiert.
 - Echos hallen nach dem Ziehen und nach allen Haken, das älteste zuerst. Schutz aus Echos gilt also für den ganzen Zug.
-- Ein Echo ist keine gespielte Karte: Es zählt nicht für «jede 7. Karte», löst nur den Haken «Echo» aus und hallt selbst nicht nochmals.
+- Ein Echo ist keine gespielte Karte: Es zählt nicht für «jede 7. Karte», löst nur den Haken «Echo» aus und hallt selbst nicht nochmals. Für Tarnung («je Karte höchstens …») zählt jedes Hallen als eigene Karte.
 - **«Wirkt sofort»:** Das Echo hallt jetzt und ist damit weg. Wartet keines, geschieht nichts. Eine Karte findet ihr eigenes Echo nicht, denn es entsteht erst nach ihr.
 - **«Die nächste Karte hat Echo»** gilt für jede Karte ausser Talent, Schrott und Fluch und wird auch verbraucht, wenn sie schon Echo hat.
 - Neue Maschinen, die nach dem Spielen gerufen wurden, trifft ein Echo an alle mit.
@@ -441,7 +442,7 @@ Drei Spielweisen: **Vorrat** (Grosses vergraben und warten), **Wühler** (dauern
 | alteSchaufel | Alte Schaufel | Start | Jede 2. aufgetauchte Karte: 3 Schutz. |
 | grabkralle | Grabkralle | klein | Fundstücke sind um 15 % stärker. |
 | wuehlkiste | Wühlkiste | mittel | Zugende ab 2 vergrabenen Karten: 5 Schutz. |
-| stirnlampe | Stirnlampe | mittel | Jede 3. aufgetauchte Karte: Ziehe 1 Karte. |
+| stirnlampe | Stirnlampe | mittel | Taucht je Zug die erste Karte auf: Ziehe 1 Karte. |
 | spitzhacke | Spitzhacke | selten | Taucht eine Karte auf: 2 Schaden an alle. |
 | schatztruhe | Schatztruhe | selten | Jede 5. aufgetauchte Karte: 1 Biss. |
 
@@ -467,7 +468,9 @@ Alles in diesem Abschnitt baut **Task 12**, samt Kartentext, Fachwörtern, Prüf
 | `vergraebtSich: true` | geht in den Boden statt in die Ablage | «Vergräbt sich.» in der letzten Zeile |
 
 ### Neue Zähler und Bedingungen
-`Zahl` bekommt das freiwillige Feld `z` (Zustand) für die drei letzten Zähler.
+`Zahl` bekommt zwei freiwillige Felder:
+- `z` (Zustand) für die drei letzten Zähler.
+- `jeStapel: true` im Haken eines Zustands: Das fertige Ergebnis, nach dem Abrunden, gilt mal die Höhe dieses Zustands. So wirkt ein zweites gleiches Talent nochmals. Der Zustandstext zeigt die fertige Zahl: Zwei Denkmäler heissen «Zugende: 2 Schaden je 3 Schutz an alle». Gilt für Denkmal, Ballbesitz, Hamsterbacken, Siebzehn Bälle und Überschäumen samt ihren `…Plus`. In `bausteine.ts` heisst der Helfer `jeStapel(je(…))`.
 
 | Zähler | zählt | Text |
 |---|---|---|
@@ -497,7 +500,7 @@ Alles in diesem Abschnitt baut **Task 12**, samt Kartentext, Fachwörtern, Prüf
 |---|---|---|
 | `rempler` | nach der Wirkung eines Remplers | Jeder 2. Rempler / Erster Rempler je Zug / Nach jedem Rempler |
 | `rueckweg` | je Ball nach seinem Rückweg | Jeder 3. Rückweg / Erster Rückweg je Zug / Jeder Rückweg |
-| `kurzschluss` | nach einem Kurzschluss, der etwas verbraucht hat | Jeder 3. Kurzschluss / Erster Kurzschluss je Zug / Nach jedem Kurzschluss |
+| `kurzschluss` | nach jedem Kurzschluss auf ein nasses Ziel (§4), auch wenn alles Nass bleibt; auf ein trockenes nie | Jeder 3. Kurzschluss / Erster Kurzschluss je Zug / Nach jedem Kurzschluss |
 | `eingefroren` | eine Maschine friert ein, `ziel` ist sie | Friert eine Maschine ein |
 | `echo` | je Echo nach dem Hallen | Jedes 5. Echo / Erstes Echo je Zug / Jedes Echo |
 | `aufgetaucht` | je Karte, die aus dem Boden auf die Hand kommt | Jede 3. aufgetauchte Karte / Taucht je Zug die erste Karte auf / Taucht eine Karte auf |
@@ -549,7 +552,7 @@ Mehrere `nassRest` oder `rest: 'haelfte'`: Es zählt der grösste. Alle anderen 
 | `Lauf.gebiete?: string[]`, `Lauf.gebiet?: string` | offene neue Gebiete ab Laufbeginn; Gebiet des laufenden Akts. Fehlen sie: Garten, Dorf, Werk |
 | `Lauf.modus?`, `Lauf.schalter?: string[]`, `Lauf.endlos?: number` | §10; `endlos` ist die Nummer des Endlos-Akts |
 | `GruppeDef.gebiet?`, `PaketDef.held?`, `KarteDef.nurHeld?` | §9, §15, §12 |
-| `GebietDef { id, akt, name, bilder, haken? }`, `SchalterDef { id, name, regeln? }` | `loeseAus` kennt das Gebiet als dritte Quelle nach den Relikten, `regel()` die Schalter |
+| `GebietDef { id, akt, name, bilder, haken? }`, `SchalterDef { id, name, regeln?, beginn? }` | `loeseAus` kennt das Gebiet als dritte Quelle nach den Relikten, `regel()` die Schalter |
 | `HeldDef.regeln?: Regeln` | dauernde Regeln eines Hundes, Gaius: `{ schutzBleibt: 10 }`; `regel()` zählt sie mit |
 
 Neue Ereignisse für die Oberfläche: `rempelt`, `ballLiegt`, `ballZurueck`, `kurzschluss`, `schwelle`, `eingefroren`, `aufgetaut`, `echoWartet`, `echoHallt`, `vergraben`, `aufgetaucht`.
@@ -573,7 +576,7 @@ Neue Ereignisse für die Oberfläche: `rempelt`, `ballLiegt`, `ballZurueck`, `ku
 | Task | Dateien |
 |---|---|
 | 12 | `src/sim/*`, `kartentext.ts`, `begriffe.ts`, `zustaende.ts`, `laufpruefung.ts`, dazu je Hund eine leere Datei `src/daten/hunde/<hund>.ts` mit `KARTEN`, `RELIKTE`, `ZUSTAENDE`, `LECKERLI`, `PAKETE`, `HELD`, schon in `index.ts` eingehängt. Mengentests lesen ihre Sollzahlen je Hund aus der Testdatei des Hundes |
-| 14a bis 14f | nur `src/daten/hunde/<hund>.ts`, `src/ui/kampf/zeichen/<hund>.ts`, `tests/daten/hunde/<hund>.test.ts` |
+| 14a bis 14f | nur `src/daten/hunde/<hund>.ts`, `src/ui/kampf/zeichen/<hund>.ts` und `<hund>.css`, sein Block unter `ZEICHEN` in `src/ui/texte.ts`, `tests/daten/hunde/<hund>.test.ts`. Dazu Hera `zeichen/hera-baelle.ts` (Bälle bei den Maschinen), Ivy `zeichen/ivy-frost.ts` (Thermometer; der Eisblock steht in `ivy.css`), Yuki `zeichen/yuki-funken.ts` (Funken). Gemeinsames in `zeichen/bau.ts` und `bau.css` bleibt, wie es ist: Wer es anders braucht, überschreibt es in seiner Datei |
 | 15 | `gebiete.ts`, `gruppen.ts`, `maschinen/{wald,bach,pass}.ts`, in `src/sim/` nur `weg.ts` (Gebiet und Gruppe wählen) |
 | 16 | `spuren.ts`, `relikte.ts`, `leckerli.ts`, `karten/andere.ts`, `schalter.ts`, Fortschritt und Schirme, in `src/sim/` nur `lauf.ts`, `lohn.ts`, `orte.ts`, `punkte.ts` und die Stufen und Prozente in `rechnen.ts` |
 
@@ -667,7 +670,7 @@ Der Lauf trägt `modus` (fehlt: gewöhnlicher Lauf).
 | wuerfeldeck | Würfeldeck | Das Startdeck sind 10 zufällige eigene Karten, davon mindestens 3 Angriffe und 3 Tricks |
 | dachbodenfund | Dachbodenfund | Beginn mit 3 zufälligen Relikten |
 
-`SchalterDef` hat `regeln` wie ein Relikt; `regel()` zählt sie mit. Neu sind nur die Regeln `maschinenKraft` und `maschinenSchaden` (Prozent). `reliktRegel()` in `lohn.ts` muss sie ebenfalls mitzählen, sonst bleibt «Schlaflos» am Schlafplatz ohne Wirkung. Die letzten drei Schalter wirken beim Anlegen des Laufs.
+`SchalterDef` hat `regeln` wie ein Relikt; `regel()` zählt sie mit. Neu sind nur die Regeln `maschinenKraft` und `maschinenSchaden` (Prozent). `reliktRegel()` in `lohn.ts` muss sie ebenfalls mitzählen, sonst bleibt «Schlaflos» am Schlafplatz ohne Wirkung. Die letzten drei Schalter wirken beim Anlegen des Laufs und stehen im freiwilligen Feld `beginn { knochen?, deck?: { karten, angriffe, tricks }, relikte? }`. Den Text aller acht erzeugt `schaltertext(id)`.
 
 ## 11. Stufen 6 bis 10
 Jede Stufe gilt zusätzlich zu allen darunter.
@@ -857,6 +860,7 @@ Vorhanden: 12. Neu: 12, alle mit den vorhandenen Folgen. Der Folgentext entsteht
 - **Kein Talent lässt die erste Karte jedes Zugs zweimal wirken.** Das wäre die bekannte Echo-Form aus Slay the Spire.
 - **Ausgebuddeltes ist verstärkt, kostet aber den normalen Preis.** Spec §11 sagt «kostenlos und verstärkt» nur für das Auftauchen nach 2 Zügen. Wäre auch Ausbuddeln gratis, liefe «Loch buddeln» mit «Ausbuddeln» ohne Ende.
 - **Rückwege geben nie Puste.** Mit vielen Bällen zu Kosten 0 und «Einsammeln» liefe das Deck sonst ohne Ende.
+- **Stirnlampe nur einmal je Zug.** Spürnase vergräbt gratis aus der Ablage, Ausbuddeln kostet ausgebaut 0 und holt alles zurück. Mit einer Karte für jede dritte aufgetauchte liefe das ohne Ende.
 - **Ein gemeinsamer Faktor für Echo und Fundstück.** Eine Regel statt zwei, und der Kartentext zeigt immer fertige Zahlen.
 - **22 neutrale Karten statt 20:** Zwei alte brauchen Schwung. Sie umzubauen hätte laufende Läufe verändert.
 - **Kein Bossrelikt gegen Schlafen, Üben, Knochen oder Biss der Maschinen**, obwohl die Regeln dafür vorhanden sind: Das wären bekannte Relikte aus Slay the Spire. «Schlaflos» gibt es nur als Schalter.

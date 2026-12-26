@@ -3,6 +3,9 @@ import type { Textzeile } from '../../sim/typen.ts'
 import { BEGRIFFE } from '../begriffe.ts'
 import { ZUSTAENDE } from '../index.ts'
 
+/** Gebeugte Formen, wo sie in erzeugten Texten vorkommen: «je nasse Maschine», «Eingefrorene nehmen …» */
+const GEBEUGT: Record<string, string> = { nass: '[Nn]assen?', eingefroren: '[Ee]ingefrorenen?' }
+
 let suche: { alle: RegExp; einzeln: [string, RegExp][] } | null = null
 function fachwoerter() {
   if (suche) return suche
@@ -10,7 +13,10 @@ function fachwoerter() {
     b.muster ? [[b.id, b.muster]] : [],
   )
   // Talente und Kartenfolgen erklären sich im Satz selbst.
-  for (const d of Object.values(ZUSTAENDE)) if (d.erklaerung) paare.push([d.id, d.name])
+  for (const d of Object.values(ZUSTAENDE)) {
+    const formen = GEBEUGT[d.id]
+    if (d.erklaerung) paare.push([d.id, formen ? `${d.name}|${formen}` : d.name])
+  }
   suche = {
     alle: new RegExp(
       `⟦(-?\\d+):(-?\\d+)⟧|(?<![\\p{L}-])(?:${paare.map(([, m]) => m).join('|')})(?![\\p{L}-])`,
