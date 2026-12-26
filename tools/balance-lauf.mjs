@@ -45,6 +45,7 @@ export function messe(auftrag) {
   else if (auftrag.zugabe) start.deck.push({ nr: start.naechsteNr++, id: auftrag.zugabe, plus: false })
   const m = {
     neigung,
+    vergleich: auftrag.vergleich,
     zugabe: auftrag.zugabe,
     angeboten: {},
     genommen: {},

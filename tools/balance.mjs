@@ -48,6 +48,10 @@ const auftraege = o.paare
   : o.zugabe
     ? zugaben.flatMap((zugabe) => reihe({ zugabe, neigung: 'frei' }))
     : neigungen.flatMap((neigung) => reihe({ neigung }, `-${neigung}`))
+// Mit Freischaltungen spielen die Spielerinnen dieselben Seeds auch ohne: Akt 1 darf dadurch nur wenig schwerer werden.
+if (STUFE === 0 && o.frei !== 'nichts' && !o.paare && !o.zugabe && !o.vorrat)
+  for (const neigung of neigungen.filter((n) => SPIELERINNEN.includes(n)))
+    auftraege.push(...reihe({ neigung, frei: 'nichts', vergleich: true }, `-${neigung}`))
 const STAPEL = 10
 function rechne() {
   const ergebnisse = []
@@ -186,16 +190,32 @@ function pruefe(name, r, f, von, bis) {
 }
 /** Ab so vielen Läufen sagt eine Karte ohne Sieg oder ohne Niederlage etwas aus. */
 const GENUG = 1000
-function verstoesse(alle, bot) {
+/** So viele Punkte darf Akt 1 mit Freischaltungen für die Spielerinnen schwerer sein als ohne. */
+const HOECHSTENS_TIEFER = 10
+/** So oft gewinnt die umsichtige Spielerin mindestens, ohne Freischaltungen */
+const SIEG_UMSICHTIG = 5
+function verstoesse(alle, bot, vergleich) {
   const von = (n) => alle.filter((r) => r.neigung === n)
   const v = []
   if (STUFE === 0 && !o.vorrat) {
-    // Mit Freischaltungen darf Akt 1 für die Spielerinnen höchstens 10 Punkte schwerer sein.
-    const ab = o.frei === 'nichts' ? 0 : 10
-    if (von('einfach').length)
-      v.push(...pruefe('Akt 1, einfach', von('einfach'), (r) => r.akt1, 55 - ab, 100))
-    if (von('umsichtig').length)
-      v.push(...pruefe('Akt 1, umsichtig', von('umsichtig'), (r) => r.akt1, 65 - ab, 85))
+    for (const [n, ab, bis] of [
+      ['einfach', 55, 100],
+      ['umsichtig', 65, 85],
+    ]) {
+      const mit = von(n)
+      const ohne = vergleich.filter((r) => r.neigung === n)
+      if (mit.length === 0) continue
+      if (ohne.length === 0) v.push(...pruefe(`Akt 1, ${n}`, mit, (r) => r.akt1, ab, bis))
+      else {
+        const [a, b] = [ohne, mit].map((liste) => (100 * liste.filter((r) => r.akt1).length) / liste.length)
+        if (a - b > HOECHSTENS_TIEFER)
+          v.push(
+            `Akt 1, ${n}: ${(a - b).toFixed(1)} Punkte tiefer als ohne Freischaltungen (${b.toFixed(1)} gegen ${a.toFixed(1)} %), Ziel höchstens ${HOECHSTENS_TIEFER}`,
+          )
+      }
+    }
+    if (o.frei === 'nichts' && von('umsichtig').length)
+      v.push(...pruefe('Sieg, umsichtig', von('umsichtig'), sieg, SIEG_UMSICHTIG, 100))
     if (neigungen.length >= NEIGUNGEN.length) {
       v.push(...pruefe('Sieg', bot, sieg, 15, 35))
       const siege = ['wirbel', 'decke', 'ruf'].map((n) => von(n).filter(sieg).length)
@@ -224,7 +244,9 @@ function verstoesse(alle, bot) {
   return v
 }
 
-function zeigeLaeufe(jede) {
+function zeigeLaeufe(gemessen) {
+  const jede = gemessen.filter((r) => !r.vergleich)
+  const vergleich = gemessen.filter((r) => r.vergleich)
   // Die Spielerinnen zählen nur in der Übersicht, ausser sie werden allein gemessen.
   const vomBot = jede.filter((r) => NEIGUNGEN.includes(r.neigung))
   const alle = vomBot.length > 0 ? vomBot : jede
@@ -242,7 +264,7 @@ function zeigeLaeufe(jede) {
   if (neigungen.length > 1) uebersicht(vomBot.length > 0 ? 'Suchbot' : 'zusammen', alle)
 
   titel('Verstösse gegen die Ziele (docs/balance.md)')
-  const v = verstoesse(jede, vomBot)
+  const v = verstoesse(jede, vomBot, vergleich)
   console.log(v.length > 0 ? v.join('\n') : 'keine')
 
   titel('Wer den Lauf beendet (Anteil an allen Niederlagen)')
