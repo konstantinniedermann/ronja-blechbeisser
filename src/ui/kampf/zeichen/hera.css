@@ -20,3 +20,34 @@
   width: 24px;
   height: 24px;
 }
+
+/* Ballkorb neben Hera */
+.ballkorb-baelle img {
+  position: absolute;
+  bottom: 15px;
+  left: 11px;
+  width: 21px;
+  height: 21px;
+}
+.ballkorb-baelle img:nth-child(1):not(:only-child) {
+  left: 2px;
+}
+.ballkorb-baelle img:nth-child(2) {
+  left: 19px;
+}
+.ballkorb-baelle img:nth-child(3) {
+  bottom: 22px;
+}
+.ballkorb-korb {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  left: 1px;
+  height: 23px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 4px 4px 11px 11px;
+  background:
+    linear-gradient(#e2b26c 0 5px, var(--umriss) 5px 6px, transparent 6px),
+    repeating-linear-gradient(45deg, rgb(74 42 16 / 0.55) 0 1.5px, transparent 1.5px 6px),
+    repeating-linear-gradient(-45deg, rgb(74 42 16 / 0.55) 0 1.5px, transparent 1.5px 6px), #c48a46;
+}

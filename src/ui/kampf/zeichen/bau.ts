@@ -1,9 +1,11 @@
 // Das eigene Zeichen eines Hundes: Leiste unter seinem Kraftbalken, Schild rechts neben ihm, Einträge in seinem Fenster.
 // Alles davon ist freiwillig. Texte stehen in texte.ts unter ZEICHEN, je Hund ein Block; Aussehen in <hund>.css.
-import type { KarteDef, Lauf, Textzeile } from '../../../sim/typen.ts'
+import { MASCHINEN } from '../../../daten/index.ts'
+import type { Gegner, KarteDef, Lauf, Textzeile } from '../../../sim/typen.ts'
 import { bild, kartenbild, symbol } from '../../bild.ts'
 import { el, schreibe, type Kind } from '../../dom.ts'
 import { textzeile } from '../../karte.ts'
+import { MASCHINENPLAETZE } from '../../texte.ts'
 import './bau.css'
 
 /** Werte des Hundes, die beim Vorführen mitlaufen */
@@ -28,6 +30,15 @@ export interface Zeichen {
   vorn?: string
 }
 export type Zeichenbau = () => Zeichen
+
+/** Name für die Einträge im Fenster. Stehen mehrere gleichnamige da, gehört ihr Platz dazu: «Toaster links». */
+export function maschinenname(l: Lauf, g: Gegner): string {
+  const nameVon = ({ id }: Gegner) => MASCHINEN[id]?.name ?? id
+  const name = nameVon(g)
+  const gleiche = (l.kampf?.gegner ?? []).filter((a) => a.kraft > 0 && nameVon(a) === name)
+  const platz = MASCHINENPLAETZE[gleiche.length]?.[gleiche.findIndex((a) => a.nr === g.nr)]
+  return platz ? `${name} ${platz}` : name
+}
 
 /** Eintrag im Fenster: Bild, Titel, Zeilen */
 export const eintrag = (vorn: Node, titel: string, ...zeilen: (Textzeile | string)[]): HTMLElement =>

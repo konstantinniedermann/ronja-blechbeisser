@@ -1,0 +1,52 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Texte > Wortlaut > Karten 1`] = `
+"Gelber Ball (1): 5 Schaden. / Rückweg: 3 Schaden. / Ball.  +  7 Schaden. / Rückweg: 4 Schaden. / Ball.
+Wegducken (1): Ab 4 Handkarten: 7 Schutz. Sonst: 5 Schutz.  +  Ab 4 Handkarten: 10 Schutz. Sonst: 7 Schutz.
+Hinterherhechten (1): 4 Schaden, dazu 2 je liegender Ball.  +  6 Schaden, dazu 2 je liegender Ball.
+Bring! (1, ausgebaut 0): Hole alle Bälle zurück.
+Flummi (0): 2 Schaden. / Rückweg: 2 Schaden. / Ball.  +  4 Schaden. / Rückweg: 3 Schaden. / Ball.
+Medizinball (2): 12 Schaden. / Rückweg: 8 Schaden. / Ball.  +  15 Schaden. / Rückweg: 10 Schaden. / Ball.
+Igelball (1): 5 Schaden. / Rückweg: 4 Schutz. / Ball.  +  7 Schaden. / Rückweg: 6 Schutz. / Ball.
+Dribbeln (1): 6 Schutz. Hole 1 Ball zurück.  +  8 Schutz. Hole 1 Ball zurück.
+Klettball (1): 4 Schaden und 1 Matt. / Rückweg: 1 Matt. / Ball.  +  6 Schaden und 1 Matt. / Rückweg: 1 Matt. / Ball.
+Slalom (1): 6 Schutz. / Ab 2 Bällen: Ziehe 1 Karte.  +  9 Schutz. / Ab 2 Bällen: Ziehe 1 Karte.
+Stolperfalle (1): 4 Schaden an alle, dazu 1 je liegender Ball.  +  6 Schaden an alle, dazu 1 je liegender Ball.
+Einsammeln (1): Ziehe 1 Karte. Hole 1 Ball zurück.  +  Ziehe 2 Karten. Hole 1 Ball zurück.
+Maul voll (1): 2 Schaden je Handkarte.  +  3 Schaden je Handkarte.
+Spurt (1): 7 Schaden. / Ab 6 Handkarten: 5 Schutz.  +  10 Schaden. / Ab 6 Handkarten: 5 Schutz.
+Hopser (0): 2 Schutz. / Ab 6 Handkarten: 1 Matt an alle.  +  4 Schutz. / Ab 6 Handkarten: 1 Matt an alle.
+Leuchtball (1): 3 Schaden und 1 Markiert. / Rückweg: 6 Schaden. / Ball.  +  5 Schaden und 1 Markiert. / Rückweg: 8 Schaden. / Ball.
+Gummiball (1): 2× 3 Schaden. / Rückweg: 2× 3 Schaden. / Ball.  +  2× 4 Schaden. / Rückweg: 2× 4 Schaden. / Ball.
+Strandball (2): 9 Schaden. / Rückweg: 6 Schaden an alle. / Ball.  +  12 Schaden. / Rückweg: 8 Schaden an alle. / Ball.
+Volltreffer (2): 9 Schaden. Hole alle Bälle zurück.  +  13 Schaden. Hole alle Bälle zurück.
+Warmgespielt (1): Rückwege machen 2 Schaden mehr.  +  Rückwege machen 3 Schaden mehr.
+Ballbesitz (1): Zugende: 1 Schutz je liegender Ball.  +  Zugende: 2 Schutz je liegender Ball.
+Bällebad (1): 1 Matt an alle. / Ab 3 Bällen: 1 Markiert an alle.  +  1 Matt an alle. / Ab 3 Bällen: 2 Markiert an alle.
+Kreuzfeuer (2, ausgebaut 1): Alle Rückwege wirken. Die Bälle bleiben liegen.
+Frechdachs (0): Wirf 1 Karte ab. Hole 1 Ball zurück.  +  Wirf 1 Karte ab. Hole 2 Bälle zurück.
+Hamsterbacken (1): Zugende: 1 Schaden je Handkarte an alle.  +  Zugende: 2 Schaden je Handkarte an alle.
+Goldener Ball (1): 5 Schaden. / Rückweg: 5 Schaden und 1 Biss. / Ball.  +  8 Schaden. / Rückweg: 8 Schaden und 1 Biss. / Ball.
+Spielstunde (1, ausgebaut 0): Hole alle Bälle zurück. / Bälle kosten diesen Zug 1 weniger. / Verbraucht.
+Siebzehn Bälle (2): Zugende: 2 Schaden je liegender Ball an alle.  +  Zugende: 3 Schaden je liegender Ball an alle.
+Überall Bälle (1): 1 Puste je 2 liegende Bälle. / Verbraucht.  +  2 Puste je 2 liegende Bälle. / Verbraucht.
+Grosse Klappe (3): 4 Schaden je Handkarte an alle.  +  5 Schaden je Handkarte an alle."
+`;
+
+exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `
+"Ballnetz: Jeder 3. Rückweg: 3 Schutz.
+Wurfarm: Rückwege machen 2 Schaden mehr.
+Ballkiste: Zugende ab 3 Bällen: 6 Schutz.
+Backentasche: Zugende ab 4 Handkarten: 4 Schutz.
+Flutlicht: Erster Rückweg je Zug: Ziehe 1 Karte.
+Ersatzball: Jeder 8. Rückweg: 1 Biss.
+Apportierholz: Hole alle Bälle zurück. Ziehe 1 Karte.
+Warmgespielt: Rückwege machen 1 Schaden mehr.
+Ballbesitz: Zugende: 1 Schutz je liegender Ball.
+Ballbesitz: Zugende: 2 Schutz je liegender Ball.
+Hamsterbacken: Zugende: 1 Schaden je Handkarte an alle.
+Hamsterbacken: Zugende: 2 Schaden je Handkarte an alle.
+Siebzehn Bälle: Zugende: 2 Schaden je liegender Ball an alle.
+Siebzehn Bälle: Zugende: 3 Schaden je liegender Ball an alle.
+Spielstunde: Bälle kosten diesen Zug 1 weniger."
+`;
