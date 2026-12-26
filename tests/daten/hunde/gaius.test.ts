@@ -26,9 +26,9 @@ pruefeHund('gaius', {
     breitesHalsband: () => {
       const p = gaius({ relikte: ['breitesHalsband'], hand: ['schubs', 'schubs', 'schubs'], schutz: 8 })
       expect(p.spiele('schubs').k.schutz).toBe(4)
-      // 4 → 2, dazu 4
-      expect(p.spiele('schubs').k.schutz).toBe(6)
-      expect(p.spiele('schubs').k.schutz).toBe(3)
+      // 4 → 2, dazu 3
+      expect(p.spiele('schubs').k.schutz).toBe(5)
+      expect(p.spiele('schubs').k.schutz).toBe(2)
     },
     tuerstopper: () => {
       const p = nach('schulterstoss', { relikte: ['tuerstopper'], schutz: 10 })
@@ -67,8 +67,8 @@ describe('Rempler: [Karte, Schutz, Schaden je Maschine, Schutz danach]', () => {
     ['schubs+', 10, [10, 0, 0], 5],
     ['abrissbirne', 20, [30, 0, 0], 10],
     ['abrissbirne+', 20, [40, 0, 0], 10],
-    ['erdrutsch', 10, [25, 25, 25], 5],
-    ['erdrutsch+', 10, [29, 29, 29], 5],
+    ['erdrutsch', 10, [18, 18, 18], 5],
+    ['erdrutsch+', 10, [22, 22, 22], 5],
   ])('%s bei %i Schutz', (id, schutz, verlust, rest) => {
     const p = nach(id, { ...DREI, schutz })
     expect([p.verlust(), p.k.schutz]).toEqual([verlust, rest])
@@ -144,7 +144,7 @@ describe('Schutz', () => {
 
   it('Winterschlaf: im nächsten Zug zwei Karten mehr, danach wieder fünf', () => {
     const p = nach('winterschlaf', { zug: Array<string>(20).fill('ducken') })
-    expect([p.k.schutz, p.zugEnde().k.hand.length, p.zugEnde().k.hand.length]).toEqual([16, 7, 5])
+    expect([p.k.schutz, p.zugEnde().k.hand.length, p.zugEnde().k.hand.length]).toEqual([13, 7, 5])
   })
 
   it('Winterspeck: 3 Erholung heilen am Zugende', () => {
@@ -159,8 +159,8 @@ describe('Schutz', () => {
   })
 
   it.each([
-    ['denkmal', 7],
-    ['denkmal+', 11],
+    ['denkmal', 5],
+    ['denkmal+', 7],
   ])('%s: bei 22 Schutz %i Schaden an alle, der Schutz bleibt dabei', (id, schaden) => {
     const p = nach(id, { ...DREI, schutz: 22 }).zugEnde()
     expect([p.verlust(), p.k.schutz]).toEqual([[schaden, schaden, schaden], 10])
@@ -172,11 +172,11 @@ describe('Schutz', () => {
       for (const id of hand) p.spiele(id.replace('+', ''))
       return p.zugEnde().verlust()
     }
-    // 23 Schutz: 7 je Denkmal, 11 je ausgebautes
-    expect(schaden('denkmal', 'denkmal')).toEqual([14])
-    expect(schaden('denkmal+', 'denkmal+')).toEqual([22])
-    expect(schaden('denkmal', 'denkmal+')).toEqual([18])
-    expect(alsText(zustandstext('denkmal', 2))).toBe('Zugende: 2 Schaden je 3 Schutz an alle.')
+    // 23 Schutz: 5 je Denkmal, 7 je ausgebautes
+    expect(schaden('denkmal', 'denkmal')).toEqual([10])
+    expect(schaden('denkmal+', 'denkmal+')).toEqual([14])
+    expect(schaden('denkmal', 'denkmal+')).toEqual([12])
+    expect(alsText(zustandstext('denkmal', 2))).toBe('Zugende: 2 Schaden je 4 Schutz an alle.')
   })
 
   it('Machtwort: je 10, ausgebaut je 8 Schutz', () => {
@@ -191,7 +191,7 @@ describe('Schutz', () => {
 
   it('Sitzstreik macht alle matt, Im Weg stehen markiert das Ziel', () => {
     const p = nach('sitzstreik', DREI)
-    expect([p.k.schutz, p.g.map((g) => g.zustaende)]).toEqual([13, [{ matt: 1 }, { matt: 1 }, { matt: 1 }]])
+    expect([p.k.schutz, p.g.map((g) => g.zustaende)]).toEqual([11, [{ matt: 1 }, { matt: 1 }, { matt: 1 }]])
     const q = nach('imWegStehen', DREI)
     expect([q.k.schutz, q.g.map((g) => g.zustaende)]).toEqual([7, [{ markiert: 1 }, {}, {}]])
   })
@@ -219,8 +219,8 @@ describe('Struppig', () => {
 
   it('Nachtragend: Schutz bei jedem Treffer, auch wenn der Schutz alles abfängt', () => {
     const p = nach('nachtragend', { gegner: ['viermal'], schutz: 30 }).zugEnde()
-    // 30 − 4 × 5 + 4 × 2 = 18, davon hält Standfest 10
-    expect(p.finde('schutz').map((e) => e.n)).toEqual([2, 2, 2, 2])
+    // 30 − 4 × 5 + 4 × 1 = 14, davon hält Standfest 10
+    expect(p.finde('schutz').map((e) => e.n)).toEqual([1, 1, 1, 1])
     expect([p.l.kraft, p.k.schutz]).toEqual([72, 10])
   })
 

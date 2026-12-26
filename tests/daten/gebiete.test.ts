@@ -83,7 +83,7 @@ const RUNDEN: [gruppe: string, stelle: number, kraft: [number, number], runden: 
   ['schneeMitToaster', 0, [112, 112], 4],
   ['bergstation', 1, [120, 120], 4],
   ['bossHaecksler', 0, [170, 170], 6],
-  ['bossPumpe', 0, [380, 380], 5],
+  ['bossPumpe', 0, [270, 270], 5],
   ['bossVorhut', 0, [95, 95], 4],
   ['bossVorhut', 1, [190, 190], 4],
   ['bossVorhut', 2, [150, 150], 4],
@@ -150,7 +150,7 @@ describe('Maschinen', () => {
 
   it('Pumpe: bei halber Kraft platzt das Rohr, danach beginnt der Abbruch dort', () => {
     let l = kampf('bossPumpe')
-    gegner(l).kraft = 191
+    gegner(l).kraft = 136
     triff(l, 0, 1)
     const folge: string[] = []
     for (let i = 0; i < 5; i++) {

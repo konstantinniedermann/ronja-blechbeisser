@@ -36,8 +36,8 @@ pruefeHund('hera', {
     },
     wurfarm: () => {
       const p = hera({ hand: ['gelberBall', 'bring'], relikte: ['wurfarm'] }).spiele('gelberBall')
-      expect(p.verlust()).toEqual([5])
-      expect(p.spiele('bring').verlust()).toEqual([5 + 5])
+      expect(p.verlust()).toEqual([6])
+      expect(p.spiele('bring').verlust()).toEqual([6 + 6])
     },
     ballkiste: () => {
       const schutz = (n: number) => {
@@ -73,8 +73,8 @@ pruefeHund('hera', {
 
 describe('Bälle mit eigenem Rückweg', () => {
   it.each([
-    ['gelberBall', 5, 3],
-    ['gelberBall+', 7, 4],
+    ['gelberBall', 6, 4],
+    ['gelberBall+', 8, 5],
     ['flummi', 2, 2],
     ['flummi+', 4, 3],
     ['medizinball', 12, 8],
@@ -130,7 +130,7 @@ describe('Bälle mit eigenem Rückweg', () => {
         ['gelberBall', 0],
       ],
     }).spiele('bring')
-    expect([p.verlust(), p.k.zustaende]).toEqual([[5 + 4], { biss: 1 }])
+    expect([p.verlust(), p.k.zustaende]).toEqual([[5 + 5], { biss: 1 }])
   })
 })
 
@@ -224,7 +224,7 @@ describe('Holen', () => {
 
   it('Volltreffer trifft zuerst selbst, dann die Rückwege', () => {
     const p = hera({ hand: ['volltreffer'], liegt: gelb(2) }).spiele('volltreffer')
-    expect(p.finde('schaden').map((e) => e.kraft)).toEqual([9, 3, 3])
+    expect(p.finde('schaden').map((e) => e.kraft)).toEqual([9, 4, 4])
   })
 
   it('Kreuzfeuer lässt alles liegen und zählt fürs Ballnetz', () => {
@@ -235,7 +235,7 @@ describe('Holen', () => {
       liegt: [...gelb(2), ...gelb(1, 1)],
     })
     p.spiele('kreuzfeuer')
-    expect([p.verlust(), p.baelle().length, p.k.schutz, p.ids('hand')]).toEqual([[6, 3], 3, 3, []])
+    expect([p.verlust(), p.baelle().length, p.k.schutz, p.ids('hand')]).toEqual([[8, 4], 3, 3, []])
   })
 
   it('Spielstunde macht Bälle für diesen Zug billiger und ist verbraucht', () => {
@@ -254,15 +254,15 @@ describe('Holen', () => {
   it('Apportierholz holt alle und zieht eine Karte', () => {
     const p = hera({ hand: [], leckerli: ['apportierholz'], liegt: gelb(2) })
     expect(p.tu({ art: 'leckerli', platz: 0 })).toBe(true)
-    expect([p.verlust(), p.ids('hand')]).toEqual([[6], ['gelberBall', 'gelberBall', 'ducken']])
+    expect([p.verlust(), p.ids('hand')]).toEqual([[8], ['gelberBall', 'gelberBall', 'ducken']])
   })
 })
 
 describe('Bälle liegen lassen', () => {
   it('Hinterherhechten und Stolperfalle zählen liegende Bälle', () => {
     const p = hera({ gegner: ZWEI, hand: ['hinterherhechten', 'stolperfalle'], liegt: gelb(3) })
-    expect(p.spiele('hinterherhechten', p.g[1]).verlust()).toEqual([0, 4 + 6])
-    expect(p.spiele('stolperfalle').verlust()).toEqual([7, 10 + 7])
+    expect(p.spiele('hinterherhechten', p.g[1]).verlust()).toEqual([0, 6 + 6])
+    expect(p.spiele('stolperfalle').verlust()).toEqual([7, 12 + 7])
   })
 
   it('Slalom zieht ab 2 Bällen, Bällebad markiert ab 3', () => {
@@ -346,7 +346,7 @@ describe('Bälle liegen lassen', () => {
 describe('Volle Schnauze', () => {
   it('Wegducken zählt sich selbst nicht mit', () => {
     const schutz = (n: number) => hera({ hand: ['wegducken', ...voll(n)] }).spiele('wegducken').k.schutz
-    expect([schutz(3), schutz(4)]).toEqual([5, 7])
+    expect([schutz(3), schutz(4)]).toEqual([6, 8])
   })
 
   it('Maul voll und Grosse Klappe je Handkarte', () => {
@@ -375,8 +375,8 @@ it('zehn Bälle auf einmal: Die Vorschau stimmt, jeder Rückweg trifft', () => {
   const soll = vorschau(p.l, p.nr('bring')).gegner.map((g) => g.kraft)
   p.spiele('bring')
   expect([p.verlust(), soll]).toEqual([
-    [18, 12],
-    [18, 12],
+    [24, 16],
+    [24, 16],
   ])
   expect(p.ids('hand')).toHaveLength(10)
 })

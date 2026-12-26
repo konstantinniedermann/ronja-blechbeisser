@@ -86,7 +86,7 @@ describe('Startdeck', () => {
     expect([p.verlust(), p.g0.zustaende]).toEqual([[9], { markiert: 2 }])
     expect(spiele('schaufelhieb').g0.zustaende).toEqual({})
     const q = spiele('erdwall', true)
-    expect([q.k.schutz, q.k.hand.length]).toEqual([8, 1])
+    expect([q.k.schutz, q.k.hand.length]).toEqual([9, 1])
     expect(spiele('erdwall').k.hand).toEqual([])
   })
 
@@ -97,7 +97,7 @@ describe('Startdeck', () => {
     p.spiele('ausbuddeln')
     // Ausgebuddelt kostet sie den normalen Preis.
     expect(kostenVon(p.l, p.k.hand[0]!)).toBe(4)
-    expect(p.spiele('dinoknochen').verlust()).toEqual([54])
+    expect(p.spiele('dinoknochen').verlust()).toEqual([45])
   })
 })
 
@@ -106,16 +106,16 @@ describe('Karten mit besonderer Regel', () => {
     const p = tsch({ hand: ['einbuddeln', 'dinoknochen'], puste: 3 })
     expect(p.tu({ art: 'spiele', nr: p.nr('dinoknochen') })).toBe(false)
     p.spiele('einbuddeln').zugEnde().zugEnde()
-    expect(p.spiele('dinoknochen').verlust()).toEqual([54])
+    expect(p.spiele('dinoknochen').verlust()).toEqual([45])
     expect(p.k.puste).toBe(3)
   })
 
-  it('Familienerbstück: 8, als Fundstück 21; auf der Karte steht 21', () => {
+  it('Familienerbstück: 8, als Fundstück 18; auf der Karte steht 18', () => {
     expect(spiele('familienerbstueck').verlust()).toEqual([8])
-    expect(spiele('familienerbstueck+', true).verlust()).toEqual([27])
+    expect(spiele('familienerbstueck+', true).verlust()).toEqual([24])
     const p = mit('familienerbstueck', true)
-    expect(alsText(kartentext(p.k.hand[0]!, false, p.l)[0]!)).toContain('21 Schaden')
-    expect([p.spiele('familienerbstueck').verlust(), p.gruben()]).toEqual([[21], [['familienerbstueck', 2]]])
+    expect(alsText(kartentext(p.k.hand[0]!, false, p.l)[0]!)).toContain('18 Schaden')
+    expect([p.spiele('familienerbstueck').verlust(), p.gruben()]).toEqual([[18], [['familienerbstueck', 2]]])
   })
 
   it('Morscher Ast, Dreckspritzer, Eiserne Reserve, Rohdiamant', () => {
@@ -126,7 +126,7 @@ describe('Karten mit besonderer Regel', () => {
     expect(spiele('rohdiamant').k.zustaende).toEqual({})
     // Aus 1 Biss werden 2, der eigene Treffer hat ihn noch nicht.
     const p = spiele('rohdiamant', true)
-    expect([p.k.zustaende, p.verlust(), p.gruben()]).toEqual([{ biss: 2 }, [14], [['rohdiamant', 2]]])
+    expect([p.k.zustaende, p.verlust(), p.gruben()]).toEqual([{ biss: 2 }, [11], [['rohdiamant', 2]]])
   })
 
   it('je vergrabene Karte: Knochenhieb, Erdbeben, Maulwurfshügel', () => {
@@ -162,7 +162,7 @@ describe('Karten mit besonderer Regel', () => {
     expect([p.k.wahl, p.k.gruben?.length, p.k.schutz, p.ids('verbraucht')]).toEqual([
       null,
       2,
-      12,
+      9,
       ['allesVerstecken'],
     ])
     const q = tsch({ hand: ['aufVorrat', 'ducken', 'schnapper'] }).spiele('aufVorrat')

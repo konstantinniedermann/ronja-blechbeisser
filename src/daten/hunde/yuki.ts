@@ -67,7 +67,7 @@ export const KARTEN: readonly KarteDef[] = [
     'abschuetteln',
     'Abschütteln',
     1,
-    [schutz(z(4, 2)), nass(z(1), 'alle')],
+    [schutz(z(5, 2)), nass(z(1), 'alle')],
     ['schuetteln', 'schutz'],
   ),
   start.angriff('funkenschlag', 'Funkenschlag', 1, [kurzschluss(z(3, 1))], ['bellen', 'gewitter']),
