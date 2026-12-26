@@ -36,16 +36,26 @@ export function zahl(wert: number, basis: number, weniger = false): HTMLElement 
 
 /** Eine Textzeile. Mit `beiBegriff` sind Fachwörter Knöpfe, sonst nur unterstrichen. */
 export function textzeile(zeile: Textzeile, beiBegriff?: (id: string, wort: HTMLElement) => void): Kind[] {
-  return zeile.map((t) => {
-    if (t.art === 'text') return t.text
+  // Ein Doppelpunkt oder Punkt gehört zum Fachwort davor und darf nicht allein in die nächste Zeile rutschen.
+  const zeichenNach = (i: number) => {
+    const t = zeile[i]
+    return t?.art === 'text' ? (/^[.,:;!?»)]+/.exec(t.text)?.[0] ?? '') : ''
+  }
+  const mitZeichen = (wort: HTMLElement, i: number) => {
+    const danach = zeichenNach(i + 1)
+    return danach ? el('span', 'beisammen', wort, danach) : wort
+  }
+  return zeile.map((t, i) => {
+    if (t.art === 'text')
+      return zeile[i - 1]?.art === 'begriff' ? t.text.slice(zeichenNach(i).length) : t.text
     if (t.art === 'zahl') return zahl(t.wert, t.basis)
-    if (!beiBegriff) return el('span', 'begriff', t.text)
+    if (!beiBegriff) return mitZeichen(el('span', 'begriff', t.text), i)
     const wort = el('button', { klasse: 'begriff', attr: { type: 'button' } }, t.text)
     wort.addEventListener('click', (e) => {
       e.stopPropagation()
       beiBegriff(t.id, wort)
     })
-    return wort
+    return mitZeichen(wort, i)
   })
 }
 
@@ -93,14 +103,31 @@ function namensschild(d: KarteDef, plus: boolean): HTMLElement {
     const teile = TRENNUNG[w.toLowerCase()]?.split('|')
     return teile ? [w.slice(0, teile[0]!.length), w.slice(teile[0]!.length)] : [w]
   })
-  // Zeichen im längsten untrennbaren Stück samt Trennstrich: Daraus rechnet der Fächer die Schriftgrösse (kampf.css).
+  // Daraus rechnet der Fächer die Schriftgrösse (kampf.css): Zeichen im längsten untrennbaren Stück samt Trennstrich …
   const zeichen = Math.max(
     ...stuecke.flatMap((teile) => teile.map((t, i) => t.length + (plus || i < teile.length - 1 ? 1 : 0))),
+  )
+  // … und in der längeren von zwei Zeilen, wenn der Name möglichst gleichmässig bricht. Mehr Platz hat das Schild nicht.
+  const glieder = stuecke.flatMap((teile, i) =>
+    teile.map((t, j) => ({
+      t,
+      danach: j < teile.length - 1 ? '-' : i < stuecke.length - 1 ? ' ' : plus ? '+' : '',
+    })),
+  )
+  const laenge = (teil: typeof glieder) =>
+    teil
+      .map((g) => g.t + g.danach)
+      .join('')
+      .replace(/-(?=.)/g, '')
+      .trim().length
+  const zweizeilig = Math.min(
+    laenge(glieder),
+    ...glieder.map((_, i) => Math.max(laenge(glieder.slice(0, i)), laenge(glieder.slice(i)))).slice(1),
   )
   const text = stuecke.map((s) => s.join('\u00ad')).join(' ')
   return el(
     'span',
-    { klasse, stil: { '--zeichen': String(zeichen) } },
+    { klasse, stil: { '--zeichen': String(zeichen), '--zweizeilig': String(Math.max(zeichen, zweizeilig)) } },
     el('span', {}, text, plus ? el('b', 'karte-plus', '+') : null),
   )
 }

@@ -356,6 +356,34 @@ button.begriff::after {
   height: 44px;
 }
 
+/* «+3» neben einer Reihe, die sich schieben lässt */
+.verborgene {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  flex: none;
+  /* Breite und Rand heben sich auf: Die Reihe darf sich durch das Zeichen nicht verändern. */
+  width: 26px;
+  margin: 1px 0 0 -26px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 9px;
+  background: var(--licht);
+  color: var(--tinte);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+}
+.verborgene[hidden] {
+  display: none;
+}
+
+/* Fachwort samt Satzzeichen danach */
+.beisammen {
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .vorhang {
     animation: vorhang calc(140ms * var(--tempo, 1)) ease-out;

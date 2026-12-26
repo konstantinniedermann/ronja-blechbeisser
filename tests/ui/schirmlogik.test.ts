@@ -157,6 +157,26 @@ it('was geschah, in Worten', () => {
   ])
 })
 
+it('Neues und Ausgebautes lässt sich nachlesen, Verschwundenes nicht', () => {
+  expect(
+    geschehen([
+      { art: 'knochen', n: 20 },
+      { art: 'erhalten', was: 'karte', id: 'pirouette' },
+      { art: 'erhalten', was: 'relikt', id: 'tennisball' },
+      { art: 'erhalten', was: 'leckerli', id: 'kauknochen' },
+      { art: 'ausgebaut', id: 'schnapper' },
+      { art: 'entfernt', id: 'ducken' },
+    ]).map((z) => z.lesen ?? null),
+  ).toEqual([
+    null,
+    { was: 'karte', id: 'pirouette' },
+    { was: 'relikt', id: 'tennisball' },
+    { was: 'leckerli', id: 'kauknochen' },
+    { was: 'karte', id: 'schnapper' },
+    null,
+  ])
+})
+
 it('jedes Bild einer Spur und jeder Maschine liegt da, jede Stufe und jeder Akt hat Text', () => {
   const da = (o: string) => readdirSync(`public/assets/${o}`)
   for (const s of Object.values(SPUREN))

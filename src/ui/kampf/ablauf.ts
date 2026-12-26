@@ -318,6 +318,8 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     raeumeZiehen()
     leckerliPlatz = null
     lese.verstecke()
+    // «Tippe eine Maschine an» ist damit erledigt.
+    meldung.hidden = true
     buehne.zeigeVorschau(null)
     buehne.zeigeZiele(false, null)
     void fuehreVor(vorher, befehl, r.ereignisse)

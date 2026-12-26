@@ -1,6 +1,6 @@
 // Alle Schirme ausser dem Kampf im gebauten Spiel, bedient über Tippen. Kämpfe entscheidet hier der Testzugang; wirklich
 // gekämpft wird in zusammenspiel.spec.ts.
-import { KARTEN, MASCHINEN, relikt, SPUREN } from '../../src/daten/index.ts'
+import { karte, KARTEN, MASCHINEN, relikt, RELIKTE, SPUREN } from '../../src/daten/index.ts'
 import {
   AKT,
   AKTE,
@@ -240,6 +240,27 @@ test('Lohn liegen lassen: Rückfrage nur, solange noch gar nichts genommen ist',
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
+test('ist der ganze Lohn eingesteckt, geht es von selbst weiter', async ({ page, konsole }) => {
+  void konsole
+  for (const art of ['kampf', 'boss'] as const) {
+    await an(page, art)
+    await gewinne(page)
+    const { deck, relikte } = (await lauf(page))!
+    const posten = (await lauf(page))!.lohn!.posten
+    for (const [i, p] of posten.entries()) {
+      await expect(page.locator('.lohn')).toBeVisible()
+      await tippe(page.locator(`[data-f=posten-${i}], [data-f=posten-${i}-0]`))
+      if (p!.art === 'karte' || p!.art === 'reliktWahl')
+        await tippe(fenster(page).getByRole('button', { name: ALLG.nehmen }))
+    }
+    await expect(page.locator(art === 'boss' ? '.aktbild' : '.wegschirm')).toBeVisible()
+    const nachher = (await lauf(page))!
+    expect(nachher).toMatchObject({ phase: 'weg', lohn: null, akt: art === 'boss' ? 2 : 1 })
+    expect(nachher.deck).toHaveLength(deck.length + 1)
+    expect(nachher.relikte).toHaveLength(relikte.length + (art === 'boss' ? 1 : 0))
+  }
+})
+
 test('Weg: alle Orte gross genug, ferne erklären sich, Legende, Deck und Relikt lassen sich lesen', async ({
   page,
   konsole,
@@ -300,12 +321,38 @@ test('Weg: alle Orte gross genug, ferne erklären sich, Legende, Deck und Relikt
   expect((await lauf(page))!.leckerli[0]).toBeNull()
 })
 
+test('viele Relikte: Die Reihe sagt, wie viele rechts noch kommen', async ({ page, konsole }) => {
+  void konsole
+  const relikte = Object.keys(RELIKTE)
+    .slice(0, 9)
+    .map((id) => ({ id, stand: 0 }))
+  await an(page, 'stand', { relikte })
+  const pruefe = async (reihe: string) => {
+    const mehr = page.locator('.verborgene')
+    await expect(mehr).toHaveText('+4')
+    await page.locator(reihe).evaluate((e) => e.scrollTo(88, 0))
+    await expect(mehr).toHaveText('+2')
+    await page.locator(reihe).evaluate((e) => e.scrollTo(999, 0))
+    await expect(mehr).toBeHidden()
+  }
+  await pruefe('.kopf-relikte')
+  await an(page, 'kampf', { relikte })
+  await pruefe('.k-relikte')
+  await an(page, 'kampf', { relikte: relikte.slice(0, 5) })
+  await expect(page.locator('.k-relikte')).toBeVisible()
+  await expect(page.locator('.verborgene')).toBeHidden()
+})
+
 test('Kiste, Ausbau mit Vergleich, Abbrechen', async ({ page, konsole }) => {
   void konsole
   await an(page, 'kiste')
   const id = (await lauf(page))!.kiste!.relikt!
   await tippe(knopf(page, ALLG.nehmen))
   await expect(page.getByText(KISTE.leer)).toBeVisible()
+  await tippe(page.locator('.ergebnis button'))
+  await expect(page.getByRole('dialog', { name: relikt(id).name })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   expect((await lauf(page))!.relikte.map((r) => r.id)).toContain(id)
 
   await an(page, 'rast')
@@ -318,6 +365,10 @@ test('Kiste, Ausbau mit Vergleich, Abbrechen', async ({ page, konsole }) => {
   await expect(fenster(page)).toContainText(DECK.nachher)
   await tippe(fenster(page).getByRole('button', { name: DECKWAHL.tat.ausbauen }))
   await expect(page.getByText(RAST.geuebt)).toBeVisible()
+  const geuebt = (await lauf(page))!.deck.find((k) => k.plus)!
+  await tippe(page.locator('.ergebnis button'))
+  await expect(page.getByRole('dialog', { name: `${karte(geuebt.id).name}+` })).toBeVisible()
+  await page.keyboard.press('Escape')
   expect((await lauf(page))!.deck.filter((k) => k.plus)).toHaveLength(1)
 })
 
@@ -405,6 +456,32 @@ test('anderswo weitergespielt: kein Überschreiben, neuer Stand auf Knopfdruck',
   await tippe(knopf(page, UEBERHOLT.laden))
   await expect(page.locator('.wegschirm')).toBeVisible()
   expect(await lauf(page)).toEqual(await lauf(zweite))
+})
+
+test('im selben Kampf in zwei Tabs: Der ältere Stand überschreibt nichts', async ({
+  page,
+  context,
+  konsole,
+}) => {
+  void konsole
+  await an(page, 'kampf')
+  await expect(page.locator('.kampf')).toBeVisible()
+  const zweite = await context.newPage()
+  await zweite.goto('./?test')
+  await tippe(zweite.getByRole('button', { name: new RegExp(`^${TITEL.weiter}`) }))
+  await tippe(zweite.locator('.k-zugende'))
+  await expect.poll(async () => (await lauf(zweite))!.kampf!.runde).toBe(2)
+  const stand = await lauf(zweite)
+  await page.bringToFront()
+  await expect(page.getByRole('dialog', { name: UEBERHOLT.titel })).toBeVisible()
+  await tippe(knopf(page, UEBERHOLT.laden))
+  await expect.poll(async () => (await lauf(page))?.kampf?.runde).toBe(2)
+  expect(await lauf(page)).toEqual(stand)
+  // Von hier geht es weiter, und jetzt ist der andere Tab der ältere.
+  await tippe(page.locator('.k-zugende'))
+  await expect.poll(async () => (await lauf(page))!.kampf!.runde).toBe(3)
+  await zweite.bringToFront()
+  await expect(zweite.getByRole('dialog', { name: UEBERHOLT.titel })).toBeVisible()
 })
 
 test('ein unlesbarer Lauf wird mit einem Satz verworfen', async ({ page, konsole }) => {

@@ -2,7 +2,7 @@
 import { leckerli, RELIKTE } from '../../daten/index.ts'
 import type { Lauf } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
-import { el, knopf, schreibe } from '../dom.ts'
+import { el, knopf, schreibe, verborgene } from '../dom.ts'
 import { KAMPF } from '../texte.ts'
 import { zeigeKarten, zeigeRelikt } from './fenster.ts'
 
@@ -25,6 +25,7 @@ export function erstelleKopfzeile(
     { klasse: 'blank marke tippbar' },
   )
   const relikte = el('div', { klasse: 'k-relikte', sagt: KAMPF.relikte, attr: { role: 'group' } })
+  const mehr = verborgene(relikte)
   const taschen = el('div', { klasse: 'k-leckerli', sagt: KAMPF.leckerli, attr: { role: 'group' } })
   const e = el(
     'header',
@@ -42,7 +43,7 @@ export function erstelleKopfzeile(
           })
         : null,
     ),
-    el('div', 'k-taschen', relikte, taschen),
+    el('div', 'k-taschen', relikte, mehr.e, taschen),
   )
   let gezeichnet = ''
 
@@ -75,6 +76,7 @@ export function erstelleKopfzeile(
           ),
         ),
       )
+      mehr.zaehle()
       taschen.replaceChildren(
         ...lauf.leckerli.map((id, platz) => {
           if (!id) return el('span', { klasse: 'fach', sagt: KAMPF.leckerliLeer, attr: { role: 'img' } })

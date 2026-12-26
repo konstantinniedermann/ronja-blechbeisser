@@ -52,10 +52,18 @@
   padding: 0;
   list-style: none;
 }
-.ergebnis li {
+.ergebnis li,
+.ergebnis button {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+.ergebnis button {
+  min-height: 44px;
+}
+.ergebnis button span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .ergebnis img {
   flex: none;
@@ -226,7 +234,8 @@
 .weg-boss {
   position: absolute;
   left: calc(100% + 8px);
-  font-size: 0.95rem;
+  /* «Die Kehrmaschine» soll auf 360 Pixeln nicht am Rand kleben. */
+  font-size: 0.9rem;
   font-weight: 800;
   white-space: nowrap;
   text-shadow: 0 1px 3px #000;

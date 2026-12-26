@@ -2,7 +2,7 @@
 import { leckerli, relikt } from '../../daten/index.ts'
 import type { Lauf } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
-import { el, knopf } from '../dom.ts'
+import { el, knopf, verborgene } from '../dom.ts'
 import { KOPF } from '../texte.ts'
 import { deckFenster } from './deck.ts'
 import { reliktFenster, vorratFenster } from './fenster.ts'
@@ -21,6 +21,17 @@ export interface Kopfwahl {
 /** Ohne App benutzbar, damit auch der Kampf sie nehmen kann */
 export function kopfzeile(o: Kopfwahl): HTMLElement {
   const l = o.lauf
+  const relikte = el(
+    'div',
+    { klasse: 'kopf-relikte', sagt: KOPF.relikte, attr: { role: 'group', 'data-scroll': 'relikte' } },
+    ...l.relikte.map((r) =>
+      knopf(symbol(`relikt_${r.id}`), () => o.relikt(r.id), {
+        klasse: `blank kopf-ding${r.stand < 0 ? ' verbraucht' : ''}`,
+        sagt: relikt(r.id).name,
+        attr: { 'data-relikt': r.id, 'data-f': `relikt-${r.id}` },
+      }),
+    ),
+  )
   return el(
     'header',
     'kopf',
@@ -44,17 +55,8 @@ export function kopfzeile(o: Kopfwahl): HTMLElement {
     el(
       'div',
       'kopf-unten',
-      el(
-        'div',
-        { klasse: 'kopf-relikte', sagt: KOPF.relikte, attr: { role: 'group', 'data-scroll': 'relikte' } },
-        ...l.relikte.map((r) =>
-          knopf(symbol(`relikt_${r.id}`), () => o.relikt(r.id), {
-            klasse: `blank kopf-ding${r.stand < 0 ? ' verbraucht' : ''}`,
-            sagt: relikt(r.id).name,
-            attr: { 'data-relikt': r.id, 'data-f': `relikt-${r.id}` },
-          }),
-        ),
-      ),
+      relikte,
+      verborgene(relikte).e,
       el(
         'div',
         { klasse: 'kopf-leckerli', sagt: KOPF.leckerli, attr: { role: 'group' } },

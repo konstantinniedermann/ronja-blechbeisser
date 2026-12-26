@@ -101,6 +101,8 @@ export async function spieleLauf(page: Page, kaempfe: () => Promise<unknown>): P
       await tippe(orte.nth(wohin))
     } else if (l.phase === 'kampf') await kaempfe()
     else if (l.phase === 'lohn') {
+      // Der Zustand ist dem Bild voraus: Erst nachsehen, was daliegt, wenn der Schirm steht.
+      await expect(page.locator('.lohn')).toBeVisible()
       const offen = page.locator('main .liste button:enabled:not(.karte)')
       const karten = page.locator('main .raster .karte')
       const wahl = l.lohn!.posten.some((p) => p?.art === 'reliktWahl')

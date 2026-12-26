@@ -492,6 +492,8 @@ test.describe('Spielen', () => {
     await kampf.page.touchscreen.tap(p.x, p.y)
     const [, zweite] = await kampf.maschinen()
     expect(await kampf.befehle()).toMatchObject([{ art: 'spiele', ziel: zweite!.nr }])
+    // Die Aufforderung ist erfüllt und verschwindet sofort.
+    expect(await kampf.page.locator('.k-meldung').isVisible()).toBe(false)
     await kampf.stimmt()
   })
 
@@ -584,19 +586,19 @@ test.describe('Namen in der Hand', () => {
     [390, 844],
     [430, 932],
   ] as const) {
-    test(`${width} breit: bis fünf Karten jeder Name bis zwölf Zeichen ganz, darüber der Anfang`, async ({
+    test(`${width} breit: bis fünf Karten steht jeder Name ganz da, darüber der Anfang`, async ({
       kampf,
     }) => {
       const { page } = kampf
       await page.setViewportSize({ width, height })
-      const kurz = Object.values(KARTEN).filter((k) => k.name.length <= 12)
-      expect(kurz.length).toBeGreaterThan(20)
+      const alle = Object.values(KARTEN)
+      expect(alle.length).toBeGreaterThan(40)
       const start = ['schnapper', 'ducken', 'pirouette', 'anlauf']
       const haende = [start, start.slice(0, 1), start.slice(0, 2), start.slice(0, 3)]
-      for (let i = 0; i < kurz.length; i += 5) {
-        haende.push(Array.from({ length: 5 }, (_, j) => kurz[(i + j) % kurz.length]!.id))
+      for (let i = 0; i < alle.length; i += 5) {
+        haende.push(Array.from({ length: 5 }, (_, j) => alle[(i + j) % alle.length]!.id))
       }
-      haende.push(kurz.slice(0, 10).map((k) => k.id))
+      haende.push(alle.slice(0, 10).map((k) => k.id))
       const schlecht: string[] = []
       for (const hand of haende) {
         await page.evaluate(() => sessionStorage.clear()).catch(() => {})
@@ -630,7 +632,8 @@ test.describe('Namen in der Hand', () => {
                 if (!da(r.left + 1, y) || !da(r.right - 1, y)) return sagt('verdeckt')
                 if (r.top < schild.top - 3 || r.bottom > schild.bottom + 3) return sagt('zu hoch')
               }
-              return parseFloat(getComputedStyle(name).fontSize) < 9 ? sagt('zu klein') : []
+              const mindestens = name.textContent!.length > 12 ? 7.5 : 9
+              return parseFloat(getComputedStyle(name).fontSize) < mindestens ? sagt('zu klein') : []
             }),
           )),
         )
@@ -1117,13 +1120,25 @@ test.describe('Einführung', () => {
     await kampf.tippe(0)
     await expect(hinweis).toContainText(KAMPF.hinweise.spielen)
     await kampf.tippe(0)
+    let nr = 3
     for (const h of ['absicht', 'schutz', 'zugEnde'] as const) {
       await expect(hinweis).toContainText(KAMPF.hinweise[h])
+      await expect(hinweis.locator('small')).toHaveText(`${nr++}/5`)
       if (h !== 'zugEnde') await hinweis.getByRole('button', { name: KAMPF.hinweisWeiter }).click()
     }
     await kampf.zugEnde.click()
     await expect(hinweis).toHaveCount(0)
     expect(await kampf.hinweiseErledigt()).toBe(1)
+  })
+
+  test('jeder Hinweis behält seine Nummer, auch wenn ein späterer schon erledigt ist', async ({ kampf }) => {
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'], hinweise: true })
+    const nummer = kampf.page.locator('.k-hinweis small')
+    await expect(nummer).toHaveText('1/5')
+    await kampf.zugEnde.click()
+    await kampf.ruhe()
+    await expect(kampf.page.locator('.k-hinweis')).toContainText(KAMPF.hinweise.lesen)
+    await expect(nummer).toHaveText('1/5')
   })
 
   test('lässt sich überspringen', async ({ kampf }) => {

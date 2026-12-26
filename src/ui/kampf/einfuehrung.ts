@@ -57,7 +57,7 @@ export function beginneEinfuehrung(
     const h = offen[0]
     if (!h || !da) return
     text.textContent = KAMPF.hinweise[h]
-    zaehler.textContent = `${FOLGE.length - offen.length + 1}/${FOLGE.length}`
+    zaehler.textContent = `${FOLGE.indexOf(h) + 1}/${FOLGE.length}`
     blase.dataset.hinweis = h
     const { x, y, darueber, breite: hoechstens = 290 } = o.stelle(h)
     const breite = Math.min(hoechstens, wohin.clientWidth - 16)

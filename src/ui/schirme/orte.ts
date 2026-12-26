@@ -19,6 +19,7 @@ import {
   spurGrund,
   spurOrdner,
   wareGrund,
+  type Zeile,
 } from './logik.ts'
 import { aktmusik, aktort, laufschirm, marke, type App, type Schirmbau } from './schirm.ts'
 
@@ -56,18 +57,40 @@ function zeile(o: {
   )
 }
 
-/** Was hier gerade geschah */
+/** Was hier gerade geschah. Neues und Ausgebautes lässt sich antippen und nachlesen. */
 function ergebnis(app: App): HTMLElement | null {
   const zeilen = geschehen(app.geschehen())
   if (zeilen.length === 0) return null
-  return el('ul', 'ergebnis', ...zeilen.map((z) => el('li', '', symbol(z.symbol), el('span', '', z.text))))
+  const lies = ({ was, id }: NonNullable<Zeile['lesen']>) => {
+    if (was === 'relikt') return reliktFenster(app, id)
+    if (was === 'leckerli') return leckerliFenster(app, id)
+    // Das Ereignis nennt nur die Karte. Die ausgebaute steht im Deck, bei mehreren gleichen zählt die letzte.
+    const gleiche = app.lauf().deck.filter((k) => k.id === id)
+    const ausgebaut = app.geschehen().some((e) => e.art === 'ausgebaut' && e.id === id)
+    kartenFenster(app, { id, plus: ausgebaut || (gleiche.at(-1)?.plus ?? false) })
+  }
+  return el(
+    'ul',
+    'ergebnis',
+    ...zeilen.map(({ symbol: bildchen, text, lesen }, i) => {
+      const teile = [symbol(bildchen), el('span', '', text)]
+      if (!lesen) return el('li', '', ...teile)
+      const tipp = () => lies(lesen)
+      return el('li', '', knopf(teile, tipp, { klasse: 'blank', attr: { 'data-f': `lesen-${i}` } }))
+    }),
+  )
 }
 
 // ---------- Lohn ----------
 export function lohnSchirm(app: App): Schirmbau {
   const l = app.lauf()
   const { posten, boss } = l.lohn!
-  const nimm = (was: string) => () => app.tu({ art: 'nimm', was })
+  const weiter = () => app.tu({ art: 'weiter' })
+  const nimm = (was: string) => () => {
+    app.tu({ art: 'nimm', was })
+    // Liegt nichts mehr da, braucht es dafür keinen Tipp.
+    if (app.lauf().lohn?.posten.every((p) => p === null)) weiter()
+  }
   const teil = (p: LohnPosten | null, i: number): HTMLElement => {
     const f = `posten-${i}`
     if (!p) return el('div', { klasse: 'zeile weg', attr: { 'data-posten': i } }, LOHN.genommen)
@@ -129,7 +152,6 @@ export function lohnSchirm(app: App): Schirmbau {
   }
   const leer = posten.every((p) => p === null)
   const unberuehrt = posten.length > 0 && posten.every((p) => p !== null)
-  const weiter = () => app.tu({ art: 'weiter' })
   return ort(
     app,
     laufschirm(kopf(app), {

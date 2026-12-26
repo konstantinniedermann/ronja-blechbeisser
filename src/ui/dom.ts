@@ -62,6 +62,23 @@ export function schreibe(e: Element, text: string | number): void {
   if (e.textContent !== t) e.textContent = t
 }
 
+/** «+3» am rechten Rand einer schiebbaren Reihe: So viele liegen dahinter noch verborgen. */
+export function verborgene(reihe: HTMLElement): { e: HTMLElement; zaehle(): void } {
+  const e = el('span', { klasse: 'verborgene', attr: { 'aria-hidden': 'true', hidden: true } })
+  const zaehle = () => {
+    const rand = reihe.scrollLeft + reihe.clientWidth
+    const n = [...reihe.children].filter(
+      (k) => (k as HTMLElement).offsetLeft - reihe.offsetLeft + (k as HTMLElement).offsetWidth / 2 > rand,
+    ).length
+    e.hidden = n === 0
+    schreibe(e, `+${n}`)
+  }
+  reihe.addEventListener('scroll', zaehle, { passive: true })
+  // Meldet sich auch einmal, sobald die Reihe auf der Seite steht.
+  new ResizeObserver(zaehle).observe(reihe)
+  return { e, zaehle }
+}
+
 export interface Fenster {
   /** Der dunkle Grund samt Fenster */
   wurzel: HTMLElement

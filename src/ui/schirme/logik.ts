@@ -91,6 +91,8 @@ export function startkarten(held: HeldId): { id: string; anzahl: number }[] {
 export interface Zeile {
   symbol: string
   text: string
+  /** Was sich dazu nachlesen lässt */
+  lesen?: { was: 'karte' | 'relikt' | 'leckerli'; id: string }
 }
 export function geschehen(liste: readonly Ereignis[]): Zeile[] {
   return liste.flatMap((e): Zeile[] => {
@@ -104,17 +106,24 @@ export function geschehen(liste: readonly Ereignis[]): Zeile[] {
       case 'maxKraft':
         return [{ symbol: 'kraft', text: GESCHEHEN.maxKraft(e.n) }]
       case 'erhalten': {
+        const lesen = { was: e.was, id: e.id }
         if (e.was === 'relikt')
-          return [{ symbol: `relikt_${e.id}`, text: GESCHEHEN.erhalten(relikt(e.id).name) }]
+          return [{ symbol: `relikt_${e.id}`, text: GESCHEHEN.erhalten(relikt(e.id).name), lesen }]
         if (e.was === 'leckerli')
-          return [{ symbol: `leckerli_${e.id}`, text: GESCHEHEN.erhalten(leckerli(e.id).name) }]
+          return [{ symbol: `leckerli_${e.id}`, text: GESCHEHEN.erhalten(leckerli(e.id).name), lesen }]
         const d = karteDef(e.id)
-        return [{ symbol: `art_${d.art}`, text: GESCHEHEN.erhalten(d.name) }]
+        return [{ symbol: `art_${d.art}`, text: GESCHEHEN.erhalten(d.name), lesen }]
       }
       case 'entfernt':
         return [{ symbol: 'verbraucht', text: GESCHEHEN.entfernt(karteDef(e.id).name) }]
       case 'ausgebaut':
-        return [{ symbol: 'stern', text: GESCHEHEN.ausgebaut(karteDef(e.id).name) }]
+        return [
+          {
+            symbol: 'stern',
+            text: GESCHEHEN.ausgebaut(karteDef(e.id).name),
+            lesen: { was: 'karte', id: e.id },
+          },
+        ]
       default:
         return []
     }
