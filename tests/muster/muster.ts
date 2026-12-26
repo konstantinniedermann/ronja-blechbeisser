@@ -20,6 +20,8 @@ export interface Musterfenster {
   /** Dasselbe Objekt wie im Kampf: Änderungen gelten mitten drin. */
   einstellungen: { schnell: boolean; wenigerBewegung: 'system' | 'an' | 'aus' }
   schliesse(): void
+  /** Ein anderer Kampf auf derselben Seite, ohne sie neu zu laden */
+  zeige(m: Muster): void
   /** Schaden je Maschine laut Simulation */
   absichten(): [number, number | null][]
 }
@@ -30,7 +32,7 @@ declare global {
 }
 
 const SCHLUESSEL = 'ronja-blechbeisser:muster'
-const m = JSON.parse(new URLSearchParams(location.search).get('m') ?? '{}') as Muster
+let m = JSON.parse(new URLSearchParams(location.search).get('m') ?? '{}') as Muster
 tragGruppeEin(m)
 const alt = sessionStorage.getItem(SCHLUESSEL)
 const muster: Musterfenster = {
@@ -42,28 +44,40 @@ const muster: Musterfenster = {
   hinweiseErledigt: 0,
   einstellungen: { schnell: m.schnell ?? false, wenigerBewegung: m.wenigerBewegung ?? 'system' },
   schliesse: () => schirm.schliesse(),
+  zeige(neu) {
+    schirm.schliesse()
+    m = neu
+    tragGruppeEin(m)
+    Object.assign(muster, { lauf: baueLauf(m), befehle: [], abgelehnt: [], ereignisse: [], beendet: 0 })
+    muster.einstellungen.schnell = m.schnell ?? false
+    muster.einstellungen.wenigerBewegung = m.wenigerBewegung ?? 'system'
+    sessionStorage.removeItem(SCHLUESSEL)
+    schirm = baue()
+  },
   absichten: () => [...absichten(muster.lauf)].map(([nr, a]) => [nr, a && a.schaden]),
 }
 window.muster = muster
 
-const schirm = zeigeKampf(document.getElementById('app')!, {
-  lauf: muster.lauf,
-  fuehreAus(befehl) {
-    const r = tu(muster.lauf, befehl)
-    if (r.lauf === muster.lauf) muster.abgelehnt.push(befehl)
-    else {
-      muster.befehle.push(befehl)
-      muster.ereignisse.push(...r.ereignisse)
-      muster.lauf = r.lauf
-      sessionStorage.setItem(SCHLUESSEL, JSON.stringify(r.lauf))
-    }
-    return r
-  },
-  einstellungen: muster.einstellungen,
-  ...(m.hinweise ? { hinweise: { erledigt: () => muster.hinweiseErledigt++ } } : {}),
-  menue: () => {},
-  beendet: () => {
-    muster.beendet++
-    document.body.dataset.beendet = String(muster.beendet)
-  },
-})
+const baue = () =>
+  zeigeKampf(document.getElementById('app')!, {
+    lauf: muster.lauf,
+    fuehreAus(befehl) {
+      const r = tu(muster.lauf, befehl)
+      if (r.lauf === muster.lauf) muster.abgelehnt.push(befehl)
+      else {
+        muster.befehle.push(befehl)
+        muster.ereignisse.push(...r.ereignisse)
+        muster.lauf = r.lauf
+        sessionStorage.setItem(SCHLUESSEL, JSON.stringify(r.lauf))
+      }
+      return r
+    },
+    einstellungen: muster.einstellungen,
+    ...(m.hinweise ? { hinweise: { erledigt: () => muster.hinweiseErledigt++ } } : {}),
+    menue: () => {},
+    beendet: () => {
+      muster.beendet++
+      document.body.dataset.beendet = String(muster.beendet)
+    },
+  })
+let schirm = baue()
