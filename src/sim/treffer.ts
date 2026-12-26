@@ -35,7 +35,7 @@ export function heldVerliert(
   l.kraft -= kraft
   melde(x, { art: 'schaden', wer: 'held', kraft, schutz, quelle })
   if (x.voraus) {
-    l.kraft = Math.max(1, l.kraft)
+    if (l.kraft <= 0 && !stehtAuf(x)) l.kraft = 1
     return
   }
   if (l.kraft > 0 || stehtAuf(x)) return

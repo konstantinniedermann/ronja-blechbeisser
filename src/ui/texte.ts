@@ -181,7 +181,8 @@ export const ORTSREGEL = {
 export const AKT = {
   nummer: (n: number) => `Akt ${n}`,
   von: (n: number) => `Akt ${n} von 3`,
-  ziel: 'Dein Ziel: durch Garten und Dorf bis ins Werk, und es abstellen. Am Ende jedes Akts wartet ein Boss.',
+  ziel: 'Dein Ziel: hinauf bis ins Werk, und es abstellen. Am Ende jedes Akts wartet ein Boss.',
+  geschafft: 'Geschafft',
   zielSpaeter: 'Dein Ziel: das Werk abstellen.',
   los: 'Weitergehen',
 }
@@ -518,7 +519,7 @@ export const HUNDE = {
   neue: (n: number) => (n === 1 ? 'Ein neuer Hund' : 'Neue Hunde'),
   bald: (name: string) => `Als Nächstes kommt ${name}`,
   baldText: (n: number) =>
-    `Besiege einen neuen Boss, dann ist der Hund sofort dabei. Sonst nach ${n === 1 ? 'dem nächsten beendeten Lauf' : `${n} beendeten Läufen`}.`,
+    `Besiege einen neuen Boss, dann ist der Hund nach dem Lauf dabei. Sonst nach ${n === 1 ? 'dem nächsten beendeten Lauf' : `${n} beendeten Läufen`}.`,
   titelBald: (name: string, n: number) =>
     `Nächster Hund: ${name}, nach einem neuen Boss oder ${n === 1 ? 'dem nächsten Lauf' : `${n} Läufen`}`,
   neueText: (namen: string[]) =>

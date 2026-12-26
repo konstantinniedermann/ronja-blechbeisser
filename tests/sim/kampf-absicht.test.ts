@@ -15,7 +15,7 @@ function pruefeRunde(p: Probe, was: string): void {
   const durch = kommtDurch(p.l)
   expect(p.l).toEqual(vorher)
   p.zugEnde()
-  expect(vorher.kraft - p.l.kraft, `${was}, Kraftverlust`).toBe(durch)
+  expect(Math.max(0, vorher.kraft - p.l.kraft), `${was}, Kraftverlust`).toBe(durch.verlust)
   const treffer = new Map<number, number[]>()
   p.e.forEach((e, i) => {
     if (e.art !== 'angriff' || e.wer === 'held') return
@@ -269,12 +269,38 @@ describe('Einsaugen und offene Wahl', () => {
 })
 
 describe('Was durchkommt', () => {
-  it('Schutz zählt, Karten auf der Hand zählen, mehr als die ganze Kraft geht nicht', () => {
-    const ohne = kommtDurch(probe({ gegner: ['hammer'], kraft: 50 }).l)
-    expect(ohne).toBe(10)
-    expect(kommtDurch(probe({ gegner: ['hammer'], kraft: 50, schutz: 4 }).l)).toBe(6)
-    expect(kommtDurch(probe({ gegner: ['hammer'], kraft: 50, schutz: 40 }).l)).toBe(0)
-    expect(kommtDurch(probe({ gegner: ['hammer'], kraft: 3 }).l)).toBe(3)
-    expect(kommtDurch(probe({ gegner: ['hammer'], kraft: 50, hand: ['oelfleck'] }).l)).toBe(12)
+  const kostet = (o: Aufbau, dazu?: number) => kommtDurch(probe({ gegner: ['hammer'], ...o }).l, dazu)
+  it('Schutz und Karten auf der Hand zählen, mehr als die ganze Kraft geht nicht', () => {
+    expect(kostet({ kraft: 50 })).toEqual({ verlust: 10, schlaeftEin: false })
+    expect(kostet({ kraft: 50, schutz: 4 }).verlust).toBe(6)
+    expect(kostet({ kraft: 50, schutz: 40 }).verlust).toBe(0)
+    expect(kostet({ kraft: 50, hand: ['oelfleck'] }).verlust).toBe(12)
+    expect(kostet({ kraft: 3 })).toEqual({ verlust: 3, schlaeftEin: true })
+  })
+
+  it('eine Schutzkarte rettet in der Vorschau nur, wenn sie wirklich reicht', () => {
+    expect(kostet({ kraft: 3 }, 5)).toEqual({ verlust: 3, schlaeftEin: true })
+    expect(kostet({ kraft: 8, gegner: ['hammer', 'hammer'] }, 5).schlaeftEin).toBe(true)
+    expect(kostet({ kraft: 3 }, 8)).toEqual({ verlust: 2, schlaeftEin: false })
+  })
+
+  it('Erholung und Notfallkeks zählen mit', () => {
+    expect(kostet({ kraft: 6, zustaende: { erholung: 6 } })).toEqual({ verlust: 4, schlaeftEin: false })
+    expect(kostet({ kraft: 3, relikte: ['notfallkeks'] })).toEqual({ verlust: 3, schlaeftEin: false })
+  })
+
+  it('sagt das Einschlafen für alle Paare richtig voraus', { timeout: frist(60_000) }, () => {
+    const ids = Object.keys(MASCHINEN)
+    let schlaeft = 0
+    for (const a of ids)
+      for (const b of ids)
+        for (const relikte of [[], ['notfallkeks']]) {
+          const p = probe({ gegner: [a, b], kraft: 9, schutz: 3, relikte, zustaende: { erholung: 2 } })
+          const { schlaeftEin } = kommtDurch(p.l)
+          p.zugEnde()
+          expect(p.l.kraft <= 0, `${a} und ${b}, ${relikte.join()}`).toBe(schlaeftEin)
+          if (schlaeftEin) schlaeft++
+        }
+    expect(schlaeft).toBeGreaterThan(20)
   })
 })

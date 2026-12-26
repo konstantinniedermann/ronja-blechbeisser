@@ -15,6 +15,11 @@ export function rolltNoch(e: Element | null, dx: number, dy: number): boolean {
   return false
 }
 
+/** Darunter zittert der Finger bloss: Die Richtung steht noch nicht fest. */
+const RICHTUNG_AB = 6
+const rolltIrgendwohin = (e: Element | null) =>
+  rolltNoch(e, 0, -1) || rolltNoch(e, 0, 1) || rolltNoch(e, -1, 0) || rolltNoch(e, 1, 0)
+
 export function haltFensterFest(): void {
   let von = { x: 0, y: 0 }
   /** Einmal entschieden, gilt es für die ganze Bewegung: Mittendrin lässt sich das Rollen nicht mehr anhalten. */
@@ -34,11 +39,13 @@ export function haltFensterFest(): void {
       const t = e.touches[0]
       // Zwei Finger vergrössern die Seite: Das bleibt möglich.
       if (!t || e.touches.length > 1 || !e.cancelable) return
-      erlaubt ??= rolltNoch(
+      const [wo, dx, dy] = [
         e.target instanceof Element ? e.target : null,
         t.clientX - von.x,
         t.clientY - von.y,
-      )
+      ]
+      if (erlaubt === null && Math.hypot(dx, dy) < RICHTUNG_AB && rolltIrgendwohin(wo)) return
+      erlaubt ??= rolltNoch(wo, dx, dy)
       if (!erlaubt) e.preventDefault()
     },
     { passive: false },

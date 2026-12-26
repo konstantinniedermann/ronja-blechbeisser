@@ -15,6 +15,12 @@ export type Schirmtipp = keyof typeof SCHIRMTIPPS
 let steht: { id: Schirmtipp; ort: string } | null = null
 const ortVon = (l: Lauf) => [l.kennung, l.phase, aktNummer(l), l.reihe, l.spalte].join()
 
+/** Der Schalter in der Pause räumt auch weg, was auf dem Schirm dahinter steht. */
+export function raeumeHinweise(): void {
+  steht = null
+  document.querySelectorAll('.schirmtipp').forEach((e) => e.remove())
+}
+
 /** Die erste noch nicht gelesene Erklärung aus `ids`; null: nichts zu erklären */
 export function hinweisTafel(app: App, ...ids: Schirmtipp[]): HTMLElement | null {
   if (!app.einstellungen().hinweise) return null

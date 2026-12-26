@@ -20,7 +20,16 @@ function wegZumWerk(l: Lauf): HTMLElement {
       ...AKTE.map((a, i) => {
         const nr = i + 1
         const lage = nr < l.akt ? 'geschafft' : nr === l.akt ? 'jetzt' : 'kommt'
-        const name = nr === l.akt ? (akttext(l)?.name ?? a.name) : a.name
+        // Wo es durchging und was kommt, hängt vom Lauf ab: Genannt wird nur, was sicher stimmt.
+        const sicher = nr === AKTE.length || !l.gebiete?.length
+        const name =
+          nr === l.akt
+            ? (akttext(l)?.name ?? a.name)
+            : sicher
+              ? a.name
+              : nr < l.akt
+                ? AKT.geschafft
+                : AKT.nummer(nr)
         return el(
           'li',
           { klasse: lage, attr: nr === l.akt ? { 'aria-current': 'step' } : {} },

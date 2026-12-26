@@ -104,7 +104,7 @@ test('mit offener Wahl neu geladen: Die Wahl ist wieder da und lässt sich treff
 
 test('Einführung: im ersten Kampf, auch nach dem Neuladen, danach nie mehr', async ({ page, konsole }) => {
   void konsole
-  const hinweis = page.locator('.k-hinweis')
+  const hinweis = page.locator('.k-hinweis[data-hinweis]')
   await an(page, 'kampf')
   await expect(hinweis).toContainText(KAMPF.hinweise.ziel)
   await page.reload()

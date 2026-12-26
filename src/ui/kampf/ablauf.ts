@@ -96,8 +96,8 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   let tipp: Tippblase | null = null
   /** Runde der letzten Erklärung: Mehr als eine je Runde liest niemand. */
   let tippRunde = 0
-  /** Kraft, die mit dem jetzigen Schutz verloren geht, wenn der Zug endet */
-  let durch = 0
+  /** Was das Zugende kostet, ohne die gewählte Karte */
+  let durch: ReturnType<typeof kommtDurch> = { verlust: 0, schlaeftEin: false }
 
   const bewegung = erstelleBewegung(() => o.einstellungen)
   const schirm = el('section', { klasse: 'kampf', sagt: KAMPF.kampf, attr: { 'data-spielt': 'nein' } })
@@ -310,13 +310,13 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       buehne.verbinde(verbundene(lauf, c, v))
     }
     buehne.zeigeVorschau({ gegner, schutz })
-    zeigeDroht(Math.min(...schutz))
+    // Nur was sich noch spielen lässt, hilft.
+    zeigeDroht(warumNicht(c.nr) || schutz.length === 0 ? 0 : Math.min(...schutz))
   }
 
   /** Über «Zug beenden»: was er kostet. `dazu`: Schutz, den die gewählte Karte noch brächte. */
   function zeigeDroht(dazu = 0) {
-    const n = Math.max(0, durch - (Number.isFinite(dazu) ? dazu : 0))
-    const toedlich = n > 0 && n >= lauf.kraft
+    const { verlust: n, schlaeftEin: toedlich } = dazu > 0 ? kommtDurch(lauf, dazu) : durch
     droht.hidden = n === 0 || !dran()
     droht.classList.toggle('toedlich', toedlich)
     schreibe(drohtZahl, `−${n}`)
@@ -580,7 +580,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     zugKnopf.classList.toggle('haupt', bereit)
     zugKnopf.disabled = k.wahl !== null
     zugKnopf.setAttribute('aria-label', bereit ? KAMPF.zugEndeBereit : KAMPF.zugEndeSagt)
-    durch = k.wahl ? 0 : kommtDurch(lauf)
+    durch = k.wahl ? { verlust: 0, schlaeftEin: false } : kommtDurch(lauf)
     zeigeDroht()
   }
   function sperreFuss() {
@@ -830,6 +830,8 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     darueber: true,
     zeigt: [e],
   })
+  /** So schmal, dass das Zeichen des Hunds am rechten Rand frei bleibt */
+  const amHund = (): Stelle => ({ ...ueberDerZeile(buehne.tafel, masse.b / 2), breite: masse.lese.b })
   const anMaschine = (was: string, nr = lebende()[0]?.nr): Stelle =>
     unter(nr === undefined ? null : buehne.element(nr)?.querySelector(was), 2) ?? ueberDerHand()
   const zugknopfStelle = (e: Element) => ueberDerZeile(e, masse.b - masse.seite / 2 - 4)
@@ -838,7 +840,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     if (h === 'ziel') return anMaschine('.balken')
     if (h === 'absicht') return anMaschine('.absicht')
     if (h === 'puste') return ueberDerZeile(puste, masse.seite / 2 + 4)
-    if (h === 'schutz') return ueberDerZeile(buehne.tafel, masse.b / 2)
+    if (h === 'schutz') return amHund()
     if (h === 'zugEnde') return zugknopfStelle(zugKnopf)
     return ueberDerHand()
   }
@@ -854,7 +856,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     const da: [Kampftipp, boolean, () => Stelle][] = [
       ['droht', !droht.hidden, () => ({ ...zugknopfStelle(droht), y: masse.zeile - 28 })],
       ['mehrere', lebende().length > 1, () => anMaschine('.balken')],
-      ['schwung', lauf.held === 'ronja' && k.schwung >= 2, () => ueberDerZeile(buehne.tafel, masse.b / 2)],
+      ['schwung', lauf.held === 'ronja' && k.schwung >= 2, () => amHund()],
       [
         'pirouette',
         lauf.held === 'ronja' && k.schwung >= 3 && aufHand.some((d) => d.tu.some((b) => b.t === 'entladen')),
@@ -872,7 +874,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     ]
     const hund = `hund-${lauf.held}`
     if (lauf.held !== 'ronja' && tipps.offen(hund))
-      return erklaere(hund, heldDef(lauf.held).mechanik, () => ueberDerZeile(buehne.tafel, masse.b / 2))
+      return erklaere(hund, heldDef(lauf.held).mechanik, () => amHund())
     const neu = da.find(([id, gilt]) => gilt && tipps.offen(id))
     if (neu) erklaere(neu[0], fuerHund(KAMPF.tipps[neu[0]], heldDef(lauf.held).name), neu[2])
   }

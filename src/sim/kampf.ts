@@ -281,24 +281,36 @@ export interface AbsichtSchaden {
 }
 
 /** Zugende samt Gegnerzug auf einer Kopie, ohne Zufall und ohne Folgen */
-function rechneZugende(l: Lauf, e: Ereignis[] | null): NonNullable<Lage['voraus']> {
+function rechneZugende(l: Lauf, e: Ereignis[] | null, dazu = 0): NonNullable<Lage['voraus']> {
   const voraus: NonNullable<Lage['voraus']> = new Map()
   const x: Lage = { ...neueLage(kopiereKampf(l), e), vorschau: true, voraus }
   x.k.wahl = null
   x.k.rest = []
+  x.k.schutz += dazu
   raeumeAuf(x)
   if (!x.ende) gegnerzug(x)
   return voraus
 }
 
-/** So viel Kraft verliert der Held, wenn der Zug jetzt endet: was am Schutz vorbeikommt, auch durch Karten auf der Hand.
- * Ist es mindestens seine ganze Kraft, schläft er ein. Was vom Zufall abhängt, zählt nicht mit. */
-export function kommtDurch(l: Lauf): number {
-  if (!l.kampf) return 0
+/** Was das Zugende kostet, wenn der Zug jetzt endet und der Held noch `dazu` Schutz bekäme: Verlust nach Erholung, auch
+ * durch Karten auf der Hand. Was vom Zufall abhängt, zählt nicht mit. */
+export function kommtDurch(l: Lauf, dazu = 0): { verlust: number; schlaeftEin: boolean } {
+  if (!l.kampf) return { verlust: 0, schlaeftEin: false }
   const e: Ereignis[] = []
-  rechneZugende(l, e)
-  const summe = e.reduce((s, x) => s + (x.art === 'schaden' && x.wer === 'held' ? x.kraft : 0), 0)
-  return Math.min(l.kraft, summe)
+  rechneZugende(l, e, dazu)
+  let kraft = l.kraft
+  let aufgestanden = false
+  for (const [i, x] of e.entries()) {
+    if (x.art === 'heilen' && x.wer === 'held') kraft += x.n
+    if (x.art === 'aufgestanden') {
+      kraft = x.kraft
+      aufgestanden = true
+    }
+    if (x.art !== 'schaden' || x.wer !== 'held') continue
+    kraft -= x.kraft
+    if (kraft <= 0 && e[i + 1]?.art !== 'aufgestanden') return { verlust: l.kraft, schlaeftEin: true }
+  }
+  return { verlust: aufgestanden ? l.kraft : Math.max(0, l.kraft - kraft), schlaeftEin: false }
 }
 
 /** Schaden je Treffer für jede stehende Maschine, null ohne Angriff: was geschähe, wenn der Zug jetzt endete. Dafür läuft

@@ -1405,7 +1405,8 @@ test.describe('Masse und Bewegung', () => {
           .not.toBeNull()
         expect(await kampf.befehle()).toHaveLength(1)
         if ((await kampf.ereignisse()).some((e) => e.art === 'entladen')) {
-          const held = (await aufgezeichnet(page)).filter((b) => b.wer.startsWith('held '))
+          // Der Freudensprung nach dem Sieg (640 ms) gehört nicht zur Karte.
+          const held = (await aufgezeichnet(page)).filter((b) => b.wer.startsWith('held ') && b.ms !== 640)
           expect(held).toHaveLength(1)
         }
         // Der Sieg danach hat seine eigene Pause.
@@ -1691,6 +1692,14 @@ test.describe('Was das Zugende kostet', () => {
     await kampf.oeffne({ hand: ['ducken'], gegner: ['waschmaschine'], kraft: 6, schutz: 0 })
     const droht = kampf.page.locator('.k-droht')
     await expect(droht).toHaveClass(/toedlich/)
+    // 5 Schutz reichen gegen fünf Treffer zu 3 nicht: Die Warnung bleibt.
+    await kampf.tippe(0)
+    await expect(droht).toHaveClass(/toedlich/)
+    // Ohne Puste hilft die Karte nicht.
+    await kampf.oeffne({ hand: ['ducken'], gegner: ['waschmaschine'], kraft: 60, schutz: 0, puste: 0 })
+    const ohne = await droht.innerText()
+    await kampf.tippe(0)
+    await expect(droht).toHaveText(ohne)
     await kampf.oeffne({ hand: ['ducken'], gegner: ['waschmaschine'], kraft: 60, schutz: 0 })
     const vorher = Number((await droht.innerText()).replace('−', ''))
     await kampf.tippe(0)

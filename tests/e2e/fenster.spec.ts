@@ -45,6 +45,8 @@ test('die Seite rollt nie, eine lange Liste schon', async ({ page, konsole }) =>
   // Oben angekommen, federt sie nicht weiter; nach unten rollt sie.
   expect(await page.evaluate(`(${wische})('.hilfe p', 80)`)).toBe(true)
   expect(await page.evaluate(`(${wische})('.hilfe p', -80)`)).toBe(false)
+  // Zittert der Finger zuerst zur falschen Seite, ist noch nichts entschieden.
+  expect(await page.evaluate(`(${wische})('.hilfe p', 2)`)).toBe(false)
   expect((await lage()).oben).toBe(0)
 })
 

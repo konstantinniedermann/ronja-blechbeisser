@@ -4,7 +4,7 @@ import { hinweiseVonVorn, leererFortschritt } from '../fortschritt.ts'
 import type { Einstellungen } from '../speicher.ts'
 import { EINSTELLUNGEN, HILFE } from '../texte.ts'
 import { frage } from './fenster.ts'
-import { hilfeFenster } from './hinweise.ts'
+import { hilfeFenster, raeumeHinweise } from './hinweise.ts'
 import { menueschirm, type App, type Schirmbau } from './schirm.ts'
 
 type Schaltbar = 'musik' | 'klaenge' | 'schnell' | 'hinweise'
@@ -18,6 +18,7 @@ function schalter(app: App, was: Schaltbar, text: string, dazu?: string): HTMLEl
     () => {
       const an = !app.einstellungen()[was]
       app.setze({ [was]: an })
+      if (was === 'hinweise' && !an) raeumeHinweise()
       k.setAttribute('aria-checked', String(an))
     },
     {
