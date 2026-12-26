@@ -468,6 +468,11 @@ export const KAMPF = {
   abgebrochen: 'unterbrochen',
   geplatzt: 'geplatzt',
   eingesaugt: (n: number) => `${karten(n)} eingesaugt`,
+  wucht: (n: number) => `${n} Wucht`,
+  eingefroren: 'eingefroren',
+  aufgetaut: 'aufgetaut',
+  laesstAus: 'Eingefroren, lässt die nächste Handlung aus',
+  baelle: (n: number) => mehrzahl(n, 'Ball liegt', 'Bälle liegen') + ' davor',
   aufgestanden: 'Noch ein Keks, noch eine Runde',
   gewonnen: 'Ruhe im Blech',
   verloren: 'Ronja legt sich hin',
@@ -499,4 +504,40 @@ export const KAMPF = {
   },
   hinweisWeiter: 'Weiter',
   hinweisWeg: 'Überspringen',
+}
+
+/** Manche Sätze nennen Ronja, gelten aber für jeden Hund. */
+export const fuerHund = (text: string, name: string) => text.replaceAll('Ronja', name)
+
+/** Eigene Zeichen der Hunde im Kampf, je Hund ein Block */
+export const ZEICHEN = {
+  gaius: {
+    sagt: (haelt: number, wucht: number) => `Standfest bis ${haelt} Schutz. Ein Rempler hätte ${wucht} Wucht`,
+    standfest: (n: number) => `Standfest ${n}`,
+    haelt: (n: number) => `Bis zu ${n} Schutz bleiben stehen. Was darüber liegt, ist im nächsten Zug weg.`,
+    wucht: (n: number) => `${n} Wucht hätte ein Rempler jetzt`,
+  },
+  hera: {
+    sagt: (n: number) => (n ? mehrzahl(n, 'Ball liegt', 'Bälle liegen') : 'Kein Ball liegt'),
+    leer: 'Gespielte Bälle bleiben bei der Maschine, bis Hera sie holt.',
+    bei: (ball: string, maschine: string) => `${ball} (${maschine})`,
+  },
+  yuki: {
+    sagt: (n: number) => (n ? mehrzahl(n, 'nasse Maschine', 'nasse Maschinen') : 'Alles trocken'),
+    nass: (maschine: string, n: number) => `${maschine}: ${n} Nass`,
+  },
+  ivy: {
+    stand: (maschine: string, frost: number, schwelle: number) => `${maschine}: ${frost} von ${schwelle}`,
+  },
+  ava: {
+    sagt: (n: number) => (n ? mehrzahl(n, 'Echo wartet', 'Echos warten') : 'Kein Echo wartet'),
+    leer: 'Karten mit Echo melden sich im nächsten Zug nochmals.',
+    mal: (n: number) => `, noch ${n} Züge`,
+    stumm: 'Davon hallt nichts nach.',
+  },
+  tschiggi: {
+    sagt: (n: number) => (n ? mehrzahl(n, 'Karte vergraben', 'Karten vergraben') : 'Nichts vergraben'),
+    leer: 'Was hier liegt, taucht nach ein paar Zügen gratis und stärker wieder auf.',
+    in: (n: number) => (n === 1 ? 'im nächsten Zug' : `in ${n} Zügen`),
+  },
 }

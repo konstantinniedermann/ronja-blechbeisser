@@ -1,18 +1,29 @@
 // Fenster im Kampf: Stapel, Maschine, Ronja, Relikt, Leckerli, offene Wahl.
-import { heldDef, karte as karteDef, leckerli, MASCHINEN, relikt, ZUSTAENDE } from '../../daten/index.ts'
+import {
+  GEBIETE,
+  heldDef,
+  karte as karteDef,
+  leckerli,
+  MASCHINEN,
+  relikt,
+  ZUSTAENDE,
+} from '../../daten/index.ts'
 import type { Gegner, Karte, Lauf, OffeneWahl } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, oeffneFenster, type Fenster, type Kind } from '../dom.ts'
 import {
   absichttext,
-  begriff,
+  gebiettext,
   kartentext,
   leckerlitext,
   relikttext,
+  rueckwegtext,
   zustandstext,
 } from '../../daten/kartentext.ts'
 import { grosseKarte, kartenname, kleineKarte, textzeile, type Kartenwahl } from '../karte.ts'
+import { schwelleVon } from '../../sim/rechnen.ts'
 import { KAMPF } from '../texte.ts'
+import { eintrag } from './zeichen/bau.ts'
 
 const zu = KAMPF.schliessen
 
@@ -64,8 +75,10 @@ export function zeigeGross(wohin: HTMLElement, o: Kartenwahl): Fenster {
 function zustandsliste(zustaende: Record<string, number>, lauf: Lauf, gegnerNr?: number): Kind[] {
   const alle = Object.entries(zustaende).filter(([, n]) => n > 0)
   if (!alle.length) return [el('p', 'leise', KAMPF.keineZustaende)]
+  const g = lauf.kampf?.gegner.find((e) => e.nr === gegnerNr)
   return alle.map(([id, n]) => {
     const d = ZUSTAENDE[id]
+    const hoehe = d?.fest ? '' : g && id === 'frost' ? ` ${n}/${schwelleVon(lauf, g)}` : ` ${n}`
     return el(
       'div',
       'eintrag',
@@ -73,7 +86,7 @@ function zustandsliste(zustaende: Record<string, number>, lauf: Lauf, gegnerNr?:
       el(
         'p',
         {},
-        el('strong', {}, `${d?.name ?? id}${d?.fest ? '' : ` ${n}`}`),
+        el('strong', {}, `${d?.name ?? id}${hoehe}`),
         ...textzeile(zustandstext(id, n, lauf, gegnerNr)),
       ),
     )
@@ -107,12 +120,16 @@ export function zeigeGegner(wohin: HTMLElement, lauf: Lauf, g: Gegner): Fenster 
             )
           : null,
         ...zustandsliste(g.zustaende, lauf, g.nr),
+        ...(lauf.kampf?.baelle ?? [])
+          .filter((b) => b.ziel === g.nr)
+          .map((b) => eintrag(symbol('ball'), kartenname(b.karte), rueckwegtext(b.karte, lauf, g.nr))),
       ),
     ],
   })
 }
 
-export function zeigeHeld(wohin: HTMLElement, lauf: Lauf): Fenster {
+/** `eigenes`: Einträge des Zeichens */
+export function zeigeHeld(wohin: HTMLElement, lauf: Lauf, eigenes: Kind[]): Fenster {
   const k = lauf.kampf
   return oeffneFenster(wohin, {
     titel: heldDef(lauf.held).name,
@@ -125,23 +142,17 @@ export function zeigeHeld(wohin: HTMLElement, lauf: Lauf): Fenster {
         `${lauf.kraft}/${lauf.maxKraft}`,
         ...(k?.schutz ? [symbol('schutz'), String(k.schutz)] : []),
       ),
-      el(
-        'div',
-        'scroll',
-        el(
-          'div',
-          'eintrag',
-          symbol('schwung'),
-          el(
-            'p',
-            {},
-            el('strong', {}, `${begriff('schwung').name} ${k?.schwung ?? 0}`),
-            begriff('schwung').text,
-          ),
-        ),
-        ...zustandsliste(k?.zustaende ?? {}, lauf),
-      ),
+      el('div', 'scroll', ...eigenes, ...zustandsliste(k?.zustaende ?? {}, lauf)),
     ],
+  })
+}
+
+/** Ortsregel des Gebiets */
+export function zeigeOrt(wohin: HTMLElement, id: string): Fenster {
+  return oeffneFenster(wohin, {
+    titel: GEBIETE[id]?.name ?? id,
+    zu,
+    inhalt: [el('div', 'eintrag gross', symbol(`gebiet_${id}`), el('p', {}, ...textzeile(gebiettext(id))))],
   })
 }
 

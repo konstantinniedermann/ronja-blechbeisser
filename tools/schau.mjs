@@ -367,6 +367,33 @@ async function zumTitel(page, dann) {
 const FUENF = ['schnapper', 'ducken', 'pirouette', 'rempler', 'anlauf']
 const ZEHN = [...FUENF, 'wadenbeisser', 'deckenburg', 'schnueffeln', 'doppelschnapper', 'rufHera']
 const taste = (t) => (page) => page.keyboard.press(t)
+const DREI = ['toaster', 'waschmaschine', 'toaster']
+const BAELLE = {
+  hand: ['pBall', 'pHolen', 'ducken'],
+  gegner: DREI,
+  baelle: [...[0, 0, 1].map((i) => ['pBall', i]), ...Array(5).fill(['pBall', 2])],
+}
+const NASS = {
+  hand: ['pFunke', 'pNass'],
+  gegner: DREI,
+  maschinen: [{ zustaende: { nass: 3 } }, { zustaende: { nass: 12, matt: 2, markiert: 1 } }, {}],
+}
+const FROST = {
+  hand: ['pFrost', 'schnapper'],
+  gegner: DREI,
+  maschinen: [
+    { zustaende: { frost: 4, matt: 2, markiert: 1 } },
+    { zustaende: { eingefroren: 1, frost: 2 }, schwelle: 12 },
+    {},
+  ],
+}
+const ECHOS = { hand: ['pEcho', 'ducken'], gegner: DREI, echos: Array(8).fill('pEcho') }
+const GRUBEN = {
+  hand: ['pGraben', 'pTief', 'ducken'],
+  gegner: DREI,
+  fund: [1],
+  gruben: [1, 1, 2, 2].map((n) => ['pTief', n]),
+}
 const KAEMPFE = {
   hand1: [{ hand: ['schnapper'], gegner: ['toaster'] }],
   hand5: [{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], leckerli: ['kauknochen'] }],
@@ -408,6 +435,18 @@ const KAEMPFE = {
     (page) => page.locator('.gegner').click(),
   ],
   hinweis: [{ hand: FUENF, gegner: ['toaster', 'toaster'], hinweise: true }],
+  gaius: [{ held: 'gaius', hand: ['pRempler', 'ducken'], gegner: ['waschmaschine'], schutz: 16 }],
+  hera: [{ held: 'hera', ...BAELLE }],
+  'hera-fenster': [{ held: 'hera', ...BAELLE }, (page) => page.locator('.k-zeichen').click()],
+  yuki: [{ held: 'yuki', ...NASS }],
+  'yuki-funken': [{ held: 'yuki', ...NASS }, taste('1')],
+  ivy: [{ held: 'ivy', ...FROST }],
+  'ivy-fenster': [{ held: 'ivy', ...FROST }, (page) => page.locator('.k-tafel').click()],
+  ava: [{ held: 'ava', ...ECHOS }],
+  'ava-fenster': [{ held: 'ava', ...ECHOS }, (page) => page.locator('.k-zeichen').click()],
+  tschiggi: [{ held: 'tschiggi', ...GRUBEN }],
+  'tschiggi-fenster': [{ held: 'tschiggi', ...GRUBEN }, (page) => page.locator('.k-zeichen').click()],
+  'tschiggi-lesen': [{ held: 'tschiggi', ...GRUBEN }, taste('2')],
 }
 for (const [name, [muster, zeige, bewegt]] of Object.entries(KAEMPFE)) {
   ANSICHTEN[`kampf-${name}`] = {

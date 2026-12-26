@@ -1,7 +1,8 @@
 // Bühne: Ort, Maschinen, Ronja, ihre Anzeigen. Zeigt einzelne Ereignisse und gleicht sich danach dem Zustand an.
 // Was hier steht, darf dem echten Zustand hinterherlaufen; entschieden wird nie anhand der Anzeige.
-import { GRUPPEN, heldDef, MASCHINEN } from '../../daten/index.ts'
+import { GEBIETE, GRUPPEN, heldDef, MASCHINEN } from '../../daten/index.ts'
 import { absichten, type AbsichtSchaden } from '../../sim/kampf.ts'
+import { SCHWELLE_ANFANG, schwelleVon } from '../../sim/rechnen.ts'
 import type { Ereignis, Gegner, HeldId, Lauf, Wer } from '../../sim/typen.ts'
 import {
   bild,
@@ -17,15 +18,12 @@ import {
 import { el, schreibe, setzeStil } from '../dom.ts'
 import { KAMPF } from '../texte.ts'
 import type { Bewegung } from './bewegung.ts'
+import { erstelleFunken } from './funken.ts'
 import type { Punkt } from './hand.ts'
+import { zeigeHundeereignis } from './hundeereignisse.ts'
 import { TAFEL_H, type Masse } from './masse.ts'
-import {
-  erstelleBalken,
-  erstelleSchwungleiste,
-  zeichneZustaende,
-  type Balken,
-  type Verlust,
-} from './teile.ts'
+import { erstelleBalken, zeichneBaelle, zeichneZustaende, type Balken, type Verlust } from './teile.ts'
+import { HUNDEZEICHEN } from './zeichen/index.ts'
 
 interface Ansicht {
   nr: number
@@ -42,6 +40,10 @@ interface Ansicht {
   absicht: HTMLElement
   balken: Balken
   zeile: HTMLElement
+  /** Bälle, die bei ihr liegen */
+  baelle: number
+  ballreihe: HTMLElement
+  schwelle: number
   /** Mitte und Masse der Figur */
   x: number
   oben: number
@@ -60,11 +62,14 @@ const ORTE = [
 ] as const
 export function kampfort(l: Lauf): string {
   const g = GRUPPEN[l.kampf?.gruppe ?? '']
-  return g?.ort ?? ORTE[l.akt - 1]?.[g?.art === 'boss' ? 1 : 0] ?? 'garten'
+  const gebiet = GEBIETE[l.gebiet ?? '']?.bilder[g?.art === 'boss' ? 'boss' : 'kampf']
+  return g?.ort ?? gebiet ?? ORTE[l.akt - 1]?.[g?.art === 'boss' ? 1 : 0] ?? 'garten'
 }
 
 /** Breite eines Zustands auf der Tafel */
 const MARKE = 27.5
+/** Mitte der Absicht ab Oberkante der Tafel */
+const ABSICHT_MITTE = 12
 /** Schmalste Spalte je Maschine */
 const SPALTE = 84
 
@@ -85,19 +90,37 @@ export function erstelleBuehne(
     heldStand,
   )
   const heldBalken = erstelleBalken('gross')
-  const schwung = erstelleSchwungleiste()
+  const zeichen = HUNDEZEICHEN[o.held]()
   const heldZustaende = el('span', 'zustaende')
   const gewinnZahl = el('span', '')
   const gewinn = el('span', { klasse: 'schutz-plus', attr: { hidden: true } }, symbol('schutz'), gewinnZahl)
   const tafel = el(
     'button',
-    { klasse: 'k-tafel blank', attr: { type: 'button' }, tipp: () => o.tippHeld() },
+    {
+      klasse: `k-tafel blank${zeichen.leiste ? '' : ' ohne-leiste'}`,
+      attr: { type: 'button' },
+      tipp: () => o.tippHeld(),
+    },
     heldBalken.e,
-    schwung.e,
+    zeichen.leiste,
     heldZustaende,
   )
+  const schild =
+    zeichen.schild &&
+    el(
+      'button',
+      { klasse: 'k-zeichen blank', attr: { type: 'button' }, tipp: () => o.tippHeld() },
+      zeichen.schild,
+    )
+  /** Vorlesetext des Zeichens */
+  let zeichenSagt = ''
   const schweben = el('div', { klasse: 'k-schweben', attr: { 'aria-hidden': true } })
-  wohin.append(ort, el('div', 'k-dunkel'), reihe, held, schweben, tafel, gewinn)
+  wohin.append(ort, el('div', 'k-dunkel'))
+  // Hinter den Tafeln: Sie verbinden die Absichten, dort verdeckt die Lesekarte nichts.
+  const vorfunken = erstelleFunken(wohin)
+  wohin.append(reihe, held)
+  const funken = erstelleFunken(wohin)
+  wohin.append(schweben, tafel, ...(schild ? [schild] : []), gewinn)
 
   let ansichten: Ansicht[] = []
   let ich = { kraft: 0, max: 1, schutz: 0, zustaende: {} as Record<string, number>, schwung: 0 }
@@ -124,6 +147,7 @@ export function erstelleBuehne(
     const balken = erstelleBalken()
     const zeile = el('span', 'zustaende')
     const tafelE = el('span', 'g-tafel', absicht, balken.e, zeile)
+    const ballreihe = el('span', 'g-baelle')
     const e = el(
       'button',
       {
@@ -132,7 +156,7 @@ export function erstelleBuehne(
         attr: { type: 'button', 'data-nr': g.nr },
         tipp: () => o.tippGegner(g.nr),
       },
-      el('span', 'g-figur', el('span', 'schatten'), stand),
+      el('span', 'g-figur', el('span', 'schatten'), stand, ballreihe),
       tafelE,
     )
     for (const b of Object.values(bilder)) b.addEventListener('load', () => richte())
@@ -151,6 +175,9 @@ export function erstelleBuehne(
       absicht,
       balken,
       zeile,
+      baelle: 0,
+      ballreihe,
+      schwelle: g.schwelle ?? SCHWELLE_ANFANG,
       x: 0,
       oben: 0,
       b: 0,
@@ -218,8 +245,14 @@ export function erstelleBuehne(
   function zeichneGegner(a: Ansicht) {
     a.balken.setze(a.kraft, a.max, a.schutz)
     const spalte = Math.max(SPALTE, parseFloat(a.e.style.width) || SPALTE)
-    zeichneZustaende(a.zeile, a.zustaende, Math.floor(spalte / MARKE))
     const aus = a.kraft <= 0
+    const eis = !aus && (a.zustaende.eingefroren ?? 0) > 0
+    zeichneZustaende(a.zeile, a.zustaende, Math.floor(spalte / MARKE), {
+      schwelle: a.schwelle,
+      immer: zeichen.thermometer === true,
+    })
+    zeichneBaelle(a.ballreihe, a.baelle)
+    a.e.classList.toggle('eis', eis)
     a.e.classList.toggle('aus', aus)
     a.e.disabled = aus
     const name = MASCHINEN[a.id]?.name ?? a.id
@@ -228,7 +261,8 @@ export function erstelleBuehne(
       [
         aus ? `${name}, ${KAMPF.ausgefallen}` : KAMPF.gegnerSagt(name, a.kraft, a.max),
         a.schutz > 0 ? KAMPF.schutz(a.schutz) : '',
-        aus ? '' : (a.absicht.getAttribute('aria-label') ?? ''),
+        aus ? '' : eis ? KAMPF.laesstAus : (a.absicht.getAttribute('aria-label') ?? ''),
+        a.baelle > 0 ? KAMPF.baelle(a.baelle) : '',
       ]
         .filter(Boolean)
         .join('. '),
@@ -236,13 +270,20 @@ export function erstelleBuehne(
   }
   function zeichneHeld() {
     heldBalken.setze(ich.kraft, ich.max, ich.schutz)
-    schwung.setze(ich.schwung)
+    zeichen.laufend?.(ich)
     const breite = parseFloat(tafel.style.width) || 200
     zeichneZustaende(heldZustaende, ich.zustaende, Math.floor(breite / 32))
     tafel.setAttribute(
       'aria-label',
-      `${heldDef(o.held).name}. ${KAMPF.kraft(ich.kraft, ich.max)}, ${KAMPF.schutz(ich.schutz)}`,
+      [
+        `${heldDef(o.held).name}. ${KAMPF.kraft(ich.kraft, ich.max)}, ${KAMPF.schutz(ich.schutz)}`,
+        ...(zeichenSagt && !schild ? [zeichenSagt] : []),
+      ].join('. '),
     )
+  }
+  function zeichneZeichen(l: Lauf) {
+    zeichenSagt = zeichen.zeichne?.(l) ?? ''
+    schild?.setAttribute('aria-label', zeichenSagt)
   }
   function zeichneAbsicht(a: Ansicht, g: Gegner, schaden: AbsichtSchaden | null) {
     const zug = MASCHINEN[g.id]?.zuege[g.absicht.zug]
@@ -359,6 +400,36 @@ export function erstelleBuehne(
       requestAnimationFrame(lauf)
     }
     requestAnimationFrame(lauf)
+  }
+
+  const zeichenort = (): Punkt => {
+    if (!schild) return mitte('held')
+    const [a, b] = [schild.getBoundingClientRect(), wohin.getBoundingClientRect()]
+    return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2 }
+  }
+  const werkzeug = {
+    bewegung,
+    finde,
+    mitte,
+    zeichenort,
+    schwebe,
+    wackle,
+    blitze,
+    zeichne: zeichneGegner,
+    huepfe() {
+      if (!schild) return
+      bewegung.spiele(
+        schild,
+        [
+          { transform: 'none' },
+          { transform: 'translateY(-4px) scale(1.12)', offset: 0.35 },
+          { transform: 'none' },
+        ],
+        300,
+      )
+    },
+    funken,
+    schweben,
   }
 
   /** Führt ein Ereignis vor und gibt an, wie lange (ms) das nächste warten soll. `nurEffekt`: Der Stand stimmt schon. */
@@ -508,7 +579,7 @@ export function erstelleBuehne(
       case 'schwung':
         if (!nurEffekt) {
           ich.schwung = e.jetzt
-          schwung.setze(e.jetzt)
+          zeichen.laufend?.(ich)
         }
         return 0
       case 'gegnerPhase': {
@@ -559,7 +630,7 @@ export function erstelleBuehne(
         zeichneHeld()
         return 500
       default:
-        return 0
+        return zeigeHundeereignis(e, nurEffekt, werkzeug) ?? 0
     }
   }
 
@@ -569,6 +640,14 @@ export function erstelleBuehne(
     richte,
     zeige,
     mitte,
+    /** Dorthin fliegen vergrabene Karten, von dort kommen sie zurück. */
+    zeichenort,
+    /** Das Zeichen stimmt sofort, wie Hand und Stapel. */
+    zeichneZeichen(l: Lauf) {
+      zeichneZeichen(l)
+      zeichneHeld()
+    },
+    zeichenfenster: (l: Lauf) => zeichen.fenster(l),
     /** Alle Bilder dieses Kampfs, damit beim Schlag nichts nachlädt */
     laden: (l: Lauf) =>
       ladeVor([
@@ -588,6 +667,7 @@ export function erstelleBuehne(
       }
       imSprung = false
       dreht = false
+      zeichneZeichen(l)
       const { kampf } = l
       if (kampf) {
         tausche(ort, ortsbild(kampfort(l)))
@@ -602,6 +682,8 @@ export function erstelleBuehne(
           a.max = g.maxKraft
           a.schutz = g.schutz
           a.zustaende = { ...g.zustaende }
+          a.schwelle = schwelleVon(l, g)
+          a.baelle = (kampf.baelle ?? []).filter((b) => b.ziel === g.nr).length
           if (a.phase !== g.phase) {
             a.phase = g.phase
             tausche(a.bilder['0'], maschinenbild(g, '0'))
@@ -632,6 +714,13 @@ export function erstelleBuehne(
       gewinn.hidden = !v?.schutz
       schreibe(gewinnZahl, `+${v?.schutz ?? 0}`)
     },
+    /** Funken zwischen diesen Maschinen, solange die Karte gewählt ist */
+    verbinde: (nrn: number[]) =>
+      vorfunken.zeige(
+        ansichten
+          .filter((a) => nrn.includes(a.nr))
+          .map((a) => ({ x: a.x, y: parseFloat(a.e.style.top) + ABSICHT_MITTE })),
+      ),
     /** `waehlbar`: Jede Maschine lässt sich als Ziel antippen. `nr`: das gerade gewählte Ziel. */
     zeigeZiele(waehlbar: boolean, nr: number | null) {
       reihe.classList.toggle('waehlbar', waehlbar)

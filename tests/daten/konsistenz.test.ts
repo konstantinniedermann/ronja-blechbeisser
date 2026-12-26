@@ -168,7 +168,7 @@ describe('Verweise', () => {
     const ausPaketen = gemeinsam.flatMap((p) => [...p.karten, ...p.relikte])
     expect(new Set(ausPaketen).size).toBe(15)
     for (const p of PAKETE) {
-      expect(p.karten.length + p.relikte.length).toBe(3)
+      if (p.held === undefined) expect(p.karten.length + p.relikte.length).toBe(3)
       p.karten.forEach((id) => karte(id))
       p.relikte.forEach(relikt)
     }

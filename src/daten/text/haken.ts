@@ -28,7 +28,7 @@ function anlass(h: Haken): string {
     case 'kampfBeginn':
       return 'Kampfbeginn'
     case 'zugBeginn':
-      return 'Zugbeginn'
+      return h.jede ? `Jeder ${h.jede}. Zugbeginn` : 'Zugbeginn'
     case 'zugEnde':
       return h.jede ? `Jedes ${h.jede}. Zugende` : 'Zugende'
     case 'karteGespielt':

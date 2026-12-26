@@ -1,6 +1,13 @@
 // Karten in zwei Grössen: klein für Hand und Listen, gross zum Lesen. Masse kommen aus der Breite `--kb` (karte.css).
 import { karte as karteDef } from '../daten/index.ts'
-import { alsText, begriff, kartentext, kurzzahl, type Kurzzahl } from '../daten/kartentext.ts'
+import {
+  alsText,
+  begriff,
+  kartentext,
+  kurzzahl,
+  type Kartenlage,
+  type Kurzzahl,
+} from '../daten/kartentext.ts'
 import type { Kartenart, KarteDef, Lauf, Seltenheit, Textzeile } from '../sim/typen.ts'
 import { bild, kartenbild, symbol } from './bild.ts'
 import { el, type Kind } from './dom.ts'
@@ -8,7 +15,7 @@ import { KARTE, TRENNUNG } from './texte.ts'
 
 export interface Kartenwahl {
   /** Eine Karte aus dem Lauf oder nur id und Ausbau (Lohn, Stand, Sammlung) */
-  karte: { id: string; plus: boolean; nr?: number }
+  karte: { id: string; plus: boolean; nr?: number; fund?: boolean }
   /** Mit laufendem Kampf stehen die fertig gerechneten Zahlen da. */
   lauf?: Lauf | null
   /** Nummer der Maschine, auf die gerechnet wird */
@@ -60,8 +67,13 @@ export function textzeile(zeile: Textzeile, beiBegriff?: (id: string, wort: HTML
 }
 
 const def = (k: Kartenwahl['karte']): KarteDef => karteDef(k.id, k.plus)
-const zeilen = ({ karte, lauf, ziel }: Kartenwahl) =>
-  kartentext(def(karte), karte.plus, lauf ?? null, ziel ?? null)
+/** Fundstücke sind stärker, und eine Handkarte zählt sich selbst nicht mit. */
+const lage = ({ karte, lauf }: Kartenwahl): Kartenlage => ({
+  fund: karte.fund === true,
+  hand: karte.nr !== undefined && lauf?.kampf?.hand.some((c) => c.nr === karte.nr) === true,
+})
+const zeilen = (o: Kartenwahl) =>
+  kartentext(def(o.karte), o.karte.plus, o.lauf ?? null, o.ziel ?? null, lage(o))
 
 export const kartenname = (k: Kartenwahl['karte']) => def(k).name + (k.plus ? '+' : '')
 
@@ -78,8 +90,8 @@ export function kartensatz(o: Kartenwahl): string {
     .join('. ')
 }
 
-const klassen = (d: KarteDef, plus: boolean, groesse: string) =>
-  `karte ${groesse} art-${d.art}${plus ? ' ausgebaut' : ''}`
+const klassen = (d: KarteDef, k: Kartenwahl['karte'], groesse: string) =>
+  `karte ${groesse} art-${d.art}${k.plus ? ' ausgebaut' : ''}${k.fund ? ' fund' : ''}`
 
 function kostenmarke(d: KarteDef, jetzt: number | null | undefined): HTMLElement | null {
   const kosten = jetzt === undefined ? d.kosten : jetzt
@@ -157,9 +169,9 @@ function hauptzahl(k: Kurzzahl): HTMLElement {
  */
 export function kleineKarte(o: Kartenwahl & { tipp?: (e: MouseEvent) => void }): HTMLElement {
   const d = def(o.karte)
-  const kurz = kurzzahl(d, o.karte.plus, o.lauf ?? null, o.ziel ?? null)
+  const kurz = kurzzahl(d, o.karte.plus, o.lauf ?? null, o.ziel ?? null, lage(o))
   const angaben = {
-    klasse: klassen(d, o.karte.plus, 'klein'),
+    klasse: klassen(d, o.karte, 'klein'),
     sagt: kartensatz(o),
     attr: { 'data-karte': d.id, 'data-nr': o.karte.nr },
   }
@@ -197,7 +209,7 @@ export function grosseKarte(o: Kartenwahl): HTMLElement {
   return el(
     'article',
     {
-      klasse: klassen(d, plus, 'gross'),
+      klasse: klassen(d, o.karte, 'gross'),
       sagt: kartenname(o.karte),
       attr: { 'data-karte': d.id, 'data-nr': o.karte.nr },
     },

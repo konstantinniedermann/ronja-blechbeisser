@@ -15,6 +15,8 @@ export type Hundedatei = (typeof HUNDE)[Hundename]
 const eigene = new Set<object>(
   Object.values(HUNDE).flatMap((h): object[] => [...h.KARTEN, ...h.RELIKTE, ...h.LECKERLI, ...h.ZUSTAENDE]),
 )
+/** Gehört einem der sechs Hunde */
+export const istEigen = (d: object | undefined): boolean => d !== undefined && eigene.has(d)
 /** Inhalte ohne die der sechs Hunde und ohne Proben (deren Name ist ihre Kennung) */
 export const gemeinsame = <T extends { id: string; name: string }>(tafel: Record<string, T>): T[] =>
   Object.values(tafel).filter((d) => d.name !== d.id && !eigene.has(d))

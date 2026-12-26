@@ -22,7 +22,7 @@ export const SPIELWEISEN: readonly Spielweise[] = ['wirbel', 'decke', 'ruf']
 // ---------- Spielweisen ----------
 const flach = (tu: Baustein[]): Baustein[] =>
   tu.flatMap((b) => {
-    if (b.t === 'entladen') return [b, ...flach(b.tu)]
+    if (b.t === 'entladen' || b.t === 'rempeln') return [b, ...flach(b.tu)]
     if (b.t === 'wenn') return [b, ...flach(b.dann), ...flach(b.sonst ?? [])]
     return [b]
   })

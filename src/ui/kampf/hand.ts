@@ -245,7 +245,13 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
     zeichne(
       karten: Karte[],
       lauf: Lauf,
-      o: { ziel: number | null; kosten(k: Karte): number | null; gezeigt: boolean },
+      o: {
+        ziel: number | null
+        kosten(k: Karte): number | null
+        gezeigt: boolean
+        /** Woher eine neue Karte kommt, wenn nicht vom Nachziehstapel */
+        herkunft?(k: Karte): Punkt | null
+      },
     ) {
       const m = h.masse()
       setzeStil(wohin, { '--kb': `${m.kb}px` })
@@ -279,8 +285,9 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
       if (stelle(gewaehlt) < 0) gewaehlt = null
       ordne()
       if (!o.gezeigt) return
-      const s = h.stapel('zug')
       neue.forEach((k, i) => {
+        const c = karten.find((x) => x.nr === k.nr)
+        const s = (c && o.herkunft?.(c)) ?? h.stapel('zug')
         const p = wo.get(k.nr) as Platz
         const von: Platz = { x: s.x - m.kb / 2, y: s.y - m.kh / 2, grad: -25 }
         h.bewegung.spiele(

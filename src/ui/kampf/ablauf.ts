@@ -4,17 +4,18 @@
 import '../stil/kampf.css'
 import type { Ton } from '../../audio/audio.ts'
 import { lageAus } from '../../audio/ausEreignis.ts'
-import { karte as karteDef, leckerli } from '../../daten/index.ts'
+import { heldDef, karte as karteDef, leckerli } from '../../daten/index.ts'
 import { brauchtZiel, erlaubtKampf, kostenVon, vorschau } from '../../sim/kampf.ts'
 import type { Befehl, Ereignis, Karte, Lauf } from '../../sim/typen.ts'
 import { wirktAufEins } from '../../sim/wirkung.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, schliesseFenster, schreibe, type Fenster } from '../dom.ts'
-import { KAMPF } from '../texte.ts'
+import { fuerHund, KAMPF } from '../texte.ts'
 import { erstelleBewegung, type Kampfeinstellungen } from './bewegung.ts'
 import { erstelleBuehne } from './buehne.ts'
 import { beginneEinfuehrung, type Einfuehrung } from './einfuehrung.ts'
 import { zeigeGegner, zeigeHeld, zeigeKarten, zeigeLeckerli, zeigeWahl } from './fenster.ts'
+import { verbundene } from './funken.ts'
 import { erstelleHand, type Punkt } from './hand.ts'
 import { erstelleKopfzeile } from './kopfzeile.ts'
 import { erstelleLesekarte } from './lesekarte.ts'
@@ -51,11 +52,12 @@ const KLICK_FRIST = 700
 /** Bis zu so vielen Pixeln Weg hält ein Browser eine Berührung höchstens für einen Tipp, mit Reserve. */
 const KEIN_TIPP = 24
 /** Ereignisse, die beim Vorführen Zeit brauchen */
-const LANGSAM = new Set<Ereignis['art']>(
-  'gespielt entladen angriff schaden schutz schutzWeg heilen zustand abgewehrt besiegt geplatzt karteNeu abgebrochen gegnerPhase'.split(
-    ' ',
-  ) as Ereignis['art'][],
-)
+const LANGSAM = new Set<Ereignis['art']>([
+  ...(['gespielt', 'entladen', 'angriff', 'schaden', 'schutz', 'schutzWeg', 'heilen', 'zustand'] as const),
+  ...(['abgewehrt', 'besiegt', 'geplatzt', 'karteNeu', 'abgebrochen', 'gegnerPhase', 'rempelt'] as const),
+  ...(['ballLiegt', 'ballZurueck', 'kurzschluss', 'eingefroren', 'echoWartet', 'echoHallt'] as const),
+  ...(['vergraben', 'aufgetaucht'] as const),
+])
 /** Liegt über den Handkarten und behält seine Berührungen. */
 const UEBER_DER_HAND = '.k-lese, .vorhang, .k-hinweis, .k-zurueck'
 const UMSTELLUNG = ['click', 'change', 'input'] as const
@@ -73,6 +75,8 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   /** Leckerli, das noch ein Ziel braucht */
   let leckerliPlatz: number | null = null
   let zugFrei = 0
+  /** Bälle, die beim letzten Zeichnen lagen: Was davon auf der Hand auftaucht, fliegt vom Hund herein. */
+  let baelleVorher = new Set<number>()
   let wahlFenster: Fenster | null = null
   let einfuehrung: Einfuehrung | null = null
 
@@ -84,7 +88,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     bewegung,
     masse: () => masse,
     tippGegner,
-    tippHeld: () => zeigeHeld(schirm, lauf),
+    tippHeld: () => zeigeHeld(schirm, lauf, buehne.zeichenfenster(lauf)),
   })
 
   const kopf = erstelleKopfzeile(schirm, {
@@ -225,6 +229,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     if (!c) {
       lese.verstecke()
       buehne.zeigeVorschau(null)
+      buehne.verbinde([])
       buehne.zeigeZiele(leckerliPlatz !== null, null)
       return
     }
@@ -234,7 +239,10 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       lese.zeige({ karte: c, lauf, ziel: gezielt ?? einzige(), kosten: kostenVon(lauf, c) })
     }
     buehne.zeigeZiele(aufEins && lebende().length > 1, gezielt)
-    if (kostenVon(lauf, c) === null) return buehne.zeigeVorschau(null)
+    if (kostenVon(lauf, c) === null) {
+      buehne.verbinde([])
+      return buehne.zeigeVorschau(null)
+    }
     const gegner = new Map<number, Verlust>()
     let schutz = 0
     if (aufEins && gezielt === null) {
@@ -247,10 +255,12 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
           if (eigen) gegner.set(g.nr, eigen)
         }
       }
+      buehne.verbinde(nurZiel ? [] : verbundene(lauf, c, null))
     } else {
       const v = vorschau(lauf, c.nr, gezielt ?? undefined)
       schutz = v.schutz
       for (const e of v.gegner) gegner.set(e.nr, e)
+      buehne.verbinde(verbundene(lauf, c, v))
     }
     buehne.zeigeVorschau({ gegner, schutz })
   }
@@ -321,6 +331,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     // «Tippe eine Maschine an» ist damit erledigt.
     meldung.hidden = true
     buehne.zeigeVorschau(null)
+    buehne.verbinde([])
     buehne.zeigeZiele(false, null)
     void fuehreVor(vorher, befehl, r.ereignisse)
   }
@@ -335,9 +346,18 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       const c = vorher.kampf?.hand.find((k) => k.nr === befehl.nr)
       const art = c ? karteDef(c.id, c.plus) : null
       const weg = art?.verbraucht ? 'verbraucht' : 'ablage'
+      // Ein Ball bleibt bei der Maschine, eine vergrabene Karte im Boden.
+      const ball = ereignisse.find((e) => e.art === 'ballLiegt' && e.karte.nr === befehl.nr)
+      const imBoden = ereignisse.some((e) => e.art === 'vergraben' && e.karte.nr === befehl.nr)
       hand.spiele(
         befehl.nr,
-        art?.art === 'talent' ? buehne.mitte('held') : mitteVon(stapel.find((s) => s.name === weg)!.e),
+        art?.art === 'talent'
+          ? buehne.mitte('held')
+          : ball?.art === 'ballLiegt'
+            ? buehne.mitte(ball.ziel)
+            : imBoden
+              ? buehne.zeichenort()
+              : mitteVon(stapel.find((s) => s.name === weg)!.e),
       )
     } else if (!zugwechsel) hand.waehle(null)
     // Hand, Puste und Stapel stimmen sofort: Wer schnell ist, spielt gleich weiter.
@@ -369,11 +389,11 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       } else if (e.art === 'ausgeloest') huepfe(e.quelle, e.id)
       else if (e.art === 'gemischt') wackleStapel()
       else if (e.art === 'handVoll') melde(KAMPF.handVoll)
-      else if (e.art === 'zugObergrenze') melde(KAMPF.zugObergrenze)
+      else if (e.art === 'zugObergrenze') melde(fuerHund(KAMPF.zugObergrenze, heldDef(lauf.held).name))
       else if (e.art === 'aufgestanden') melde(KAMPF.aufgestanden)
       else if (e.art === 'kampfEnde') {
         kopf.zeichne()
-        melde(e.sieg ? KAMPF.gewonnen : KAMPF.verloren)
+        melde(e.sieg ? KAMPF.gewonnen : fuerHund(KAMPF.verloren, heldDef(lauf.held).name))
         if (!e.sieg) buehne.pose('muede')
         ms = e.sieg ? 700 : 1300
       }
@@ -453,7 +473,14 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   function zeichneFuss(gezeigt: boolean) {
     const k = lauf.kampf
     if (!k) return
-    hand.zeichne(k.hand, lauf, { ziel: einzige(), kosten: (c) => kostenVon(lauf, c), gezeigt })
+    hand.zeichne(k.hand, lauf, {
+      ziel: einzige(),
+      kosten: (c) => kostenVon(lauf, c),
+      gezeigt,
+      herkunft: (c) => (c.fund ? buehne.zeichenort() : baelleVorher.has(c.nr) ? buehne.mitte('held') : null),
+    })
+    baelleVorher = new Set(k.baelle?.map((b) => b.karte.nr))
+    buehne.zeichneZeichen(lauf)
     schreibe(pusteZahl, k.puste)
     puste.setAttribute('aria-label', KAMPF.puste(k.puste))
     puste.classList.toggle('leer', k.puste === 0)

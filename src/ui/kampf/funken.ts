@@ -1,0 +1,66 @@
+// Funken zwischen den Maschinen, die ein Kurzschluss trifft
+import { karte as karteDef } from '../../daten/index.ts'
+import { lebende } from '../../sim/lage.ts'
+import type { Vorschau } from '../../sim/kampf.ts'
+import type { Baustein, Karte, Lauf } from '../../sim/typen.ts'
+import type { Punkt } from './hand.ts'
+
+const hatKurzschluss = (tu: readonly Baustein[]): boolean =>
+  tu.some(
+    (b) =>
+      b.t === 'kurzschluss' ||
+      ((b.t === 'entladen' || b.t === 'rempeln') && hatKurzschluss(b.tu)) ||
+      (b.t === 'wenn' && (hatKurzschluss(b.dann) || hatKurzschluss(b.sonst ?? []))),
+  )
+
+/** Wen die gewählte Karte über Funken verbindet. Ohne Ziel (`v` fehlt) alle nassen. */
+export function verbundene(l: Lauf, c: Karte, v: Vorschau | null): number[] {
+  if (!l.kampf || !hatKurzschluss(karteDef(c.id, c.plus).tu)) return []
+  if (v) return v.gegner.filter((g) => g.kraft + g.schutz > 0).map((g) => g.nr)
+  return lebende(l.kampf)
+    .filter((g) => (g.zustaende.nass ?? 0) > 0)
+    .map((g) => g.nr)
+}
+
+/** Zickzack durch alle Punkte, bei gleichen Punkten immer gleich */
+export function blitzpfad(punkte: Punkt[]): string {
+  return punkte
+    .map((p, i) => {
+      const von = punkte[i - 1]
+      if (!von) return `M${Math.round(p.x)} ${Math.round(p.y)}`
+      const [dx, dy] = [p.x - von.x, p.y - von.y]
+      const lang = Math.hypot(dx, dy) || 1
+      return [1, 2, 3, 4, 5, 6]
+        .map((n) => {
+          const quer = n === 6 ? 0 : (n % 2 ? 1 : -1) * (5 + ((n * 3 + i) % 4))
+          const x = von.x + (dx * n) / 6 - (dy / lang) * quer
+          const y = von.y + (dy * n) / 6 + (dx / lang) * quer
+          return `L${Math.round(x)} ${Math.round(y)}`
+        })
+        .join('')
+    })
+    .join('')
+}
+
+const NS = 'http://www.w3.org/2000/svg'
+export function erstelleFunken(wohin: HTMLElement) {
+  const e = document.createElementNS(NS, 'svg')
+  e.setAttribute('class', 'k-funken')
+  e.setAttribute('aria-hidden', 'true')
+  const pfade = ['rand', 'kern'].map((klasse) => {
+    const p = document.createElementNS(NS, 'path')
+    p.setAttribute('class', klasse)
+    return p
+  })
+  e.append(...pfade)
+  wohin.append(e)
+  return {
+    e,
+    zeige(punkte: Punkt[]) {
+      e.classList.toggle('an', punkte.length > 1)
+      const d = blitzpfad(punkte)
+      for (const p of pfade) p.setAttribute('d', d)
+    },
+  }
+}
+export type Funken = ReturnType<typeof erstelleFunken>

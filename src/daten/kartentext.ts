@@ -15,7 +15,7 @@ import type {
   Zustand,
 } from '../sim/typen.ts'
 import { BEGRIFFE } from './begriffe.ts'
-import { karte as karteDef, leckerli, relikt, zustand } from './index.ts'
+import { GEBIETE, karte as karteDef, leckerli, relikt, zustand } from './index.ts'
 import { zeilen } from './text/bausteine.ts'
 import { alsText, mitBegriffen } from './text/fachwoerter.ts'
 import { hakensatz, regelsaetze, zustandssaetze } from './text/haken.ts'
@@ -222,6 +222,11 @@ export function relikttext(id: string): Textzeile {
   const d = relikt(id)
   const saetze = [...regelsaetze(d.regeln, fest(1)), ...(d.haken ?? []).map((h) => hakensatz(h, fest(1)))]
   return mitBegriffen(saetze.join(' '))
+}
+
+/** Ortsregel eines Gebiets, leer ohne Regel */
+export function gebiettext(id: string): Textzeile {
+  return mitBegriffen((GEBIETE[id]?.haken ?? []).map((h) => hakensatz(h, fest(1))).join(' '))
 }
 
 export function leckerlitext(id: string): Textzeile {

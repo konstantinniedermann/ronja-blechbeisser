@@ -1,4 +1,5 @@
 // Gerüste für Orte, Schalter und Regeln eines Hundes, dazu Zufallskämpfe mit allen neuen Bausteinen
+import { istEigen } from '../../daten/herkunft.ts'
 import { afterEach, describe, expect, it } from 'vitest'
 import { gib, puste, schutz, z } from '../../../src/daten/bausteine.ts'
 import { GEBIETE, GRUPPEN, HELDEN, KARTEN, RELIKTE, SCHALTER } from '../../../src/daten/index.ts'
@@ -102,8 +103,11 @@ it.each(BOTS)(
     const w = { zufall: stroeme('HUNDE') }
     const zieh = (liste: readonly string[], n: number) =>
       Array.from({ length: n }, () => waehleAus(w, 'weg', liste))
-    // «ewig» aus den Kampfproben gibt es hier nicht: Es spielt sich selbst endlos.
-    const karten = Object.keys(KARTEN).filter((id) => id !== 'ewig' && !id.startsWith('wucht'))
+    // Die echten Karten der Hunde prüft jeder in seiner Datei. «ewig» aus den Kampfproben gibt es hier nicht: Es spielt sich selbst endlos.
+    const karten = Object.keys(KARTEN).filter(
+      (id) => id !== 'ewig' && !id.startsWith('wucht') && !istEigen(KARTEN[id]),
+    )
+    const relikte = Object.keys(RELIKTE).filter((id) => !istEigen(RELIKTE[id]))
     const gesehen = new Set<string>()
     for (let i = 0; i < anzahl; i++) {
       const held = HUNDE[i % HUNDE.length] as HeldId
@@ -116,7 +120,7 @@ it.each(BOTS)(
           ['dreier', 'viermal', 'markierer', 'phasig', 'mikro', 'toaster', 'kehrmaschine'],
           ganz(w, 'weg', 1, 3),
         ),
-        relikte: [...new Set(zieh(Object.keys(RELIKTE), 4))],
+        relikte: [...new Set(zieh(relikte, 4))],
       })
       for (const g of p.g) g.kraft = Math.ceil(g.kraft / 3)
       const spieler = bot(`H${i}`)
