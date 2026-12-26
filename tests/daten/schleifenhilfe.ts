@@ -1,7 +1,7 @@
 // Kein Deck darf mit begrenzter Puste unbegrenzt viele Karten spielen: Bauregeln und Suche, für Ronja und jeden Hund.
 import { karte } from '../../src/daten/index.ts'
 import { befehlKampf, erlaubtKampf, kostenVon } from '../../src/sim/kampf.ts'
-import type { Baustein, Haken, Karte, KarteDef } from '../../src/sim/typen.ts'
+import type { Anlass, Baustein, Haken, Karte, KarteDef } from '../../src/sim/typen.ts'
 import { type Aufbau, probe } from '../sim/hilfe-kampf.ts'
 import { flach } from './herkunft.ts'
 
@@ -25,30 +25,57 @@ export const pusteKommtWieder = (name: string): boolean => {
   return gut && d.verbraucht !== true
 }
 
-/** Drei davon kosten mehr Puste, als sie zurückbringen. */
-const BEZAHLT = ['pirouette', 'rempler', 'rueckweg', 'kurzschluss', 'echo', 'aufgetaucht']
-/** Haken mit Puste oder Karten: einmal je Zug, zu festen Zeiten, höchstens jedes dritte Mal oder beim Einfrieren (jedes Mal
- * schwerer zu erreichen). */
+/** Karten, deren Haken sich auf Kosten verlassen (Pirouette, Kurzschluss), kosten auch ausgebaut etwas. */
+export const gratisAusloeser = (name: string): boolean =>
+  def(name).kosten === 0 && bringt(def(name).tu, (b) => b.t === 'entladen' || b.t === 'kurzschluss')
+
+/** Ab jedem wievielten Mal ein Haken Karten oder Puste bringen darf. Fehlt der Anlass, dann nie: Kosten 0 allein bremst
+ * nicht, entscheidend ist, wie viele Handkarten ein Auslösen kostet. Belegt in schleifen-hunde.test.ts.
+ * - Pirouette, Kurzschluss: Jede solche Karte kostet mindestens 1 Puste (gratisAusloeser). Drei bringen höchstens 1 zurück.
+ * - Rempler: Schubs kostet 0, aber jedes Auslösen ist eine gespielte Karte, und die liegt danach in der Ablage. Drei weg,
+ *   eine her. Puste dagegen nie: «Tür eindrücken» macht aus 1 Puste mit viel Wucht mehrere Karten.
+ * - Echo: Summen, Vorgreifen und Dacapo+ kosten 0, doch jedes Echo kommt von einer gespielten Karte, die nicht
+ *   zurückkommt. Es hallt einmal, mit jedem Doppelecho einmal mehr; bei 3 Doppelechos liefe jedes 3. Echo im Kreis.
+ * - Rückweg und Auftauchen fehlen: Flummi und Bring!+, Spürnase und Ausbuddeln+ kosten 0, und eine einzige Karte holt
+ *   beliebig viele auf die Hand zurück, die gleich wieder auslösen. */
+const JEDES: Partial<Record<Anlass, { karten: number; puste: number }>> = {
+  pirouette: { karten: 3, puste: 3 },
+  kurzschluss: { karten: 3, puste: 3 },
+  rempler: { karten: 3, puste: Infinity },
+  echo: { karten: 6, puste: 6 },
+}
+/** Haken mit Puste oder Karten: einmal je Zug, zu festen Zeiten, beim Einfrieren (jedes Mal schwerer zu erreichen) oder
+ * selten genug nach JEDES. */
 export function hakenBegrenzt(h: Haken): boolean {
-  if (!bringt(h.tu, (b) => bringtPuste(b) || bringtKarten(b))) return true
-  return (
-    ['kampfBeginn', 'zugBeginn', 'zugEnde', 'eingefroren'].includes(h.wann) ||
-    h.jeZugEinmal === true ||
-    (BEZAHLT.includes(h.wann) && (h.jede ?? 1) >= 3)
-  )
+  const [pusteDabei, kartenDabei] = [bringt(h.tu, bringtPuste), bringt(h.tu, bringtKarten)]
+  if (!pusteDabei && !kartenDabei) return true
+  if (['kampfBeginn', 'zugBeginn', 'zugEnde', 'eingefroren'].includes(h.wann) || h.jeZugEinmal) return true
+  const ab = JEDES[h.wann]
+  if (!ab) return false
+  return (h.jede ?? 1) >= Math.max(pusteDabei ? ab.puste : 0, kartenDabei ? ab.karten : 0)
 }
 
-/** Karten je Zug über zehn Züge. Der Spieler nimmt immer die Karte, die in `reihenfolge` zuerst kommt. */
-export function kartenJeZug(deck: string[], ziehkarteZuerst: boolean, o: Aufbau = {}): number[] {
+/** So viele Karten lässt das Spiel in einem Zug zu (KARTEN_OBERGRENZE in kampf.ts). Wer hier ankommt, läuft im Kreis. */
+export const NOTBREMSE = 60
+/** Holen alles auf einmal zurück oder lösen es aus */
+const LOEST = new Set<Baustein['t']>(['holen', 'hallen', 'ausbuddeln'])
+/** Karten je Zug über zehn Züge. Gespielt wird Gratis vor Bezahltem. `sammeln`: Bälle, Echos und Vergrabenes zuerst
+ * anhäufen, dann alles auf einmal zurückholen; nur so zeigen sich ihre Schleifen. */
+export function kartenJeZug(
+  deck: string[],
+  ziehkarteZuerst: boolean,
+  o: Aufbau = {},
+  sammeln = false,
+): number[] {
   const { l } = probe({ deck, seed: deck.join(), ...o })
   const k = l.kampf!
   for (const g of k.gegner) g.kraft = g.maxKraft = 1_000_000
   const rang = (c: Karte) => {
     const d = karte(c.id, c.plus)
     const zieht = bringt(d.tu, bringtKarten)
-    const pirouette = bringt(d.tu, (b) => b.t === 'entladen')
+    const loest = bringt(d.tu, (b) => b.t === 'entladen' || (sammeln && LOEST.has(b.t)))
     // Gratis vor bezahlt, Schwung sammeln vor dem Entladen
-    return (kostenVon(l, c) ?? 9) * 10 + (pirouette ? 5 : 0) + (zieht === ziehkarteZuerst ? 0 : 2)
+    return (kostenVon(l, c) ?? 9) * 10 + (loest ? 5 : 0) + (zieht === ziehkarteZuerst ? 0 : 2)
   }
   const jeZug: number[] = []
   while (jeZug.length < 10) {

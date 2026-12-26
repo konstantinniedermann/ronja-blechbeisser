@@ -1,6 +1,6 @@
 // Haken und Regeln in Worten, daraus die Texte von Relikten, Talenten und Zuständen.
 import { maschinenSchaden } from '../../sim/rechnen.ts'
-import type { Haken, Lauf, Regeln, Zustand } from '../../sim/typen.ts'
+import type { Haken, Lauf, Regeln, SchalterDef, Zustand } from '../../sim/typen.ts'
 import { MASCHINEN, maschine, zustand } from '../index.ts'
 import { naechsterZug, zeilen } from './bausteine.ts'
 import { bedingungsanhang } from './zaehler.ts'
@@ -131,6 +131,8 @@ const REGELTEXT: Record<string, (w: Wert) => string> = {
   fundPlus: (w) => `Fundstücke sind um ${marke(w)} % stärker.`,
   grabZeit: (w) => `Vergrabenes taucht ${zahlwort(w, 'Zug', 'Züge')} früher auf.`,
   ladenRabatt: (w) => `Der Marktstand ist ${marke(w)} % billiger.`,
+  maschinenKraft: (w) => `Maschinen haben ${marke(betrag(w))} % ${mehrOderWeniger(w)} Kraft.`,
+  maschinenSchaden: (w) => `Maschinen machen ${marke(betrag(w))} % ${mehrOderWeniger(w)} Schaden.`,
 }
 export function regelsaetze(regeln: Regeln | undefined, stapel: Wert): string[] {
   return Object.entries(regeln ?? {}).map(([r, n = 0]) => {
@@ -138,6 +140,20 @@ export function regelsaetze(regeln: Regeln | undefined, stapel: Wert): string[] 
     if (!text) throw new Error(`Regel «${r}» hat keinen Text`)
     return text({ wert: n * stapel.wert, basis: n * stapel.basis })
   })
+}
+
+/** Was ein Schalter beim Anlegen des Laufs tut */
+export function beginnsaetze({ knochen, deck, relikte }: NonNullable<SchalterDef['beginn']>): string[] {
+  const n = (x: number) => marke(fest(x))
+  const saetze: string[] = []
+  if (knochen !== undefined) saetze.push(`Beginn mit ${n(knochen)} Knochen.`)
+  if (deck)
+    saetze.push(
+      `Das Startdeck sind ${n(deck.karten)} zufällige eigene Karten, davon mindestens ${n(deck.angriffe)} ${mehrzahl(deck.angriffe, 'Angriff', 'Angriffe')} und ${n(deck.tricks)} ${mehrzahl(deck.tricks, 'Trick', 'Tricks')}.`,
+    )
+  if (relikte !== undefined)
+    saetze.push(`Beginn mit ${n(relikte)} ${mehrzahl(relikte, 'zufälligem Relikt', 'zufälligen Relikten')}.`)
+  return saetze
 }
 
 /** Schaden beim Ausfallen, im Kampf so verstärkt wie die Maschine; sonst der Grundwert der Art, die diesen Zustand trägt */
