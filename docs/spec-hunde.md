@@ -102,7 +102,7 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 - Der eben gespielte Ball zählt erst nach seiner Wirkung als liegend. «Volltreffer» holt also nur, was vorher lag.
 - Handkarten zählen ohne die Karte, die gerade gespielt wird.
 
-**Startdeck (10):** 3× Gelber Ball, 4× Wegducken, 1× Hinterherhechten, 2× Bring! **Startrelikt:** Ballnetz.
+**Startdeck (10):** 3× Alter Ball, 4× Wegducken, 1× Hinterherhechten, 2× Bring! **Startrelikt:** Ballnetz.
 **Spruch:** «Siebzehn Bälle, keiner davon geliehen.» **Mechanik in einem Satz:** «Bälle bleiben beim Ziel liegen. Bring! holt sie zurück, und jeder trifft dabei nochmals.»
 **Zeichen:** Die Bälle liegen klein vor der Maschine, zu der sie gehören. Bei Hera steht ein Ballkorb mit ihrer Zahl; antippen zeigt die Liste mit allen Rückwegen.
 
@@ -110,7 +110,7 @@ Drei Spielweisen: **Dauerwurf** (werfen, holen, werfen), **Ballmeer** (viele Bä
 
 | id | Karte | | Art | Kosten | Wirkung |
 |---|---|---|---|---|---|
-| gelberBall | Gelber Ball | Start | Angriff | 1 | 6 (8) Schaden. Rückweg: 4 (5) Schaden. Ball. |
+| gelberBall | Alter Ball | Start | Angriff | 1 | 6 (8) Schaden. Rückweg: 4 (5) Schaden. Ball. |
 | wegducken | Wegducken | Start | Trick | 1 | Ab 4 Handkarten: 8 (11) Schutz. Sonst: 6 (8) Schutz. |
 | hinterherhechten | Hinterherhechten | Start | Angriff | 1 | 6 (8) Schaden, dazu 2 je liegender Ball. |
 | bring | Bring! | Start | Trick | 1/0 | Hole alle Bälle zurück. |
@@ -494,8 +494,9 @@ Alles in diesem Abschnitt baut **Task 12**, samt Kartentext, Fachwörtern, Prüf
 - Neues Textmuster für Zahlen mit Grundwert **und** Zähler: «5 Schaden, dazu 1 je 5 Schutz». Es gilt für Schaden, Schutz und Zustände. Das alte Muster «und dazu dein halber Schutz» bleibt für Deckenwurf.
 - «(jetzt 24)» steht im Kampf wie bisher bei Schaden und Schutz mit Zähler, nicht bei Puste.
 - «ab» mit einem einzigen Baustein im Haken wird angehängt: «Zugende ab 15 Schutz: …».
-- Ein Zustand mit `ziel: 'zufall'` liest sich «1 Frost an einen zufälligen Gegner».
+- Ein Zustand mit `ziel: 'zufall'` liest sich «1 Frost an einen zufälligen Gegner», neben einer Wirkung für dich «Eine zufällige Maschine: 1 Frost.»
 - Ein schlechter Zustand mit `ziel: 'selbst'` liest sich «Du bekommst 2 Markiert».
+- Stehen in einem Satz Wirkungen für dich und für eine Maschine und ist ein Zustand dabei, bekommt jeder Empfänger seinen Satz: «7 Schutz. Ziel: 1 Markiert.», «9 Schaden. Du bekommst 2 Struppig.», im Rückweg kurz «Du: 1 Biss.». «9 Schaden und 5 Schutz» bleibt zusammen. Die Kartentabellen oben nennen nur die Wirkung.
 
 ### Neue Anlässe für Haken (6)
 | Anlass | wann | Text (jedes n-te / erstes je Zug / immer) |
@@ -739,6 +740,8 @@ Vorhanden: 8. «Tief durchatmen» und «Gute Nase» brauchen Schwung und erschei
 ## 14. Ereignisse
 Vorhanden: 12. Neu: 12, alle mit den vorhandenen Folgen. Der Folgentext entsteht wie bisher aus den Bausteinen, hier steht er in Klammern. Je Möglichkeit folgt der Satz danach.
 
+Kein Hund begegnet sich selbst: Kommt ein Hund in Name, Text oder Bild vor, steht er im Feld `hund`, und das Ereignis kommt bei ihm nicht in den Topf, in keinem Modus. Ein schon offenes bleibt spielbar. Bei Dorfbrunnen und Schaltpult steht wie bei Vogelhaus und Schwarzem Brett der gespielte Hund im Bild (`pose`).
+
 1. **Der Briefkasten** (`briefkasten`, Akt 1, Bild `gaius_sitz`). «Der Briefkasten klappert, obwohl nie Post kommt. Gaius bewacht ihn trotzdem.»
    - Hineingreifen (60 %: 1 Leckerli, sonst −6 Kraft): «Jemand hat Proviant verschickt.» / «Es war eine Mausefalle. Express.»
    - Gaius ablösen (+10 Kraft): «Man sitzt gut hier.»
@@ -746,7 +749,7 @@ Vorhanden: 12. Neu: 12, alle mit den vorhandenen Folgen. Der Folgentext entsteht
    - Etwas hineinwerfen (−5 Kraft, 1 Karte entfernen): «In einem Jahr ist es Erde.»
    - Etwas herausholen (1 kleines Relikt, Fluch «Flohstich»): «Es lebt noch einiges daran.»
    - Sich daneben wärmen (+9 Kraft): «Besser als jede Heizung. Ausser am Geruch.»
-3. **Das Vogelhaus** (`vogelhaus`, Akt 1 und 2, Bild `ronja_sprung`). «Im Vogelhaus sitzt eine Drohne und tut, als wäre sie eine Meise.»
+3. **Das Vogelhaus** (`vogelhaus`, Akt 1 und 2, Bild: der gespielte Hund, Pose `sprung`). «Im Vogelhaus sitzt eine Drohne und tut, als wäre sie eine Meise.»
    - Ihr das Futter abkaufen (−30 Knochen, 1 mittlere Karte): «Sie verhandelt schlecht.»
    - Mitpfeifen (1 zufällige Karte ausbauen, −4 Kraft): «Ihr trefft beide keinen Ton.»
    - Weitergehen und nichts gesehen haben (+15 Knochen): «Schweigegeld.»
@@ -770,7 +773,7 @@ Vorhanden: 12. Neu: 12, alle mit den vorhandenen Folgen. Der Folgentext entsteht
    - Einfache Fahrt lösen (−40 Knochen, +35 % Kraft): «Die Bahn fährt nicht, aber der Warteraum hat Kissen.»
    - Am Automaten rütteln (50 %: +80 Knochen, sonst −9 Kraft): «Er gibt nach.» / «Er rüttelt zurück.»
    - Ivy vorlassen (+7 Kraft): «Sie nimmt den Stehplatz.»
-9. **Das Schwarze Brett** (`schwarzesBrett`, Akt 1, 2 und 3, Bild `ronja_wache`). «Jemand sucht einen Rasenmäher, zahm. Darunter hängen zwei andere Zettel.»
+9. **Das Schwarze Brett** (`schwarzesBrett`, Akt 1, 2 und 3, Bild: der gespielte Hund, Pose `wache`). «Jemand sucht einen Rasenmäher, zahm. Darunter hängen zwei andere Zettel.»
    - Tausche dies gegen das (2 Karten verwandeln, −20 Knochen): «Beide Seiten fühlen sich betrogen.»
    - Aushilfe gesucht (−8 Kraft, +50 Knochen): «Die Arbeit war genau so, wie sie klang.»
    - Den eigenen Zettel aufhängen (+6 Kraft): «Suche Ruhe. Biete Knochen, eventuell.»
