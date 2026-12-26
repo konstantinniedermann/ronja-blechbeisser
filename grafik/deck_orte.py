@@ -299,9 +299,13 @@ def schief(fn, ort, grad, g):
         fn()
 
 
+# Dunklere Flanken als bei KA.BERGHIMMEL: Ohne Werk davor hingen die Schneekuppen sonst frei am Himmel
+SATTELBERGE = himmel([(0, "#141a3a"), (0.35, "#333d72"), (0.6, "#5a5a8c"), (1, "#46506a")], 130, 7, [(0.55, 0.45, "#232c54", 0.09), (0.62, 0.22, "#1a2244", 0.0)])
+
+
 def sattelhimmel(b, h):
     """Berge ohne Werk, darüber lange Schneefahnen im Wind."""
-    a = KA.BERGHIMMEL(b, h)
+    a = SATTELBERGE(b, h)
     r = random.Random(3)
     for _ in range(26):
         x, y, l = r.uniform(-0.1, 1.0) * b, r.uniform(0.12, 0.6) * h, r.uniform(0.12, 0.35) * b
