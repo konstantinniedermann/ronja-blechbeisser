@@ -20,6 +20,7 @@ import type { Baustein, KarteDef, ReliktDef, Seltenheit } from '../../../src/sim
 import { stroeme, waehleAus } from '../../../src/sim/zufall.ts'
 import { GELIEHEN } from '../../../src/ui/geliehen.ts'
 import { pruefeLauf } from '../../../src/ui/laufpruefung.ts'
+import { TRENNUNG } from '../../../src/ui/texte.ts'
 import { frist } from '../../../tools/grenzen.ts'
 import { type Hundeprobe, probe } from '../../sim/hunde/hilfe.ts'
 import { bausteineVon, HUNDE, type Hundename, umbruch } from '../herkunft.ts'
@@ -127,6 +128,11 @@ export function pruefeHund(hund: Hundename, soll: Soll): void {
   })
 
   describe('Texte', () => {
+    it('lange Wörter im Namen haben eine Trennstelle (TRENNUNG in src/ui/texte.ts)', () => {
+      const lang = karten.flatMap((k) => k.name.split(' ')).filter((w) => w.length > 10)
+      expect(lang.filter((w) => !TRENNUNG[w.toLowerCase()])).toEqual([])
+    })
+
     it('jede Karte höchstens drei Zeilen zu 34 Zeichen, auch im Kampf; Relikte und Leckerli unter 80', () => {
       for (const k of karten)
         for (const plus of [false, true])

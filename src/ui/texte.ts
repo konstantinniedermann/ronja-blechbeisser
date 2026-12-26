@@ -395,34 +395,27 @@ export const KARTE = {
 const karten = (n: number) => (n === 1 ? '1 Karte' : `${n} Karten`)
 /** Wo lange Kartennamen brechen dürfen, wenn die Karte schmal ist */
 export const TRENNUNG: Record<string, string> = Object.fromEntries(
-  [
-    'an|täuschen',
-    'aus|reisser',
-    'be|wegung',
-    'brem|sen',
-    'dauer|dreher',
-    'decken|burg',
-    'decken|wurf',
-    'doppel|schnapper',
-    'durch|atmen',
-    'freuden|tanz',
-    'kurz|schluss',
-    'kuschel|königin',
-    'leit|wölfin',
-    'mittags|schlaf',
-    'pfoten|hieb',
-    'rückwärts|dreh',
-    'schnüf|feln',
-    'schüt|teln',
-    'schwanz|jagd',
-    'schlech|tes',
-    'täu|schen',
-    'über|schlag',
-    'vorbei|rennen',
-    'waden|beisser',
-    'wirbel|wind',
-    'zottel|fell',
-  ].map((w) => [w.replace('|', ''), w]),
+  (
+    'abriss|birne ab|schütteln an|täuschen auf|wischen aus|buddeln aus|reisser ball|besitz ' +
+    'be|wegung borsten|hieb breit|seite brem|sen bruch|kante dauer|dreher decken|burg ' +
+    'decken|wurf dino|knochen donner|wetter doppel|echo doppel|schnapper dreck|spritzer durch|atmen ' +
+    'durch|marsch ein|buddeln ein|drücken ein|sammeln erd|arbeiten familien|erbstück fest|beissen ' +
+    'frech|dachs freuden|tanz frost|beule frost|brand frost|schutz funken|schlag garten|schlauch ' +
+    'gewitter|front hamster|backen hinterher|hechten hoch|spannung jagd|fieber kabel|salat kälte|schock ' +
+    'kalt|stellen katzen|jammer knochen|hieb kreuz|feuer kuschel|königin leit|wölfin leucht|ball ' +
+    'maulwurfs|hügel medizin|ball mehr|stimmig mittags|schlaf nach|graben nach|tragend nass|forsch ' +
+    'nicker|chen pauken|schlag pfoten|hieb pfützen|sprung rein|springen roh|diamant rückwärts|dreh ' +
+    'rutsch|partie schall|welle schatz|karte schaufel|hieb schlech|tes schlit|tern schluss|akkord ' +
+    'schnee|ball schnee|gestöber schnee|pflug schnüf|feln schulter|stoss schüt|teln schwanz|jagd ' +
+    'schwer|punkt seifen|blase selbst|bewusst sitz|streik spiel|stunde stachel|walze stimm|gabel ' +
+    'stolper|falle strand|ball täu|schen trocken|schütteln über|gewicht über|schäumen über|schlag ' +
+    'über|schwemmung über|spannung unbe|irrbar unschulds|blick unter|wolle ver|stecken voll|treffer ' +
+    'vorbei|rennen vor|greifen wackel|kontakt waden|beisser warm|gespielt wasser|fall wetter|leuchten ' +
+    'wiegen|lied winter|ruhe winter|schlaf winter|speck wirbel|wind zeit|kapsel zottel|fell '
+  )
+    .trim()
+    .split(' ')
+    .map((w) => [w.replace('|', ''), w]),
 )
 
 export const KAMPF = {
