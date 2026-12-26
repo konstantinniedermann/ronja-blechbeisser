@@ -1,6 +1,7 @@
-// Ein Lauf mit dem Suchbot und was davon in die Auswertung kommt. Läuft im Arbeiter von balance.mjs.
+// Ein Lauf mit dem Suchbot oder einer der Spielerinnen und was davon in die Auswertung kommt. Läuft im Arbeiter von balance.mjs.
 import { KARTEN, PAKETE, RELIKTE } from '../src/daten/index.ts'
 import { spieleZuEnde } from '../src/sim/bots/spiele.ts'
+import { spielerin } from '../src/sim/bots/spielerin.ts'
 import { suchbot } from '../src/sim/bots/suchbot.ts'
 import { starteKampf } from '../src/sim/kampf.ts'
 import { neuerLauf } from '../src/sim/lauf.ts'
@@ -55,7 +56,10 @@ export function messe(auftrag) {
   }
   const zaehle = (wo, id) => (wo[id] = (wo[id] ?? 0) + 1)
   let kampf = null
-  const bot = auftrag.vorrat ? mitVorrat(suchbot(neigung, seed)) : suchbot(neigung, seed)
+  const spieler = ['einfach', 'umsichtig'].includes(neigung)
+    ? spielerin(neigung, seed)
+    : suchbot(neigung, seed)
+  const bot = auftrag.vorrat ? mitVorrat(spieler) : spieler
   const { lauf, befehle } = spieleZuEnde(start, bot, {
     sieh(vorher, b, nachher, ereignisse) {
       if (!vorher.kampf && nachher.kampf) kampf = { kraft: vorher.kraft, gruppe: nachher.kampf.gruppe }

@@ -110,7 +110,7 @@ describe('Anzeige gleich Treffer', () => {
     expect(angezeigt(p)).toEqual([10, null, 15])
     const q = probe({
       gegner: ['drohne', 'hammer'],
-      hand: ['schnueffeln', 'ducken'],
+      hand: ['schnueffeln', 'ducken', 'ducken'],
       zug: ['ducken', 'ducken'],
     })
     expect(angezeigt(q.spiele('schnueffeln'))).toEqual([null, 15])

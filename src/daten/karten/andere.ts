@@ -1,6 +1,6 @@
 // Neutrale Karten, Schrott und Flüche (Spec §5, docs/inhalt.md)
 import type { KarteDef } from '../../sim/typen.ts'
-import { gib, heilen, puste, schaden, z, ziehen } from '../bausteine.ts'
+import { gib, heilen, inFahrt, puste, schaden, schutz, schwung, z, ziehen } from '../bausteine.ts'
 
 type Rest = Omit<KarteDef, 'held'>
 const neutral = (d: Rest): KarteDef => ({ ...d, held: 'neutral' })
@@ -38,7 +38,7 @@ export const NEUTRAL: readonly KarteDef[] = [
     art: 'trick',
     selten: 'mittel',
     kosten: 0,
-    tu: [puste(z(2, 1))],
+    tu: [inFahrt([puste(z(2, 1))], [schwung(z(3, 1))])],
     verbraucht: true,
     bild: { pose: 'sitz', symbol: 'puste' },
   }),
@@ -57,9 +57,7 @@ export const NEUTRAL: readonly KarteDef[] = [
     art: 'trick',
     selten: 'mittel',
     kosten: 1,
-    kostenPlus: 0,
-    tu: [{ t: 'waehlen', aus: 'zug', anzahl: z(1), tat: 'aufDieHand' }],
-    verbraucht: true,
+    tu: [{ t: 'waehlen', aus: 'zug', anzahl: z(1), tat: 'aufDieHand' }, schwung(z(2, 2))],
     bild: { pose: 'graben', symbol: 'nase' },
   }),
   neutral({
@@ -67,8 +65,8 @@ export const NEUTRAL: readonly KarteDef[] = [
     name: 'Sturkopf',
     art: 'trick',
     selten: 'mittel',
-    kosten: 0,
-    tu: [gib('blech', z(2, 1))],
+    kosten: 1,
+    tu: [schutz(z(7, 3)), gib('blech', z(1))],
     bild: { pose: 'wache', symbol: 'zustand_blech' },
   }),
   neutral({

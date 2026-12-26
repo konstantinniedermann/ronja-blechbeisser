@@ -23,8 +23,8 @@ const geladen = (p: Probe): Probe => {
 }
 
 describe('Offene Wahl', () => {
-  it('Schnüffeln: zieht, hält an, wirft ab und schliesst erst dann ab', () => {
-    const p = probe({ hand: ['schnueffeln', 'schnapper'], zug: ['ducken', 'anlauf'] }).spiele('schnueffeln')
+  it('Schnüffeln: hält an, wirft ab, zieht und schliesst erst dann ab', () => {
+    const p = probe({ hand: ['schnueffeln', 'schnapper', 'anlauf'], zug: ['ducken', 'ducken'] }).spiele('schnueffeln')
     expect(p.arten().at(-1)).toBe('wahlOffen')
     expect(p.k.wahl).toMatchObject({ aus: 'hand', anzahl: 1, tat: 'abwerfen' })
     expect([p.k.schwung, p.ids('ablage')]).toEqual([0, []])
@@ -36,7 +36,7 @@ describe('Offene Wahl', () => {
     expect([p.k.wahl, p.k.rest, p.k.schwung, p.ids('ablage')]).toEqual([
       null,
       [],
-      1,
+      3,
       ['anlauf', 'schnueffeln'],
     ])
   })
@@ -61,13 +61,14 @@ describe('Offene Wahl', () => {
     expect(r.l).toEqual(p.l)
     expect(r.e).toEqual(p.e)
     expect([p.k.wahl, p.k.rest, p.ids('ablage')]).toEqual([null, [], ['aufraeumen']])
-    // Viermal Leitwölfin, viermal 1 aus dem Rudelfoto, zweimal 3 oder 1 aus der Karte je nach Schwung
-    expect([p.k.schutz, p.g0.kraft, p.k.verbrauchtImKampf]).toEqual([30, 92, 4])
+    // Viermal 1 aus dem Rudelfoto, zweimal 1 aus der Karte
+    expect([p.k.schutz, p.g0.kraft, p.k.verbrauchtImKampf]).toEqual([6, 92, 4])
   })
 
   it('gibt es höchstens so viele Karten wie verlangt, fragt sie nicht', () => {
-    const p = probe({ hand: ['schnueffeln'], zug: ['ducken'] }).spiele('schnueffeln')
-    expect([p.k.wahl, p.ids('ablage')]).toEqual([null, ['ducken', 'schnueffeln']])
+    const p = probe({ hand: ['schnueffeln', 'ducken'] }).spiele('schnueffeln')
+    expect([p.k.wahl, p.ids('ablage')]).toEqual([null, ['schnueffeln']])
+    expect(p.ids('hand')).toEqual(['ducken'])
     const q = probe({ hand: ['rufTschiggi'], ablage: ['einrollen'] }).spiele('rufTschiggi')
     expect([q.k.wahl, q.ids('hand')]).toEqual([null, ['einrollen']])
     const leer = probe({ hand: ['rufTschiggi'] }).spiele('rufTschiggi')

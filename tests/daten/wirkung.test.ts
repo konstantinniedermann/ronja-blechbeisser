@@ -38,10 +38,15 @@ function zahlVor(text: string, wort: string): number {
   return m ? Number(m[1] ?? 1) * Number(m[2]) : 0
 }
 /** Lässt weg, was gerade nicht gilt. */
-function gueltig(text: string, inFahrt: boolean): string {
+function gueltig(text: string, inFahrt: boolean, mitSchutz: boolean): string {
   text = text.replace(/Zugende auf der Hand: [^.]*\./, '')
   const haken = /^(\d+) Schutz, in Fahrt (\d+)\.$/.exec(text)
   if (haken) return `${inFahrt ? haken[2] : haken[1]} Schutz.`
+  // «Mit Schutz: … Sonst: …»
+  const wahl = /(In Fahrt|Mit Schutz): (.*?) Sonst: ([^.]*\.)/
+  text = text.replace(wahl, (_, wann: string, ja: string, nein: string) =>
+    (wann === 'In Fahrt' ? inFahrt : mitSchutz) ? ja : nein,
+  )
   return inFahrt ? text.replace('In Fahrt: ', '') : text.replace(/In Fahrt: [^.]*\./, '')
 }
 
@@ -86,11 +91,10 @@ describe('Karten', () => {
           const vorher = p.k.schwung
           const def = karte(id, plus)
           const roh = kartentext(def, plus, p.l, nr).map(alsText)
-          const text = roh.map((z) => gueltig(z, vorher >= 5)).join(' ')
+          const text = roh.map((z) => gueltig(z, vorher >= 5, p.k.schutz > 0)).join(' ')
           const kurz = kurzzahl(def, plus, p.l, nr)
           const wo = `${name}, ${lage}, ${JSON.stringify(ziel)}, ${wieviele}: ${text}`
           p.spiele(id, p.g0)
-          const gezogen = p.finde('gezogen').length
           if (p.k.wahl) {
             const { nrn, tat } = p.k.wahl
             expect(p.tu({ art: 'waehle', nrn: nrn.slice(0, 1) }), wo).toBe(true)
@@ -105,6 +109,7 @@ describe('Karten', () => {
                 wo,
               ).toContain(nrn[0])
           }
+          const gezogen = p.finde('gezogen').length
           const talent = def.art === 'talent'
 
           const schaden = summe(p.k.gegner.map((g) => verlust(p, g.nr)))
@@ -118,7 +123,7 @@ describe('Karten', () => {
           expect(schutz, wo).toBe(sollSchutz)
           if (kurz?.art === 'schutz') expect(kurz.wert, wo).toBe(sollSchutz)
 
-          expect(gezogen, wo).toBe(/ziehe/i.test(text) ? zahlVor(text, 'Karten?') : 0)
+          expect(gezogen, wo).toBe(Number(/ziehe (\d+) Karte[^(]*(?:\(jetzt (\d+)\))?/i.exec(text)?.slice(1).findLast(Boolean) ?? 0))
           expect(summe(p.finde('heilen').map((e) => e.n)), wo).toBe(zahlVor(text, 'Kraft'))
           const puste = summe(p.finde('puste').map((e) => Math.max(0, e.n)))
           expect(puste, wo).toBe(talent ? 0 : zahlVor(text, 'Puste\\.'))
@@ -152,7 +157,9 @@ describe('Karten', () => {
   it('Tennisball: Die Zahl auf der Karte stimmt auch beim ersten Angriff', () => {
     for (const k of spielbar.filter((x) => x.art === 'angriff')) {
       const p = grosse({ relikte: ['tennisball'], hand: [k.id], schwung: 4, schutz: 5 })
-      const text = kartentext(k, false, p.l).map(alsText).join(' ')
+      const text = kartentext(k, false, p.l)
+        .map((zeile) => gueltig(alsText(zeile), false, true))
+        .join(' ')
       p.spiele(k.id)
       // Feste Treffer nennen die Zahl je Treffer, der Zuschlag gilt nur für den ersten.
       const mehr = /^\d+× /.test(text) ? 10 : 0

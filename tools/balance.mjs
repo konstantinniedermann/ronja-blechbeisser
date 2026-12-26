@@ -1,16 +1,19 @@
 // Viele Läufe mit dem Suchbot auswerten: make balance ARGS="--laeufe 500 --stufe 0 --neigung alle --frei nichts"
-// Gleiche Argumente, gleiches Ergebnis: Die Seeds sind durchnummeriert (<reihe>-<nummer>).
+// Dazu die beiden Spielerinnen ohne Suche als feste Messlatte. Gleiche Argumente, gleiches Ergebnis: Jede Neigung hat
+// ihre eigenen, durchnummerierten Seeds (<reihe>-<neigung>-<nummer>), damit alle Läufe voneinander unabhängig sind.
 import { parseArgs } from 'node:util'
 import { Worker } from 'node:worker_threads'
 import { availableParallelism } from 'node:os'
 import { VORRAT_IDS, ZUGABEN } from './balance-lauf.mjs'
 
 const NEIGUNGEN = ['frei', 'wirbel', 'decke', 'ruf']
+const SPIELERINNEN = ['einfach', 'umsichtig']
+const GRUPPEN = { alle: [...NEIGUNGEN, ...SPIELERINNEN], bot: NEIGUNGEN, spielerinnen: SPIELERINNEN }
 const { values: o } = parseArgs({
   options: {
     laeufe: { type: 'string', default: '500' }, // je Neigung
     stufe: { type: 'string', default: '0' },
-    neigung: { type: 'string', default: 'alle' }, // alle, frei, wirbel, decke, ruf
+    neigung: { type: 'string', default: 'alle' }, // alle, bot, spielerinnen oder eine: frei, wirbel, decke, ruf, einfach, umsichtig
     frei: { type: 'string', default: 'nichts' }, // nichts, alles oder Pakete mit Komma
     reihe: { type: 'string', default: 'A' }, // Seedbereich: abstimmen mit A, Schlussmessung mit einem anderen
     arbeiter: { type: 'string', default: '6' },
@@ -29,22 +32,22 @@ const LAEUFE = zahl('laeufe', 1, 100_000)
 const STUFE = zahl('stufe', 0, 5)
 // Höchstens 6, damit der Rechner bedienbar bleibt
 const ARBEITER = Math.min(zahl('arbeiter', 1, 6), Math.max(1, availableParallelism() - 1))
-if (o.neigung !== 'alle' && !NEIGUNGEN.includes(o.neigung))
-  throw new Error(`--neigung: alle, ${NEIGUNGEN.join(', ')}`)
-const neigungen = o.neigung === 'alle' ? NEIGUNGEN : [o.neigung]
+const neigungen = GRUPPEN[o.neigung] ?? [o.neigung]
+if (!neigungen.every((n) => GRUPPEN.alle.includes(n)))
+  throw new Error(`--neigung: ${[...Object.keys(GRUPPEN), ...GRUPPEN.alle].join(', ')}`)
 
 // ---------- Rechnen ----------
 const paare = VORRAT_IDS.flatMap((a, i) => VORRAT_IDS.slice(i + 1).map((b) => [a, b]))
 const grund = { stufe: STUFE, frei: o.frei, vorrat: o.vorrat }
-const reihe = (mehr) =>
-  Array.from({ length: LAEUFE }, (_, i) => ({ ...grund, seed: `${o.reihe}-${i}`, ...mehr }))
+const reihe = (mehr, name = '') =>
+  Array.from({ length: LAEUFE }, (_, i) => ({ ...grund, seed: `${o.reihe}${name}-${i}`, ...mehr }))
 // '' ist der Vergleich ohne Zugabe
 const zugaben = ['', ...ZUGABEN]
 const auftraege = o.paare
   ? paare.flatMap((paar) => reihe({ paar }))
   : o.zugabe
     ? zugaben.flatMap((zugabe) => reihe({ zugabe, neigung: 'frei' }))
-    : neigungen.flatMap((neigung) => reihe({ neigung }))
+    : neigungen.flatMap((neigung) => reihe({ neigung }, `-${neigung}`))
 const STAPEL = 10
 function rechne() {
   const ergebnisse = []
@@ -89,7 +92,7 @@ function uebersicht(name, r) {
   const siege = r.filter(sieg).length
   console.log(
     [
-      name.padEnd(8),
+      name.padEnd(9),
       `Akt 1 ${quote(r, (x) => x.akt1)}`,
       `Akt 2 ${quote(r, (x) => x.akt2)}`,
       `Sieg ${anteil(siege, r.length)} ± ${genau(siege, r.length)}`,
@@ -169,9 +172,64 @@ function zeigeZugaben(r) {
     console.log(`${id.padEnd(20)} Akt 1 ${quote(k, (x) => x.akt1)}  Sieg ${quote(k, sieg)}`)
 }
 
-function zeigeLaeufe(alle) {
+// ---------- Ziele ----------
+/** Ein Anteil mit seiner Unsicherheit liegt ganz im Bereich, sonst steht hier, was fehlt. */
+function pruefe(name, r, f, von, bis) {
+  const n = r.filter(f).length
+  const p = (100 * n) / r.length
+  const pm = Number(genau(n, r.length))
+  if (p >= von && p <= bis) return p - pm >= von && p + pm <= bis ? [] : [`knapp: ${text()}`]
+  return [text()]
+  function text() {
+    return `${name} ${p.toFixed(1)} % ± ${pm}, Ziel ${von} bis ${bis} %`
+  }
+}
+/** Ab so vielen Läufen sagt eine Karte ohne Sieg oder ohne Niederlage etwas aus. */
+const GENUG = 1000
+function verstoesse(alle, bot) {
+  const von = (n) => alle.filter((r) => r.neigung === n)
+  const v = []
+  if (STUFE === 0 && !o.vorrat) {
+    // Mit Freischaltungen darf Akt 1 für die Spielerinnen höchstens 10 Punkte schwerer sein.
+    const ab = o.frei === 'nichts' ? 0 : 10
+    if (von('einfach').length)
+      v.push(...pruefe('Akt 1, einfach', von('einfach'), (r) => r.akt1, 55 - ab, 100))
+    if (von('umsichtig').length)
+      v.push(...pruefe('Akt 1, umsichtig', von('umsichtig'), (r) => r.akt1, 65 - ab, 85))
+    if (neigungen.length >= NEIGUNGEN.length) {
+      v.push(...pruefe('Sieg', bot, sieg, 15, 35))
+      const siege = ['wirbel', 'decke', 'ruf'].map((n) => von(n).filter(sieg).length)
+      const mal = Math.max(...siege) / Math.min(...siege)
+      if (mal > 2) v.push(`Spielweisen: Faktor ${mal.toFixed(2)}, Ziel höchstens 2`)
+      const median = stelle(
+        bot.map((r) => r.karten),
+        0.5,
+      )
+      if (median < 180 || median > 320) v.push(`Karten je Lauf: Median ${median}, Ziel 180 bis 320`)
+      const verloren = bot.filter((r) => !r.sieg)
+      for (const [g, n] of haeufigkeit(verloren, (r) => r.endeGruppe))
+        if (n > 0.45 * verloren.length)
+          v.push(`${g} beendet ${anteil(n, verloren.length)} der verlorenen Läufe`)
+    }
+  }
+  if (bot.length < GENUG) v.push(`Karten nicht geprüft: Dafür braucht es ${GENUG} Läufe mit dem Suchbot.`)
+  else
+    for (const id of VORRAT_IDS) {
+      const mit = bot.filter((r) => r.genommen[id])
+      const angebot = bot.some((r) => r.angeboten[id])
+      const siege = mit.filter(sieg).length
+      if (angebot && siege === 0) v.push(`${id}: in keinem Sieg (${mit.length} Läufe)`)
+      if (angebot && siege === mit.length) v.push(`${id}: in keiner Niederlage (${mit.length} Läufe)`)
+    }
+  return v
+}
+
+function zeigeLaeufe(jede) {
+  // Die Spielerinnen zählen nur in der Übersicht, ausser sie werden allein gemessen.
+  const vomBot = jede.filter((r) => NEIGUNGEN.includes(r.neigung))
+  const alle = vomBot.length > 0 ? vomBot : jede
   console.log(
-    `${LAEUFE} Läufe je Neigung, Stufe ${STUFE}, Freischaltungen: ${o.frei}, Seeds ${o.reihe}-0 bis ${o.reihe}-${LAEUFE - 1}` +
+    `${LAEUFE} Läufe je Neigung, Stufe ${STUFE}, Freischaltungen: ${o.frei}, Seeds ${o.reihe}-<neigung>-0 bis ${LAEUFE - 1}` +
       (o.vorrat ? ', freie Kartenwahl' : '') +
       `, ${sekunden} s`,
   )
@@ -179,9 +237,13 @@ function zeigeLaeufe(alle) {
   for (const n of neigungen)
     uebersicht(
       n,
-      alle.filter((r) => r.neigung === n),
+      jede.filter((r) => r.neigung === n),
     )
-  if (neigungen.length > 1) uebersicht('zusammen', alle)
+  if (neigungen.length > 1) uebersicht(vomBot.length > 0 ? 'Suchbot' : 'zusammen', alle)
+
+  titel('Verstösse gegen die Ziele (docs/balance.md)')
+  const v = verstoesse(jede, vomBot)
+  console.log(v.length > 0 ? v.join('\n') : 'keine')
 
   titel('Wer den Lauf beendet (Anteil an allen Niederlagen)')
   const verloren = alle.filter((r) => !r.sieg)

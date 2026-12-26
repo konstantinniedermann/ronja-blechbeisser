@@ -1,6 +1,7 @@
 // Maschinen aus Spec §8: Muster, Absicht und Besonderheiten
 import { describe, expect, it, vi } from 'vitest'
 import { absichtSchaden, kostenVon, starteKampf, vorschau } from '../../src/sim/kampf.ts'
+import { maschinenSchaden } from '../../src/sim/rechnen.ts'
 import { lauf, probe, type Probe } from './hilfe-kampf.ts'
 
 vi.mock('../../src/sim/lohn.ts', () => ({
@@ -103,11 +104,20 @@ describe('Angezeigter Schaden gleich wirklicher Schaden', () => {
     expect(pruefe(probe({ gegner: ['kombi'], zustaende: { blech: 1 } }))).toBe(7)
   })
 
+  it('ab Stufe 1 machen alle ausser den Bossen mehr Schaden, und die Absicht zeigt es', () => {
+    const hammer = (stufe: number) => pruefe(probe({ gegner: ['hammer'], stufe }))
+    expect([hammer(0), hammer(1), hammer(5)]).toEqual([10, 11, 11])
+    // Was ein Boss ruft, ist kein Boss.
+    const p = probe({ gruppe: 'bossSchnitter', stufe: 1 })
+    expect(maschinenSchaden(p.l, 'schnitter', 25)).toBe(25)
+    expect(maschinenSchaden(p.l, 'toaster', 25)).toBe(27)
+  })
+
   it('verstärkte Gruppen, Stufe 2 und 3', () => {
     const p = probe({ gruppe: 'verstaerkt' })
     expect([p.g0.maxKraft, pruefe(p)]).toEqual([160, 13])
     const q = probe({ gruppe: 'verstaerkt', stufe: 3 })
-    expect([q.g0.maxKraft, pruefe(q)]).toEqual([173, 13])
+    expect([q.g0.maxKraft, pruefe(q)]).toEqual([173, 14])
     const boss = (stufe: number) => {
       const b = probe({ gruppe: 'bossSchnitter', stufe }).zugEnde().zugEnde()
       return [b.g0.maxKraft, absichtSchaden(b.l, b.g0.nr)]

@@ -53,7 +53,7 @@ export const RONJA: readonly KarteDef[] = [
     'doppelschnapper',
     'Doppelschnapper',
     1,
-    [schaden(z(5, 1), 'eins', z(2))],
+    [inFahrt([schaden(z(4, 1), 'eins', z(3))], [schaden(z(4, 1), 'eins', z(2))])],
     ['biss', 'zustand_biss'],
   ),
   klein.angriff(
@@ -85,7 +85,7 @@ export const RONJA: readonly KarteDef[] = [
     [schaden(z(4, 2)), schutz(z(3, 2)), schwung(z(3))],
     ['lauf', 'schutz'],
   ),
-  klein.angriff('schuetteln', 'Schütteln', 1, [schaden(z(7, 3), 'alle')], ['schuetteln', 'schall']),
+  klein.angriff('schuetteln', 'Schütteln', 1, [schaden(z(6, 3), 'alle'), inFahrt([schutz(z(4, 1))])], ['schuetteln', 'schall']),
   klein.angriff(
     'zerren',
     'Zerren',
@@ -104,7 +104,7 @@ export const RONJA: readonly KarteDef[] = [
     'schnueffeln',
     'Schnüffeln',
     1,
-    [ziehen(z(3, 1)), { t: 'waehlen', aus: 'hand', anzahl: z(1), tat: 'abwerfen' }],
+    [{ t: 'waehlen', aus: 'hand', anzahl: z(1), tat: 'abwerfen' }, schwung(z(2)), ziehen(z(2, 1))],
     ['graben', 'nase'],
   ),
   klein.trick(
@@ -120,7 +120,14 @@ export const RONJA: readonly KarteDef[] = [
     'unterDieDecke',
     'Unter die Decke',
     1,
-    [schutz(z(5, 3)), gib('decke', z(1))],
+    [
+      {
+        t: 'wenn',
+        bed: { art: 'schutzUebrig' },
+        dann: [schutz(z(4, 2)), gib('decke', z(1))],
+        sonst: [schutz(z(8, 3))],
+      },
+    ],
     ['schmusen', 'zustand_decke'],
   ),
   klein.trick('anknurren', 'Anknurren', 0, [gib('matt', z(1, 1), 'eins')], ['wache', 'schall'], WEG),
@@ -180,16 +187,16 @@ export const RONJA: readonly KarteDef[] = [
     'rufHera',
     'Ruf: Hera',
     1,
-    [schaden(z(4, 2), 'zufall', z(3))],
+    [schaden(z(4, 2), 'zufall', z(3)), schwung(z(2))],
     ['wurf', 'baelle', 'hera'],
     RUF,
   ),
-  mittel.trick('rufGaius', 'Ruf: Gaius', 2, [schutz(z(16, 5))], ['wache', 'mauer', 'gaius'], RUF),
+  mittel.trick('rufGaius', 'Ruf: Gaius', 2, [schutz(z(14, 5)), gib('decke', z(1))], ['wache', 'mauer', 'gaius'], RUF),
   mittel.angriff(
     'rufYuki',
     'Ruf: Yuki',
     1,
-    [schaden(z(5, 3), 'alle'), gib('markiert', z(2), 'alle')],
+    [schaden(z(7, 3), 'alle'), inFahrt([gib('markiert', z(2), 'alle')])],
     ['stampfen', 'gewitter', 'yuki'],
     RUF,
   ),
@@ -207,7 +214,7 @@ export const RONJA: readonly KarteDef[] = [
   }),
 
   selten.trick('rufAva', 'Ruf: Ava', 1, [gib('doppelt', z(1, 1))], ['heulen', 'zustand_doppelt', 'ava'], RUF),
-  selten.talent('leitwoelfin', 'Leitwölfin', 1, [gib('leitwoelfin', z(3, 2))], ['heulen', 'rudel']),
+  selten.talent('leitwoelfin', 'Leitwölfin', 1, [gib('leitwoelfin', z(3, 1))], ['heulen', 'rudel']),
   selten.talent(
     'dauerdreher',
     'Dauerdreher',

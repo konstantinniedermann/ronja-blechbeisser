@@ -1,7 +1,7 @@
 // Entscheide ausserhalb des Kampfs: Weg, Lohn, Stand, Schlafplatz, Spur, Leckerli.
 import { karte, spur } from '../../daten/index.ts'
 import { erlaubt } from '../lauf.ts'
-import { entfernKosten } from '../orte.ts'
+import { entfernKosten, schlafProzent } from '../orte.ts'
 import type { Befehl, Knoten, Lauf } from '../typen.ts'
 import {
   ausbauwert,
@@ -26,7 +26,6 @@ function bestes<T>(liste: readonly T[], wert: (x: T) => number): { x: T; wert: n
 // ---------- Weg ----------
 /** Kraft, die ein Kampf etwa kostet, je Akt */
 const KOSTET = { kampf: [7, 11, 14], hart: [18, 24, 28] }
-const SCHLAF = 0.3
 
 function wegwert(l: Lauf, k: Knoten, kraft: number, knochen: number): number {
   const a = l.akt - 1
@@ -44,7 +43,7 @@ function wegwert(l: Lauf, k: Knoten, kraft: number, knochen: number): number {
       w += 17
       break
     case 'rast':
-      if (kraft < mal * 0.6) kraft += SCHLAF * mal
+      if (kraft < mal * 0.6) kraft += (schlafProzent(l) / 100) * mal
       else w += 8
       w += 1
       break

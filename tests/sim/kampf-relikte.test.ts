@@ -133,8 +133,8 @@ describe('Regeln', () => {
   it('Tennisball: 10 mehr, nur beim ersten Treffer des ersten Angriffs', () => {
     const p = mit('tennisball', { hand: ['ducken', 'doppelschnapper', 'schnapper'] })
     p.spiele('ducken').spiele('doppelschnapper')
-    expect(p.g0.kraft).toBe(100 - 15 - 5)
-    expect(p.spiele('schnapper').g0.kraft).toBe(74)
+    expect(p.g0.kraft).toBe(100 - 14 - 4)
+    expect(p.spiele('schnapper').g0.kraft).toBe(76)
   })
 
   it('Tennisball: Schaden aus Relikten verbraucht den Zuschlag nicht', () => {

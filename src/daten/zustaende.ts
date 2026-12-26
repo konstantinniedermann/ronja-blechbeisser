@@ -124,7 +124,7 @@ const zugluft = (id: string, jede: number): ZustandDef => ({
   ],
 })
 
-/** Die Höhe trägt die Zahl der Karte: So viel Schutz geben Leitwölfin und Kuschelkönigin. */
+/** Die Höhe trägt die Zahl der Karte: So viel Schwung gibt Leitwölfin, so viel Schutz Kuschelkönigin. */
 const TALENTE: ZustandDef[] = [
   {
     id: 'leitwoelfin',
@@ -134,10 +134,7 @@ const TALENTE: ZustandDef[] = [
     haken: [
       {
         wann: 'verbraucht',
-        tu: [
-          { t: 'schutz', wert: JE_STAPEL },
-          { t: 'schwung', wert: { n: 1 } },
-        ],
+        tu: [{ t: 'schwung', wert: JE_STAPEL }],
       },
     ],
   },

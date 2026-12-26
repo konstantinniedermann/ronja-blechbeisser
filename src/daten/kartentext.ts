@@ -571,7 +571,9 @@ export function kurzzahl(
     tu.flatMap((b) => {
       if (b.t === 'entladen') return flach(b.tu)
       if (b.t !== 'wenn') return [b]
-      const ja = b.bed.art === 'inFahrt' && (u.l?.kampf?.schwung ?? 0) >= IN_FAHRT
+      const { schwung = 0, schutz = 0 } = u.l?.kampf ?? {}
+      const ja =
+        (b.bed.art === 'inFahrt' && schwung >= IN_FAHRT) || (b.bed.art === 'schutzUebrig' && schutz > 0)
       return flach(ja ? b.dann : (b.sonst ?? []))
     })
   const alle = flach(defVon(was, plus).tu)

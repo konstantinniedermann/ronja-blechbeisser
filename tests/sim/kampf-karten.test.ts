@@ -47,28 +47,28 @@ describe('Reihenfolge beim Spielen', () => {
   it('Verbrauchte Karten lösen ihre Haken ganz am Schluss aus', () => {
     const p = probe({ hand: ['anknurren'], zustaende: { leitwoelfin: 5 } }).spiele('anknurren')
     expect(p.arten()).toEqual([
-      ...['gespielt', 'zustand', 'schwung', 'verbraucht', 'ausgeloest', 'schutz', 'schwung'],
+      ...['gespielt', 'zustand', 'schwung', 'verbraucht', 'ausgeloest', 'schwung'],
     ])
-    expect([p.k.schutz, p.k.schwung]).toEqual([5, 2])
+    expect(p.k.schwung).toBe(6)
   })
 })
 
 describe('Angriffe', () => {
   it.each([
     ['schnapper', 6, 9],
-    ['doppelschnapper', 10, 12],
+    ['doppelschnapper', 8, 10],
     ['rempler', 13, 17],
     ['pfotenhieb', 4, 6],
     ['wadenbeisser', 6, 8],
     ['ausVollemLauf', 8, 11],
     ['imVorbeirennen', 4, 6],
-    ['schuetteln', 7, 10],
+    ['schuetteln', 6, 9],
     ['zerren', 8, 11],
     ['wirbelwind', 18, 21],
     ['ueberschlag', 9, 12],
     ['deckenwurf', 5, 7],
     ['rufHera', 12, 18],
-    ['rufYuki', 5, 8],
+    ['rufYuki', 7, 10],
     ['letzteRunde', 24, 30],
     ['pirouette', 6, 9],
     ['alterKnochen', 9, 12],
@@ -101,11 +101,11 @@ describe('Angriffe', () => {
     expect([p.g0.schutz, p.g0.kraft]).toEqual([0, 92])
   })
 
-  it('Ruf: Yuki trifft und markiert alle', () => {
-    const p = probe({ gegner: ['puppe', 'puppe'], hand: ['rufYuki'] }).spiele('rufYuki')
+  it('Ruf: Yuki trifft alle und markiert sie in Fahrt', () => {
+    const p = probe({ gegner: ['puppe', 'puppe'], hand: ['rufYuki'], schwung: 5 }).spiele('rufYuki')
     expect(p.g.map((g) => [g.kraft, g.zustaende.markiert])).toEqual([
-      [95, 2],
-      [95, 2],
+      [93, 2],
+      [93, 2],
     ])
   })
 })
@@ -114,11 +114,12 @@ describe('Tricks', () => {
   it.each([
     ['ducken', 5, 8],
     ['einrollen', 12, 16],
-    ['unterDieDecke', 5, 8],
+    ['unterDieDecke', 8, 11],
+    ['sturkopf', 7, 10],
     ['deckenburg', 7, 10],
     ['rueckwaertsdreh', 15, 18],
     ['kurzAntaeuschen', 4, 7],
-    ['rufGaius', 16, 21],
+    ['rufGaius', 14, 19],
   ])('%s gibt %i, ausgebaut %i Schutz', (id, normal, plus) => {
     const mit = (karte: string) => probe({ hand: [karte], schwung: 3 }).spiele(id).k.schutz
     expect([mit(id), mit(`${id}+`)]).toEqual([normal, plus])
@@ -144,7 +145,28 @@ describe('Tricks', () => {
     const p = probe({ hand: ['unterDieDecke', 'deckenburg'] })
       .spiele('unterDieDecke')
       .spiele('deckenburg')
-    expect(p.k.zustaende).toEqual({ decke: 3 })
+    expect(p.k.zustaende).toEqual({ decke: 2 })
+  })
+
+  it('Unter die Decke: mit Schutz eine Kuscheldecke, ohne mehr Schutz', () => {
+    const p = probe({ hand: ['unterDieDecke', 'unterDieDecke'] }).spiele('unterDieDecke')
+    expect([p.k.schutz, p.k.zustaende]).toEqual([8, {}])
+    p.spiele('unterDieDecke')
+    expect([p.k.schutz, p.k.zustaende]).toEqual([12, { decke: 1 }])
+  })
+
+  it('in Fahrt: Doppelschnapper trifft dreimal, Schütteln schützt, Tief durchatmen gibt Puste', () => {
+    const p = probe({ hand: ['doppelschnapper', 'schuetteln', 'tiefDurchatmen'], schwung: 5 })
+    expect(p.spiele('doppelschnapper').g0.kraft).toBe(88)
+    expect(p.spiele('schuetteln').k.schutz).toBe(4)
+    expect(p.spiele('tiefDurchatmen').k.puste).toBe(3)
+  })
+
+  it('Schnüffeln: wirft zuerst ab, dann Schwung und zwei neue Karten', () => {
+    const p = probe({ hand: ['schnueffeln', 'ducken', 'schnapper'], zug: ['anlauf', 'anlauf', 'anlauf'] })
+    p.spiele('schnueffeln').waehle('ducken')
+    expect(p.ids('hand')).toEqual(['schnapper', 'anlauf', 'anlauf'])
+    expect([p.k.schwung, p.ids('ablage')]).toEqual([3, ['ducken', 'schnueffeln']])
   })
 
   it('Kurz antäuschen: Nur die nächste Pirouette behält die Hälfte', () => {
@@ -174,9 +196,9 @@ describe('Tricks', () => {
       .spiele('tiefDurchatmen')
       .spiele('sturkopf')
       .spiele('mittagsschlaf')
-    expect([p.l.kraft, p.k.puste]).toEqual([52, 3])
+    expect([p.l.kraft, p.k.puste, p.k.schutz, p.k.schwung]).toEqual([52, 0, 7, 8])
     expect(p.g0.zustaende).toEqual({ matt: 2, markiert: 2 })
-    expect(p.k.zustaende).toEqual({ blech: 2, erholung: 4 })
+    expect(p.k.zustaende).toEqual({ blech: 1, erholung: 4 })
     expect(p.ids('verbraucht')).toEqual(['leckerliTeilen', 'tiefDurchatmen', 'mittagsschlaf'])
   })
 })
@@ -224,14 +246,13 @@ describe('Talente', () => {
     expect([p.ids('ablage'), p.ids('verbraucht'), p.k.zustaende]).toEqual([[], [], { struppig: 3, decke: 1 }])
   })
 
-  it('Leitwölfin: je verbrauchte Karte Schutz und Schwung, auch bei flüchtigen am Zugende', () => {
+  it('Leitwölfin: je verbrauchte Karte Schwung, auch bei flüchtigen am Zugende', () => {
     const p = probe({ hand: ['leitwoelfin+', 'anknurren', 'russ'] })
       .spiele('leitwoelfin')
       .spiele('anknurren')
-    expect([p.k.schutz, p.k.schwung]).toEqual([5, 3])
+    expect(p.k.schwung).toBe(6)
     p.zugEnde()
-    expect(p.finde('schutz')).toEqual([{ art: 'schutz', wer: 'held', n: 5 }])
-    expect(p.k.schwung).toBe(4)
+    expect(p.k.schwung).toBe(10)
   })
 
   it('Dauerdreher setzt auf 3, auch doppelt gelegt', () => {

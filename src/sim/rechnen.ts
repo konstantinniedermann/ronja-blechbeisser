@@ -118,12 +118,13 @@ export function maschinenKraft(l: Lauf, grund: number): number {
   return Math.round(grund * staerke * (l.stufe >= 2 ? 1.08 : 1))
 }
 
-/** Grundschaden einer Maschine nach Verstärkung und Stufe, vor Biss */
+/** Grundschaden einer Maschine nach Verstärkung und Stufe, vor Biss. Was ein Boss ruft, zählt nicht als Boss. */
 export function maschinenSchaden(l: Lauf, id: string, grund: number): number {
   const g = GRUPPEN[l.kampf?.gruppe ?? '']
   const staerke = g?.staerke ?? 1
-  const boss = l.stufe >= 3 && g?.art === 'boss' && g.maschinen.includes(id)
-  return Math.round(grund * (staerke > 1 ? 1 + (staerke - 1) / 2 : 1) * (boss ? 1.12 : 1))
+  const boss = g?.art === 'boss' && g.maschinen.includes(id)
+  const stufe = boss ? (l.stufe >= 3 ? 1.12 : 1) : l.stufe >= 1 ? 1.08 : 1
+  return Math.round(grund * (staerke > 1 ? 1 + (staerke - 1) / 2 : 1) * stufe)
 }
 
 /** Schaden je Treffer eines Angriffs, so wie Held und Maschine jetzt dastehen */
