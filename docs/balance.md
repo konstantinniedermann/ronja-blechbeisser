@@ -8,13 +8,13 @@ Gemessen am 26. Dezember 2026. Zwei Massstäbe:
 ```sh
 node tools/balance.mjs --neigung bot --laeufe 375 --reihe X3 --frei nichts             # 1500 Läufe Suchbot, ebenso --frei alles
 node tools/balance.mjs --neigung spielerinnen --laeufe 1500 --reihe X3 --frei nichts   # je Spielerin 1500, ebenso --frei alles
-node tools/balance.mjs --neigung bot --laeufe 375 --reihe X3 --stufe 1 --kurz          # Stufen 1 bis 5
+node tools/balance.mjs --neigung bot --laeufe 750 --reihe Y4 --stufe 1 --kurz          # Stufen 1 bis 5
 node tools/balance.mjs --paare --laeufe 6                                              # jedes Kartenpaar gegen das Werk
 ```
 
 Kurzform: `make balance`. `--laeufe` gilt je Neigung. Jede Neigung hat eigene Seeds, die Läufe sind also unabhängig. Der Abschnitt «Verstösse gegen die Ziele» meldet alles ausserhalb der Vorgaben, ab 1000 Läufen des Suchbots auch Karten ohne Sieg oder ohne Niederlage.
 
-Die Reihe `X3` kam beim Abstimmen nie vor. Zwei frühere Schlussmessungen führten noch zu Änderungen: Nach `X1` wurde der Übergang zu Akt 2 geglättet, auf `X2` gewann der Suchbot mit allen Freischaltungen 36.9 %.
+Die Reihen `X3` und `Y4` kamen beim Abstimmen nie vor. Zwei frühere Schlussmessungen führten noch zu Änderungen: Nach `X1` wurde der Übergang zu Akt 2 geglättet, auf `X2` gewann der Suchbot mit allen Freischaltungen 36.9 %. Nach `X3` änderten sich nur noch die Regeln der Stufen 1 bis 3; Stufe 0 blieb gleich.
 
 ## Ergebnis auf Stufe 0
 Fehlerangaben: 95 %.
@@ -43,7 +43,18 @@ Fehlerangaben: 95 %.
 **Ohne Vorausrechnen gewinnt also fast niemand.** Der allererste Kampf kostet den Suchbot im Mittel 2.7 und die Spielerinnen 4.5 Kraft; verloren hat ihn niemand.
 
 ## Stufen, ohne Freischaltungen
-@STUFEN@
+Eigene Messung mit der Reihe `Y4`: Suchbot je 3000, Spielerinnen je 1500 Läufe.
+
+| Stufe | Suchbot Akt 1 | Suchbot Akt 2 | Suchbot Sieg | Akt 1 umsichtig | Akt 1 einfach |
+|---|---|---|---|---|---|
+| 0 | 98.7 % | 66.4 % | 23.3 % ± 1.5 | 78.6 % | 71.0 % |
+| 1 | 96.8 % | 56.5 % | 19.2 % ± 1.4 | 61.3 % | 52.2 % |
+| 2 | 94.8 % | 48.3 % | 14.5 % ± 1.3 | 54.7 % | 45.3 % |
+| 3 | 93.5 % | 38.4 % | 11.1 % ± 1.1 | 51.3 % | 40.5 % |
+| 4 | 89.3 % | 31.8 % | 7.4 % ± 0.9 | 47.0 % | 36.6 % |
+| 5 | 78.9 % | 19.9 % | 3.9 % ± 0.7 | 40.3 % | 29.6 % |
+
+Die Spielerinnen gewinnen ab Stufe 1 in höchstens 0.3 % der Läufe, auf Stufe 5 nie.
 
 ## Was geändert wurde
 Alle Werte stehen in `docs/spec.md` (§5 bis §8) und `docs/inhalt.md`.
@@ -57,13 +68,13 @@ Alle Werte stehen in `docs/spec.md` (§5 bis §8) und `docs/inhalt.md`.
 | Neutrale Karten 30 % billiger als andere, mit stärkerer Wirkung | Einige kamen in keinem Sieg vor |
 | Freischaltbare Wirbelkarten stärker | Wirbel gewann mit allen Freischaltungen nur 14 % |
 | Kurz antäuschen 5 (8) Schutz, Nicht zu bremsen 3 Schutz, Daunenjacke 4, Magnet −14 Kraft | Danach die stärksten Freischaltungen und das stärkste Bossrelikt |
-| Stufe 1: +8 % Schaden aller Maschinen ausser Bossen; Stufe 2: +6 % Kraft; Stufe 4: Schlafen heilt 15 % | Mehr harte Kämpfe allein machten Stufe 1 nicht schwerer |
+| Stufe 1: +10 % Schaden aller Maschinen ausser Bossen; Stufe 2: +4 % Kraft; Stufe 3: Bosse +10 % Schaden; Stufe 4: Schlafen heilt 15 % | Mehr harte Kämpfe allein machten Stufe 1 nicht schwerer, auch mit +8 % Schaden nicht (23.5 gegen 23.1 % Sieg bei je 3000 Läufen) |
 | Mikrowelle bricht ab 28 Schaden ab | Der Hinweis soll früh erreichbar sein |
 | Paketschwellen 100, 450, 900, 1500, 2200 (unverändert) | Ein Lauf des Suchbots gibt im Mittel rund 280 Punkte: erstes Paket nach einem Lauf, alle nach etwa acht |
 
 ## Ausreisser und Kombinationen
 - **Über dem Doppelten des Mittels** liegt nur der Fluch «Schlechtes Gewissen» mit allen Freischaltungen (58.9 % bei 27.7 %). Er kommt in nur 56 Läufen vor, und wohl nur bei Läufen, die schon weit sind. Am nächsten kommen Flickendecke (52.4 %) und Magnet (45.4 %).
-- **Kartenpaare:** `--paare` spielt jedes Paar (je drei ausgebaute Exemplare in einem Deck aus zwölf Karten) sechsmal gegen das Werk. @PAARE@
+- **Kartenpaare:** `--paare` spielt jedes Paar (je drei ausgebaute Exemplare in einem Deck aus zwölf Karten) sechsmal gegen das Werk. Kein Paar gewinnt auch nur einmal; höchstens 13 Karten in einem Zug.
 - `tests/daten/schleifen.test.ts` sichert die bekannten Schleifen ab.
 
 ## Bekannte Grenzen

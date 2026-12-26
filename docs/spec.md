@@ -163,7 +163,7 @@ Feste oder leicht zufällige Muster, die man lernen kann, nie dreimal dieselbe H
 | 3 Boss | Das Werk | 458 | Phase 1 Schild (24 Schutz je Runde), Phase 2 wirft Maschinen aus, Phase 3 ohne Schutz, steigender Biss |
 
 Laufband und Presse sind neue Modelle; bis sie stehen, kommen in Akt 3 nur verstärkte Fassungen vor.
-**Stufen (Etappe 1: 0 bis 5, Etappe 2: bis 10):** Jede gewonnene Stufe öffnet die nächste. 1 mehr harte Kämpfe und alle Maschinen ausser den Bossen +8 % Schaden, 2 Gegner +6 % Kraft, 3 Bosse +12 % Schaden, 4 Schlafen heilt 15 %, 5 Start mit einem Fluch; 6 bis 10 legt Etappe 2 fest.
+**Stufen (Etappe 1: 0 bis 5, Etappe 2: bis 10):** Jede gewonnene Stufe öffnet die nächste. 1 mehr harte Kämpfe und alle Maschinen ausser den Bossen +10 % Schaden, 2 Gegner +4 % Kraft, 3 Bosse +10 % Schaden, 4 Schlafen heilt 15 %, 5 Start mit einem Fluch; 6 bis 10 legt Etappe 2 fest.
 
 ## 9. Bedienung und Bild
 ```
