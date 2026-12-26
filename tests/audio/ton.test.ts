@@ -168,7 +168,12 @@ describe('Schalter und Sicht', () => {
   })
 })
 
-const lageLeer = { kartenArt: () => undefined, zustandArt: () => undefined, istBoss: () => false }
+const lageLeer = {
+  kartenArt: () => undefined,
+  zustandArt: () => undefined,
+  istBoss: () => false,
+  zaehltHerunter: () => false,
+}
 
 describe('Stimmen', () => {
   it('dasselbe nicht doppelt im selben Augenblick', () => {

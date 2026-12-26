@@ -1,5 +1,5 @@
 // Welches Geräusch zu welchem Ereignis der Simulation gehört. `null` heisst bewusst stumm.
-import { GRUPPEN, KARTEN, ZUSTAENDE } from '../daten/index.ts'
+import { GRUPPEN, KARTEN, MASCHINEN, ZUSTAENDE } from '../daten/index.ts'
 import type { Ereignis, Kampf, Kartenart, Zustand, ZustandDef } from '../sim/typen.ts'
 import type { Klang } from './klaenge.ts'
 
@@ -9,6 +9,8 @@ export interface Lage {
   zustandArt(z: Zustand): ZustandDef['art'] | undefined
   /** Ist der Gegner mit dieser Nummer der Boss? */
   istBoss(nr: number): boolean
+  /** Zählt die Maschine mit diesem Zug herunter, bis es knallt? */
+  zaehltHerunter(nr: number, zug: string): boolean
 }
 
 /**
@@ -17,12 +19,17 @@ export interface Lage {
  */
 export function lageAus(kampf: Kampf | null): Lage {
   const gruppe = kampf ? GRUPPEN[kampf.gruppe] : undefined
+  const idVon = (nr: number) => kampf?.gegner.find((g) => g.nr === nr)?.id
   return {
     kartenArt: (id) => KARTEN[id]?.art,
     zustandArt: (z) => ZUSTAENDE[z]?.art,
     istBoss: (nr) => {
-      const id = kampf?.gegner.find((g) => g.nr === nr)?.id
+      const id = idVon(nr)
       return gruppe?.art === 'boss' && id !== undefined && gruppe.maschinen.includes(id)
+    },
+    zaehltHerunter: (nr, zug) => {
+      const def = MASCHINEN[idVon(nr) ?? '']
+      return def?.abbruchAb !== undefined && Boolean(def.zuege[zug]?.absicht.includes('laden'))
     },
   }
 }
@@ -83,7 +90,8 @@ const KLAENGE: Tafel = {
   },
   abgewehrt: () => 'schutzBlock',
   ausgeloest: (e) => (e.quelle === 'relikt' ? 'relikt' : null),
-  gegnerZug: stumm,
+  // Sonst klingt, was die Maschine tut.
+  gegnerZug: (e, lage) => (lage.zaehltHerunter(e.nr, e.zug) ? 'countdown' : null),
   gegnerNeu: () => 'schrott',
   gegnerPhase: () => 'countdown',
   abgebrochen: () => 'zustandGut',

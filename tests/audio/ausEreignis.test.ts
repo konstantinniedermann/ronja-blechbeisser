@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { klangZu, staerkeZu, type Lage } from '../../src/audio/ausEreignis.ts'
+import { klangZu, lageAus, staerkeZu, type Lage } from '../../src/audio/ausEreignis.ts'
 import { KLANG_NAMEN } from '../../src/audio/klaenge.ts'
-import type { Ereignis } from '../../src/sim/typen.ts'
+import { GRUPPEN, KARTEN, ZUSTAENDE } from '../../src/daten/index.ts'
+import type { Ereignis, Kampf } from '../../src/sim/typen.ts'
 
 const lage: Lage = {
   kartenArt: (id) => (({ biss: 'angriff', duck: 'trick', gabe: 'talent', russ: 'schrott' }) as const)[id],
   zustandArt: (z) => (z === 'matt' ? 'schlecht' : 'gut'),
   istBoss: (nr) => nr === 9,
+  zaehltHerunter: (nr) => nr === 8,
 }
 const karte = (id: string) => ({ nr: 1, id, plus: false })
 
@@ -104,5 +106,38 @@ describe('Ereignis zu Geräusch', () => {
     expect(staerkeZu(BEISPIELE.schwung)).toBe(4)
     expect(staerkeZu(BEISPIELE.entladen)).toBe(7)
     expect(staerkeZu(BEISPIELE.zugEnde)).toBeUndefined()
+  })
+})
+
+describe('Lage aus den Inhaltslisten', () => {
+  const gegner = (...ids: string[]) => ids.map((id, i) => ({ nr: i + 1, id }))
+  const kampf = (gruppe: string, ...ids: string[]) =>
+    lageAus({ gruppe, gegner: gegner(...ids) } as unknown as Kampf)
+
+  it('kennt Karten und Zustände, auch ohne Kampf', () => {
+    const l = lageAus(null)
+    expect([l.kartenArt('schnapper'), l.kartenArt('schraube'), l.kartenArt('gibtsnicht')]).toEqual([
+      KARTEN.schnapper!.art,
+      'schrott',
+      undefined,
+    ])
+    expect(l.zustandArt('matt')).toBe(ZUSTAENDE.matt!.art)
+    expect([l.istBoss(1), l.zaehltHerunter(1, 'drei')]).toEqual([false, false])
+  })
+
+  it('Boss ist nur der Boss seiner Gruppe, nicht was er ruft', () => {
+    for (const g of Object.values(GRUPPEN).filter((g) => g.art === 'boss')) {
+      const l = kampf(g.id, g.maschinen[0]!, 'toaster')
+      expect([l.istBoss(1), l.istBoss(2), l.istBoss(3)]).toEqual([true, false, false])
+    }
+    expect(kampf('hartMikrowelle', 'mikrowelle').istBoss(1)).toBe(false)
+  })
+
+  it('die Mikrowelle piept beim Herunterzählen, nicht beim Knall; andere piepen nie', () => {
+    const l = kampf('hartMikrowelle', 'mikrowelle', 'maehroboter')
+    const klang = (nr: number, zug: string) => klangZu({ art: 'gegnerZug', nr, zug }, l)
+    expect(['drei', 'zwei', 'eins'].map((z) => klang(1, z))).toEqual(['countdown', 'countdown', 'countdown'])
+    expect(klang(1, 'bing')).toBeNull()
+    expect(klang(2, 'lauern')).toBeNull()
   })
 })
