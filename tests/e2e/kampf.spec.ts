@@ -598,6 +598,11 @@ test.describe('Namen in der Hand', () => {
       for (let i = 0; i < alle.length; i += 5) {
         haende.push(Array.from({ length: 5 }, (_, j) => alle[(i + j) % alle.length]!.id))
       }
+      // Ausgebaut kommt ein Zeichen dazu. Wo der Name dann eng wird, zeigt sich nur bei den langen.
+      const lange = alle.filter((k) => k.name.length > 10 && k.art !== 'fluch' && k.art !== 'schrott')
+      for (let i = 0; i < lange.length; i += 5) {
+        haende.push(Array.from({ length: 5 }, (_, j) => `${lange[(i + j) % lange.length]!.id}+`))
+      }
       haende.push(alle.slice(0, 10).map((k) => k.id))
       const schlecht: string[] = []
       for (const hand of haende) {
@@ -632,8 +637,7 @@ test.describe('Namen in der Hand', () => {
                 if (!da(r.left + 1, y) || !da(r.right - 1, y)) return sagt('verdeckt')
                 if (r.top < schild.top - 3 || r.bottom > schild.bottom + 3) return sagt('zu hoch')
               }
-              const mindestens = name.textContent!.length > 12 ? 7.5 : 9
-              return parseFloat(getComputedStyle(name).fontSize) < mindestens ? sagt('zu klein') : []
+              return parseFloat(getComputedStyle(name).fontSize) < 9 ? sagt('zu klein') : []
             }),
           )),
         )
@@ -644,6 +648,23 @@ test.describe('Namen in der Hand', () => {
 })
 
 test.describe('Lesekarte', () => {
+  test('ein Satzzeichen bleibt beim Fachwort davor und steht nur einmal da', async ({ kampf }) => {
+    await kampf.oeffne({ hand: ['letzteRunde'], gegner: ['waschmaschine'] })
+    await kampf.tippe(0)
+    const wort = kampf.lesekarte.locator('.beisammen').first()
+    await expect(wort).toHaveText('Entladen:')
+    await expect(wort.locator('.begriff')).toHaveText('Entladen')
+    const zeilen = await wort.evaluate((e) => {
+      const r = document.createRange()
+      r.selectNodeContents(e.lastChild!)
+      const [a, b] = [e.firstElementChild!.getBoundingClientRect(), r.getBoundingClientRect()]
+      return { nah: Math.abs(b.left - a.right) < 3, umbruch: getComputedStyle(e).whiteSpace }
+    })
+    expect(zeilen).toEqual({ nah: true, umbruch: 'nowrap' })
+    await expect(kampf.lesekarte).toContainText('Entladen:')
+    await expect(kampf.lesekarte).not.toContainText(/Entladen:\s*:/)
+  })
+
   test('ein Tipp auf die Lesekarte ist der zweite Tipp', async ({ kampf }) => {
     await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
     await kampf.tippe(1)

@@ -103,9 +103,10 @@ function namensschild(d: KarteDef, plus: boolean): HTMLElement {
     const teile = TRENNUNG[w.toLowerCase()]?.split('|')
     return teile ? [w.slice(0, teile[0]!.length), w.slice(teile[0]!.length)] : [w]
   })
-  // Daraus rechnet der Fächer die Schriftgrösse (kampf.css): Zeichen im längsten untrennbaren Stück samt Trennstrich …
+  // Daraus rechnet der Fächer die Schriftgrösse (kampf.css): Zeichen im längsten untrennbaren Stück samt Trennstrich.
+  // Das fette Plus ist so breit wie zwei Zeichen …
   const zeichen = Math.max(
-    ...stuecke.flatMap((teile) => teile.map((t, i) => t.length + (plus || i < teile.length - 1 ? 1 : 0))),
+    ...stuecke.flatMap((teile) => teile.map((t, i) => t.length + (i < teile.length - 1 ? 1 : plus ? 2 : 0))),
   )
   // … und in der längeren von zwei Zeilen, wenn der Name möglichst gleichmässig bricht. Mehr Platz hat das Schild nicht.
   const glieder = stuecke.flatMap((teile, i) =>
@@ -119,7 +120,8 @@ function namensschild(d: KarteDef, plus: boolean): HTMLElement {
       .map((g) => g.t + g.danach)
       .join('')
       .replace(/-(?=.)/g, '')
-      .trim().length
+      .trim()
+      .replace('+', '++').length
   const zweizeilig = Math.min(
     laenge(glieder),
     ...glieder.map((_, i) => Math.max(laenge(glieder.slice(0, i)), laenge(glieder.slice(i)))).slice(1),

@@ -396,6 +396,7 @@ const karten = (n: number) => (n === 1 ? '1 Karte' : `${n} Karten`)
 /** Wo lange Kartennamen brechen dürfen, wenn die Karte schmal ist */
 export const TRENNUNG: Record<string, string> = Object.fromEntries(
   [
+    'an|täuschen',
     'aus|reisser',
     'be|wegung',
     'brem|sen',

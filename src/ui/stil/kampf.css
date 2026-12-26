@@ -625,14 +625,17 @@
 /* Der Name beginnt links im sichtbaren Streifen und wird kleiner, bis er hineinpasst. */
 .k-huelle .karte.klein .karte-name {
   /* Rahmen und Abstand links, dazu Luft bis zur Nachbarin */
-  --platz: calc(var(--streifen, var(--breite)) - 12px);
+  --platz: calc(var(--streifen, var(--breite)) - 11px);
   justify-content: start;
   height: calc(var(--breite) * 0.31);
   padding: 0 0 0 3px;
-  /* Zwei Zeilen haben Platz. Wird das im engen Fächer zu klein, zählt nur noch der Anfang des Namens. */
+  /*
+   * Zwei Zeilen haben Platz, je Zeichen reichlich gerechnet. Unter 9 px wird knapper gerechnet statt kleiner
+   * geschrieben. Reicht auch das nicht (mehr als fünf Karten), zählt nur noch der Anfang des Namens.
+   */
   font-size: min(
     calc(var(--breite) * 0.135),
-    max(calc(var(--platz) / (var(--zweizeilig) * 0.6)), min(8px, calc(var(--platz) / (var(--zeichen) * 0.6))))
+    max(calc(var(--platz) / (var(--zweizeilig) * 0.6)), min(9px, calc(var(--platz) / (var(--zeichen) * 0.5))))
   );
   font-weight: 700;
   letter-spacing: -0.02em;
