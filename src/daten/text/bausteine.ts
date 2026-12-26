@@ -307,8 +307,21 @@ function fuegeZusammen(teile: Teil[]): string {
   return saetze.join(' ')
 }
 
+/** Derselbe Zustand erst an alle Maschinen, dann an den Helden: «2 Markiert an alle, auch an dich» */
+const auchAnDich = (b: Baustein | undefined, dann: Baustein | undefined): boolean =>
+  b?.t === 'zustand' &&
+  dann?.t === 'zustand' &&
+  b.ziel === 'alle' &&
+  dann.ziel === 'selbst' &&
+  b.z === dann.z &&
+  JSON.stringify(b.wert) === JSON.stringify(dann.wert)
+
 export function zeilen(tu: readonly Baustein[], u: Umfeld): string[] {
-  const alle = tu.flatMap((b, i) => teil(b, u, tu[i - 1]))
+  const alle = tu.flatMap((b, i) => {
+    if (auchAnDich(tu[i - 1], b)) return []
+    const teile = teil(b, u, tu[i - 1])
+    return auchAnDich(b, tu[i + 1]) ? teile.map((t) => ({ ...t, wen: ' an alle, auch an dich' })) : teile
+  })
   const fertig: string[] = []
   for (let i = 0; i < alle.length;) {
     const t = alle[i]
