@@ -77,6 +77,33 @@ const GRUND: ZustandDef[] = [
   },
 ]
 
+/** Was Yuki und Ivy den Maschinen antun. Der Rest steht in kurzschluss.ts und frost.ts. */
+const WETTER: ZustandDef[] = [
+  {
+    id: 'nass',
+    name: 'Nass',
+    erklaerung: 'Tut allein nichts. Ein Kurzschluss macht daraus Schaden.',
+    art: 'schlecht',
+    abbau: 'nie',
+  },
+  {
+    id: 'frost',
+    name: 'Frost',
+    erklaerung: 'Macht je Treffer {n} Schaden weniger. An der Schwelle friert die Maschine ein.',
+    art: 'schlecht',
+    abbau: 'nie',
+    regeln: { schadenPlus: -1 },
+  },
+  {
+    // Endet mit der ausgelassenen Handlung (gegner.ts)
+    id: 'eingefroren',
+    name: 'Eingefroren',
+    erklaerung: 'Lässt die nächste Handlung aus.',
+    art: 'schlecht',
+    abbau: 'nie',
+  },
+]
+
 const KARTENFOLGEN: ZustandDef[] = [
   {
     id: 'vorrat',
@@ -238,4 +265,10 @@ const MASCHINEN: ZustandDef[] = [
   },
 ]
 
-export const ZUSTANDSLISTE: readonly ZustandDef[] = [...GRUND, ...KARTENFOLGEN, ...TALENTE, ...MASCHINEN]
+export const ZUSTANDSLISTE: readonly ZustandDef[] = [
+  ...GRUND,
+  ...WETTER,
+  ...KARTENFOLGEN,
+  ...TALENTE,
+  ...MASCHINEN,
+]

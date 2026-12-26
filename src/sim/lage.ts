@@ -49,3 +49,14 @@ export function lebender(k: Kampf, nr: number | null | undefined): Gegner | null
   for (const g of k.gegner) if (g.nr === nr && g.kraft > 0) return g
   return null
 }
+
+/** Fällt ein Ziel aus, geht alles, was noch dorthin gehört, an die erste stehende Maschine von links. */
+export function gueltigesZiel(k: Kampf, nr: number | null): number | null {
+  if (nr === null) return null
+  return (lebender(k, nr) ?? lebende(k)[0])?.nr ?? null
+}
+export function lenkeUm(k: Kampf, von: number): void {
+  const neu = gueltigesZiel(k, von)
+  if (neu === null) return
+  for (const w of [...(k.baelle ?? []), ...(k.echos ?? [])]) if (w.ziel === von) w.ziel = neu
+}

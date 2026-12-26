@@ -1,9 +1,26 @@
 // Führt Bausteine aus. Hält eine Wahl an, liegt alles Übrige als Auftrag in kampf.rest, die innerste Folge zuerst.
 import { karte as karteDef, ZUSTAENDE } from '../daten/index.ts'
+import { hole, legeBall } from './baelle.ts'
+import { hallen, legeEcho } from './echo.ts'
+import { verschiebeSchwelle } from './frost.ts'
+import { buddleAus, vergrabe } from './gruben.ts'
 import { loeseAus } from './haken.ts'
 import { type Lage, lebende, lebender, melde } from './lage.ts'
-import { HAND_HOECHSTENS, IN_FAHRT, regel, SCHWUNG_HOECHSTENS, schutzGerechnet, zahlWert } from './rechnen.ts'
-import { aufDieHand, neueKarte, nimmAus, verbrauche, wirfAb, ziehe } from './stapel.ts'
+import { istBall, istPirouette, istRempler } from './kartenart.ts'
+import { kurzschluss } from './kurzschluss.ts'
+import {
+  erfuellt,
+  fundFaktor,
+  mitFaktor,
+  regel,
+  SCHWUNG_HOECHSTENS,
+  schutzGerechnet,
+  verstaerkt,
+  wuchtJetzt,
+  zahlWert,
+} from './rechnen.ts'
+import { tuSchritt } from './schritte.ts'
+import { neueKarte, nimmAus, verbrauche, verlaesstHand, wirfAb, ziehe } from './stapel.ts'
 import {
   ersterAngriffVorbei,
   gibSchutz,
@@ -14,19 +31,11 @@ import {
   nimmSchutz,
   verletze,
 } from './treffer.ts'
-import type {
-  Auftrag,
-  Baustein,
-  Bedingung,
-  Gegner,
-  Karte,
-  KarteDef,
-  OffeneWahl,
-  Regel,
-  Ziel,
-} from './typen.ts'
-import { mische, waehleAus } from './zufall.ts'
+import type { Auftrag, Baustein, Gegner, Karte, Kartenart, Regel, Zahl, Ziel } from './typen.ts'
+import { waehlen } from './wahl.ts'
+import { waehleAus } from './zufall.ts'
 
+export { istPirouette, wirktAufEins, zieltAufEins } from './kartenart.ts'
 export { schadenGerechnet, schutzGerechnet, zahlWert } from './rechnen.ts'
 
 /** Wirkungen, für die es keinen Baustein gibt. Etappe 1 braucht keine. */
@@ -43,6 +52,10 @@ export function fuehre(x: Lage, a: Auftrag): void {
     schliesseAb(x, a.abschluss, a.ziel)
     return
   }
+  if (a.schritt) {
+    tuSchritt(x, a.schritt, a.ziel)
+    return
+  }
   for (let i = 0; i < a.tu.length; i++) {
     wirke(x, a.tu[i] as Baustein, a)
     if (x.ende) return
@@ -55,19 +68,23 @@ export function fuehre(x: Lage, a: Auftrag): void {
 
 function wirke(x: Lage, b: Baustein, a: Auftrag): void {
   const { k, l } = x
-  const wert = (z: Parameters<typeof zahlWert>[1]) => zahlWert(l, z, a.plus, a)
+  const wert = (z: Zahl) => zahlWert(l, z, a.plus, a)
+  const anzahl = (z: Zahl | undefined) => (z ? wert(z) : Infinity)
   switch (b.t) {
     case 'schaden':
-      return schaden(x, b.ziel, wert(b.wert), b.mal ? wert(b.mal) : 1, a)
+      return schaden(x, b.ziel, verstaerkt(l, 'schaden', wert(b.wert), a), b.mal ? wert(b.mal) : 1, a)
     case 'selbstschaden':
       return heldVerliert(x, wert(b.wert), 'sonst', { durchSchutz: b.durchSchutz ?? false })
-    case 'schutz':
-      return gibSchutz(x, null, a.karte ? schutzGerechnet(l, wert(b.wert)) : wert(b.wert))
+    case 'schutz': {
+      const n = verstaerkt(l, 'schutz', wert(b.wert), a)
+      return gibSchutz(x, null, a.karte ? schutzGerechnet(l, n) : n)
+    }
     case 'schutzWeg':
       for (const g of ziele(x, b.ziel, a.ziel)) nimmSchutz(x, g)
       return
     case 'zustand': {
-      const n = wert(b.wert)
+      // Talente und Kartenfolgen tragen in der Höhe keine Stärke.
+      const n = ZUSTAENDE[b.z]?.erklaerung ? mitFaktor(wert(b.wert), a.faktor) : wert(b.wert)
       for (const g of ziele(x, b.ziel, a.ziel)) legeZustand(x, g, b.z, n)
       return
     }
@@ -81,18 +98,33 @@ function wirke(x: Lage, b: Baustein, a: Auftrag): void {
       return
     }
     case 'heilen':
-      return heile(x, null, wert(b.wert))
+      return heile(x, null, mitFaktor(wert(b.wert), a.faktor))
     case 'schwung':
       return gibSchwung(x, wert(b.wert))
     case 'entladen':
       return entlade(x, b.tu, a)
+    case 'rempeln':
+      return remple(x, b.tu, a)
+    case 'holen':
+      return hole(x, anzahl(b.anzahl), b.bleiben ?? false)
+    case 'kurzschluss':
+      return kurzschluss(x, b, wert(b.wert), a, (n) => verstaerkt(l, 'schaden', n, a))
+    case 'schwelle': {
+      const n = wert(b.wert)
+      for (const g of gegnerZiele(x, b.ziel, a.ziel)) verschiebeSchwelle(x, g, n)
+      return
+    }
+    case 'hallen':
+      return hallen(x, anzahl(b.anzahl), b.mal)
+    case 'ausbuddeln':
+      return buddleAus(x, anzahl(b.anzahl))
     case 'karte':
       for (let i = wert(b.anzahl); i > 0; i--) neueKarte(x, b.id, b.nach)
       return
     case 'waehlen':
       return waehlen(x, b, wert(b.anzahl))
     case 'wenn': {
-      const tu = bedingung(x, b.bed, a.ziel, a.schwung) ? b.dann : b.sonst
+      const tu = erfuellt(l, b.bed, a) ? b.dann : b.sonst
       if (tu) fuehre(x, { ...a, tu })
       return
     }
@@ -101,29 +133,6 @@ function wirke(x: Lage, b: Baustein, a: Auftrag): void {
       if (!eigen) throw new Error(`Eigene Wirkung «${b.id}» gibt es nicht`)
       return eigen(x, a, b.wert ? wert(b.wert) : 0)
     }
-  }
-}
-
-export function bedingung(
-  x: Lage,
-  bed: Bedingung,
-  ziel: number | null,
-  schwung: number | null = null,
-): boolean {
-  const { k, l } = x
-  switch (bed.art) {
-    case 'inFahrt':
-      return (schwung ?? k.schwung) >= IN_FAHRT
-    case 'zielHat':
-      return (lebender(k, ziel)?.zustaende[bed.z] ?? 0) > 0
-    case 'ersteKarte':
-      return k.gespieltImZug === 0
-    case 'kraftUnter':
-      return l.kraft < l.maxKraft * bed.anteil
-    case 'keinSchutz':
-      return k.schutz === 0
-    case 'schutzUebrig':
-      return k.schutz > 0
   }
 }
 
@@ -182,6 +191,18 @@ function entlade(x: Lage, tu: Baustein[], a: Auftrag): void {
   fuehre(x, { ...a, tu, schwung })
 }
 
+/** Bezahlt wird einmal, auch wenn die Karte ein zweites Mal wirkt oder mehrere trifft. */
+function remple(x: Lage, tu: Baustein[], a: Auftrag): void {
+  let { wucht } = a
+  if (wucht === undefined) {
+    const jetzt = wuchtJetzt(x.l)
+    wucht = jetzt.wucht
+    melde(x, { art: 'rempelt', wucht })
+    nimmSchutz(x, null, x.k.schutz - jetzt.schutz)
+  }
+  fuehre(x, { ...a, tu, wucht })
+}
+
 /** Nimmt einen Stapel des Zustands weg, der die Regel trägt. false: Es gibt keinen. */
 export function verbraucheRegel(x: Lage, r: Regel): boolean {
   for (const z in x.k.zustaende) {
@@ -192,81 +213,10 @@ export function verbraucheRegel(x: Lage, r: Regel): boolean {
   return false
 }
 
-// ---------- Wahl ----------
-const ausbaubar = (c: Karte) => !c.plus && !['schrott', 'fluch'].includes(karteDef(c.id).art)
-
-function waehlen(x: Lage, b: Extract<Baustein, { t: 'waehlen' }>, verlangt: number): void {
-  const { k } = x
-  let anzahl = verlangt
-  if (b.tat === 'aufDieHand') {
-    const platz = HAND_HOECHSTENS - k.hand.length
-    if (platz <= 0) return melde(x, { art: 'handVoll' })
-    anzahl = Math.min(anzahl, platz)
-  }
-  if (anzahl <= 0) return
-  const moeglich = b.tat === 'ausbauen' ? k[b.aus].filter(ausbaubar) : k[b.aus]
-  // Nach Nummern: Die Reihenfolge im Stapel verrät sonst, was als Nächstes kommt.
-  const nrn = moeglich.map((c) => c.nr).sort((p, q) => p - q)
-  const wahl: OffeneWahl = { aus: b.aus, nrn, anzahl, tat: b.tat }
-  if (b.gratis) wahl.gratis = true
-  if (x.voraus && (b.aus === 'zug' || nrn.length > anzahl)) return
-  if (nrn.length <= anzahl) return vollzieheWahl(x, wahl, nrn)
-  if (x.automatisch) return vollzieheWahl(x, wahl, mische(x.l, 'kampf', nrn).slice(0, anzahl))
-  k.wahl = wahl
-  melde(x, { art: 'wahlOffen' })
-}
-
-export function vollzieheWahl(x: Lage, w: OffeneWahl, nrn: number[]): void {
-  const stapel = x.k[w.aus]
-  if (w.tat === 'ausbauen') {
-    for (const c of stapel) {
-      if (!nrn.includes(c.nr)) continue
-      c.plus = true
-      melde(x, { art: 'ausgebaut', id: c.id })
-    }
-    return
-  }
-  // Zuerst alle herausnehmen: Haken beim Verbrauchen dürfen sie nicht mehr anfassen.
-  const karten = nrn.map((nr) => nimmAus(stapel, nr)).filter((c) => c !== null)
-  for (const c of karten) {
-    if (w.tat === 'abwerfen') wirfAb(x, c)
-    else if (w.tat === 'verbrauchen') verbrauche(x, c)
-    else {
-      if (w.gratis) c.kostenJetzt = 0
-      aufDieHand(x, c)
-    }
-  }
-}
-
 // ---------- Karte spielen ----------
-const pirouetten = new WeakMap<KarteDef, boolean>()
-const mitZiel = new WeakMap<KarteDef, boolean>()
+const HALLT: readonly Kartenart[] = ['angriff', 'trick']
 
-/** Trifft die Prüfung auf einen Baustein zu, auch in einer Verzweigung? */
-function enthaelt(tu: Baustein[], pruefe: (b: Baustein) => boolean): boolean {
-  return tu.some(
-    (b) =>
-      pruefe(b) ||
-      (b.t === 'entladen' && enthaelt(b.tu, pruefe)) ||
-      (b.t === 'wenn' && (enthaelt(b.dann, pruefe) || enthaelt(b.sonst ?? [], pruefe))),
-  )
-}
-
-const gemerkt = (merke: WeakMap<KarteDef, boolean>, d: KarteDef, rechne: () => boolean): boolean => {
-  let w = merke.get(d)
-  if (w === undefined) merke.set(d, (w = rechne()))
-  return w
-}
-
-export const istPirouette = (d: KarteDef) =>
-  gemerkt(pirouetten, d, () => enthaelt(d.tu, (b) => b.t === 'entladen'))
-
-export const wirktAufEins = (tu: Baustein[]) =>
-  enthaelt(tu, (b) => (b.t === 'wenn' && b.bed.art === 'zielHat') || ('ziel' in b && b.ziel === 'eins'))
-
-export const zieltAufEins = (d: KarteDef) => gemerkt(mitZiel, d, () => wirktAufEins(d.tu))
-
-/** Kosten zahlen → Hand verlassen → Wirkung → Haken → Schwung → Ablage. Erlaubt ist es schon geprüft. */
+/** Kosten zahlen → Hand verlassen → Wirkung → Echo → Haken → Schwung → Ablage, Boden oder beim Ziel. Erlaubt ist es schon geprüft. */
 export function spieleKarte(x: Lage, c: Karte, kosten: number, ziel: number | null): void {
   const { k, l } = x
   const def = karteDef(c.id, c.plus)
@@ -275,29 +225,41 @@ export function spieleKarte(x: Lage, c: Karte, kosten: number, ziel: number | nu
     melde(x, { art: 'puste', n: -kosten })
   }
   nimmAus(k.hand, c.nr)
-  delete c.kostenJetzt
+  const fund = c.fund
+  verlaesstHand(c)
   l.zaehler.karten++
   for (const g of k.gegner) delete g.schadenJeKarte
   melde(x, { art: 'gespielt', karte: { ...c }, ziel })
   const pirouette = istPirouette(def)
   const einmal: Auftrag = { tu: def.tu, plus: c.plus, ziel, schwung: null, stapel: 0, karte: true }
-  const schwung = pirouette ? k.schwung : null
+  if (fund) einmal.faktor = fundFaktor(l)
+  // Beim zweiten Mal gelten Schwung und Wucht vom ersten.
+  const nochmals: Partial<Auftrag> = { schwung: pirouette ? k.schwung : null }
+  if (istRempler(def)) nochmals.wucht = wuchtJetzt(l).wucht
   const doppelt = verbraucheRegel(x, 'naechsteDoppelt')
+  // «Die nächste Karte hat Echo» ist auch dann vergeben, wenn sie schon eines hat.
+  const geschenkt = HALLT.includes(def.art) && verbraucheRegel(x, 'naechsteEcho')
+  const abschluss: NonNullable<Auftrag['abschluss']> = { karte: c, pirouette }
+  if (def.echo || geschenkt) abschluss.echo = true
   fuehre(x, einmal)
-  if (doppelt) fuehre(x, { ...einmal, schwung })
-  fuehre(x, { tu: [], plus: c.plus, ziel, schwung: null, stapel: 0, abschluss: { karte: c, pirouette } })
+  if (doppelt) fuehre(x, { ...einmal, ...nochmals })
+  fuehre(x, { tu: [], plus: c.plus, ziel, schwung: null, stapel: 0, abschluss })
 }
 
 function schliesseAb(x: Lage, s: NonNullable<Auftrag['abschluss']>, ziel: number | null): void {
   const { k } = x
   const def = karteDef(s.karte.id, s.karte.plus)
+  if (s.echo) legeEcho(x, s.karte, ziel)
   k.gespieltImZug++
   k.gespieltImKampf++
   if (def.art === 'angriff') k.angriffeImKampf++
   loeseAus(x, 'karteGespielt', { art: def.art, ziel })
   if (s.pirouette) loeseAus(x, 'pirouette', { art: def.art, ziel })
+  if (istRempler(def)) loeseAus(x, 'rempler', { art: def.art, ziel })
   if (x.ende) return
   if (!s.pirouette) gibSchwung(x, 1)
   if (def.verbraucht) verbrauche(x, s.karte)
+  else if (istBall(def)) legeBall(x, s.karte, ziel)
+  else if (def.vergraebtSich) vergrabe(x, s.karte)
   else if (def.art !== 'talent') wirfAb(x, s.karte)
 }

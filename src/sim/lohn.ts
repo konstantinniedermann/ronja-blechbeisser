@@ -12,6 +12,7 @@ import type {
   ReliktDef,
   Seltenheit,
 } from './typen.ts'
+import { schalterRegel } from './rechnen.ts'
 import { ganz, gewichtet, mische, waehleAus, wuerfel, type Strom } from './zufall.ts'
 
 const KNOCHEN = { normal: [10, 20], hart: [25, 35], boss: [100, 100] } as const
@@ -33,7 +34,12 @@ const fuerHeld = (l: Lauf, d: { held?: HeldId }) => d.held === undefined || d.he
 
 function kartenTopf(l: Lauf, von: KarteDef['held'], selten: Seltenheit, ohne: string[]): KarteDef[] {
   return Object.values(KARTEN).filter(
-    (k) => k.held === von && k.selten === selten && !ohne.includes(k.id) && frei(l, k.id),
+    (k) =>
+      k.held === von &&
+      (k.nurHeld === undefined || k.nurHeld === l.held) &&
+      k.selten === selten &&
+      !ohne.includes(k.id) &&
+      frei(l, k.id),
   )
 }
 
@@ -92,9 +98,9 @@ export function ziehLeckerli(l: Lauf, strom: Strom, ohne: string[] = []): Lecker
   return toepfe.length > 0 ? waehleAus(l, strom, gewichtet(l, strom, toepfe).sorten) : null
 }
 
-/** Summe einer Regel über alle Relikte */
+/** Summe einer Regel über alle Relikte und die Schalter des Laufs */
 export const reliktRegel = (l: Lauf, regel: Regel): number =>
-  l.relikte.reduce((summe, r) => summe + (relikt(r.id).regeln?.[regel] ?? 0), 0)
+  l.relikte.reduce((summe, r) => summe + (relikt(r.id).regeln?.[regel] ?? 0), schalterRegel(l, regel))
 
 // ---------- Erhalten ----------
 /** Verändert die Knochen, nie unter 0. */

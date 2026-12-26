@@ -1,7 +1,7 @@
 // Wegkarte eines Akts und die Wahl der Gruppen.
-import { GRUPPEN } from '../daten/index.ts'
+import { GEBIETE, GRUPPEN } from '../daten/index.ts'
 import type { Kampfart, Knoten, Lauf, Ortsart, Weg } from './typen.ts'
-import { ganz, gewichtet, mische, wuerfel } from './zufall.ts'
+import { ganz, gewichtet, mische, waehleAus, wuerfel } from './zufall.ts'
 
 const REIHEN = 9
 const SPALTEN = 5
@@ -34,7 +34,7 @@ export function merke(gesehen: string[], id: string): void {
 
 /** Gruppe für den nächsten Kampf dieser Art; gilt danach als gesehen. */
 export function waehleGruppe(l: Lauf, art: Kampfart): string {
-  const alle = Object.values(GRUPPEN).filter((g) => g.akt === l.akt && g.art === art)
+  const alle = Object.values(GRUPPEN).filter((g) => g.akt === l.akt && g.art === art && g.gebiet === l.gebiet)
   if (alle.length === 0) throw new Error(`Keine Gruppe der Art «${art}» für Akt ${l.akt}`)
   const leicht = l.zaehler.kaempfeImAkt < LEICHTE_KAEMPFE
   const passend = art === 'normal' ? alle.filter((g) => !!g.leicht === leicht) : alle
@@ -114,7 +114,17 @@ function setzeOrte(l: Lauf, knoten: Knoten[]): void {
   }
 }
 
+/** Das gewohnte Gebiet des Akts oder ein offenes neues, alle gleich wahrscheinlich. Ohne Auswahl wird nicht gewürfelt. */
+function waehleGebiet(l: Lauf): void {
+  delete l.gebiet
+  const neue = Object.values(GEBIETE).filter((g) => g.akt === l.akt && l.gebiete?.includes(g.id))
+  if (neue.length === 0) return
+  const gebiet = waehleAus(l, 'weg', [undefined, ...neue])
+  if (gebiet) l.gebiet = gebiet.id
+}
+
 export function baueWeg(l: Lauf): Weg {
+  waehleGebiet(l)
   const knoten = legePfade(l)
   setzeOrte(l, knoten)
   return { knoten, boss: waehleGruppe(l, 'boss') }

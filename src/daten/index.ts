@@ -1,5 +1,6 @@
 // Verzeichnis aller Inhalte. Die Tabellen sind bewusst einfache Objekte: Tests dürfen eigene Einträge ergänzen.
 import type {
+  GebietDef,
   GruppeDef,
   HeldDef,
   HeldId,
@@ -8,11 +9,19 @@ import type {
   MaschineDef,
   PaketDef,
   ReliktDef,
+  SchalterDef,
   SpurDef,
   ZustandDef,
 } from '../sim/typen.ts'
+import { GEBIETLISTE } from './gebiete.ts'
 import { GRUPPENLISTE } from './gruppen.ts'
 import { HELDENLISTE } from './helden.ts'
+import * as ava from './hunde/ava.ts'
+import * as gaius from './hunde/gaius.ts'
+import * as hera from './hunde/hera.ts'
+import * as ivy from './hunde/ivy.ts'
+import * as tschiggi from './hunde/tschiggi.ts'
+import * as yuki from './hunde/yuki.ts'
 import { LAST, NEUTRAL } from './karten/andere.ts'
 import { RONJA } from './karten/ronja.ts'
 import { LECKERLILISTE } from './leckerli.ts'
@@ -21,21 +30,33 @@ import { AKT2 } from './maschinen/akt2.ts'
 import { AKT3 } from './maschinen/akt3.ts'
 import { PAKETLISTE } from './pakete.ts'
 import { RELIKTLISTE } from './relikte.ts'
+import { SCHALTERLISTE } from './schalter.ts'
 import { SPURENLISTE } from './spuren.ts'
 import { ZUSTANDSLISTE } from './zustaende.ts'
 
 const tafel = <T extends { id: string }>(...listen: (readonly T[])[]): Record<string, T> =>
   Object.fromEntries(listen.flat().map((d) => [d.id, d]))
 
-export const KARTEN: Record<string, KarteDef> = tafel(RONJA, NEUTRAL, LAST)
-export const RELIKTE: Record<string, ReliktDef> = tafel(RELIKTLISTE)
-export const LECKERLI: Record<string, LeckerliDef> = tafel(LECKERLILISTE)
-export const ZUSTAENDE: Record<string, ZustandDef> = tafel(ZUSTANDSLISTE)
+/** In der Reihenfolge, in der sie freigeschaltet werden */
+const HUNDE = [gaius, hera, yuki, ivy, ava, tschiggi]
+/** Alles aus den Dateien der Hunde unter diesem Namen */
+const eigene = <S extends keyof (typeof HUNDE)[number]>(was: S) => HUNDE.map((h) => h[was])
+
+export const KARTEN: Record<string, KarteDef> = tafel(RONJA, ...eigene('KARTEN'), NEUTRAL, LAST)
+export const RELIKTE: Record<string, ReliktDef> = tafel(RELIKTLISTE, ...eigene('RELIKTE'))
+export const LECKERLI: Record<string, LeckerliDef> = tafel(LECKERLILISTE, ...eigene('LECKERLI'))
+export const ZUSTAENDE: Record<string, ZustandDef> = tafel(ZUSTANDSLISTE, ...eigene('ZUSTAENDE'))
 export const MASCHINEN: Record<string, MaschineDef> = tafel(AKT1, AKT2, AKT3)
 export const GRUPPEN: Record<string, GruppeDef> = tafel(GRUPPENLISTE)
 export const SPUREN: Record<string, SpurDef> = tafel(SPURENLISTE)
-export const HELDEN: Partial<Record<HeldId, HeldDef>> = tafel(HELDENLISTE)
-export const PAKETE: PaketDef[] = [...PAKETLISTE]
+export const GEBIETE: Record<string, GebietDef> = tafel(GEBIETLISTE)
+export const SCHALTER: Record<string, SchalterDef> = tafel(SCHALTERLISTE)
+/** Wählbar ist ein Hund, sobald seine Datei `HELD` setzt. */
+export const HELDEN: Partial<Record<HeldId, HeldDef>> = tafel(
+  HELDENLISTE,
+  eigene('HELD').filter((h) => h !== null),
+)
+export const PAKETE: PaketDef[] = [...PAKETLISTE, ...eigene('PAKETE').flat()]
 
 const hol =
   <T>(liste: Record<string, T | undefined>, was: string) =>

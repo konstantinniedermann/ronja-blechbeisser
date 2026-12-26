@@ -82,11 +82,19 @@ export const offenePakete = (f: Fortschritt): PaketDef[] => PAKETE.filter((p) =>
 export const freieInhalte = (f: Fortschritt): string[] =>
   offenePakete(f).flatMap((p) => [...p.karten, ...p.relikte])
 
+/** Die an der Gesamtsumme hängen. Eigene Pakete der Hunde öffnet erst, wer mit ihnen Punkte sammelt. */
+const gemeinsame = (): PaketDef[] => PAKETE.filter((p) => p.held === undefined)
+
 /** Die Leiste zum nächsten Paket; null: alle offen. `anteil` in [0, 1] */
 export function leiste(f: Fortschritt): { paket: PaketDef; von: number; bis: number; anteil: number } | null {
-  const paket = PAKETE.find((p) => !f.pakete.includes(p.id))
+  const paket = gemeinsame().find((p) => !f.pakete.includes(p.id))
   if (!paket) return null
-  const von = Math.max(0, ...offenePakete(f).map((p) => p.punkte))
+  const von = Math.max(
+    0,
+    ...offenePakete(f)
+      .filter((p) => p.held === undefined)
+      .map((p) => p.punkte),
+  )
   const bis = paket.punkte
   const anteil = bis > von ? Math.min(1, Math.max(0, (f.punkte - von) / (bis - von))) : 1
   return { paket, von, bis, anteil }
@@ -163,7 +171,7 @@ const kennungVon = (l: Lauf): string =>
 /** Öffnet der Reihe nach, was die Punkte erlauben. Eine gehobene Schwelle schliesst nichts mehr. */
 function oeffnePakete(offen: string[], stand: number): string[] {
   const neu: string[] = []
-  for (const p of PAKETE) {
+  for (const p of gemeinsame()) {
     if (offen.includes(p.id)) continue
     if (p.punkte > stand) break
     neu.push(p.id)

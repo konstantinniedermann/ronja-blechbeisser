@@ -1,12 +1,26 @@
 // Alle Zahlen des Kampfs: Regelwerte, Zähler, Schaden, Schutz. Nichts hier verändert etwas.
 // Kartentext, Vorschau, Absicht und wirklicher Treffer benutzen dieselben Funktionen.
-import { GRUPPEN, RELIKTE, ZUSTAENDE } from '../daten/index.ts'
-import type { Gegner, Kampf, Lauf, MaschinenBaustein, Regel, Zaehler, Zahl, Zustand } from './typen.ts'
+import { GRUPPEN, HELDEN, RELIKTE, SCHALTER, ZUSTAENDE } from '../daten/index.ts'
+import { lebende, lebender } from './lage.ts'
+import type {
+  Auftrag,
+  Bedingung,
+  Gegner,
+  Kampf,
+  Lauf,
+  MaschinenBaustein,
+  Regel,
+  Zaehler,
+  Zahl,
+  Zustand,
+} from './typen.ts'
 
 export const SCHWUNG_HOECHSTENS = 10
 export const IN_FAHRT = 5
 export const HAND_HOECHSTENS = 10
 export const GEGNER_HOECHSTENS = 4
+
+export const hatZustand = (g: Gegner, z: Zustand) => (g.zustaende[z] ?? 0) > 0
 
 type Zustaende = Record<string, number>
 type Angriff = Extract<MaschinenBaustein, { t: 'angriff' }>
@@ -22,11 +36,24 @@ export function regelAus(zustaende: Zustaende, r: Regel): number {
   return summe
 }
 
-/** Regelwert für den Helden: Relikte und Zustände zusammen */
+/** Regelwert für den Helden: Zustände, Relikte, der Hund selbst und die Schalter des Laufs zusammen */
 export function regel(l: Lauf, r: Regel): number {
   let summe = l.kampf ? regelAus(l.kampf.zustaende, r) : 0
   for (const { id } of l.relikte) summe += RELIKTE[id]?.regeln?.[r] ?? 0
-  return summe
+  summe += HELDEN[l.held]?.regeln?.[r] ?? 0
+  return l.schalter ? summe + schalterRegel(l, r) : summe
+}
+
+export const schalterRegel = (l: Lauf, r: Regel): number =>
+  (l.schalter ?? []).reduce((summe, id) => summe + (SCHALTER[id]?.regeln?.[r] ?? 0), 0)
+
+/** Der grösste einzelne Wert statt der Summe */
+export function regelHoechstens(l: Lauf, r: Regel): number {
+  let hoechste = Math.max(HELDEN[l.held]?.regeln?.[r] ?? 0, schalterRegel(l, r))
+  for (const { id } of l.relikte) hoechste = Math.max(hoechste, RELIKTE[id]?.regeln?.[r] ?? 0)
+  for (const [id, n] of Object.entries(l.kampf?.zustaende ?? {}))
+    hoechste = Math.max(hoechste, regelAus({ [id]: n }, r))
+  return hoechste
 }
 
 const OELFLECK = 'oelfleck'
@@ -41,11 +68,18 @@ function oelflecke(k: Kampf): number {
 export interface Zahlumfeld {
   schwung: number | null
   stapel: number
+  wucht?: number
+  /** Nummer der gewählten Maschine */
+  ziel?: number | null
+  /** Nur für Texte: Die Karte liegt noch auf der Hand und zählt sich nicht mit. */
+  nochAufDerHand?: boolean
 }
 
-function zaehlerWert(l: Lauf, z: Zaehler, u?: Zahlumfeld): number {
+/** `zustand`: für Zähler, die Zustände zählen */
+export function zaehlerWert(l: Lauf, z: Zaehler, u?: Zahlumfeld, zustand: Zustand = ''): number {
   if (z === 'fehlendeKraft') return l.maxKraft - l.kraft
   if (z === 'stapel') return u?.stapel ?? 0
+  if (z === 'wucht') return u?.wucht ?? 0
   const k = l.kampf
   if (!k) return 0
   switch (z) {
@@ -58,9 +92,23 @@ function zaehlerWert(l: Lauf, z: Zaehler, u?: Zahlumfeld): number {
     case 'verbraucht':
       return k.verbrauchtImKampf
     case 'hand':
-      return k.hand.length
+      return k.hand.length - (u?.nochAufDerHand ? 1 : 0)
     case 'oelfleck':
       return oelflecke(k)
+    case 'baelle':
+      return k.baelle?.length ?? 0
+    case 'echos':
+      return k.echos?.length ?? 0
+    case 'gruben':
+      return k.gruben?.length ?? 0
+    case 'maschinen':
+      return lebende(k).length
+    case 'maschinenMit':
+      return lebende(k).filter((g) => hatZustand(g, zustand)).length
+    case 'beiDir':
+      return k.zustaende[zustand] ?? 0
+    case 'amZiel':
+      return lebender(k, u?.ziel)?.zustaende[zustand] ?? 0
   }
 }
 
@@ -69,7 +117,31 @@ export function zahlWert(l: Lauf | null, z: Zahl, plus: boolean, u?: Zahlumfeld)
   const n = z.n + (plus ? (z.plus ?? 0) : 0)
   if (!z.je || !l) return n
   const mal = (z.mal ?? 1) + (plus ? (z.malPlus ?? 0) : 0)
-  return n + mal * Math.floor(zaehlerWert(l, z.je, u) / (z.teiler ?? 1))
+  return n + mal * Math.floor(zaehlerWert(l, z.je, u, z.z) / (z.teiler ?? 1))
+}
+
+type Umstaende = Zahlumfeld & Pick<Auftrag, 'faktor' | 'echo'>
+export function erfuellt(l: Lauf, bed: Bedingung, u: Umstaende): boolean {
+  const k = l.kampf
+  if (!k) return false
+  switch (bed.art) {
+    case 'inFahrt':
+      return (u.schwung ?? k.schwung) >= IN_FAHRT
+    case 'zielHat':
+      return (lebender(k, u.ziel)?.zustaende[bed.z] ?? 0) > 0
+    case 'ersteKarte':
+      return k.gespieltImZug === 0
+    case 'kraftUnter':
+      return l.kraft < l.maxKraft * bed.anteil
+    case 'keinSchutz':
+      return k.schutz === 0
+    case 'schutzUebrig':
+      return k.schutz > 0
+    case 'ab':
+      return zaehlerWert(l, bed.was, u, bed.z) >= bed.n
+    case 'fundstueck':
+      return u.faktor !== undefined && !u.echo
+  }
 }
 
 /** Die Schadensformel: abrunden((Grund + Biss) × 0.75 bei Matt × 1.5 bei Markiert × 0.5 bei Ausweichen) */
@@ -95,7 +167,8 @@ export function schadenGerechnet(
   ersterTreffer = false,
 ): number {
   if (!l?.kampf) return grund
-  const mehr = ersterTreffer && !l.kampf.haken[ERSTER_ANGRIFF] ? regel(l, 'ersterAngriff') : 0
+  let mehr = ersterTreffer && !l.kampf.haken[ERSTER_ANGRIFF] ? regel(l, 'ersterAngriff') : 0
+  if (ziel && hatZustand(ziel, 'eingefroren')) mehr += regel(l, 'eisbruch')
   return schadenFormel(grund + mehr, l.kampf.zustaende, ziel ? ziel.zustaende : null)
 }
 
@@ -110,6 +183,51 @@ export function schutzGerechnet(l: Lauf | null, grund: number): number {
   const z = l.kampf.zustaende
   return Math.max(0, Math.floor((grund + regelAus(z, 'schutzPlus')) * (z.zerzaust ? 0.75 : 1)))
 }
+
+// ---------- Mechaniken der Hunde ----------
+const WUCHT_ANTEIL = 2
+/** Schutz, der beim Rempeln weggeht, und die Wucht samt Zuschlägen */
+export function wuchtJetzt(l: Lauf): { schutz: number; wucht: number } {
+  const haelfte = Math.ceil((l.kampf?.schutz ?? 0) / WUCHT_ANTEIL)
+  return {
+    schutz: regel(l, 'remplerGratis') > 0 ? 0 : haelfte,
+    wucht: haelfte + regel(l, 'wuchtPlus'),
+  }
+}
+
+/** So viel Schutz verfällt zu Beginn des Zugs nicht. */
+export const standfest = (l: Lauf): number => regel(l, 'schutzBleibt') + regel(l, 'standfestPlus')
+
+export const SCHWELLE_ANFANG = 6
+export const SCHWELLE_SCHRITT = 3
+const SCHWELLE_MINDESTENS = 3
+export const mindestensSchwelle = (n: number) => Math.max(SCHWELLE_MINDESTENS, n)
+/** Bei so viel Frost friert die Maschine ein. */
+export const schwelleVon = (l: Lauf, g: Gegner): number =>
+  mindestensSchwelle((g.schwelle ?? SCHWELLE_ANFANG) + regel(l, 'schwellePlus'))
+
+export const FAKTOR_ECHO = 50
+export const FAKTOR_ECHO_VOLL = 100
+/** Prozent eines Fundstücks */
+export const fundFaktor = (l: Lauf): number => 150 + regel(l, 'fundPlus')
+/** Aufgerundet. In ganzen Prozenten gerechnet, damit kein Rundungsfehler eine Zahl hebt. */
+export const mitFaktor = (n: number, prozent: number | undefined): number =>
+  prozent === undefined ? n : Math.ceil((n * prozent) / 100)
+
+/** Schaden oder Schutz eines Fundstücks, Echos oder Rückwegs, vor Biss, Flink und so weiter. Der Zuschlag kommt nach dem
+ * Faktor. */
+export function verstaerkt(
+  l: Lauf,
+  was: 'schaden' | 'schutz',
+  n: number,
+  a: Pick<Auftrag, 'faktor' | 'echo' | 'rueckweg'>,
+): number {
+  const mehr = a.echo ? regel(l, 'echoPlus') : a.rueckweg && was === 'schaden' ? regel(l, 'rueckwegPlus') : 0
+  return mitFaktor(n, a.faktor) + mehr
+}
+
+const GRAB_ZUEGE = 2
+export const grabZuege = (l: Lauf): number => Math.max(1, GRAB_ZUEGE - regel(l, 'grabZeit'))
 
 // ---------- Maschinen ----------
 /** Kraft einer Maschine nach Verstärkung und Stufe */
@@ -130,7 +248,8 @@ export function maschinenSchaden(l: Lauf, id: string, grund: number): number {
 /** Schaden je Treffer eines Angriffs, so wie Held und Maschine jetzt dastehen */
 export function angriffSchaden(l: Lauf, g: Gegner, b: Angriff): number {
   const grund = b.schaden + (b.je && l.kampf ? b.je.schaden * oelflecke(l.kampf) : 0)
-  return schadenFormel(maschinenSchaden(l, g.id, grund), g.zustaende, l.kampf?.zustaende ?? {})
+  const weniger = hatZustand(g, 'nass') ? regel(l, 'nassDaempft') : 0
+  return schadenFormel(maschinenSchaden(l, g.id, grund) - weniger, g.zustaende, l.kampf?.zustaende ?? {})
 }
 
 /** Neue Höhe eines Zustands. 'abgewehrt': Dickes Blech fängt ihn ab. */

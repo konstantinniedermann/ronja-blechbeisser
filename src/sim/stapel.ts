@@ -43,16 +43,22 @@ export function ziehe(x: Lage, n: number): void {
   }
 }
 
+/** Was nur auf der Hand gilt, endet hier. */
+export function verlaesstHand(c: Karte): void {
+  delete c.kostenJetzt
+  delete c.fund
+}
+
 /** Die Karte hat ihren Stapel schon verlassen. */
 export function wirfAb(x: Lage, c: Karte): void {
-  delete c.kostenJetzt
+  verlaesstHand(c)
   x.k.ablage.push(c)
   melde(x, { art: 'abgeworfen', nr: c.nr })
 }
 
 /** Die Karte hat ihren Stapel schon verlassen. */
 export function verbrauche(x: Lage, c: Karte): void {
-  delete c.kostenJetzt
+  verlaesstHand(c)
   x.k.verbraucht.push(c)
   x.k.verbrauchtImKampf++
   melde(x, { art: 'verbraucht', nr: c.nr })
@@ -89,7 +95,7 @@ export function saugeEin(x: Lage, g: Gegner): void {
   delete e.offen
   for (const c of weg) {
     nimmAus(k.hand, c.nr)
-    delete c.kostenJetzt
+    verlaesstHand(c)
     e.karten.push(c)
   }
   if (weg.length > 0) melde(x, { art: 'eingesaugt', nr: g.nr, karten: weg.map((c) => c.nr) })

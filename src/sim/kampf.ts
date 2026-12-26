@@ -1,16 +1,20 @@
 // Ablauf des Kampfs: Beginn, Befehle, eigener Zug, Ende. Alle Funktionen verändern den übergebenen Lauf
 // (Arbeitskopie aus lauf.ts), ausser wo «Kopie» steht.
 import { gruppe, karte as karteDef, leckerli, maschine } from '../daten/index.ts'
+import { hallen } from './echo.ts'
 import { gegnerzug, stelleAuf } from './gegner.ts'
+import { zaehleGrubenHerunter } from './gruben.ts'
 import { loeseAus } from './haken.ts'
+import { istBall, wirktAufEins, zieltAufEins } from './kartenart.ts'
 import { kopiere, kopiereKampf } from './kopie.ts'
 import { type Lage, lebende, lebender, melde, neueLage } from './lage.ts'
 import { nachSieg } from './lohn.ts'
-import { angriffSchaden, regel, regelAus } from './rechnen.ts'
+import { angriffSchaden, hatZustand, regel, regelAus, standfest } from './rechnen.ts'
 import { nimmAus, saugeEin, verbrauche, wirfAb, ziehe } from './stapel.ts'
 import { baueAb, nimmSchutz } from './treffer.ts'
 import type { Befehl, Ereignis, Kampf, Karte, Lauf } from './typen.ts'
-import { fuehre, spieleKarte, vollzieheWahl, wirktAufEins, zieltAufEins } from './wirkung.ts'
+import { vollzieheWahl } from './wahl.ts'
+import { fuehre, spieleKarte } from './wirkung.ts'
 import { mische } from './zufall.ts'
 
 const PUSTE = 3
@@ -93,7 +97,7 @@ function zugBeginn(x: Lage): void {
   melde(x, { art: 'zugBeginn', runde: k.runde })
   // Was der Kampfbeginn bringt, gilt für den ganzen ersten Zug.
   if (k.runde > 1) {
-    if (regel(l, 'behaeltSchutz') <= 0) nimmSchutz(x, null, Math.min(k.schutz, regel(l, 'schutzBleibt')))
+    if (regel(l, 'behaeltSchutz') <= 0) nimmSchutz(x, null, Math.min(k.schutz, standfest(l)))
     baueAb(x, null, 'zugBeginn', false)
   }
   const puste = Math.max(0, PUSTE + regel(l, 'pusteJeZug'))
@@ -102,7 +106,9 @@ function zugBeginn(x: Lage): void {
   ziehe(x, Math.max(0, KARTEN_JE_ZUG + regel(l, 'kartenJeZug')))
   // Vor den Haken: Eine Wahl, die sie öffnen, soll nur Karten zeigen, die danach noch da sind.
   for (const g of lebende(k)) saugeEin(x, g)
+  zaehleGrubenHerunter(x)
   loeseAus(x, 'zugBeginn')
+  hallen(x, Infinity)
   baueAb(x, null, 'zugBeginn', true)
 }
 
@@ -258,7 +264,8 @@ export function kostenVon(l: Lauf, c: Karte): number | null {
   const def = karteDef(c.id, c.plus)
   if (def.kosten === null) return null
   if (c.kostenJetzt !== undefined) return c.kostenJetzt
-  const kosten = Math.max(0, def.kosten - (def.ruf ? regel(l, 'rufRabatt') : 0))
+  const rabatt = (def.ruf ? regel(l, 'rufRabatt') : 0) + (istBall(def) ? regel(l, 'ballRabatt') : 0)
+  const kosten = Math.max(0, def.kosten - rabatt)
   if (!l.kampf || l.kampf.gespieltImZug > 0) return kosten
   let teurer = 0
   for (const g of lebende(l.kampf)) teurer += regelAus(g.zustaende, 'ersteKarteTeurer')
@@ -278,7 +285,10 @@ export function absichten(l: Lauf): Map<number, AbsichtSchaden | null> {
   if (!l.kampf) return ergebnis
   const angriffe = lebende(l.kampf).map((g) => ({
     g,
-    b: maschine(g.id).zuege[g.absicht.zug]?.tu.find((b) => b.t === 'angriff'),
+    // Eingefrorene lassen die angezeigte Handlung aus.
+    b: hatZustand(g, 'eingefroren')
+      ? undefined
+      : maschine(g.id).zuege[g.absicht.zug]?.tu.find((b) => b.t === 'angriff'),
   }))
   let voraus: Lage['voraus'] = null
   if (angriffe.some((a) => a.b)) {

@@ -1,8 +1,9 @@
 // Maschinen: Aufstellen, Muster und Absicht, ihr Zug.
 import { maschine, ZUSTAENDE } from '../daten/index.ts'
+import { taueAuf } from './frost.ts'
 import { loeseAus } from './haken.ts'
 import { type Lage, lebende, melde } from './lage.ts'
-import { angriffSchaden, GEGNER_HOECHSTENS, maschinenKraft, regel, regelAus } from './rechnen.ts'
+import { angriffSchaden, GEGNER_HOECHSTENS, hatZustand, maschinenKraft, regel, regelAus } from './rechnen.ts'
 import { neueKarte } from './stapel.ts'
 import { baueAb, gibSchutz, heile, heldVerliert, legeZustand, nimmSchutz, verletze } from './treffer.ts'
 import type { Anlass, Baustein, Gegner, Lauf, MaschinenBaustein, Muster } from './typen.ts'
@@ -168,6 +169,12 @@ export function gegnerzug(x: Lage): void {
   for (const g of dran) {
     if (x.ende) break
     if (g.kraft <= 0) continue
+    // Die angezeigte Handlung fällt aus, das Muster geht mit der nächsten weiter.
+    if (hatZustand(g, 'eingefroren')) {
+      taueAuf(x, g)
+      if (!x.voraus) naechsteAbsicht(x.l, g)
+      continue
+    }
     const vorher = g.absicht
     const zug = maschine(g.id).zuege[vorher.zug]
     melde(x, { art: 'gegnerZug', nr: g.nr, zug: vorher.zug })
