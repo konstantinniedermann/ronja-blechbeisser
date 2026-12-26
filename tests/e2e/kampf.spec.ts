@@ -696,6 +696,10 @@ for (const [width, height] of GROESSEN)
     await page.locator('.k-stapel.zug').tap()
     const namen = page.getByRole('dialog').locator('.karte-name')
     await expect(namen).toHaveCount(zug.length)
+    // Beim Aufgehen ist das Fenster skaliert: Dann runden die Masse um Bruchteile daneben.
+    await page.locator('.vorhang').evaluate(async (vorhang) => {
+      await Promise.all(vorhang.getAnimations({ subtree: true }).map((a) => a.finished))
+    })
     const schlecht = await namen.evaluateAll((alle) =>
       alle.flatMap((e) => {
         const text = document.createRange()
