@@ -1,6 +1,9 @@
 // Ava: Sollzahlen und Proben (docs/spec-hunde.md §6). Was für alle Hunde gilt, prüft pruefung.ts.
 import { describe, expect, it } from 'vitest'
+import { KARTEN } from '../../../src/daten/index.ts'
 import { alsText, echotext } from '../../../src/daten/kartentext.ts'
+import { hallendes } from '../../../src/sim/echo.ts'
+import type { Ereignis } from '../../../src/sim/typen.ts'
 import { probe } from '../../sim/hunde/hilfe.ts'
 import { pruefeHund } from './pruefung.ts'
 
@@ -252,5 +255,94 @@ describe('Talente und Folgen', () => {
     expect(p.zugEnde().k.hand).toHaveLength(5)
     const zwei = mitEchos(3, [], { zug, zustaende: { grosseBuehne: 2 } })
     expect(zwei.zugEnde().k.hand).toHaveLength(9)
+  })
+})
+
+describe('Das Fenster nennt, was beim Hallen geschieht', () => {
+  type Wartend = [name: string, zuege?: number]
+  const mitWartenden = (warten: Wartend[], zustaende: Record<string, number> = {}) => {
+    const p = ava({ kraft: 30, hand: [], zustaende })
+    p.g0.kraft = p.g0.maxKraft = 9000
+    p.k.echos = warten.map(([name, zuege = 1]) => {
+      const nr = p.k.naechsteNr++
+      return { nr, id: name.replace('+', ''), plus: name.endsWith('+'), ziel: p.g0.nr, zuege }
+    })
+    return p
+  }
+  const texte = (p: ReturnType<typeof mitWartenden>) =>
+    p.k.echos!.map((e) => echotext(e, p.l).map(alsText).join(' '))
+  const viele = (n: number, ...danach: string[]): Wartend[] =>
+    [...Array<string>(n).fill('summen'), ...danach].map((name): Wartend => [name])
+
+  it.each<[string, Wartend[], number, string]>([
+    ['Refrain allein', viele(0, 'refrain'), 0, '3 Schaden.'],
+    ['Chorprobe allein', viele(0, 'chorprobe'), 0, '3 Schutz.'],
+    ['Kläffen allein', viele(0, 'klaeffen'), 0, '2 Schaden.'],
+    ['Kläffen vor einem jüngeren', viele(0, 'klaeffen', 'summen'), 0, '2 Schaden und 1 Markiert.'],
+    ['Refrain als zehntes von zwölf', viele(9, 'refrain', 'summen', 'summen'), 9, '5 Schaden.'],
+    ['Refrain, noch zwei Züge', [['refrain', 2]], 0, '4 Schaden.'],
+    ['Refrain nach einem, das noch bleibt', [['summen', 2], ['refrain']], 1, '4 Schaden.'],
+  ])('%s', (_, warten, stelle, soll) => {
+    expect(texte(mitWartenden(warten))[stelle]).toBe(soll)
+  })
+
+  /** Summen je Art: aus dem Text und aus den Ereignissen */
+  const ausText = (text: string) => {
+    const n: Record<string, number> = {}
+    for (const [, mal, wert, was] of text.matchAll(/(?:(\d+)× )?(\d+) (Dickes Blech|\p{Lu}\p{L}+)/gu))
+      n[was!] = (n[was!] ?? 0) + Number(mal ?? 1) * Number(wert)
+    return n
+  }
+  const NAMEN: Record<string, string> = {
+    ...{ matt: 'Matt', markiert: 'Markiert', erholung: 'Erholung', biss: 'Biss', blech: 'Dickes Blech' },
+    ...{ struppig: 'Struppig', flink: 'Flink' },
+  }
+  const ausEreignissen = (liste: Ereignis[]) => {
+    const n: Record<string, number> = {}
+    const dazu = (was: string, wert: number) => (n[was] = (n[was] ?? 0) + wert)
+    for (const e of liste) {
+      if (e.art === 'schaden') dazu('Schaden', e.kraft + e.schutz)
+      if (e.art === 'schutz') dazu('Schutz', e.n)
+      if (e.art === 'heilen') dazu('Kraft', e.n)
+      if (e.art === 'zustand' && e.n > 0) dazu(NAMEN[e.z] ?? e.z, e.n)
+    }
+    return n
+  }
+
+  const hallende = Object.values(KARTEN).filter(
+    (k) =>
+      (k.held === 'ava' || k.held === 'neutral') &&
+      ['angriff', 'trick'].includes(k.art) &&
+      hallendes(k).length > 0,
+  )
+  it('jede hallende Karte, 1 bis 12 Echos, auch mit Bergecho, stummen und längeren dazwischen', () => {
+    expect(hallende.length).toBeGreaterThan(22)
+    for (const { id } of hallende)
+      for (const name of [id, `${id}+`])
+        for (let n = 1; n <= 12; n++)
+          for (const stelle of new Set([0, n >> 1, n - 1])) {
+            const warten = Array.from({ length: n }, (_, i): Wartend => {
+              if (i === stelle) return [name, 1 + (n % 2)]
+              return i % 3 === 1 ? ['vorsingen'] : ['summen', i % 4 === 2 ? 2 : 1]
+            })
+            const p = mitWartenden(warten, n % 4 ? { bergecho: n % 4 } : {})
+            const { nr } = p.k.echos![stelle]!
+            const text = texte(p)[stelle]!
+            const wo = `${name}, ${stelle + 1}. von ${n}: ${text}`
+            expect(text, wo).not.toMatch(/Echo|jetzt/)
+            p.zugEnde()
+            const von = p.e.findIndex((e) => e.art === 'echoHallt' && e.nr === nr)
+            const bis = p.e.findIndex((e, i) => i > von && e.art === 'echoHallt')
+            const teil = p.e.slice(von + 1, bis < 0 ? undefined : bis)
+            // Bergecho verliert dabei einen Stapel, das zählt nicht als Wirkung.
+            expect(ausEreignissen(teil), wo).toEqual(ausText(text))
+          }
+  }, 60_000)
+
+  it('stumme Echos verbrauchen kein Bergecho, erst das nächste mit Wirkung', () => {
+    const p = mitWartenden([['vorsingen'], ['bergecho'], ['solo'], ['solo']], { bergecho: 1 })
+    expect(texte(p)).toEqual(['', '', '12 Schaden.', '6 Schaden.'])
+    p.zugEnde()
+    expect([p.verlust(), p.k.zustaende]).toEqual([[18], {}])
   })
 })
