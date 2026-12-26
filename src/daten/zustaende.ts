@@ -143,7 +143,7 @@ const TALENTE: ZustandDef[] = [
     name: 'Dauerdreher',
     art: 'talent',
     abbau: 'nie',
-    regeln: { schwungRest: 3 },
+    regeln: { schwungRest: 2 },
     fest: true,
   },
   {

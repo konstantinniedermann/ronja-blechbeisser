@@ -30,7 +30,7 @@ biss flink matt markiert zerzaust struppig erholung decke blech; für Karten: vo
 | discokugel | Discokugel | mittel, Wirbel | Kampfbeginn: 5 Schwung |
 | trillerpfeife | Trillerpfeife | mittel, Wirbel | jede 3. Pirouette im Kampf: 1 Puste |
 | brummkreisel | Brummkreisel | mittel, Wirbel | nach jeder Pirouette 2 Schutz |
-| flickendecke | Flickendecke | mittel, Decke | Zugende mit Schutz: nächster Zug 1 Karte mehr |
+| flickendecke | Flickendecke | mittel, Decke | bei jedem 2. Zugende mit Schutz: nächster Zug 1 Karte mehr |
 | kirschkernkissen | Kirschkernkissen | mittel, Decke | Kampfbeginn: 2 Kuscheldecke |
 | naehkorb | Nähkorb | mittel, Decke | jeder 6. Trick im Kampf: 1 Kuscheldecke |
 | megafon | Megafon | mittel, Ruf | Ruf-Karten kosten 1 weniger |

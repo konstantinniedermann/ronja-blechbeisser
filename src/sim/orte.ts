@@ -43,7 +43,7 @@ const NEUTRAL_ANTEIL = 0.7
 const ENTFERNEN_AUFSCHLAG = 25
 const ANGEBOT = { karten: 5, relikte: 3, leckerli: 3 }
 
-export const schlafProzent = (l: Lauf) => (l.stufe >= 4 ? 15 : 30)
+export const schlafProzent = (l: Lauf) => (l.stufe >= 4 ? 15 : 50)
 
 const SPUR_ORTE = [
   { ort: 'spur', gewicht: 75 },

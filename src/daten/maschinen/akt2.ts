@@ -3,7 +3,7 @@ import type { MaschineDef } from '../../sim/typen.ts'
 import { folge, hau, jeOelfleck, loese, maschine, panzer, ruf, setz, wirf } from './bau.ts'
 
 /** So viel Kraft muss die Kehrmaschine verlieren, bis sie die Karten hergibt. */
-const AUSSPUCKEN = 25
+const AUSSPUCKEN = 12
 
 export const AKT2: readonly MaschineDef[] = [
   maschine(
@@ -50,13 +50,13 @@ export const AKT2: readonly MaschineDef[] = [
   maschine(
     'kuehlschrank',
     'Kühlschrank',
-    178,
+    130,
     'gross',
     'Das Eisfach verteuert deine erste Karte jedes Zugs. Fang mit einer billigen an.',
     {
       ausgeben: ['Tür auf', 'ruf', ruf('toaster', 2)],
-      tuer: ['Tür zu', 'angriff', hau(20)],
-      eiswuerfel: ['Eiswürfel', ['angriff', 'schwaechen'], hau(5, 3), setz('zerzaust', 1, 'held')],
+      tuer: ['Tür zu', 'angriff', hau(16)],
+      eiswuerfel: ['Eiswürfel', ['angriff', 'schwaechen'], hau(4, 3), setz('zerzaust', 1, 'held')],
     },
     folge('ausgeben', 'tuer', 'eiswuerfel'),
     { start: { zustaende: { eisfach: 1 } } },
@@ -64,19 +64,14 @@ export const AKT2: readonly MaschineDef[] = [
   maschine(
     'kehrmaschine',
     'Die Kehrmaschine',
-    385,
+    390,
     'gross',
     `Saugt jede dritte Runde Karten von deiner Hand. Hat sie danach ${AUSSPUCKEN} Kraft verloren, gibt sie die Karten wieder her.`,
     {
-      saugen: [
-        'Ansaugen',
-        ['schwaechen', 'angriff'],
-        hau(11),
-        { t: 'einsaugen', anzahl: 2, bis: AUSSPUCKEN },
-      ],
-      kehren: ['Kehren', 'angriff', hau(22)],
-      buersten: ['Bürsten', 'angriff', hau(6, 4)],
-      rufen: ['Kleinkram ausleeren', ['ruf', 'staerken'], ruf('toaster', 1), setz('biss', 1)],
+      saugen: ['Ansaugen', ['schwaechen', 'angriff'], hau(7), { t: 'einsaugen', anzahl: 2, bis: AUSSPUCKEN }],
+      kehren: ['Kehren', 'angriff', hau(14)],
+      buersten: ['Bürsten', 'angriff', hau(3, 4)],
+      rufen: ['Kleinkram ausleeren', ['ruf', 'staerken'], ruf('toaster', 1), setz('biss', 3)],
     },
     folge('saugen', 'kehren', 'buersten', 'saugen', 'rufen', 'kehren'),
   ),

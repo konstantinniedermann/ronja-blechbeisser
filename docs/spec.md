@@ -90,8 +90,8 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Kurz antäuschen M | Trick | 1 | 5 (8) Schutz. Nächste Pirouette behält die Hälfte des Schwungs |
 | Überschlag M | Angriff | 1 | 11 (14) Schaden. In Fahrt: 2 Puste, Verbraucht |
 | Deckenwurf M | Angriff | 1 | 2 (4) Schaden und dazu dein halber Schutz, an alle |
-| Deckenburg M | Trick | 2 | 7 (10) Schutz, 2 Kuscheldecke |
-| Zottelfell M | Talent | 1 | 2 (3) Struppig, 1 Kuscheldecke |
+| Deckenburg M | Trick | 2 | 5 (8) Schutz, 2 Kuscheldecke |
+| Zottelfell M | Talent | 1 | 1 (2) Struppig, 1 Kuscheldecke |
 | Ruf: Hera M | Angriff | 1 | 3× 4 (6) Schaden an zufällige Gegner, 2 Schwung, Verbraucht |
 | Ruf: Gaius M | Trick | 2 | 14 (19) Schutz, 1 Kuscheldecke, Verbraucht |
 | Ruf: Yuki M | Angriff | 1 | 6 (9) Schaden an alle. In Fahrt: 2 Markiert an alle, Verbraucht |
@@ -99,7 +99,7 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Ruf: Tschiggi M | Trick | 1/0 | 1 Karte aus der Ablage auf die Hand, sie kostet 0, Verbraucht |
 | Ruf: Ava S | Trick | 1 | Die nächste Karte wirkt (ausgebaut: die nächsten 2 Karten wirken) zweimal, Verbraucht |
 | Leitwölfin S | Talent | 1 | Je verbrauchte Karte 2 (3) Schwung |
-| Dauerdreher S | Talent | 1/0 | Pirouetten setzen Schwung auf 3 statt 0 |
+| Dauerdreher S | Talent | 1/0 | Pirouetten setzen Schwung auf 2 statt 0 |
 | Nicht zu bremsen S | Talent | 2/1 | In Fahrt zu Zugbeginn: +1 Puste, 3 Schutz |
 | Zugluft M | Talent | 1 | Je 4 (3) gespielte Karten: 3 Schaden an alle |
 | Kuschelkönigin S | Talent | 2 | Zugende: 2 (3) Schutz. Bis zu 8 Schutz verfallen nie |
@@ -115,7 +115,7 @@ Drei Akte zu 9 Reihen plus Boss, 4 bis 5 Spalten, verzweigte Wege ohne Kreuzunge
 |---|---|
 | Kampf | Reihe 1 immer. 10 bis 20 Knochen, 1 von 3 Karten, manchmal Leckerli |
 | Harter Kampf | ab Reihe 4, 25 bis 35 Knochen, Relikt, 1 von 3 Karten |
-| Schlafplatz | Reihe 9 immer, sonst ab Reihe 4. **Schlafen** (30 % Kraft) oder **Üben** (Karte ausbauen) |
+| Schlafplatz | Reihe 9 immer, sonst ab Reihe 4. **Schlafen** (50 % Kraft) oder **Üben** (Karte ausbauen) |
 | Marktstand | 5 eigene Karten, 1 neutrale (30 % billiger), 3 Relikte, 3 Leckerli, Karte entfernen (75, danach +25) |
 | Fundkiste | Reihe 5 immer: 1 Relikt |
 | Spur (Fragezeichen) | Ereignis; seltener Kampf, Stand oder Kiste |
@@ -151,16 +151,16 @@ Feste oder leicht zufällige Muster, die man lernen kann, nie dreimal dieselbe H
 | 1 | Tumbler | 42–46 | wird jede Runde schneller: 6, 10, 14, 18, dann Pause |
 | 1 hart | Mähroboter | 94 | getarnt: nimmt je Karte höchstens 9 Schaden, bis er angreift (21) |
 | 1 hart | Mikrowelle | 92 | zählt 3 Runden herunter, dann 36; ab 28 Schaden in einem Zug bricht sie ab |
-| 1 Boss | Der Schnitter | 165 | Muster Anlassen (12 Schutz, +2 Biss), Mähen 3× 4, Sprint 19; bei halber Kraft neues, schnelleres Muster |
+| 1 Boss | Der Schnitter | 174 | Muster Anlassen (12 Schutz, +2 Biss), Mähen 3× 4, Sprint 19; bei halber Kraft neues, schnelleres Muster |
 | 2 | Geschirrspüler | 88 | beginnt mit 20 Schutz, der nicht verfällt; wirft Schrauben ins Deck |
 | 2 | Boiler | 92 | 18 Schaden; platzt beim k.o.: 14 Schaden, wenn er unter Druck steht (sichtbar angezeigt) |
 | 2 | Backofen | 100 | legt Ölflecke, danach 9 Schaden je Ölfleck im Kampf |
 | 2 | dazu Maschinen aus Akt 1 | ×1.1 bis ×1.3 | in gemischten Gruppen; die Mikrowelle gibt anderen 8 Schutz |
-| 2 hart | Kühlschrank | 178 | Eisfach: erste Karte jedes Zugs kostet +1; wirft 2 Toaster aus |
-| 2 Boss | Die Kehrmaschine | 385 | saugt jede 3. Runde 2 Handkarten ein, sie kommen zurück, wenn sie 25 Schaden nimmt; ruft Toaster |
-| 3 | verstärkte Fassungen und neue Gruppen | ×2.25 | dazu Laufband (108, beschleunigt andere) und Presse (160, droht zwei Runden, dann 44); Kühlschrank und Küche ×1.65 |
-| 3 hart | Doppelschicht (Backofen und Boiler) | 2× 130 | stirbt einer, bekommt der andere 5 Biss |
-| 3 Boss | Das Werk | 458 | Phase 1 Schild (24 Schutz je Runde), Phase 2 wirft Maschinen aus, Phase 3 ohne Schutz, steigender Biss |
+| 2 hart | Kühlschrank | 130 | Eisfach: erste Karte jedes Zugs kostet +1; wirft 2 Toaster aus |
+| 2 Boss | Die Kehrmaschine | 390 | saugt jede 3. Runde 2 Handkarten ein, sie kommen zurück, wenn sie 12 Schaden nimmt; ruft Toaster und bekommt dabei 3 Biss |
+| 3 | verstärkte Fassungen und neue Gruppen | ×1.6 | dazu Laufband (109, beschleunigt andere) und Presse (160, droht zwei Runden, dann 44); Kühlschrank und Küche ×1.35 |
+| 3 hart | Doppelschicht (Backofen und Boiler) | 2× 100 | stirbt einer, bekommt der andere 5 Biss |
+| 3 Boss | Das Werk | 450 | beginnt sanft und wird immer stärker: Phase 1 Schild (10 Schutz je Runde), Phase 2 wirft Maschinen aus, Phase 3 ohne Schutz, 5 Biss mehr je Runde |
 
 Laufband und Presse sind neue Modelle; bis sie stehen, kommen in Akt 3 nur verstärkte Fassungen vor.
 **Stufen (Etappe 1: 0 bis 5, Etappe 2: bis 10):** Jede gewonnene Stufe öffnet die nächste. 1 mehr harte Kämpfe und alle Maschinen ausser den Bossen +10 % Schaden, 2 Gegner +4 % Kraft, 3 Bosse +10 % Schaden, 4 Schlafen heilt 15 %, 5 Start mit einem Fluch; 6 bis 10 legt Etappe 2 fest.

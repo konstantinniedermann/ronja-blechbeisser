@@ -44,7 +44,11 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
   mittel('brummkreisel', 'Brummkreisel', [{ wann: 'pirouette', tu: [schutz(z(2))] }]),
   // Decke
   mittel('flickendecke', 'Flickendecke', [
-    { wann: 'zugEnde', tu: [{ t: 'wenn', bed: { art: 'schutzUebrig' }, dann: [gib('nachschub', z(1))] }] },
+    {
+      wann: 'zugEnde',
+      jede: 2,
+      tu: [{ t: 'wenn', bed: { art: 'schutzUebrig' }, dann: [gib('nachschub', z(1))] }],
+    },
   ]),
   mittel('kirschkernkissen', 'Kirschkernkissen', beginn(gib('decke', z(2)))),
   mittel('naehkorb', 'Nähkorb', [{ wann: 'karteGespielt', art: 'trick', jede: 6, tu: [gib('decke', z(1))] }]),

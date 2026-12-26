@@ -35,7 +35,7 @@ const akt = (nr: number) => {
 const IM_DORF = 1.3
 const AM_DORFRAND = 1.1
 /** Grosse Maschinen aus dem Dorf brauchen im Werk weniger Zuschlag. */
-const SCHWER = 1.65
+const SCHWER = 1.35
 const eins = akt(1)
 const zwei = akt(2)
 const drei = akt(3)
@@ -69,8 +69,8 @@ export const GRUPPENLISTE: readonly GruppeDef[] = [
   zwei.normal('kueche', ['backofen', 'drohne'], AM_DORFRAND),
   zwei.normal('trockenraum', ['tumbler', 'boiler'], IM_DORF),
   zwei.hart('hartKuehlschrank', ['kuehlschrank']),
-  zwei.hart('hartHerdplatte', ['mikrowelle', 'geschirrspueler'], IM_DORF),
-  zwei.hart('hartRasen', ['maehroboter', 'boiler'], 1.15),
+  zwei.hart('hartHerdplatte', ['mikrowelle', 'geschirrspueler'], AM_DORFRAND),
+  zwei.hart('hartRasen', ['maehroboter', 'boiler']),
   zwei.boss('bossKehrmaschine', ['kehrmaschine']),
 
   drei.leicht('presseMitToaster', ['presse', 'toaster'], VERSTAERKT),

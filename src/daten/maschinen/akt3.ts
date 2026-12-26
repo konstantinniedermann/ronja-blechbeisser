@@ -42,7 +42,7 @@ export const AKT3: readonly MaschineDef[] = [
   maschine(
     'schichtofen',
     'Backofen, Frühschicht',
-    130,
+    100,
     'mittel',
     'Fällt die Spätschicht aus, wird er wütend. Am besten fallen beide kurz nacheinander aus.',
     {
@@ -56,7 +56,7 @@ export const AKT3: readonly MaschineDef[] = [
   maschine(
     'schichtboiler',
     'Boiler, Spätschicht',
-    130,
+    100,
     'mittel',
     'Fällt die Frühschicht aus, wird er wütend. Am besten fallen beide kurz nacheinander aus.',
     {
@@ -70,24 +70,24 @@ export const AKT3: readonly MaschineDef[] = [
   maschine(
     'werk',
     'Das Werk',
-    458,
+    450,
     'gross',
     'Zuerst schirmt es sich jede Runde ab. Dann wirft es Maschinen aus. Am Ende ist es offen und wird immer heisser.',
     {
-      schild: ['Tore schliessen', ['schutz', 'angriff'], hau(16), panzer(24)],
-      walzen: ['Walzen', ['schutz', 'angriff'], hau(8, 4), panzer(24)],
-      sirene: ['Sirene', ['schutz', 'staerken'], panzer(24), setz('biss', 1)],
+      schild: ['Tore schliessen', ['schutz', 'angriff'], hau(6), panzer(10)],
+      walzen: ['Walzen', ['schutz', 'angriff'], hau(3, 4), panzer(10)],
+      sirene: ['Sirene', ['schutz', 'staerken'], panzer(10), setz('biss', 3)],
       auswerfen: ['Auswerfen', 'ruf', ruf('toaster', 1), ruf('drohne', 1)],
-      stampfen: ['Stampfen', 'angriff', hau(27)],
-      foerdern: ['Förderband', ['angriff', 'schrott'], hau(8, 3), wirf('schraube', 1)],
-      gluehen: ['Glühen', ['angriff', 'staerken'], hau(18), setz('biss', 2)],
-      ueberdruck: ['Überdruck', ['angriff', 'staerken'], hau(5, 3), setz('biss', 2)],
+      stampfen: ['Stampfen', 'angriff', hau(14)],
+      foerdern: ['Förderband', ['angriff', 'schrott'], hau(4, 3), wirf('schraube', 1)],
+      gluehen: ['Glühen', ['angriff', 'staerken'], hau(12), setz('biss', 5)],
+      ueberdruck: ['Überdruck', ['angriff', 'staerken'], hau(4, 3), setz('biss', 5)],
     },
     folge('schild', 'walzen', 'sirene'),
     {
       phasen: [
         { bis: 0.66, muster: folge('auswerfen', 'stampfen', 'foerdern') },
-        { bis: 0.33, muster: folge('gluehen', 'ueberdruck'), tu: [setz('biss', 2)] },
+        { bis: 0.33, muster: folge('gluehen', 'ueberdruck'), tu: [setz('biss', 6)] },
       ],
     },
   ),

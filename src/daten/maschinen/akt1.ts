@@ -95,7 +95,7 @@ export const AKT1: readonly MaschineDef[] = [
   maschine(
     'schnitter',
     'Der Schnitter',
-    165,
+    174,
     'gross',
     'Wirft den Motor an, mäht, sprintet. Bei halber Kraft wirft er den Plan weg und wird schneller.',
     {

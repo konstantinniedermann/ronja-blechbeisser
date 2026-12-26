@@ -119,7 +119,7 @@ export const WAHL = {
     'Es gibt mehr harte Kämpfe, und alle Maschinen ausser den Bossen machen 10 % mehr Schaden.',
     'Maschinen haben 4 % mehr Kraft.',
     'Bosse machen 10 % mehr Schaden.',
-    'Schlafen heilt 15 % statt 30 %.',
+    'Schlafen heilt 15 % statt 50 %.',
     'Du beginnst mit dem Fluch «Schlechtes Gewissen».',
   ],
   dazu: 'Dazu alles von den Stufen darunter.',
