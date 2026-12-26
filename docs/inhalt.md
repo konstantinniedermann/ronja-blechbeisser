@@ -37,14 +37,14 @@ biss flink matt markiert zerzaust struppig erholung decke blech; für Karten: vo
 | rudelfoto | Rudelfoto | mittel, Ruf | je verbrauchte Karte 2 Schaden an alle, 1 Schutz |
 | adressbuch | Adressbuch | selten, Ruf | erste verbrauchte Karte je Zug: 1 Karte ziehen |
 | windrad | Windrad | selten, Wirbel | In Fahrt zu Zugbeginn: 1 Karte ziehen |
-| daunenjacke | Daunenjacke | selten, Decke | bis zu 5 Schutz verfallen nie |
+| daunenjacke | Daunenjacke | selten, Decke | bis zu 4 Schutz verfallen nie |
 | napfgold | Goldener Napf | selten | Kampfbeginn: 1 Biss, 1 Flink |
 | notfallkeks | Notfallkeks | selten | einmal je Lauf statt einschlafen: 30 % Kraft |
 | werkzeugkasten | Werkzeugkasten | Boss | +1 Puste, Kampfbeginn: 2 Ölflecke im Nachziehstapel |
 | batterie | Batterie | Boss | +1 Puste, Kampfbeginn: 1 Kurzschluss im Nachziehstapel |
 | kette | Schwere Kette | Boss | +1 Puste, 1 Karte weniger je Zug |
 | alarmanlage | Alarmanlage | Boss | +1 Puste, Kampfbeginn: 1 Struppig an alle Maschinen |
-| magnet | Magnet | Boss | +1 Puste, volle Kraft sinkt um 10 |
+| magnet | Magnet | Boss | +1 Puste, volle Kraft sinkt um 14 |
 
 ## Leckerli (10)
 kauknochen (10 Schutz) · quietschente (3 Matt an alle) · rinderohr (1 Puste, 8 Schutz) · wurstzipfel (15 Kraft, auch ausserhalb des Kampfs) · knallerbse (12 Schaden an alle) · traubenzucker (2 Karten ziehen, 1 Puste) · drehwurm (6 Schwung, nur Ronja) · pfefferkeks (1 Biss, 3 Struppig) · buerste (2 Dickes Blech) · klette (4 Struppig)

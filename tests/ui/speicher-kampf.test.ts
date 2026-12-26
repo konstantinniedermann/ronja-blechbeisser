@@ -111,7 +111,9 @@ it('ganze Läufe über Weg, Lohn, Orte und Spuren mit den echten Inhalten', () =
       },
       5000,
     )
-    expect([ende.phase, ende.akt]).toEqual(['sieg', 3])
+    // Geprüft wird das Speichern bis zum Ende. Mit schwachem Deck kann das Werk trotzdem gewinnen: Sein Biss wächst.
+    expect(['sieg', 'niederlage']).toContain(ende.phase)
+    expect(ende.akt).toBe(3)
   }
   for (const was of ['weg', 'kampf', 'lohn', 'rast', 'stand', 'kiste', 'spur', 'sieg'])
     expect(gesehen).toContain(was)

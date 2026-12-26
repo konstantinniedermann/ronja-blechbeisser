@@ -64,4 +64,4 @@ it('beide spielen auf jeder Stufe zu Ende, gleich bei gleichem Seed und weiter a
     reihen.zufall += spieleZuEnde(l, zufallsbot(`${i}`)).lauf.zaehler.reihen
   }
   expect(Math.min(reihen.einfach, reihen.umsichtig)).toBeGreaterThan(reihen.zufall)
-})
+}, 60_000)

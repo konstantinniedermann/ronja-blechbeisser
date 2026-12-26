@@ -315,14 +315,14 @@ describe('Akt 3', () => {
     expect(p.g.map((g) => g.zustaende)).toEqual([{}, { schnell: 2 }])
     expect(presse()).toBeNull()
     p.zugEnde()
-    expect(presse()).toEqual({ schaden: 28 + 2, mal: 1 })
+    expect(presse()).toEqual({ schaden: 27 + 2, mal: 1 })
     p.l.kraft = 72
     expect(
       p
         .zugEnde()
         .finde('schaden')
         .map((e) => e.kraft),
-    ).toEqual([6, 30])
+    ).toEqual([6, 29])
   })
 
   it('Doppelschicht: Fällt eine aus, bekommt die andere 5 Biss', () => {
@@ -334,7 +334,7 @@ describe('Akt 3', () => {
   it('Das Werk: Schild je Runde, dann Maschinen, dann steigender Biss', () => {
     const p = probe({ gegner: ['werk'], art: 'boss' }).zugEnde()
     expect(p.g0.schutz).toBe(24)
-    triff(p, 152)
+    triff(p, 160)
     expect([p.g0.phase, p.g0.absicht.zug]).toEqual([1, 'auswerfen'])
     p.k.zustaende = {}
     p.l.kraft = 72
@@ -349,7 +349,7 @@ describe('Akt 3', () => {
 
   it('ein Schlag über zwei Schwellen löst beide Phasen aus', () => {
     const p = probe({ gegner: ['werk'] })
-    triff(p, 300)
+    triff(p, 310)
     expect([p.g0.phase, p.g0.absicht.zug, p.finde('gegnerPhase').length]).toEqual([2, 'gluehen', 2])
   })
 })

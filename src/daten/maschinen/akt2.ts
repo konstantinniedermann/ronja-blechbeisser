@@ -50,7 +50,7 @@ export const AKT2: readonly MaschineDef[] = [
   maschine(
     'kuehlschrank',
     'Kühlschrank',
-    172,
+    178,
     'gross',
     'Das Eisfach verteuert deine erste Karte jedes Zugs. Fang mit einer billigen an.',
     {
@@ -64,7 +64,7 @@ export const AKT2: readonly MaschineDef[] = [
   maschine(
     'kehrmaschine',
     'Die Kehrmaschine',
-    370,
+    385,
     'gross',
     `Saugt jede dritte Runde Karten von deiner Hand. Hat sie danach ${AUSSPUCKEN} Kraft verloren, gibt sie die Karten wieder her.`,
     {

@@ -54,7 +54,7 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
 
   selten('adressbuch', 'Adressbuch', [{ wann: 'verbraucht', jeZugEinmal: true, tu: [ziehen(z(1))] }]),
   selten('windrad', 'Windrad', [{ wann: 'zugBeginn', tu: [inFahrt([ziehen(z(1))])] }]),
-  selten('daunenjacke', 'Daunenjacke', { schutzBleibt: 5 }),
+  selten('daunenjacke', 'Daunenjacke', { schutzBleibt: 4 }),
   selten('napfgold', 'Goldener Napf', beginn(gib('biss', z(1)), gib('flink', z(1)))),
   selten('notfallkeks', 'Notfallkeks', { aufstehen: 30 }),
 
@@ -71,5 +71,5 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
   }),
   boss('kette', 'Schwere Kette', { pusteJeZug: 1, kartenJeZug: -1 }),
   boss('alarmanlage', 'Alarmanlage', beginn(gib('struppig', z(1), 'alle')), { pusteJeZug: 1 }),
-  boss('magnet', 'Magnet', { pusteJeZug: 1, maxKraft: -10 }),
+  boss('magnet', 'Magnet', { pusteJeZug: 1, maxKraft: -14 }),
 ]

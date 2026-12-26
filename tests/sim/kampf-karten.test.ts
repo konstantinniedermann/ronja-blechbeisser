@@ -116,7 +116,7 @@ describe('Tricks', () => {
     ['sturkopf', 7, 10],
     ['deckenburg', 7, 10],
     ['rueckwaertsdreh', 15, 18],
-    ['kurzAntaeuschen', 6, 9],
+    ['kurzAntaeuschen', 5, 8],
     ['rufGaius', 14, 19],
   ])('%s gibt %i, ausgebaut %i Schutz', (id, normal, plus) => {
     const mit = (karte: string) => probe({ hand: [karte], schwung: 3 }).spiele(id).k.schutz

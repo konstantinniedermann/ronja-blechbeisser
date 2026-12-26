@@ -125,7 +125,7 @@ describe('Zugende und Zugbeginn', () => {
   it('Windrad zieht nur in Fahrt, Daunenjacke hält 5 Schutz', () => {
     expect(mit('windrad', { schwung: 4 }).zugEnde().k.hand).toHaveLength(5)
     expect(mit('windrad', { schwung: 5 }).zugEnde().k.hand).toHaveLength(6)
-    expect(mit('daunenjacke', { schutz: 15 }).zugEnde().k.schutz).toBe(5)
+    expect(mit('daunenjacke', { schutz: 15 }).zugEnde().k.schutz).toBe(4)
   })
 })
 

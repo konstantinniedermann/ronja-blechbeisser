@@ -46,7 +46,7 @@ Laufband – Bandriss: macht 10 Schaden.
 Laufband – Steigung: macht 6 Schaden und gibt dir 1 Matt.
 Presse – Hochfahren: holt aus.
 Presse – Noch höher: holt aus.
-Presse – Herunter: macht 28 Schaden.
+Presse – Herunter: macht 27 Schaden.
 Backofen, Frühschicht – Tropfen: macht 9 Schaden und legt 1 Ölfleck in deine Ablage.
 Backofen, Frühschicht – Oberhitze: macht 12 Schaden (mehr mit jedem Ölfleck).
 Backofen, Frühschicht – Klappe auf, Klappe zu: macht 15 Schaden und bekommt 10 Schutz.
@@ -85,7 +85,7 @@ Anknurren (0): 1 Matt. / Verbraucht.  +  2 Matt. / Verbraucht.
 Rückwärtsdreh (1): Entladen: 5 Schutz je Schwung.  +  Entladen: 6 Schutz je Schwung.
 Freudentanz (1): Entladen: Ziehe 1 Karte je 2 Schwung, dazu 4 Schutz.  +  Entladen: Ziehe 1 Karte je 2 Schwung und 1 mehr, dazu 4 Schutz.
 Wirbelwind (2): Entladen: Je Schwung 6 Schaden an zufällige Gegner.  +  Entladen: Je Schwung 7 Schaden an zufällige Gegner.
-Kurz antäuschen (1): 6 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.  +  9 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.
+Kurz antäuschen (1): 5 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.  +  8 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.
 Überschlag (1): 11 Schaden. / In Fahrt: 2 Puste. / Verbraucht.  +  14 Schaden. / In Fahrt: 2 Puste. / Verbraucht.
 Deckenwurf (1): 2 Schaden und dazu dein halber Schutz, an alle.  +  4 Schaden und dazu dein halber Schutz, an alle.
 Deckenburg (2): 7 Schutz und 2 Kuscheldecke.  +  10 Schutz und 2 Kuscheldecke.
@@ -99,7 +99,7 @@ Zugluft (1): Jede 4. Karte: 3 Schaden an alle.  +  Jede 3. Karte: 3 Schaden an a
 Ruf: Ava (1): Die nächste Karte wirkt zweimal. / Verbraucht.  +  Die nächsten 2 Karten wirken zweimal. / Verbraucht.
 Leitwölfin (1): Je verbrauchte Karte: 2 Schwung.  +  Je verbrauchte Karte: 3 Schwung.
 Dauerdreher (1, ausgebaut 0): Pirouetten setzen den Schwung auf 3 statt 0.
-Nicht zu bremsen (2, ausgebaut 1): Beginnt dein Zug in Fahrt: 1 Puste und 4 Schutz.
+Nicht zu bremsen (2, ausgebaut 1): Beginnt dein Zug in Fahrt: 1 Puste und 3 Schutz.
 Kuschelkönigin (2): Zugende: 2 Schutz. / Bis zu 8 Schutz verfallen nie.  +  Zugende: 3 Schutz. / Bis zu 8 Schutz verfallen nie.
 Letzte Runde (3): Entladen: 8 Schaden je Schwung. / Verbraucht.  +  Entladen: 10 Schaden je Schwung. / Verbraucht.
 Leckerli teilen (0): Heile 3 Kraft, ziehe 1 Karte. / Verbraucht.  +  Heile 5 Kraft, ziehe 1 Karte. / Verbraucht.
@@ -143,14 +143,14 @@ Megafon: Ruf-Karten kosten 1 weniger.
 Rudelfoto: Je verbrauchte Karte: 2 Schaden an alle und 1 Schutz.
 Adressbuch: Erste verbrauchte Karte je Zug: Ziehe 1 Karte.
 Windrad: Beginnt dein Zug in Fahrt: Ziehe 1 Karte.
-Daunenjacke: Bis zu 5 Schutz verfallen nie.
+Daunenjacke: Bis zu 4 Schutz verfallen nie.
 Goldener Napf: Kampfbeginn: 1 Biss und 1 Flink.
 Notfallkeks: Einmal je Lauf: Statt einzuschlafen, stehst du mit 30 % Kraft auf.
 Werkzeugkasten: 1 Puste mehr je Zug. Kampfbeginn: 2 Ölflecke in den Nachziehstapel.
 Batterie: 1 Puste mehr je Zug. Kampfbeginn: 1 Kurzschluss in den Nachziehstapel.
 Schwere Kette: 1 Puste mehr je Zug. 1 Karte weniger je Zug.
 Alarmanlage: 1 Puste mehr je Zug. Kampfbeginn: 1 Struppig an alle Maschinen.
-Magnet: 1 Puste mehr je Zug. Deine volle Kraft sinkt um 10."
+Magnet: 1 Puste mehr je Zug. Deine volle Kraft sinkt um 14."
 `;
 
 exports[`Wortlaut > Relikte, Leckerli, Zustände 2`] = `
@@ -182,7 +182,7 @@ Angetäuscht: Die nächste Pirouette behält die Hälfte des Schwungs.  3:  Die 
 Doppelt: Die nächste Karte wirkt zweimal.  3:  Die nächsten 3 Karten wirken zweimal.
 Leitwölfin: Je verbrauchte Karte: 1 Schwung.  3:  Je verbrauchte Karte: 3 Schwung.
 Dauerdreher: Pirouetten setzen den Schwung auf 3 statt 0.  3:  Pirouetten setzen den Schwung auf 3 statt 0.
-Nicht zu bremsen: Beginnt dein Zug in Fahrt: 1 Puste und 4 Schutz.  3:  Beginnt dein Zug in Fahrt: 3 Puste und 12 Schutz.
+Nicht zu bremsen: Beginnt dein Zug in Fahrt: 1 Puste und 3 Schutz.  3:  Beginnt dein Zug in Fahrt: 3 Puste und 9 Schutz.
 Zugluft: Jede 4. Karte: 3 Schaden an alle.  3:  Jede 4. Karte: 9 Schaden an alle.
 Zugluft: Jede 3. Karte: 3 Schaden an alle.  3:  Jede 3. Karte: 9 Schaden an alle.
 Kuschelkönigin: Zugende: 1 Schutz. Bis zu 8 Schutz verfallen nie.  3:  Zugende: 3 Schutz. Bis zu 8 Schutz verfallen nie.

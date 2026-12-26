@@ -44,9 +44,9 @@ describe('Anzeige gleich Treffer', () => {
     // Aus der ersten Runde hat die Presse 2 Schnell. Was das Laufband jetzt gleich tut, entscheidet über den Rest.
     expect(p.g[1]!.zustaende).toEqual({ schnell: 2 })
     p.g0.absicht = { zug: 'band' }
-    expect(angezeigt(p)).toEqual([10, 30])
+    expect(angezeigt(p)).toEqual([10, 29])
     p.g0.absicht = { zug: 'tempo' }
-    expect(angezeigt(p)).toEqual([null, 32])
+    expect(angezeigt(p)).toEqual([null, 31])
     pruefeRunde(p, 'Laufband vor Presse')
   })
 

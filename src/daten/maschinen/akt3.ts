@@ -16,7 +16,7 @@ export const AKT3: readonly MaschineDef[] = [
   maschine(
     'laufband',
     'Laufband',
-    kraftImWerk(110),
+    kraftImWerk(108),
     'mittel',
     'Macht alle anderen schneller, und das bleibt. Zuerst abschalten.',
     {
@@ -70,7 +70,7 @@ export const AKT3: readonly MaschineDef[] = [
   maschine(
     'werk',
     'Das Werk',
-    442,
+    458,
     'gross',
     'Zuerst schirmt es sich jede Runde ab. Dann wirft es Maschinen aus. Am Ende ist es offen und wird immer heisser.',
     {

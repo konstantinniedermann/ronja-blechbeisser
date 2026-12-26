@@ -32,7 +32,7 @@ const summe = (liste: number[]) => liste.reduce((a, b) => a + b, 0)
 /** Die Zahl vor (oder in) einem Muster, 0 ohne Treffer. «jetzt» gewinnt, «3× 5» wird ausgerechnet. */
 function zahlVor(text: string, wort: string): number {
   const satz = text.split(/(?<=\.) /).find((s) => /\d/.test(s) && new RegExp(wort).test(s)) ?? ''
-  const jetzt = /\(jetzt (\d+)\)/.exec(satz)
+  const jetzt = new RegExp(`${wort}[^(]*\\(jetzt (\\d+)\\)`).exec(satz)
   if (jetzt) return Number(jetzt[1])
   const m = new RegExp(`(?:(\\d+)× )?(\\d+) ${wort}`).exec(satz)
   return m ? Number(m[1] ?? 1) * Number(m[2]) : 0
@@ -314,7 +314,7 @@ describe('Relikte', () => {
       expect(mit('windrad', { schwung: 5 }).zugEnde().k.hand).toHaveLength(6)
       expect(mit('windrad', { schwung: 4 }).zugEnde().k.hand).toHaveLength(5)
     },
-    daunenjacke: () => expect(mit('daunenjacke', { schutz: 20 }).zugEnde().k.schutz).toBe(5),
+    daunenjacke: () => expect(mit('daunenjacke', { schutz: 20 }).zugEnde().k.schutz).toBe(4),
     napfgold: () => expect(mit('napfgold').k.zustaende).toEqual({ biss: 1, flink: 1 }),
     notfallkeks: () => {
       const p = mit('notfallkeks', { gegner: ['hammer'], kraft: 3 }).zugEnde()
@@ -337,7 +337,7 @@ describe('Relikte', () => {
     },
     magnet: () => {
       expect(mit('magnet').k.puste).toBe(4)
-      expect(ausKiste('magnet')).toMatchObject({ kraft: 62, maxKraft: 62 })
+      expect(ausKiste('magnet')).toMatchObject({ kraft: 58, maxKraft: 58 })
     },
   }
 

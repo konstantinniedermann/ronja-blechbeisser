@@ -32,10 +32,10 @@ const akt = (nr: number) => {
   }
 }
 /** Bekannte Maschinen aus Akt 1 sind im Dorf kräftiger, in den ersten Kämpfen und neben dem Backofen nur wenig. */
-const IM_DORF = 1.25
+const IM_DORF = 1.3
 const AM_DORFRAND = 1.1
 /** Grosse Maschinen aus dem Dorf brauchen im Werk weniger Zuschlag. */
-const SCHWER = 1.55
+const SCHWER = 1.65
 const eins = akt(1)
 const zwei = akt(2)
 const drei = akt(3)

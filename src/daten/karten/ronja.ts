@@ -163,7 +163,7 @@ export const RONJA: readonly KarteDef[] = [
     'kurzAntaeuschen',
     'Kurz antäuschen',
     1,
-    [schutz(z(6, 3)), gib('taeuschung', z(1))],
+    [schutz(z(5, 3)), gib('taeuschung', z(1))],
     ['fall', 'zustand_taeuschung'],
   ),
   mittel.angriff(

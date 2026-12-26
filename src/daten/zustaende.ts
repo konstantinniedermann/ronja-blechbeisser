@@ -160,7 +160,7 @@ const TALENTE: ZustandDef[] = [
             bed: { art: 'inFahrt' },
             dann: [
               { t: 'puste', wert: JE_STAPEL },
-              { t: 'schutz', wert: { n: 0, je: 'stapel', mal: 4 } },
+              { t: 'schutz', wert: { n: 0, je: 'stapel', mal: 3 } },
             ],
           },
         ],

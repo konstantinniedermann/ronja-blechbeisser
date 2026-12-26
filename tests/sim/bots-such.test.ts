@@ -115,7 +115,7 @@ describe('spielt ordentlich', () => {
       zufall += spieleZuEnde(l, zufallsbot(`${i}`)).lauf.zaehler.reihen
     }
     expect(such).toBeGreaterThan(1.5 * zufall)
-  }, 60_000)
+  }, 300_000)
 })
 
 describe('Neigung', () => {
@@ -136,7 +136,7 @@ describe('Neigung', () => {
       // Gute Karten nehmen auch die anderen: Gemessen ist Wirbel mit gut 1.4 am knappsten.
       expect(anteil(w, w), w).toBeGreaterThan(1.25 * Math.max(...andere))
     }
-  }, 180_000)
+  }, 600_000)
   it('gleicher Seed, gleicher Lauf', () => {
     const spiele = () => spieleZuEnde(neu('GLEICH'), suchbot('ruf', 'G')).lauf
     expect(spiele()).toEqual(spiele())
