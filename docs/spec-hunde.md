@@ -290,7 +290,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | Eisbrecher | Abklopfen · Schlittern · Unterwolle · Splittern · Eisbahn · Tauwetter · Bruchkante · Schneepflug |
 
 - «Ewiges Eis»: Der übrige Frost zählt schon für die nächste, höhere Schwelle.
-- «Raureif»: Angreifer ist die Maschine, die gerade zuschlägt. Mehrere Treffer geben mehrmals Frost; die laufende Handlung führt sie zu Ende, ihr Schaden sinkt dabei schon.
+- «Raureif»: Angreifer ist die Maschine, die gerade zuschlägt. Mehrere Treffer geben mehrmals Frost; die laufende Handlung führt sie zu Ende, ihr Schaden sinkt dabei schon. Die Absicht nennt dann jeden Treffer einzeln: «5, 4, 3 und 2 Schaden».
 - «Bruchkante» gilt nur für Angriffe und rechnet wie Biss.
 
 | id | Relikt | Stufe | Wirkung |
@@ -309,7 +309,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 - Wer eine Karte mit Echo spielt, legt nach ihrer Wirkung ein **wartendes Echo** an: Kennung, ausgebaut oder nicht, Ziel. Die Karte selbst geht ihren normalen Weg. Auch Verbrauchte hallen.
 - Beim Hallen wirkt die Karte mit Faktor 0.5 (§1). Es hallen nur Schaden, Schutz, Kraft, Zustände mit eigener Erklärung und das Wegreissen von Schutz. Alles andere fällt weg: Karten, Puste (auch «Im nächsten Zug …»), Wahlen, «wirkt sofort», «Die nächste Karte hat Echo». Bedingungen gelten im Augenblick des Hallens, ebenso Biss, Matt und Markiert.
 - Echos hallen nach dem Ziehen und nach allen Haken, das älteste zuerst. Schutz aus Echos gilt also für den ganzen Zug.
-- Ein Echo ist keine gespielte Karte: Es zählt nicht für «jede 7. Karte», löst nur den Haken «Echo» aus und hallt selbst nicht nochmals.
+- Ein Echo ist keine gespielte Karte: Es zählt nicht für «jede 7. Karte», löst nur den Haken «Echo» aus und hallt selbst nicht nochmals. Für Tarnung («je Karte höchstens …») zählt jedes Hallen als eigene Karte.
 - **«Wirkt sofort»:** Das Echo hallt jetzt und ist damit weg. Wartet keines, geschieht nichts. Eine Karte findet ihr eigenes Echo nicht, denn es entsteht erst nach ihr.
 - **«Die nächste Karte hat Echo»** gilt für jede Karte ausser Talent, Schrott und Fluch und wird auch verbraucht, wenn sie schon Echo hat.
 - Neue Maschinen, die nach dem Spielen gerufen wurden, trifft ein Echo an alle mit.
@@ -500,7 +500,7 @@ Alles in diesem Abschnitt baut **Task 12**, samt Kartentext, Fachwörtern, Prüf
 |---|---|---|
 | `rempler` | nach der Wirkung eines Remplers | Jeder 2. Rempler / Erster Rempler je Zug / Nach jedem Rempler |
 | `rueckweg` | je Ball nach seinem Rückweg | Jeder 3. Rückweg / Erster Rückweg je Zug / Jeder Rückweg |
-| `kurzschluss` | nach einem Kurzschluss, der etwas verbraucht hat | Jeder 3. Kurzschluss / Erster Kurzschluss je Zug / Nach jedem Kurzschluss |
+| `kurzschluss` | nach jedem Kurzschluss auf ein nasses Ziel (§4), auch wenn alles Nass bleibt; auf ein trockenes nie | Jeder 3. Kurzschluss / Erster Kurzschluss je Zug / Nach jedem Kurzschluss |
 | `eingefroren` | eine Maschine friert ein, `ziel` ist sie | Friert eine Maschine ein |
 | `echo` | je Echo nach dem Hallen | Jedes 5. Echo / Erstes Echo je Zug / Jedes Echo |
 | `aufgetaucht` | je Karte, die aus dem Boden auf die Hand kommt | Jede 3. aufgetauchte Karte / Taucht je Zug die erste Karte auf / Taucht eine Karte auf |
@@ -552,7 +552,7 @@ Mehrere `nassRest` oder `rest: 'haelfte'`: Es zählt der grösste. Alle anderen 
 | `Lauf.gebiete?: string[]`, `Lauf.gebiet?: string` | offene neue Gebiete ab Laufbeginn; Gebiet des laufenden Akts. Fehlen sie: Garten, Dorf, Werk |
 | `Lauf.modus?`, `Lauf.schalter?: string[]`, `Lauf.endlos?: number` | §10; `endlos` ist die Nummer des Endlos-Akts |
 | `GruppeDef.gebiet?`, `PaketDef.held?`, `KarteDef.nurHeld?` | §9, §15, §12 |
-| `GebietDef { id, akt, name, bilder, haken? }`, `SchalterDef { id, name, regeln? }` | `loeseAus` kennt das Gebiet als dritte Quelle nach den Relikten, `regel()` die Schalter |
+| `GebietDef { id, akt, name, bilder, haken? }`, `SchalterDef { id, name, regeln?, beginn? }` | `loeseAus` kennt das Gebiet als dritte Quelle nach den Relikten, `regel()` die Schalter |
 | `HeldDef.regeln?: Regeln` | dauernde Regeln eines Hundes, Gaius: `{ schutzBleibt: 10 }`; `regel()` zählt sie mit |
 
 Neue Ereignisse für die Oberfläche: `rempelt`, `ballLiegt`, `ballZurueck`, `kurzschluss`, `schwelle`, `eingefroren`, `aufgetaut`, `echoWartet`, `echoHallt`, `vergraben`, `aufgetaucht`.
@@ -670,7 +670,7 @@ Der Lauf trägt `modus` (fehlt: gewöhnlicher Lauf).
 | wuerfeldeck | Würfeldeck | Das Startdeck sind 10 zufällige eigene Karten, davon mindestens 3 Angriffe und 3 Tricks |
 | dachbodenfund | Dachbodenfund | Beginn mit 3 zufälligen Relikten |
 
-`SchalterDef` hat `regeln` wie ein Relikt; `regel()` zählt sie mit. Neu sind nur die Regeln `maschinenKraft` und `maschinenSchaden` (Prozent). `reliktRegel()` in `lohn.ts` muss sie ebenfalls mitzählen, sonst bleibt «Schlaflos» am Schlafplatz ohne Wirkung. Die letzten drei Schalter wirken beim Anlegen des Laufs.
+`SchalterDef` hat `regeln` wie ein Relikt; `regel()` zählt sie mit. Neu sind nur die Regeln `maschinenKraft` und `maschinenSchaden` (Prozent). `reliktRegel()` in `lohn.ts` muss sie ebenfalls mitzählen, sonst bleibt «Schlaflos» am Schlafplatz ohne Wirkung. Die letzten drei Schalter wirken beim Anlegen des Laufs und stehen im freiwilligen Feld `beginn { knochen?, deck?: { karten, angriffe, tricks }, relikte? }`. Den Text aller acht erzeugt `schaltertext(id)`.
 
 ## 11. Stufen 6 bis 10
 Jede Stufe gilt zusätzlich zu allen darunter.

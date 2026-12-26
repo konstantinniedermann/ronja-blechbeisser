@@ -62,7 +62,9 @@ export function absichttext(lauf: Lauf, gegnerNr: number): Textzeile {
   if (angriff && kommt) {
     // Bei Ölflecken ist die Grundzahl 0, dort gilt der gerechnete Wert.
     const basis = angriff.je ? kommt.schaden : maschinenSchaden(lauf, g.id, angriff.schaden)
-    schaden = `${kommt.mal > 1 ? `${marke(fest(kommt.mal))}× ` : ''}${marke({ wert: kommt.schaden, basis })}`
+    if (kommt.treffer) schaden = reihe(kommt.treffer.map((wert) => marke({ wert, basis })))
+    else
+      schaden = `${kommt.mal > 1 ? `${marke(fest(kommt.mal))}× ` : ''}${marke({ wert: kommt.schaden, basis })}`
   }
   const allein = !lauf.kampf?.gegner.some((o) => o.kraft > 0 && o.nr !== gegnerNr)
   const taten = zug.tu

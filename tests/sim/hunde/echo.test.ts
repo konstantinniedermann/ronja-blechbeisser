@@ -126,6 +126,17 @@ describe('Sofort', () => {
     expect([p.verlust(), p.echos()]).toEqual([[5 + 8 + 3], ['sofortMitEcho']])
   })
 
+  it('jedes Echo ist eine eigene Karte: Tarnung zählt für jedes neu, auch hinter der Karte, die es auslöst', () => {
+    karte('schlagUndAlle', [schaden(z(8)), hallen()], { kosten: 0 })
+    const p = ava({ hand: ['ruf5', 'ruf5', 'schlagUndAlle', 'ruf5', 'ruf5'], zustaende: {} })
+    p.spiele('ruf5').spiele('ruf5')
+    p.g0.zustaende.tarnung = 2
+    expect(p.spiele('schlagUndAlle').verlust()).toEqual([10 + 2 + 2 + 2])
+    p.spiele('ruf5').spiele('ruf5')
+    expect(p.verlust()).toEqual([20])
+    expect(p.zugEnde().verlust()).toEqual([24])
+  })
+
   it('nur das älteste, ohne Echo geschieht nichts', () => {
     const p = ava({ hand: ['jetztEins', 'schutz5', 'ruf5', 'jetztEins'] }).spiele('jetztEins')
     expect(p.finde('echoHallt')).toEqual([])
