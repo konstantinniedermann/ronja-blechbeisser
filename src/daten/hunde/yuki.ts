@@ -14,6 +14,7 @@ import {
   beginn,
   dazu,
   gib,
+  jeStapel,
   jeZ,
   kurzschluss,
   puste,
@@ -218,9 +219,8 @@ export const ZUSTAENDE: readonly ZustandDef[] = [
   talent('schaumbad', 'Schaumbad', { haken: [{ wann: 'kurzschluss', tu: [schutz(HOEHE)] }] }),
   talent('glatt', 'Glatt', { regeln: { nassDaempft: 1 } }),
   talent('hochspannung', 'Hochspannung', { regeln: { kurzschlussPlus: 1 } }),
-  // VORGEMERKT: Braucht `jeStapel` an der Zahl, sonst zählt die Höhe nicht (3 oder 4 je nasse Maschine).
   talent('ueberschaeumen', 'Überschäumen', {
-    haken: [{ wann: 'zugEnde', tu: [schutz(jeNasse(1))] }],
+    haken: [{ wann: 'zugEnde', tu: [schutz(jeStapel(jeNasse(1)))] }],
   }),
 ]
 export const LECKERLI: readonly LeckerliDef[] = []
