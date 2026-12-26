@@ -21,7 +21,7 @@ Stand 2026-12-26. Ergänzt `docs/spec.md` (vor allem §11) und `docs/inhalt.md`.
 - **«Die nächste Karte wirkt zweimal»:** Die Wirkung geschieht zweimal. Der Ball liegt trotzdem nur einmal, das Echo wartet nur einmal, die Karte vergräbt sich einmal. Wucht wird wie Schwung nur beim ersten Mal bestimmt und bezahlt; ein zweiter Kurzschluss findet nur noch, was an Nass übrig ist.
 - **Speichern mitten im Kampf:** Alles Neue steht als reines JSON in `kampf` (§8). Eine offene Wahl hält die Reihenfolge an, der Rest wartet wie bisher als Auftrag in `kampf.rest`.
 - **Faktor:** Echo wirkt ×0.5, ein Fundstück ×1.5. Malgenommen werden Schaden, Schutz, Kraft und die Höhe von Zuständen mit eigener Erklärung, nach allen «je»-Zuschlägen und **vor** Biss, Flink, Matt, Markiert und Zerzaust; gerundet wird auf. Nie malgenommen werden Zahl der Treffer, Karten, Puste und Talente.
-- **Bauregeln gegen Schleifen** (wie in `tests/daten/schleifen.test.ts`): Was Karten zieht und wiederkommt, kostet auch ausgebaut mindestens 1. Was sofort Puste gibt, ist Verbraucht. Echos ziehen nie Karten und geben nie Puste. Kein Haken gibt Puste für Rückwege.
+- **Bauregeln gegen Schleifen** (wie in `tests/daten/schleifen.test.ts`): Was Karten zieht und wiederkommt, kostet auch ausgebaut mindestens 1. Was sofort Puste gibt, ist Verbraucht. Echos ziehen nie Karten und geben nie Puste. Kein Haken gibt Puste für Rückwege. Haken auf Rückweg oder Auftauchen, die Karten oder Puste geben, wirken höchstens einmal je Zug (`jeZugEinmal`), Haken mit Puste auf Rempler ebenso; bei Echo höchstens jedes 6. Mal.
 
 ## 2. Gaius
 84 Kraft. **Standfest:** Bis zu 10 Schutz verfallen zu Beginn des Zugs nicht. **Rempeln:** Die Hälfte deines Schutzes geht weg und wird zu **Wucht**; der Rempler macht Schaden je Wucht. Die Spannung: stehen bleiben oder zuschlagen?
@@ -442,7 +442,7 @@ Drei Spielweisen: **Vorrat** (Grosses vergraben und warten), **Wühler** (dauern
 | alteSchaufel | Alte Schaufel | Start | Jede 2. aufgetauchte Karte: 3 Schutz. |
 | grabkralle | Grabkralle | klein | Fundstücke sind um 15 % stärker. |
 | wuehlkiste | Wühlkiste | mittel | Zugende ab 2 vergrabenen Karten: 5 Schutz. |
-| stirnlampe | Stirnlampe | mittel | Jede 3. aufgetauchte Karte: Ziehe 1 Karte. |
+| stirnlampe | Stirnlampe | mittel | Taucht je Zug die erste Karte auf: Ziehe 1 Karte. |
 | spitzhacke | Spitzhacke | selten | Taucht eine Karte auf: 2 Schaden an alle. |
 | schatztruhe | Schatztruhe | selten | Jede 5. aufgetauchte Karte: 1 Biss. |
 
@@ -860,6 +860,7 @@ Vorhanden: 12. Neu: 12, alle mit den vorhandenen Folgen. Der Folgentext entsteht
 - **Kein Talent lässt die erste Karte jedes Zugs zweimal wirken.** Das wäre die bekannte Echo-Form aus Slay the Spire.
 - **Ausgebuddeltes ist verstärkt, kostet aber den normalen Preis.** Spec §11 sagt «kostenlos und verstärkt» nur für das Auftauchen nach 2 Zügen. Wäre auch Ausbuddeln gratis, liefe «Loch buddeln» mit «Ausbuddeln» ohne Ende.
 - **Rückwege geben nie Puste.** Mit vielen Bällen zu Kosten 0 und «Einsammeln» liefe das Deck sonst ohne Ende.
+- **Stirnlampe nur einmal je Zug.** Spürnase vergräbt gratis aus der Ablage, Ausbuddeln kostet ausgebaut 0 und holt alles zurück. Mit einer Karte für jede dritte aufgetauchte liefe das ohne Ende.
 - **Ein gemeinsamer Faktor für Echo und Fundstück.** Eine Regel statt zwei, und der Kartentext zeigt immer fertige Zahlen.
 - **22 neutrale Karten statt 20:** Zwei alte brauchen Schwung. Sie umzubauen hätte laufende Läufe verändert.
 - **Kein Bossrelikt gegen Schlafen, Üben, Knochen oder Biss der Maschinen**, obwohl die Regeln dafür vorhanden sind: Das wären bekannte Relikte aus Slay the Spire. «Schlaflos» gibt es nur als Schalter.

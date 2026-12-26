@@ -267,7 +267,11 @@ describe('Haken', () => {
     ['Jedes 5. Echo: 1 Biss.', { wann: 'echo', jede: 5, tu: [gib('biss', z(1))] }],
     ['Erstes Echo je Zug: 3 Schutz.', { wann: 'echo', jeZugEinmal: true, tu: [schutz(z(3))] }],
     ['Jedes Echo: 1 Schaden an alle.', { wann: 'echo', tu: [schaden(z(1), 'alle')] }],
-    ['Jede 3. aufgetauchte Karte: Ziehe 1 Karte.', { wann: 'aufgetaucht', jede: 3, tu: [ziehen(z(1))] }],
+    ['Jede 5. aufgetauchte Karte: 1 Biss.', { wann: 'aufgetaucht', jede: 5, tu: [gib('biss', z(1))] }],
+    [
+      'Taucht je Zug die erste Karte auf: Ziehe 1 Karte.',
+      { wann: 'aufgetaucht', jeZugEinmal: true, tu: [ziehen(z(1))] },
+    ],
     [
       'Taucht je Zug die erste Karte auf: 1 Puste.',
       { wann: 'aufgetaucht', jeZugEinmal: true, tu: [puste(z(1))] },
