@@ -47,6 +47,8 @@ export interface Kampfschirm {
 const ZUG_SPERRE = 450
 /** So lange (ms) darf eine gespielte Karte die Vorführung aufhalten. Mit der letzten Bewegung bleibt sie unter 900. */
 const KARTE_HOECHSTENS = 560
+/** Dasselbe für alles, was nach dem Zugbeginn noch geschieht: Die Karten sind da schon spielbar. */
+const ZUGBEGINN_HOECHSTENS = 900
 /** So lange (ms) nach dem Loslassen kann der Klick eines Fingers noch kommen. */
 const KLICK_FRIST = 700
 /** Bis zu so vielen Pixeln Weg hält ein Browser eine Berührung höchstens für einen Tipp, mit Reserve. */
@@ -368,7 +370,8 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     /** Nach dem Zugbeginn stimmt die Anzeige schon, der Rest sind nur noch Effekte. */
     let nurEffekt = false
     // Viele Treffer teilen sich die Zeit einer Karte.
-    const bis = befehl.art === 'spiele' ? performance.now() + KARTE_HOECHSTENS * bewegung.tempo() : Infinity
+    const frist = (ms: number) => performance.now() + ms * bewegung.tempo()
+    let bis = befehl.art === 'spiele' ? frist(KARTE_HOECHSTENS) : Infinity
     let offen = ereignisse.filter((e) => LANGSAM.has(e.art)).length
     for (const e of ereignisse) {
       o.ton?.ereignis(e, lage)
@@ -380,6 +383,8 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
         nurEffekt = true
         merkeSpiel('karte')
         beginneZug()
+        // Der Zug der Maschinen darf dauern, der eigene hat wieder eine Frist. `offen` zählt nur noch den Rest.
+        bis = frist(ZUGBEGINN_HOECHSTENS)
       } else if (e.art === 'gezogen') ms = nurEffekt ? 45 : 0
       else if (e.art === 'karteNeu') {
         const nach = e.nach === 'hand' ? { x: masse.b / 2, y: masse.hand } : mitteVon(stapelVon(e.nach))
