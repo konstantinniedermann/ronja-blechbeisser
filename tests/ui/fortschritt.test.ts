@@ -64,6 +64,7 @@ describe('Lauf beenden', () => {
         ende: 'mixer',
         seed: 'TEST',
         eigenerSeed: false,
+        bosse: [],
       },
     ])
   })

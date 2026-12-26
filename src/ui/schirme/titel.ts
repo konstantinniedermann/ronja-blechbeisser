@@ -55,7 +55,7 @@ function stelleVor(app: App): void {
 export function titelSchirm(app: App): Schirmbau {
   const l = app.offen()
   const heute = tagGespielt(app.speicher.fortschritt(), tagesdatum(new Date()))
-  const neu = () => (l ? frageNeu(app, l, () => app.geh('neu')) : app.geh('neu'))
+  const neu = () => (l ? frageNeu(app, l, () => app.geh('neu', true)) : app.geh('neu'))
   const klein = (name: string, text: string, a: Ansicht) =>
     knopf([symbol(name), text], () => app.geh(a), { klasse: 'knopf klein-hoch' })
   return {

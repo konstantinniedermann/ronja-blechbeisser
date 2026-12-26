@@ -90,6 +90,7 @@ test('frischer Stand: Ronja ist wählbar, die anderen zeigen, wie sie dazukommen
   await lesbar(page)
   await tippe(page.locator('[data-hund=gaius]'))
   await expect(page.locator('[data-held=gaius]')).toContainText(HUNDE.naechster)
+  await expect(page.locator('main')).not.toContainText('Paket')
   await expect(page.locator('.fuss .haupt')).toBeDisabled()
   await tippe(page.locator('[data-hund=tschiggi]'))
   await expect(page.locator('[data-held=tschiggi]')).toContainText(HUNDE.nach(HUNDENAME.ava))
@@ -161,6 +162,95 @@ test('ein neuer Lauf über dem alten: Der Hund vom besiegten Boss geht nicht ver
   if (!waehlbar('gaius')) return
   await expect(fenster(page)).toContainText(HUNDE.neueText([HUNDENAME.gaius]))
   await expect.poll(async () => (await fortschritt(page)).neueHunde).toEqual([])
+})
+
+for (const [name, ansicht] of [
+  [MODUS.tag, '[data-tag]'],
+  [MODUS.eigen, '.zeile[data-regel]'],
+] as const)
+  test(`${name}: Wer sich doch fürs Weiterspielen entschied, wird vor dem Ende des Laufs wieder gefragt`, async ({
+    page,
+  }) => {
+    await page.goto('./?test')
+    await losgehen(page)
+    const alt = (await lauf(page))!.kennung
+    const zumTitel = async () => {
+      await page.goBack()
+      await tippe(fenster(page).getByRole('button', { name: MENUE.zumTitel }))
+      await expect(titel(page)).toContainText(TITEL.name)
+    }
+    await zumTitel()
+    await tippe(knopf(page, TITEL.neu))
+    await tippe(fenster(page).getByRole('button', { name: TITEL.frageNeuJa }))
+    await expect(page.locator('[data-hund]')).toHaveCount(7)
+    await tippe(page.locator('.pfeil'))
+    await tippe(page.getByRole('button', { name: new RegExp(`^${TITEL.weiter}`) }))
+    await expect(page.locator('.aktbild')).toBeVisible()
+    await zumTitel()
+    await tippe(page.getByRole('button', { name: new RegExp(`^${name}`) }))
+    await expect(page.locator(ansicht).first()).toBeVisible()
+    await tippe(page.locator('.fuss .haupt'))
+    await expect(fenster(page)).toContainText(TITEL.frageNeu)
+    expect((await lauf(page))!.kennung).toBe(alt)
+    await tippe(fenster(page).getByRole('button', { name: TITEL.frageNeuJa }))
+    await expect(page.locator('.aktbild')).toBeVisible()
+    expect((await lauf(page))!.kennung).not.toBe(alt)
+  })
+
+test('Schlussbild: Neue Hunde stehen ohne Scrollen da, und wer sie sah, dem stellt sie der Titel nicht nochmals vor', async ({
+  page,
+}) => {
+  for (const [bosse, hunde] of [
+    [['bossSchnitter'], ['gaius']],
+    [
+      ['bossSchnitter', 'bossKehrmaschine', 'bossWerk'],
+      ['gaius', 'hera', 'yuki'],
+    ],
+  ] as const) {
+    await page.goto('./?test')
+    await page.evaluate(() => localStorage.clear())
+    await page.goto('./?test')
+    await losgehen(page)
+    await beende(page, { phase: 'sieg', akt: 3, reihe: 10, ende: null, bosse: [...bosse] })
+    for (const h of hunde) {
+      const tafel = page.locator(`[data-neuer-hund=${h}]`)
+      await expect(tafel).toContainText(HUNDENAME[h])
+      await expect(tafel).toBeInViewport({ ratio: 0.99 })
+      await expect(tafel.locator('img')).toBeInViewport({ ratio: 0.99 })
+    }
+    await expect(titel(page)).toBeInViewport({ ratio: 0.99 })
+    await lesbar(page)
+    await expect.poll(async () => (await fortschritt(page)).neueHunde).toEqual([])
+  }
+  await tippe(knopf(page, ENDLOS.schluss))
+  await expect(titel(page)).toContainText(TITEL.name)
+  await page.waitForTimeout(600)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('ein Fehler mitten in der Vorführung des Kampfs führt ins Auffangnetz, der Zug bleibt gespeichert', async ({
+  page,
+}) => {
+  await page.goto('./?test')
+  await losgehen(page)
+  await tippe(knopf(page, AKT.los))
+  await tippe(page.locator('[data-lage=moeglich]').first())
+  await expect(page.locator('.kampf')).toHaveAttribute('data-spielt', 'nein', { timeout: 15_000 })
+  await page.evaluate(() => {
+    const alt = Element.prototype.animate
+    Element.prototype.animate = () => {
+      throw new Error('klemmt')
+    }
+    Object.assign(window, { heile: () => (Element.prototype.animate = alt) })
+  })
+  await page.waitForTimeout(500)
+  await page.locator('.k-zugende').tap()
+  await expect(titel(page)).toHaveText(ABSTURZ.titel)
+  await page.evaluate(() => (window as unknown as { heile(): void }).heile())
+  await tippe(knopf(page, ABSTURZ.zumTitel))
+  await tippe(page.getByRole('button', { name: new RegExp(`^${TITEL.weiter}`) }))
+  await expect(page.locator('.kampf')).toBeVisible()
+  expect((await lauf(page))!.kampf!.runde).toBe(2)
 })
 
 test('die Vorstellung hat auch für alle Hunde auf einmal Platz', async ({ page }) => {
@@ -386,7 +476,17 @@ test('Auffangnetz: Ein Lauf, der sich nicht zeichnen lässt, sperrt niemanden au
   ])
   await lege(page, Object.fromEntries(stand))
   await page.goto('./?test')
-  await page.evaluate(() => window.__blech!.neu({ seed: 'KLEMMT' }))
+  await page.evaluate(() => {
+    const b = window.__blech!
+    b.neu({ seed: 'KLEMMT' })
+    const l = b.lauf()!
+    b.setze({
+      ...l,
+      akt: 3,
+      zaehler: { ...l.zaehler, reihen: 20, bosse: 2 },
+      bosse: ['bossSchnitter', 'bossKehrmaschine'],
+    })
+  })
   const vorher = await fortschritt(page)
   // Die Wegkarte wirft, solange der Schalter steht: So klemmt genau dieser Lauf, auch nach dem Neuladen.
   await page.addInitScript(() => {
@@ -410,9 +510,51 @@ test('Auffangnetz: Ein Lauf, der sich nicht zeichnen lässt, sperrt niemanden au
   await tippe(knopf(page, ABSTURZ.verwerfen))
   await expect(titel(page)).toContainText(TITEL.name)
   await expect(page.getByRole('button', { name: new RegExp(`^${TITEL.weiter}`) })).toHaveCount(0)
-  expect(await fortschritt(page)).toEqual(vorher)
+  // Was der Lauf bis dahin verdient hat, ist gebucht, genau einmal.
+  const nachher = await fortschritt(page)
+  expect(nachher.punkte).toBeGreaterThan(vorher.punkte)
+  expect(nachher).toMatchObject({ hunde: ['gaius', 'hera'], bosse: ['bossSchnitter', 'bossKehrmaschine'] })
+  expect(nachher.letzte).toHaveLength(vorher.letzte.length + 1)
+  expect(nachher.letzte.slice(1)).toEqual(vorher.letzte)
+  expect(nachher.helden.ronja.laeufe).toBe(vorher.helden.ronja.laeufe + 1)
+  await expect(fenster(page)).toContainText(HUNDE.neueText([HUNDENAME.hera]))
+  await page.keyboard.press('Escape')
   await page.evaluate(() => (sessionStorage.heil = 'ja'))
   await losgehen(page)
   await tippe(knopf(page, AKT.los))
   await expect(page.locator('.wegschirm')).toBeVisible()
 })
+
+for (const art of ['schon gebucht', 'im Endlos'] as const)
+  test(`Auffangnetz, ${art}: Verwerfen bucht nichts doppelt`, async ({ page }) => {
+    await page.goto('./?test')
+    await losgehen(page)
+    await beende(page, { phase: 'sieg', akt: 3, reihe: 10, ende: null, bosse: ['bossWerk'] })
+    await expect(titel(page)).toHaveText(ENDE.sieg)
+    const gebucht = await fortschritt(page)
+    if (art === 'im Endlos') {
+      await tippe(knopf(page, ENDLOS.weiter))
+      await expect(page.locator('.lohn')).toBeVisible()
+      await page.evaluate(() => {
+        const b = window.__blech!
+        b.setze({ ...b.lauf()!, endlos: 2, reihe: 4 })
+      })
+    }
+    await page.addInitScript(() => {
+      const alt = document.createElement.bind(document)
+      document.createElement = ((name: string) => {
+        if (name === 'section') throw new Error('klemmt')
+        return alt(name)
+      }) as typeof document.createElement
+    })
+    await page.reload()
+    await expect(titel(page)).toHaveText(ABSTURZ.titel)
+    await tippe(knopf(page, ABSTURZ.verwerfen))
+    await expect(titel(page)).toContainText(TITEL.name)
+    const nachher = await fortschritt(page)
+    for (const k of ['punkte', 'pakete', 'hunde', 'bosse', 'letzte', 'laeufeSeitHund'])
+      expect(nachher[k], k).toEqual(gebucht[k])
+    const { endlos } = nachher.helden.ronja
+    expect(nachher.helden.ronja).toEqual({ ...gebucht.helden.ronja, endlos })
+    expect(endlos).toBe(art === 'im Endlos' ? 14 : 0)
+  })

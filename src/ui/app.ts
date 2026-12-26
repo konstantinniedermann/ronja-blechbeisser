@@ -9,7 +9,7 @@ import type { Befehl, Ereignis, Lauf } from '../sim/typen.ts'
 import { neuerSeed } from '../sim/zufall.ts'
 import { ablageFuer } from './ablage.ts'
 import { bilderDa, ladeGemach, ortsbild, tausche } from './bild.ts'
-import { el, knopf, oeffneFenster, type Fenster } from './dom.ts'
+import { beobachteVerborgene, el, knopf, oeffneFenster, type Fenster } from './dom.ts'
 import { einfuehrungGesehen, freieInhalte, offeneGebiete, tagGespielt, tagSeed } from './fortschritt.ts'
 import { hoereAufInstallation } from './homescreen.ts'
 import { zeigeKampf, type Kampfschirm } from './kampf/ablauf.ts'
@@ -238,6 +238,7 @@ export function starteApp(wurzel: HTMLElement): void {
         ? { hinweise: { erledigt: () => void speicher.aendereFortschritt(einfuehrungGesehen) } }
         : {}),
       menue: () => menueFenster(app),
+      absturz: zeigeAbsturz,
       beendet: () => {
         geschehen = []
         // Ein Menü über dem letzten Zug gälte einem beendeten Lauf.
@@ -328,6 +329,12 @@ export function starteApp(wurzel: HTMLElement): void {
     zeige(
       absturzSchirm({
         verwirf() {
+          // Was der Lauf bis hierher verdient hat, bleibt. War er schon gebucht, zählt er nicht nochmals.
+          try {
+            if (lauf) speicher.beendeLauf(gibAuf(lauf), Date.now())
+          } catch (f) {
+            console.error(f)
+          }
           vergissLauf()
           geh('titel')
         },
@@ -393,6 +400,7 @@ export function starteApp(wurzel: HTMLElement): void {
     if (!gleich) s.e.classList.add('neu')
     zeigeMehrUnten(s.e)
     platz.replaceChildren(s.e)
+    beobachteVerborgene(s.e)
     s.gezeigt?.()
     for (const e of platz.querySelectorAll<HTMLElement>('[data-scroll]')) {
       const [x, y] = (gleich && rollen.get(e.dataset.scroll)) || [0, 0]
@@ -442,12 +450,13 @@ export function starteApp(wurzel: HTMLElement): void {
   })
 
   // ---------- App ----------
-  /** Kennung des offenen Laufs, dessen Ende der Titel schon erfragt hat */
+  /** Kennung des offenen Laufs, dessen Ende der Titel gerade erfragt hat */
   let darfEnden: string | undefined
-  function geh(a: Ansicht): void {
+  function geh(a: Ansicht, zugestimmt = false): void {
     raeume()
     ansicht = a === 'lauf' && !lauf ? 'titel' : a
-    if (a === 'neu') darfEnden = app.offen()?.kennung
+    // Gilt nur für diesen einen Besuch der Wahl: Wer sie verlässt, hat es sich anders überlegt.
+    darfEnden = zugestimmt ? app.offen()?.kennung : undefined
     zeichne()
     schuetze()
   }
@@ -467,10 +476,7 @@ export function starteApp(wurzel: HTMLElement): void {
 
   function beginne(baue: () => Lauf): Lauf {
     // Ein noch offener Lauf endet damit und zählt. Erst danach entsteht der neue: War es der Tageslauf, ist er Übung.
-    const ende = lauf && speicher.beendeLauf(gibAuf(lauf), Date.now())
-    // Hier gibt es kein Schlussbild: Neue Hunde stellt der Titel beim nächsten Mal vor.
-    if (ende && ende.hunde.length > 0)
-      speicher.aendereFortschritt((f) => ({ ...f, neueHunde: [...f.neueHunde, ...ende.hunde] }))
+    if (lauf) speicher.beendeLauf(gibAuf(lauf), Date.now())
     const r = speicher.beginneLauf(baue())
     lauf = r.lauf
     geschehen = []

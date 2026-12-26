@@ -27,7 +27,8 @@ export interface App {
   tu(b: Befehl, wie?: { vonSelbst?: boolean }): void
   /** Was seit der Ankunft an diesem Ort geschah */
   geschehen(): readonly Ereignis[]
-  geh(a: Ansicht): void
+  /** `zugestimmt`: Der offene Lauf darf dort ohne weitere Frage enden. */
+  geh(a: Ansicht, zugestimmt?: boolean): void
   zeichne(): void
   fenster(o: Fensterwahl): Fenster
   /** Schliesst alle Fenster */

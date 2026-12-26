@@ -14,7 +14,7 @@ import type {
   Relikt,
   Ware,
 } from '../../sim/typen.ts'
-import { bildpfad, kartenbild, ortsbild, symbolpfad } from '../bild.ts'
+import { bildpfad, hundeort, kartenbild, ortsbild, symbolpfad } from '../bild.ts'
 import { GESCHEHEN, HUNDENAME, LOHN, MODUS, SPUR, STAND } from '../texte.ts'
 
 export const darf = (l: Lauf, b: Befehl): boolean =>
@@ -211,12 +211,12 @@ export function voraus(ansicht: string, l: Lauf | null): string[] {
       ...startkarten('ronja').map((k) => kartenbild(karteDef(k.id))),
       ...HUNDE.map((h) => bildpfad('karten', `${h}_wache`)),
       bildpfad('karten', 'ronja_lauf'),
-      ...['akt1', 'garten'].map(ortsbild),
+      ...[hundeort('akt1', l?.held ?? 'ronja'), 'garten'].map(ortsbild),
     ]
   if (ansicht !== 'lauf' || !l) return []
   // Im Endlos entscheidet erst das Los, wohin es geht.
   if (l.lohn?.boss && l.endlos === undefined)
-    return [`akt${l.akt + 1}`, ['garten', 'markt', 'berg'][l.akt] ?? 'berg'].map(ortsbild)
+    return [hundeort(`akt${l.akt + 1}`, l.held), ['garten', 'markt', 'berg'][l.akt] ?? 'berg'].map(ortsbild)
   return [
     ...ORTE,
     ...['kiste_offen', 'verbraucht', 'pirouette'].map(symbolpfad),

@@ -3,9 +3,9 @@ import { GEBIETE, HELDEN, MASCHINEN, PAKETE, relikt } from '../../daten/index.ts
 import { AUFGEGEBEN, darfHinauf } from '../../sim/lauf.ts'
 import { aktNummer, endlosReihen, punkteTeile } from '../../sim/punkte.ts'
 import type { Lauf, PaketDef } from '../../sim/typen.ts'
-import { bild, bildpfad, symbol } from '../bild.ts'
+import { bild, bildpfad, hundeort, symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
-import { heldStand, HUNDEFOLGE, leiste, type Fortschritt } from '../fortschritt.ts'
+import { heldStand, HUNDEFOLGE, leiste, neueHundeGezeigt, type Fortschritt } from '../fortschritt.ts'
 import { kleineKarte } from '../karte.ts'
 import { EIGEN, ENDE, ENDLOS, fuerHund, HUNDE, TAG, trenne } from '../texte.ts'
 import { deckFenster } from './deck.ts'
@@ -37,29 +37,60 @@ export function paketinhalt(app: App, p: PaketDef): HTMLElement {
   )
 }
 
-/** Neue Hunde und Gebiete */
-function freigeschaltet(schluss: Schluss | null): Kind[] {
+/** Neue Hunde. Kommen mehrere, stehen sie nebeneinander, damit alle ohne Scrollen Platz haben. */
+function neueHunde(schluss: Schluss | null): HTMLElement | null {
   const hunde = HUNDEFOLGE.filter((h) => schluss?.hunde.includes(h))
-  return [
+  if (hunde.length === 0) return null
+  const einer = hunde.length === 1
+  return el(
+    'div',
+    `neue-hunde${einer ? '' : ' mehrere'}`,
     ...hunde.map((h) =>
       el(
         'section',
         { klasse: 'tafel geoeffnet hund', attr: { 'data-neuer-hund': h } },
         bild(bildpfad('karten', `${h}_sitz`)),
-        el('div', '', el('h2', '', HUNDE.neu(hundename(h))), el('p', '', HELDEN[h]?.spruch ?? HUNDE.neuText)),
+        el(
+          'div',
+          '',
+          el('h2', '', HUNDE.neu(hundename(h))),
+          einer ? el('p', '', HELDEN[h]?.spruch ?? HUNDE.neuText) : null,
+        ),
       ),
     ),
-    ...(schluss?.gebiete ?? []).flatMap((id) => {
-      const d = GEBIETE[id]
-      if (!d) return []
-      return el(
-        'section',
-        { klasse: 'tafel geoeffnet hund', attr: { 'data-neues-gebiet': id } },
-        symbol(`gebiet_${id}`),
-        el('div', '', el('h2', '', HUNDE.gebiet(d.name)), el('p', '', HUNDE.gebietText)),
+  )
+}
+
+/** Wen man hier ganz gesehen hat, den stellt der Titel nicht nochmals vor. */
+function merkeGesehene(app: App, hunde: HTMLElement): void {
+  const waechter = new IntersectionObserver(
+    (alle) => {
+      const da = alle.filter((x) => x.isIntersecting).map((x) => x.target as HTMLElement)
+      if (da.length === 0) return
+      for (const e of da) waechter.unobserve(e)
+      app.speicher.aendereFortschritt((f) =>
+        neueHundeGezeigt(
+          f,
+          da.map((e) => e.dataset.neuerHund ?? ''),
+        ),
       )
-    }),
-  ]
+    },
+    { threshold: 0.9 },
+  )
+  for (const e of hunde.children) waechter.observe(e)
+}
+
+function neueGebiete(schluss: Schluss | null): HTMLElement[] {
+  return (schluss?.gebiete ?? []).flatMap((id) => {
+    const d = GEBIETE[id]
+    if (!d) return []
+    return el(
+      'section',
+      { klasse: 'tafel geoeffnet hund', attr: { 'data-neues-gebiet': id } },
+      symbol(`gebiet_${id}`),
+      el('div', '', el('h2', '', HUNDE.gebiet(d.name)), el('p', '', HUNDE.gebietText)),
+    )
+  })
 }
 
 /** Nach dem Endlos zählt nur, wie weit es ging. */
@@ -131,7 +162,7 @@ export function endeSchirm(app: App): Schirmbau {
     : leer
       ? [el('p', 'fortgang', ohneWertung(l))]
       : [
-          ...freigeschaltet(schluss),
+          ...neueGebiete(schluss),
           ...pakete.map((p) =>
             el(
               'section',
@@ -163,6 +194,7 @@ export function endeSchirm(app: App): Schirmbau {
           l.modus === 'tag' ? el('p', 'fortgang', TAG.gewertet) : null,
         ]
 
+  const hunde = endlos || leer ? null : neueHunde(schluss)
   const wer = l.ende === null ? undefined : MASCHINEN[l.ende]
   const text = sieg
     ? ENDE.siegText
@@ -180,11 +212,12 @@ export function endeSchirm(app: App): Schirmbau {
     app.geh(a)
   }
   return {
-    ort: sieg ? 'ende_sieg' : 'ende_schlaf',
+    ort: sieg ? 'ende_sieg' : hundeort('ende_schlaf', l.held),
     dunkel: 'kaum',
     musik: 'menue',
     // Die Leiste füllt sich erst, wenn man sie sieht: einmal mit dem alten Stand zeichnen, dann der neue.
     gezeigt() {
+      if (hunde) merkeGesehene(app, hunde)
       if (naechste && fuell.isConnected)
         requestAnimationFrame(() => requestAnimationFrame(() => setze(naechste.anteil)))
     },
@@ -194,7 +227,8 @@ export function endeSchirm(app: App): Schirmbau {
       el(
         'div',
         { klasse: 'scroll endeinhalt', attr: { 'data-scroll': 'ende' } },
-        el('div', 'endeluft'),
+        el('div', `endeluft${hunde ? ' knapp' : ''}`),
+        hunde,
         el(
           'div',
           'tafel erzaehlt',

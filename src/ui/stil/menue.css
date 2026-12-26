@@ -184,6 +184,30 @@
     height: 60dvh;
   }
 }
+/* Neue Hunde und der Titel darunter sind ohne Scrollen zu sehen. */
+.endeluft.knapp {
+  height: 40dvh;
+}
+@media (max-height: 700px) {
+  .endeluft.knapp {
+    height: 30dvh;
+  }
+}
+.neue-hunde.mehrere {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--r2);
+}
+.neue-hunde.mehrere .geoeffnet {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  padding: var(--r2) 4px;
+  text-align: center;
+}
+.neue-hunde.mehrere h2 {
+  font-size: 1rem;
+}
 .geoeffnet {
   display: grid;
   gap: var(--r2);

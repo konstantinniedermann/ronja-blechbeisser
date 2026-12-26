@@ -225,7 +225,9 @@ export function heldenwahlSchirm(app: App, eigen = false): Schirmbau {
     const grund = !offen(h) ? wieOffen(f, h) : d ? null : HUNDE.unterwegs
     tafel.replaceChildren(hundetafel(h, d, grund))
     dazu.replaceChildren(
-      ...((d ? [eigenesPaket(f, h), ...ausruestung(app, d)] : []).filter(Boolean) as Node[]),
+      ...((d ? [offen(h) ? eigenesPaket(f, h) : null, ...ausruestung(app, d)] : []).filter(
+        Boolean,
+      ) as Node[]),
     )
     hoechste = eigen ? HOECHSTE_STUFE : hoechsteStufe(f, h)
     setze(eigen ? (gemerkt.stufe ?? 0) : (letzte.find((e) => e.held === h)?.stufe ?? 0))

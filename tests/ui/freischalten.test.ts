@@ -81,6 +81,11 @@ describe('Hunde', () => {
   it('ein besiegter Boss zählt auch, wenn der Lauf danach aufgegeben wird', () => {
     expect(beende(leererFortschritt(), { ende: AUFGEGEBEN, bosse: [SCHNITTER] }).hunde).toEqual(['gaius'])
   })
+  it('neue Hunde warten auf ihre Vorstellung, bis sie jemand gesehen hat', () => {
+    const f = beende(leererFortschritt(), { bosse: [SCHNITTER, KEHRMASCHINE] }).fortschritt
+    expect(f.neueHunde).toEqual(['gaius', 'hera'])
+    expect(neueHundeGezeigt(f, ['gaius']).neueHunde).toEqual(['hera'])
+  })
   it('nach dem sechsten ist Schluss', () => {
     let f = leererFortschritt()
     for (let i = 0; i < 20; i++) f = beende(f).fortschritt
@@ -192,11 +197,33 @@ describe('Stand aus Etappe 1', () => {
   it('nur einmal: Ein neuer oder gelöschter Stand wird nicht abgeleitet, gezeigt wird nur einmal', () => {
     const f = neueHundeGezeigt(rund(alt), HUNDEFOLGE)
     expect(rund(f)).toEqual(f)
-    expect(rund({ ...f, hunde: [], bosse: [] })).toMatchObject({ hunde: [], bosse: [], neueHunde: [] })
+    expect(rund({ ...f, hunde: [], bosse: [], letzte: [] })).toMatchObject({
+      hunde: [],
+      bosse: [],
+      neueHunde: [],
+    })
     expect(rund(leererFortschritt())).toEqual(leererFortschritt())
   })
   it('sind die neuen Felder beschädigt, kommen die Hunde aus dem alten Stand zurück', () => {
     expect(rund({ ...alt, hunde: 3, bosse: 'x' })).toMatchObject({ hunde: ['gaius', 'hera', 'yuki'] })
+  })
+  it('Bosse aus einem Tab der alten Fassung kommen nach dem Update nach, samt Hund, und nur einmal', () => {
+    // Neuer Stand mit einem Lauf bis Akt 2, danach zählt der alte Tab einen Sieg ohne die neuen Felder.
+    const neu = beende(leererFortschritt(), { bosse: [SCHNITTER] }, 5).fortschritt
+    const mit = (e: object) => ({ ...neu, neueHunde: [], letzte: [e, ...neu.letzte] })
+    const f = rund(mit(eintrag(3, { sieg: true })))
+    expect(f).toMatchObject({
+      bosse: [SCHNITTER, KEHRMASCHINE, WERK],
+      hunde: ['gaius', 'hera', 'yuki'],
+      neueHunde: ['hera', 'yuki'],
+    })
+    expect(rund(f)).toEqual(f)
+    expect(rund(neueHundeGezeigt(f, HUNDEFOLGE)).neueHunde).toEqual([])
+    expect(rund(mit(eintrag(2))).hunde).toEqual(['gaius'])
+    expect(rund(mit(eintrag(3, { sieg: true, eigenerSeed: true }))).hunde).toEqual(['gaius'])
+    // Akt 3 über ein neues Gebiet heisst nicht, dass der gewohnte Boss besiegt ist.
+    const wald = beende(leererFortschritt(), { akt: 3, bosse: ['bossHaecksler'] }).fortschritt
+    expect(rund(wald).bosse).toEqual(['bossHaecksler'])
   })
   it('überlebt einen Tab der alten Fassung, der dazwischen schreibt', () => {
     const daten = new Map(Object.entries(datei).map(([k, w]) => [k, JSON.stringify(w)]))

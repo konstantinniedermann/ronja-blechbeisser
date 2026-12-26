@@ -46,6 +46,8 @@ export interface LaufEintrag {
   eigenerSeed: boolean
   /** Fehlt: gewöhnlicher Lauf */
   modus?: string
+  /** Gruppen der besiegten Bosse. Fehlt: von der Fassung der Etappe 1 geschrieben */
+  bosse?: string[]
 }
 export interface Gesehen {
   karten: string[]
@@ -72,7 +74,7 @@ export interface Fortschritt {
   laeufeSeitHund: number
   /** Punkte des gezählten Tageslaufs je Datum (JJJJ-MM-TT) */
   tage: Record<string, number>
-  /** Neu und noch nirgends gezeigt: aus dem Stand der Etappe 1 oder von einem Lauf ohne Schlussbild */
+  /** Offen, aber noch nirgends gezeigt. Das Schlussbild streicht, wen man dort sah, der Titel die übrigen. */
   neueHunde: string[]
 }
 
@@ -282,6 +284,7 @@ export function beendeLauf(f: Fortschritt, l: Lauf, jetzt: number, obergrenze = 
     seed: l.seed,
     eigenerSeed: ohneWertung,
     ...(l.modus ? { modus: l.modus } : {}),
+    bosse: besiegteBosse(l),
   }
   const mitEintrag: Fortschritt = {
     ...f,
@@ -301,6 +304,7 @@ export function beendeLauf(f: Fortschritt, l: Lauf, jetzt: number, obergrenze = 
     punkte: f.punkte + summe,
     pakete: [...f.pakete, ...pakete],
     ...frei,
+    neueHunde: [...f.neueHunde, ...hunde],
     ...(tag === null ? {} : { tage: { ...f.tage, [tag]: summe } }),
     helden: {
       ...f.helden,
@@ -370,6 +374,20 @@ function leiteAb(
 }
 
 /**
+ * Bosse aus Läufen, die ein Tab der Etappe 1 nach dem Update noch zählte: Er führt `bosse` nicht nach. Seine Einträge
+ * erkennt man am fehlenden Feld. Es kommt nur dazu; nach dem nächsten Schreiben ist nichts mehr nachzutragen.
+ */
+function trageNach(letzte: LaufEintrag[], bosse: string[]): string[] {
+  const akte = letzte
+    .filter((e) => e.bosse === undefined && !e.eigenerSeed)
+    .map((e) => (e.sieg ? 3 : Math.min(2, e.akt - 1)))
+  return [1, 2, 3]
+    .slice(0, Math.max(0, ...akte))
+    .flatMap((akt) => gewohnterBoss(akt) ?? [])
+    .filter((b) => !bosse.includes(b))
+}
+
+/**
  * Liest Feld für Feld und rettet, was brauchbar ist. Unbekannte Felder und ids bleiben für neuere Fassungen stehen.
  * null: gar kein Fortschritt. `neuer`: von einer neueren Fassung, darf nicht überschrieben werden.
  * `gerettet`: Etwas war unbrauchbar und fehlt jetzt. Fehlende Felder zählen nicht, ein Update kann neue bringen.
@@ -419,7 +437,11 @@ export function liesFortschritt(
   // Auch wenn nur eines der beiden fehlt oder unlesbar ist: Lieber ableiten als verlieren.
   const abgeleitet = leiteAb(helden, letzte)
   const stehtDa = (y: unknown, sonst: string[]) => (texte(y), Array.isArray(y) ? texte(y) : sonst)
-  const hunde = stehtDa(roh.hunde, abgeleitet.hunde)
+  const standHunde = stehtDa(roh.hunde, abgeleitet.hunde)
+  const standBosse = stehtDa(roh.bosse, abgeleitet.bosse)
+  // Fehlen die Felder ganz, ist das eben Abgeleitete schon vollständig.
+  const spaet = Array.isArray(roh.hunde) && Array.isArray(roh.bosse) ? trageNach(letzte, standBosse) : []
+  const spaeteHunde = HUNDEFOLGE.filter((h) => !standHunde.includes(h)).slice(0, spaet.length)
   const wert: Fortschritt = {
     ...roh,
     v: Math.max(von, fassung),
@@ -435,11 +457,14 @@ export function liesFortschritt(
     letzte,
     gezaehlt: texte(roh.gezaehlt),
     helden,
-    hunde,
-    bosse: stehtDa(roh.bosse, abgeleitet.bosse),
+    hunde: [...standHunde, ...spaeteHunde],
+    bosse: [...standBosse, ...spaet],
     laeufeSeitHund: anzahl(roh.laeufeSeitHund),
     tage: Object.fromEntries(tage) as Record<string, number>,
-    neueHunde: roh.neueHunde === undefined && roh.hunde === undefined ? hunde : texte(roh.neueHunde),
+    neueHunde: [
+      ...(roh.neueHunde === undefined && roh.hunde === undefined ? standHunde : texte(roh.neueHunde)),
+      ...spaeteHunde,
+    ],
   }
   return { wert, neuer: von > fassung, gerettet }
 }
