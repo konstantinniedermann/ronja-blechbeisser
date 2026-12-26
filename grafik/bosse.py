@@ -169,7 +169,7 @@ def pumpe(t):
             for s in (-1, 1):
                 rohr([(s * 0.1, 0, -0.04), (0, -0.06, 0.25)], 0.03, blech(EISEN, 0.4), je=1, n=8, linie=L)
         kippe = -math.degrees(math.atan2(0.09 * w, 0.28))
-        with teil((0, 0.02, 0.8), (0, kippe, 0), wucht=1.2, boden=0.08):
+        with teil((0, 0.02, 0.8), (0, kippe, 0), wucht=0.35, boden=0.3, liegt=(0, -16, 10)):  # sackt auf das Wrack
             platte([(-0.42, -0.05), (-0.42, 0.07), (-0.3, 0.09), (0, 0.13), (0.3, 0.09), (0.42, 0.07), (0.42, -0.05), (0.3, -0.045), (0, -0.07), (-0.3, -0.045)], 0.09,
                    blech(kupfer, 0.45, 3.4), linie=L, rund=0.01)
             for x in (-0.28, 0, 0.28):
