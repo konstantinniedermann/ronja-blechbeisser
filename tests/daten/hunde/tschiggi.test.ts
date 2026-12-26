@@ -1,9 +1,12 @@
 // Tschiggi: Sollzahlen und Proben (docs/spec-hunde.md §7). Was für alle Hunde gilt, prüft pruefung.ts.
 import { describe, expect, it } from 'vitest'
+import { ausbuddeln, z } from '../../../src/daten/bausteine.ts'
+import { KARTEN } from '../../../src/daten/index.ts'
 import { alsText, kartentext, relikttext } from '../../../src/daten/kartentext.ts'
 import { kostenVon } from '../../../src/sim/kampf.ts'
 import type { Karte } from '../../../src/sim/typen.ts'
-import { type Hundeprobe, probe } from '../../sim/hunde/hilfe.ts'
+import { grubentext } from '../../../src/ui/kampf/zeichen/tschiggi.ts'
+import { type Hundeprobe, karte, probe } from '../../sim/hunde/hilfe.ts'
 import { pruefeHund } from './pruefung.ts'
 
 type Aufbau = NonNullable<Parameters<typeof probe>[0]>
@@ -216,4 +219,48 @@ describe('Talente und Leckerli', () => {
 
 it('Stirnlampe sagt, dass sie nur einmal je Zug wirkt', () => {
   expect(alsText(relikttext('stirnlampe'))).toBe('Taucht je Zug die erste Karte auf: Ziehe 1 Karte.')
+})
+
+describe('Fenster der Hügel', () => {
+  const formen = Object.values(KARTEN)
+    .filter((k) => k.held === 'tschiggi' || k.held === 'neutral')
+    .filter((k) => k.kosten !== null && (!k.nurHeld || k.nurHeld === 'tschiggi'))
+    .flatMap((k) => [k.id, `${k.id}+`])
+  karte('grabeEine', [ausbuddeln(z(1))], { art: 'trick', kosten: 0 })
+  const lies = (zeilen: ReturnType<typeof kartentext>) => zeilen.map(alsText).join(' ')
+
+  it('Knochenhieb und Erdbeben zählen sich selbst nicht mit', () => {
+    const text = (id: string, ...dazu: string[]) => {
+      const p = lege(tsch({ hand: [] }), id, ...dazu)
+      return lies(grubentext(p.k.gruben![0]!, p.l))
+    }
+    expect(text('knochenhieb')).toContain('(jetzt 8)')
+    expect(text('knochenhieb', 'ducken')).toContain('(jetzt 11)')
+    expect(text('erdbeben')).toContain('(jetzt 9)')
+  })
+
+  it.each([1, 2, 3, 4])('zeigt bei %i Gruben genau, was die Karte nach dem Auftauchen tut', (n) => {
+    let geprueft = 0
+    for (const id of formen)
+      for (const zustaende of [{}, { tieferGraben: 25, biss: 1, flink: 1 }] as Record<string, number>[]) {
+        const p = lege(tsch({ hand: [], zustaende, kraft: 20 }), id, ...viele(n - 1))
+        p.g0.kraft = p.g0.maxKraft = 1000
+        const fenster = lies(grubentext(p.k.gruben![0]!, p.l))
+        const wo = `${id}, ${n} Gruben: ${fenster}`
+        p.k.hand = [neu('grabeEine')]
+        p.spiele('grabeEine')
+        p.k.gespieltImZug = 0
+        p.k.puste = 9
+        expect(lies(kartentext(p.k.hand[0]!, undefined, p.l)), wo).toBe(fenster)
+        p.spiele(kurz(id))
+        const steht = (was: string) =>
+          Number((/\(jetzt (\d+)\)/.exec(fenster) ?? new RegExp(`(\\d+) ${was}`).exec(fenster))?.[1])
+        const hieb = p.finde('schaden').find((e) => e.wer !== 'held')
+        if (hieb) expect(hieb.kraft + hieb.schutz, wo).toBe(steht('Schaden'))
+        const deckt = p.finde('schutz').find((e) => e.wer === 'held')
+        if (deckt && !hieb) expect(deckt.n, wo).toBe(steht('Schutz'))
+        if (hieb || deckt) geprueft++
+      }
+    expect(geprueft).toBeGreaterThan(60)
+  })
 })
