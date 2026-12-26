@@ -1,9 +1,9 @@
 // Ava: Karten mit Echo wirken zu Beginn des nächsten Zugs nochmals mit halber Kraft.
 import { karte as karteDef, ZUSTAENDE } from '../daten/index.ts'
 import { gueltigesZiel, type Lage, melde } from './lage.ts'
-import { FAKTOR_ECHO, FAKTOR_ECHO_VOLL, regel } from './rechnen.ts'
+import { erfuellt, FAKTOR_ECHO, FAKTOR_ECHO_VOLL, regel } from './rechnen.ts'
 import { auftrag, reiheEin } from './schritte.ts'
-import type { Baustein, Echo, Karte, KarteDef } from './typen.ts'
+import type { Baustein, Echo, Karte, KarteDef, Lauf } from './typen.ts'
 import { fuehre, verbraucheRegel } from './wirkung.ts'
 
 const gemerkt = new WeakMap<KarteDef, Baustein[]>()
@@ -23,6 +23,14 @@ function filtere(tu: readonly Baustein[]): Baustein[] {
     return [sonst.length > 0 ? { ...b, dann, sonst } : { t: 'wenn', bed: b.bed, dann }]
   })
 }
+
+/** Bleibt etwas übrig, wenn die Bedingungen so entschieden sind wie jetzt? Sonst ist das Echo stumm. */
+export const bewirkt = (l: Lauf, tu: readonly Baustein[], ziel: number | null): boolean =>
+  tu.some((b) => {
+    if (b.t !== 'wenn') return true
+    const ja = erfuellt(l, b.bed, { schwung: null, stapel: 0, ziel, echo: true })
+    return bewirkt(l, (ja ? b.dann : b.sonst) ?? [], ziel)
+  })
 
 /** Nach der Wirkung der Karte */
 export function legeEcho(x: Lage, c: Karte, ziel: number | null): void {
@@ -51,8 +59,12 @@ export function verbraucheEcho(x: Lage, nr: number, mal: number): void {
 
 export function hall(x: Lage, id: string, plus: boolean, ziel: number | null): void {
   const wo = gueltigesZiel(x.k, ziel)
-  const faktor = verbraucheRegel(x, 'echoVoll') ? FAKTOR_ECHO_VOLL : FAKTOR_ECHO
+  // Jedes Echo ist eine eigene Karte (Tarnung).
+  for (const g of x.k.gegner) delete g.schadenJeKarte
   const tu = hallendes(karteDef(id, plus))
+  // Ein stummes Echo verbraucht nichts.
+  const voll = bewirkt(x.l, tu, wo) && verbraucheRegel(x, 'echoVoll')
+  const faktor = voll ? FAKTOR_ECHO_VOLL : FAKTOR_ECHO
   fuehre(x, auftrag(tu, { plus, ziel: wo, karte: true, echo: true, faktor }))
   reiheEin(x, { art: 'haken', wann: 'echo' }, wo)
 }

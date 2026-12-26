@@ -28,6 +28,9 @@ import { LECKERLILISTE } from './leckerli.ts'
 import { AKT1 } from './maschinen/akt1.ts'
 import { AKT2 } from './maschinen/akt2.ts'
 import { AKT3 } from './maschinen/akt3.ts'
+import { BACH } from './maschinen/bach.ts'
+import { PASS } from './maschinen/pass.ts'
+import { WALD } from './maschinen/wald.ts'
 import { PAKETLISTE } from './pakete.ts'
 import { RELIKTLISTE } from './relikte.ts'
 import { SCHALTERLISTE } from './schalter.ts'
@@ -46,7 +49,7 @@ export const KARTEN: Record<string, KarteDef> = tafel(RONJA, ...eigene('KARTEN')
 export const RELIKTE: Record<string, ReliktDef> = tafel(RELIKTLISTE, ...eigene('RELIKTE'))
 export const LECKERLI: Record<string, LeckerliDef> = tafel(LECKERLILISTE, ...eigene('LECKERLI'))
 export const ZUSTAENDE: Record<string, ZustandDef> = tafel(ZUSTANDSLISTE, ...eigene('ZUSTAENDE'))
-export const MASCHINEN: Record<string, MaschineDef> = tafel(AKT1, AKT2, AKT3)
+export const MASCHINEN: Record<string, MaschineDef> = tafel(AKT1, WALD, AKT2, BACH, AKT3, PASS)
 export const GRUPPEN: Record<string, GruppeDef> = tafel(GRUPPENLISTE)
 export const SPUREN: Record<string, SpurDef> = tafel(SPURENLISTE)
 export const GEBIETE: Record<string, GebietDef> = tafel(GEBIETLISTE)
@@ -72,6 +75,7 @@ export const zustand = hol(ZUSTAENDE, 'Zustand')
 export const maschine = hol(MASCHINEN, 'Maschine')
 export const gruppe = hol(GRUPPEN, 'Gruppe')
 export const spur = hol(SPUREN, 'Spur')
+export const schalter = hol(SCHALTER, 'Schalter')
 export const heldDef = hol(HELDEN, 'Held')
 
 /** Ausgebaute Fassungen, je Eintrag einmal gebaut. Darum Einträge in KARTEN ersetzen, nie an Ort ändern. */

@@ -10,6 +10,7 @@ import {
   heilen,
   holen,
   je,
+  jeStapel,
   jeZ,
   kurzschluss,
   puste,
@@ -23,7 +24,7 @@ import {
   ziehen,
 } from '../../src/daten/bausteine.ts'
 import { BEGRIFFE } from '../../src/daten/begriffe.ts'
-import { karte as karteDef } from '../../src/daten/index.ts'
+import { karte as karteDef, SCHALTER } from '../../src/daten/index.ts'
 import {
   alsText,
   begriff,
@@ -31,11 +32,21 @@ import {
   kartentext,
   kurzzahl,
   leckerlitext,
+  mitBegriffen,
   relikttext,
   rueckwegtext,
+  schaltertext,
   zustandstext,
 } from '../../src/daten/kartentext.ts'
-import type { Baustein, Bedingung, Haken, KarteDef, Regeln } from '../../src/sim/typen.ts'
+import type {
+  Baustein,
+  Bedingung,
+  Haken,
+  KarteDef,
+  Regeln,
+  SchalterDef,
+  Textzeile,
+} from '../../src/sim/typen.ts'
 import { karte, probe, relikt, zustand } from '../sim/hunde/hilfe.ts'
 import '../sim/hunde/proben.ts'
 
@@ -95,7 +106,7 @@ const KARTENTEXTE: [text: string, tu: Baustein[], mehr?: Partial<KarteDef>][] = 
   ['Ziehe 1 Karte. Hole 1 Ball zurück.', [ziehen(z(1)), holen(z(1))]],
   ['6 Schutz. Ab 2 Bällen: Ziehe 1 Karte.', [schutz(z(6)), ab('baelle', 2, [ziehen(z(1))])]],
   ['2 Schaden je Handkarte.', [schaden(je('hand', 2))]],
-  ['Alle Rückwege wirken. Die Bälle bleiben liegen.', [{ t: 'holen', bleiben: true }]],
+  ['Alle Rückwege wirken. Die Bälle bleiben liegen.', [holen(undefined, true)]],
   [
     'Hole alle Bälle zurück. Bälle kosten diesen Zug 1 weniger. Verbraucht.',
     [holen(), gib('rabattT', z(1))],
@@ -106,10 +117,7 @@ const KARTENTEXTE: [text: string, tu: Baustein[], mehr?: Partial<KarteDef>][] = 
   ['4 Schaden und 2 Nass.', [schaden(z(4)), gib('nass', z(2), 'eins')]],
   ['Kurzschluss: 3 Schaden je Nass.', [kurzschluss(z(3))]],
   ['Kurzschluss an allen: 2 Schaden je Nass.', [kurzschluss(z(2), 'alle')]],
-  [
-    'Kurzschluss: 2 Schaden je Nass. Die Hälfte des Nass bleibt.',
-    [{ t: 'kurzschluss', wert: z(2), ziel: 'eins', rest: 'haelfte' }],
-  ],
+  ['Kurzschluss: 2 Schaden je Nass. Die Hälfte des Nass bleibt.', [kurzschluss(z(2), 'eins', 'haelfte')]],
   ['6 Schaden. Kurzschluss: 1 Schaden je Nass.', [schaden(z(6)), kurzschluss(z(1))]],
   ['5 Schaden und 1 Nass an alle.', [schaden(z(5), 'alle'), gib('nass', z(1), 'alle')]],
   ['3 Schutz. Ziehe 1 Karte je nasse Maschine.', [schutz(z(3)), ziehen(nassMaschinen(1))]],
@@ -168,7 +176,7 @@ const KARTENTEXTE: [text: string, tu: Baustein[], mehr?: Partial<KarteDef>][] = 
   ['Ab 3 Echos: 2 Puste. Sonst: Ziehe 1 Karte.', [ab('echos', 3, [puste(z(2))], [ziehen(z(1))])]],
   ['3 Schutz. 1 Echo wirkt sofort.', [schutz(z(3)), hallen(z(1))]],
   ['Alle Echos wirken sofort.', [hallen()]],
-  ['Alle Echos wirken sofort zweimal.', [{ t: 'hallen', mal: 2 }]],
+  ['Alle Echos wirken sofort zweimal.', [hallen(undefined, 2)]],
   ['Die nächsten 2 Echos wirken mit voller Kraft.', [gib('vollT', z(2))]],
   [
     'Nimm 1 Karte aus der Ablage auf die Hand, dazu 2 Schutz. Die nächste Karte hat Echo.',
@@ -234,6 +242,20 @@ describe('Karten', () => {
       expect(gefunden, id).toContain(id)
     for (const id of ['vergraebtSich', 'ausbuddeln', 'fundstueck', 'nass', 'frost', 'eingefroren'])
       expect(gefunden, id).toContain(id)
+    const antippbar = (zeile: Textzeile) =>
+      zeile.flatMap((t) => (t.art === 'begriff' ? [[t.id, t.text]] : []))
+    expect(antippbar(relikttextVon([], { nassDaempft: 1 }))).toEqual([['nass', 'Nasse']])
+    expect(antippbar(relikttextVon([], { eisbruch: 4 }))).toEqual([['eingefroren', 'Eingefrorene']])
+    const zweimal = karte('gebeugt', [
+      schutz(nassMaschinen(4)),
+      ab('maschinenMit', 3, [heilen(z(1))], undefined, 'eingefroren'),
+    ])
+    expect(kartentext(karteDef(zweimal), false).flatMap(antippbar)).toEqual([
+      ['schutz', 'Schutz'],
+      ['nass', 'nasse'],
+      ['eingefroren', 'eingefrorenen'],
+    ])
+    expect(antippbar(mitBegriffen('bei 3 nassen Maschinen'))).toEqual([['nass', 'nassen']])
     expect(alsText(relikttextVon([], { standfestPlus: 5 }))).toContain('Standfest')
     expect(BEGRIFFE.standfest?.text).toBe('Bis zu 10 Schutz verfallen bei Gaius nie.')
     expect(begriff('frost').text).toBe(
@@ -266,7 +288,11 @@ describe('Haken', () => {
     ['Jedes 5. Echo: 1 Biss.', { wann: 'echo', jede: 5, tu: [gib('biss', z(1))] }],
     ['Erstes Echo je Zug: 3 Schutz.', { wann: 'echo', jeZugEinmal: true, tu: [schutz(z(3))] }],
     ['Jedes Echo: 1 Schaden an alle.', { wann: 'echo', tu: [schaden(z(1), 'alle')] }],
-    ['Jede 3. aufgetauchte Karte: Ziehe 1 Karte.', { wann: 'aufgetaucht', jede: 3, tu: [ziehen(z(1))] }],
+    ['Jede 5. aufgetauchte Karte: 1 Biss.', { wann: 'aufgetaucht', jede: 5, tu: [gib('biss', z(1))] }],
+    [
+      'Taucht je Zug die erste Karte auf: Ziehe 1 Karte.',
+      { wann: 'aufgetaucht', jeZugEinmal: true, tu: [ziehen(z(1))] },
+    ],
     [
       'Taucht je Zug die erste Karte auf: 1 Puste.',
       { wann: 'aufgetaucht', jeZugEinmal: true, tu: [puste(z(1))] },
@@ -308,6 +334,28 @@ describe('Haken', () => {
   ])('%s', (text, h) => expect(alsText(relikttextVon([h]))).toBe(text))
 })
 
+describe('Talente mit «je» zeigen die fertige Zahl', () => {
+  const jeDrei = [schaden(jeStapel(je('schutz', 1, 0, 3)), 'alle')]
+  zustand('jeT', { haken: [{ wann: 'zugEnde', tu: jeDrei }] })
+  zustand('jeMalT', { haken: [{ wann: 'zugEnde', tu: [schutz(jeStapel(je('baelle', 2)))] }] })
+  zustand('dazuT', { haken: [{ wann: 'zugEnde', tu: [schutz(jeStapel(dazu(z(2), je('baelle', 1))))] }] })
+  it.each<[string, string, number]>([
+    ['Zugende: 1 Schaden je 3 Schutz an alle.', 'jeT', 1],
+    ['Zugende: 2 Schaden je 3 Schutz an alle.', 'jeT', 2],
+    ['Zugende: 6 Schutz je liegender Ball.', 'jeMalT', 3],
+    ['Zugende: 4 Schutz, dazu 2 je liegender Ball.', 'dazuT', 2],
+  ])('%s', (text, id, n) => expect(alsText(zustandstext(id, n))).toBe(text))
+
+  it('ebenso auf der Karte, auch im Kampf', () => {
+    const id = karte('jeTalent', [gib('jeT', z(1))], { art: 'talent' })
+    const p = probe({ hand: [id], schutz: 9, zustaende: { jeT: 1 } })
+    for (const l of [null, p.l])
+      expect(kartentext(p.k.hand[0]!, false, l).map(alsText)).toEqual([
+        'Zugende: 1 Schaden je 3 Schutz an alle.',
+      ])
+  })
+})
+
 describe('Regeln', () => {
   it.each<[string, Regeln]>([
     ['Standfest hält 6 Schutz mehr.', { standfestPlus: 6 }],
@@ -332,6 +380,26 @@ describe('Regeln', () => {
   it('Eingefroren', () => {
     expect(alsText(zustandstext('eingefroren', 1))).toBe('Lässt die nächste Handlung aus.')
     expect(alsText(zustandstext('frost', 4))).toContain('je Treffer 4 Schaden weniger')
+  })
+})
+
+describe('Schalter: Wortlaut wie in der Spec §10', () => {
+  it.each<[string, Omit<SchalterDef, 'id' | 'name'>]>([
+    ['Maschinen haben 25 % mehr Kraft.', { regeln: { maschinenKraft: 25 } }],
+    ['Maschinen machen 25 % mehr Schaden.', { regeln: { maschinenSchaden: 25 } }],
+    ['1 Puste mehr je Zug.', { regeln: { pusteJeZug: 1 } }],
+    ['1 Karte mehr je Zug.', { regeln: { kartenJeZug: 1 } }],
+    ['Am Schlafplatz kein Schlafen.', { regeln: { keinSchlafen: 1 } }],
+    ['Beginn mit 300 Knochen.', { beginn: { knochen: 300 } }],
+    [
+      'Das Startdeck sind 10 zufällige eigene Karten, davon mindestens 3 Angriffe und 3 Tricks.',
+      { beginn: { deck: { karten: 10, angriffe: 3, tricks: 3 } } },
+    ],
+    ['Beginn mit 3 zufälligen Relikten.', { beginn: { relikte: 3 } }],
+  ])('%s', (text, d) => {
+    SCHALTER.textP = { id: 'textP', name: 'P', ...d }
+    expect(alsText(schaltertext('textP'))).toBe(text)
+    delete SCHALTER.textP
   })
 })
 
@@ -399,7 +467,11 @@ describe('Im Kampf', () => {
     const id = mit([alsFundstueck([schaden(z(14))], [schaden(z(8))]), gib('biss', z(1)), heilen(z(3))])
     const p = probe({ hand: [id] })
     p.k.hand[0]!.fund = true
-    expect(lies(p, id)).toBe('Als Fundstück: 21 Schaden. Sonst: 12 Schaden. 2 Biss. Heile 5 Kraft.')
+    expect(lies(p, id)).toBe('Als Fundstück: 21 Schaden. 2 Biss. Heile 5 Kraft.')
+    // Was sonst gälte, steht nur da, solange es noch offen ist.
+    delete p.k.hand[0]!.fund
+    expect(lies(p, id)).toBe('Als Fundstück: 14 Schaden. Sonst: 8 Schaden. 1 Biss. Heile 3 Kraft.')
+    p.k.hand[0]!.fund = true
     expect(kurzzahl(p.k.hand[0]!, false, p.l)).toEqual({ art: 'schaden', wert: 21, basis: 14, mal: 1 })
     expect(p.spiele(id).verlust()).toEqual([21])
   })

@@ -26,15 +26,21 @@ export const gespeichert = (page: Page): Promise<Lauf> =>
   page.evaluate(() => JSON.parse(localStorage.getItem('ronja-blechbeisser:test:lauf')!).lauf as Lauf)
 
 /** Die nächste Karte: Angriffe zuerst */
-function naechste(l: Lauf) {
+function naechste(l: Lauf, lieber?: string) {
   const k = l.kampf!
   const spielbar = new Set(erlaubtKampf(l).flatMap((b) => (b.art === 'spiele' ? [b.nr] : [])))
   const alle = k.hand.filter((c) => spielbar.has(c.nr))
-  return alle.find((c) => karte(c.id, c.plus).art === 'angriff') ?? alle[0] ?? null
+  return (
+    alle.find((c) => c.id === lieber) ??
+    alle.find((c) => karte(c.id, c.plus).art === 'angriff') ??
+    alle[0] ??
+    null
+  )
 }
 
-/** Ein Schritt des Kampfs: Karte spielen, Wahl treffen oder Zug beenden. Danach ist er ausgeführt und gespeichert. */
-export async function kampfschritt(page: Page): Promise<void> {
+/** Ein Schritt des Kampfs: Karte spielen, Wahl treffen oder Zug beenden. Danach ist er ausgeführt und gespeichert.
+ * `lieber`: Kennung einer Karte, die vor allen anderen drankommt, sobald sie spielbar ist */
+export async function kampfschritt(page: Page, lieber?: string): Promise<void> {
   const s = kampfseite(page)
   // Erst wenn alles gezeigt ist: Beim Abgleich ersetzt der Schirm die Karten, die der Test gerade ausmisst.
   await expect(page.locator('.kampf')).toHaveAttribute('data-spielt', 'nein', { timeout: 15_000 })
@@ -46,7 +52,7 @@ export async function kampfschritt(page: Page): Promise<void> {
     for (const nr of nrn.slice(0, anzahl)) await f.locator(`.karte[data-nr="${nr}"]`).tap()
     await f.locator('.haupt').tap()
   } else {
-    const c = naechste(l)
+    const c = naechste(l, lieber)
     if (c) {
       const { x, y } = await s.punkt(k.hand.indexOf(c))
       await page.touchscreen.tap(x, y)

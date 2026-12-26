@@ -70,6 +70,7 @@ const wenn =
 const zahl = wenn(Number.isFinite)
 /** Nummern und Stellen */
 const nummer = wenn((x) => Number.isSafeInteger(x) && (x as number) >= 0)
+const mindestens1 = wenn((x) => Number.isSafeInteger(x) && (x as number) >= 1)
 const text = wenn((x) => typeof x === 'string')
 const janein = wenn((x) => typeof x === 'boolean')
 const wahr = wenn((x) => x === true)
@@ -167,6 +168,7 @@ const ZAHL = objekt<Zahl>({
   mal: darf(zahl),
   malPlus: darf(zahl),
   teiler: darf(zahl),
+  jeStapel: darf(wahr),
 })
 const BEDINGUNG = fall<Bedingung, 'art'>('art', {
   inFahrt: {},
@@ -266,7 +268,7 @@ const GEGNER: Pruefer = (x) => {
   const g = x as Gegner
   id(MASCHINEN[g.id]!.zuege)(g.absicht.zug)
 }
-const KAMPF = objekt<Kampf>({
+const KAMPF_FORM = objekt<Kampf>({
   art: eines<Kampf['art']>({ normal: 1, hart: 1, boss: 1 }),
   gruppe: id(GRUPPEN),
   runde: nummer,
@@ -285,7 +287,9 @@ const KAMPF = objekt<Kampf>({
   rest: liste(AUFTRAG),
   baelle: darf(liste(objekt<Ball>({ karte: KARTE, ziel: nummer }))),
   echos: darf(
-    liste(objekt<Echo>({ nr: nummer, id: id(KARTEN), plus: janein, ziel: oderNull(nummer), zuege: nummer })),
+    liste(
+      objekt<Echo>({ nr: nummer, id: id(KARTEN), plus: janein, ziel: oderNull(nummer), zuege: mindestens1 }),
+    ),
   ),
   gruben: darf(liste(objekt<Grube>({ karte: KARTE, zuege: nummer }))),
   gespieltImZug: zahl,
@@ -295,6 +299,12 @@ const KAMPF = objekt<Kampf>({
   haken: tafel(zahl),
   naechsteNr: nummer,
 })
+const KAMPF: Pruefer = (x) => {
+  KAMPF_FORM(x)
+  const { baelle = [], gegner } = x as Kampf
+  // Fällt das Ziel aus, wird der Ball umgelenkt (lenkeUm in lage.ts), bevor eine gerufene Maschine Gefallene wegräumt.
+  if (baelle.some((b) => !gegner.some((g) => g.nr === b.ziel))) nein('beschaedigt')
+}
 const POSTEN = fall<LohnPosten, 'art'>('art', {
   knochen: { n: zahl },
   karte: { wahl: liste(WAHLKARTE) },

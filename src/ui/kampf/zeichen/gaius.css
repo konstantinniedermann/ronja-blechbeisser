@@ -1,0 +1,113 @@
+/* Gaius: Der Sockel füllt sich bis zur Linie, rechts davon liegt loser Schutz als schiefer Haufen mit Zahl. */
+.sockel {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 26px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+}
+.sockel-steine {
+  display: flex;
+  flex: 1;
+  gap: 1px;
+}
+.sockel-steine i {
+  flex: 1;
+  height: 11px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 2px;
+  background: rgb(247 236 213 / 0.2);
+}
+.sockel-steine i.an {
+  background: linear-gradient(#c9ccd6, #868c9c);
+}
+/* Die Linie überragt die Steine, davor steht, bis wohin sie hält. */
+.sockel-linie {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: #ffd166;
+  font-size: 0.75rem;
+}
+.sockel-linie::after {
+  content: '';
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: #ffd166;
+  box-shadow: 0 0 0 1px var(--umriss);
+}
+/* Mindestbreite: Der Sockel soll nicht schmaler werden, wenn der Haufen wächst. Erst ab +100 braucht die Zahl mehr. */
+.sockel-lose {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  min-width: 50px;
+  color: #a9d6ff;
+}
+/* Unten drei, darauf zwei, zuoberst einer */
+.sockel-haufen {
+  position: relative;
+  flex: none;
+  width: 23px;
+  height: 17px;
+}
+.sockel-haufen span {
+  position: absolute;
+  width: 8px;
+  height: 6px;
+  border: 1px solid var(--umriss);
+  border-radius: 2px;
+  background: linear-gradient(#d6ecff, #7fb2dd);
+  visibility: hidden;
+}
+.sockel-haufen span.an {
+  visibility: visible;
+}
+.sockel-haufen span:nth-child(1) {
+  bottom: 0;
+  left: 0;
+  rotate: -7deg;
+}
+.sockel-haufen span:nth-child(2) {
+  bottom: 0;
+  left: 7px;
+  rotate: 5deg;
+}
+.sockel-haufen span:nth-child(3) {
+  bottom: 0;
+  left: 15px;
+  rotate: -4deg;
+}
+.sockel-haufen span:nth-child(4) {
+  bottom: 5px;
+  left: 3px;
+  rotate: 9deg;
+}
+.sockel-haufen span:nth-child(5) {
+  bottom: 5px;
+  left: 11px;
+  rotate: -8deg;
+}
+.sockel-haufen span:nth-child(6) {
+  bottom: 10px;
+  left: 7px;
+  rotate: 12deg;
+}
+.sockel-wucht {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 30px;
+}
+.sockel img {
+  width: 16px;
+  height: 16px;
+}

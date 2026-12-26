@@ -1,0 +1,26 @@
+/* Tschiggi: eine einzige Reihe Erdhügel, das älteste zuerst. Sechs passen zwischen Hund und Rand. */
+.dingreihe:has(.huegel) {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  gap: 1px;
+}
+.huegel {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 28px;
+  height: 42px;
+}
+.huegel img {
+  width: 32px;
+  height: 32px;
+}
+.huegel b {
+  right: auto;
+  bottom: 0;
+  min-width: 20px;
+}
+/* Taucht im nächsten Zug auf. */
+.huegel.bald b {
+  background: var(--licht);
+}

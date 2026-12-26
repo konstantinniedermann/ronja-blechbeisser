@@ -273,8 +273,11 @@ export function kostenVon(l: Lauf, c: Karte): number | null {
 }
 
 export interface AbsichtSchaden {
+  /** Erster Treffer */
   schaden: number
   mal: number
+  /** Nur wenn sie sich unterscheiden: jeder Treffer einzeln (Raureif) */
+  treffer?: number[]
 }
 
 /** Schaden je Treffer für jede stehende Maschine, null ohne Angriff: was geschähe, wenn der Zug jetzt endete. Dafür läuft
@@ -301,10 +304,17 @@ export function absichten(l: Lauf): Map<number, AbsichtSchaden | null> {
     if (!x.ende) gegnerzug(x)
   }
   for (const { g, b } of angriffe) {
-    const treffer = voraus?.get(g.nr)
+    if (!b) {
+      ergebnis.set(g.nr, null)
+      continue
+    }
+    const mal = b.mal ?? 1
+    const kommt = voraus?.get(g.nr)
+    const treffer = kommt?.zug === g.absicht.zug ? kommt.treffer.slice(0, mal) : []
     // Käme die Maschine gar nicht mehr dazu, gilt, was sie jetzt anrichten würde.
-    const schaden = b && (treffer?.zug === g.absicht.zug ? treffer.schaden : angriffSchaden(l, g, b))
-    ergebnis.set(g.nr, b && schaden !== undefined ? { schaden, mal: b.mal ?? 1 } : null)
+    const schaden = treffer[0] ?? angriffSchaden(l, g, b)
+    const verschieden = treffer.some((n) => n !== schaden)
+    ergebnis.set(g.nr, { schaden, mal, ...(verschieden ? { treffer } : {}) })
   }
   return ergebnis
 }

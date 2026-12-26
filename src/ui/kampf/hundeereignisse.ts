@@ -4,8 +4,8 @@ import { symbol } from '../bild.ts'
 import { el } from '../dom.ts'
 import { KAMPF } from '../texte.ts'
 import type { Bewegung } from './bewegung.ts'
-import type { Funken } from './funken.ts'
 import type { Punkt } from './hand.ts'
+import type { Funken } from './zeichen/yuki-funken.ts'
 
 interface Maschine {
   baelle: number
@@ -27,8 +27,6 @@ export interface Werkzeug<A extends Maschine> {
   funken: Funken
   schweben: HTMLElement
 }
-
-let letzter: Ereignis | null = null
 
 /** Wie `zeige` der Bühne; null: kein solches Ereignis */
 export function zeigeHundeereignis<A extends Maschine>(
@@ -66,13 +64,7 @@ export function zeigeHundeereignis<A extends Maschine>(
       fliege('ball', w.mitte(e.ziel), w.zeichenort())
       return 170
     case 'kurzschluss':
-      w.funken.zeige(e.getroffen.map(w.mitte))
-      letzter = e
-      w.bewegung.spiele(w.funken.e, [{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }, { opacity: 0 }], 380, {
-        art: 'blitz',
-        // Mehrere hintereinander teilen sich die Funken.
-        danach: () => letzter === e && w.funken.zeige([]),
-      })
+      w.funken.zucke(e.getroffen.map(w.mitte), w.bewegung)
       w.schwebe(e.ziel, 'zust', symbol('zustand_nass'), `−${e.nass}`)
       return 220
     case 'schwelle':
@@ -98,7 +90,7 @@ export function zeigeHundeereignis<A extends Maschine>(
       fliege('echo', w.zeichenort(), w.mitte(e.ziel ?? 'held'))
       return 200
     case 'aufgetaucht':
-      fliege('huegel', w.mitte('held'), w.zeichenort())
+      fliege('huegel', w.zeichenort(), w.mitte('held'))
       return 90
     default:
       return null

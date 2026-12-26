@@ -6,6 +6,7 @@ import { starteKampf } from '../../src/sim/kampf.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import { type MitZufall, stroeme, waehleAus } from '../../src/sim/zufall.ts'
 import type { Befehl, Lauf } from '../../src/sim/typen.ts'
+import { baueWeg } from '../../src/sim/weg.ts'
 
 const alleFrei = PAKETE.flatMap((p) => [...p.karten, ...p.relikte])
 
@@ -24,6 +25,11 @@ it('300 Zufallsläufe ohne Fehler, mit allen Gruppen, Maschinen und Spuren', () 
     let l = neuerLauf({ seed: `Z${i}`, held: 'ronja', stufe: i % 11, frei: i % 2 ? alleFrei : [] })
     // Jeder dritte Lauf ist zäh genug für alle drei Akte: Zufall allein kommt selten so weit.
     if (i % 3 === 0) l = { ...l, kraft: 20_000, maxKraft: 20_000 }
+    // Die neuen Gebiete sind bei der Hälfte offen.
+    if (i % 6 < 3) {
+      l.gebiete = ['wald', 'bach', 'pass']
+      l.weg = baueWeg(l)
+    }
     let schritte = 0
     while (l.phase !== 'sieg' && l.phase !== 'niederlage') {
       if (++schritte > 20_000) throw new Error(`Lauf ${i} endet nicht: ${l.kampf?.gruppe ?? l.phase}`)

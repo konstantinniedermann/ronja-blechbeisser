@@ -1,11 +1,11 @@
 // Bild und höchstens zwei Sätze zu Beginn eines Akts. Ein Tipp irgendwohin geht weiter.
 import { el, knopf } from '../dom.ts'
-import { AKT, AKTE } from '../texte.ts'
-import { aktmusik, ueberschrift, type App, type Schirmbau } from './schirm.ts'
+import { AKT } from '../texte.ts'
+import { aktmusik, aktort, akttext, ueberschrift, type App, type Schirmbau } from './schirm.ts'
 
 export function aktSchirm(app: App): Schirmbau {
   const l = app.lauf()
-  const akt = AKTE[l.akt - 1]
+  const akt = akttext(l)
   const weiter = () => {
     app.merker.setze(l, { aktbild: true })
     app.zeichne()
@@ -25,5 +25,5 @@ export function aktSchirm(app: App): Schirmbau {
   e.addEventListener('click', (x) => {
     if (!(x.target as Element).closest('button')) weiter()
   })
-  return { ort: `akt${l.akt}`, dunkel: 'kaum', musik: aktmusik(l.akt), e }
+  return { ort: l.gebiet ? aktort(l) : `akt${l.akt}`, dunkel: 'kaum', musik: aktmusik(l), e }
 }

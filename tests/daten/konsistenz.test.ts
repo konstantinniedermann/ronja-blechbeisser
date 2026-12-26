@@ -1,7 +1,9 @@
 // Passen die Inhalte zusammen? Verweise, Bilder, Mengen, Sprache
 import { describe, expect, it } from 'vitest'
 import { AKT1 } from '../../src/daten/maschinen/akt1.ts'
+import { WALD } from '../../src/daten/maschinen/wald.ts'
 import {
+  GEBIETE,
   GRUPPEN,
   gruppe,
   HELDEN,
@@ -100,9 +102,9 @@ describe('Mengen', () => {
     ).toEqual(['drehwurm'])
   })
 
-  it('je Akt genug Gruppen, jede mit 1 bis 4 Maschinen und einem Angriff', () => {
-    for (const akt of [1, 2, 3]) {
-      const hier = gruppen.filter((g) => g.akt === akt)
+  it('je Gebiet genug Gruppen, jede mit 1 bis 4 Maschinen und einem Angriff', () => {
+    for (const { id, akt, haken } of Object.values(GEBIETE)) {
+      const hier = gruppen.filter((g) => g.akt === akt && g.gebiet === (haken ? id : undefined))
       expect(hier.filter((g) => g.leicht).length).toBeGreaterThanOrEqual(3)
       expect(hier.filter((g) => g.art === 'normal' && !g.leicht).length).toBeGreaterThanOrEqual(6)
       expect(hier.filter((g) => g.art === 'hart')).toHaveLength(3)
@@ -115,14 +117,14 @@ describe('Mengen', () => {
         muster(maschine(id)).every((m) => zuegeVon(m).some((z) => hatAngriff(id, z)))
       expect(g.maschinen.some(greiftAn), g.id).toBe(true)
     }
-    const zusammen = gruppen.map((g) => [g.akt, ...[...g.maschinen].sort(), g.staerke ?? 1].join())
+    const zusammen = gruppen.map((g) => [g.akt, g.gebiet, ...[...g.maschinen].sort(), g.staerke ?? 1].join())
     expect(new Set(zusammen).size).toBe(gruppen.length)
   })
 
-  it('jede Maschine kommt vor, in Akt 1 nur die aus Akt 1', () => {
+  it('jede Maschine kommt vor, in Akt 1 nur die aus Garten und Wald', () => {
     const imWeg = new Set(gruppen.flatMap((g) => g.maschinen))
     expect(maschinen.map((m) => m.id).filter((id) => !imWeg.has(id))).toEqual([])
-    const erste = new Set(AKT1.map((m) => m.id))
+    const erste = new Set([...AKT1, ...WALD].map((m) => m.id))
     for (const g of gruppen.filter((g) => g.akt === 1))
       for (const id of g.maschinen) expect(erste).toContain(id)
   })
@@ -177,7 +179,10 @@ describe('Verweise', () => {
       const benutzt = new Set(muster(m).flatMap(zuegeVon))
       expect(Object.keys(m.zuege).filter((z) => !benutzt.has(z))).toEqual([])
     }
-    for (const g of gruppen) g.maschinen.forEach(maschine)
+    for (const g of gruppen) {
+      g.maschinen.forEach(maschine)
+      if (g.gebiet) expect(GEBIETE[g.gebiet]?.akt, g.id).toBe(g.akt)
+    }
   })
 
   it('Held, Pakete, Spuren', () => {
@@ -227,7 +232,8 @@ describe('Bilder', () => {
     'nass frost eingefroren jagdfieber'
   const FIGUREN =
     'toaster waschmaschine drohne tumbler maehroboter mikrowelle schnitter geschirrspueler boiler backofen ' +
-    'kuehlschrank kehrmaschine laufband presse werk'
+    'kuehlschrank kehrmaschine laufband presse werk laubblaeser holzspalter hochdruckreiniger tauchsieder ' +
+    'schneekanone seilwinde haecksler pumpe'
   const symbole = new Set([
     ...ANZEIGE.split(' '),
     ...DAZU.split(' '),
@@ -370,9 +376,11 @@ describe('Maschinen', () => {
     expect(maschinen.filter((m) => /\d/.test(m.tipp ?? '')).map((m) => m.id)).toEqual([
       'mikrowelle',
       'kehrmaschine',
+      'pumpe',
     ])
     expect(MASCHINEN.kehrmaschine!.tipp).toContain('12 Kraft')
-    expect(MASCHINEN.mikrowelle!.tipp).toContain(`${MASCHINEN.mikrowelle!.abbruchAb} Schaden`)
+    for (const id of ['mikrowelle', 'pumpe'])
+      expect(MASCHINEN[id]!.tipp).toContain(`${MASCHINEN[id]!.abbruchAb} Schaden`)
   })
 })
 
@@ -382,7 +390,19 @@ it('Sprache: kein ß, keine Emojis, nichts aus dem Vorbild', () => {
     if (typeof v === 'string') texte.push(v)
     else if (typeof v === 'object' && v !== null) Object.values(v).forEach(sammle)
   }
-  sammle([KARTEN, RELIKTE, LECKERLI, ZUSTAENDE, MASCHINEN, GRUPPEN, SPUREN, HELDEN, PAKETE, BEGRIFFE])
+  sammle([
+    KARTEN,
+    RELIKTE,
+    LECKERLI,
+    ZUSTAENDE,
+    MASCHINEN,
+    GRUPPEN,
+    GEBIETE,
+    SPUREN,
+    HELDEN,
+    PAKETE,
+    BEGRIFFE,
+  ])
   const alles = texte.join('\n')
   expect(alles).not.toMatch(/ß/)
   expect(alles).not.toMatch(/\p{Extended_Pictographic}/u)

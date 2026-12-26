@@ -19,7 +19,9 @@ const alleKarten = (l: Lauf): Karte[] => {
   return [
     ...[k.hand, k.zug, k.ablage, k.verbraucht].flat(),
     ...k.gegner.flatMap((g) => g.eingesaugt?.karten ?? []),
+    ...[...(k.baelle ?? []), ...(k.gruben ?? [])].map((liegt) => liegt.karte),
     ...k.rest.flatMap((a) => (a.abschluss ? [a.abschluss.karte] : [])),
+    ...k.rest.flatMap((a) => (a.schritt?.art === 'aufDieHand' ? [a.schritt.karte] : [])),
   ]
 }
 

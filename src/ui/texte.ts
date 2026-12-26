@@ -150,11 +150,32 @@ export const AKTE = [
     text: 'Oben laufen alle Öfen, und das Tor steht offen. Ronja hat auch noch nicht gegessen.',
   },
 ]
+/** Name und Text des Aktbilds in den Gebieten mit Ortsregel, sonst gilt AKTE */
+export const GEBIETSTEXT: Record<string, { name: string; text: string }> = {
+  wald: {
+    name: 'Der Wald',
+    text: 'Im alten Werk am Pass brennt wieder Licht. Im Wald räumt jemand auf, und zwar alles.',
+  },
+  bach: {
+    name: 'Der Bach',
+    text: 'Unten bei der Mühle läuft Wasser, wo keines laufen sollte. Trocken bleibt hier niemand.',
+  },
+  pass: {
+    name: 'Der Pass',
+    text: 'Oben liegt Schnee, und nicht einmal der ist echt. Das Werk schickt seine Leute voraus.',
+  },
+}
+export const ORTSREGEL = {
+  titel: (ort: string, regel: string) => `${ort}: ${regel}`,
+  art: 'Ortsregel, gilt hier in jedem Kampf',
+  /** Züge, bis eine wiederkehrende Regel das nächste Mal wirkt */
+  wieder: (n: number) => (n === 1 ? 'Wirkt wieder im nächsten Zug.' : `Wirkt wieder in ${n} Zügen.`),
+}
 export const AKT = { nummer: (n: number) => `Akt ${n}`, los: 'Weitergehen' }
 
 // ---------- Weg ----------
 export const WEG = {
-  titel: (akt: number) => `Akt ${akt}: ${AKTE[akt - 1]?.name ?? ''}`,
+  titel: (akt: number, name: string) => `Akt ${akt}: ${name}`,
   ort: {
     kampf: 'Kampf',
     hart: 'Harter Kampf',
@@ -507,17 +528,28 @@ export const KAMPF = {
 /** Manche Sätze nennen Ronja, gelten aber für jeden Hund. */
 export const fuerHund = (text: string, name: string) => text.replaceAll('Ronja', name)
 
+/** Platz unter zwei, drei oder vier gleichnamigen Maschinen */
+export const MASCHINENPLAETZE: Record<number, readonly string[]> = {
+  2: ['links', 'rechts'],
+  3: ['links', 'Mitte', 'rechts'],
+  4: ['ganz links', 'halb links', 'halb rechts', 'ganz rechts'],
+}
+
 /** Eigene Zeichen der Hunde im Kampf, je Hund ein Block */
 export const ZEICHEN = {
   gaius: {
     sagt: (haelt: number, wucht: number) => `Standfest bis ${haelt} Schutz. Ein Rempler hätte ${wucht} Wucht`,
     standfest: (n: number) => `Standfest ${n}`,
     haelt: (n: number) => `Bis zu ${n} Schutz bleiben stehen. Was darüber liegt, ist im nächsten Zug weg.`,
+    haeltAlles: 'Im nächsten Zug bleibt aller Schutz stehen, egal wie viel es ist.',
     wucht: (n: number) => `${n} Wucht hätte ein Rempler jetzt`,
+    gratis:
+      'Bis Zugende gilt: Die Hälfte deines Schutzes zählt als Wucht und bleibt trotzdem stehen. Jede Karte mit Rempeln ist ein Rempler.',
   },
   hera: {
     sagt: (n: number) => (n ? mehrzahl(n, 'Ball liegt', 'Bälle liegen') : 'Kein Ball liegt'),
     leer: 'Gespielte Bälle bleiben bei der Maschine, bis Hera sie holt.',
+    reihenfolge: 'Zurück kommen sie in dieser Reihenfolge.',
     bei: (ball: string, maschine: string) => `${ball} (${maschine})`,
   },
   yuki: {
@@ -525,7 +557,8 @@ export const ZEICHEN = {
     nass: (maschine: string, n: number) => `${maschine}: ${n} Nass`,
   },
   ivy: {
-    stand: (maschine: string, frost: number, schwelle: number) => `${maschine}: ${frost} von ${schwelle}`,
+    stand: (maschine: string, frost: number, schwelle: number, eis: boolean) =>
+      `${maschine}: ${frost} von ${schwelle}${eis ? ', eingefroren' : ''}`,
   },
   ava: {
     sagt: (n: number) => (n ? mehrzahl(n, 'Echo wartet', 'Echos warten') : 'Kein Echo wartet'),
@@ -537,5 +570,7 @@ export const ZEICHEN = {
     sagt: (n: number) => (n ? mehrzahl(n, 'Karte vergraben', 'Karten vergraben') : 'Nichts vergraben'),
     leer: 'Was hier liegt, taucht nach ein paar Zügen gratis und stärker wieder auf.',
     in: (n: number) => (n === 1 ? 'im nächsten Zug' : `in ${n} Zügen`),
+    /** Hängt für die Vorlesehilfe an `sagt`. */
+    naechste: (n: number) => `, ${n === 1 ? 'im nächsten Zug' : `in ${n} Zügen`} taucht etwas auf`,
   },
 }

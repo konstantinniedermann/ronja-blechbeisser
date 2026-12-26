@@ -1,0 +1,47 @@
+/* Ava: eine Notenzeile. Je wartendem Echo sitzt ein Kartenbildchen darauf, abwechselnd tief und hoch: So bleibt auch von
+   sechs dicht gesetzten jedes zu sehen. Links das älteste, es hallt zuerst. */
+.dingreihe.noten {
+  display: flex;
+  align-items: flex-start;
+  min-width: 62px;
+  height: 46px;
+  padding: 0 2px;
+  background: repeating-linear-gradient(rgb(247 236 213 / 0.55) 0 1px, transparent 1px 9px) 0 5px / 100% 37px
+    no-repeat;
+}
+.note {
+  position: relative;
+  flex: none;
+}
+.note + .note {
+  margin-left: -11px;
+}
+.note:nth-child(odd) {
+  top: 17px;
+}
+.note .bildchen {
+  width: 29px;
+  height: 29px;
+}
+/* Rechts unter der sechsten Note ist Platz, und dort ginge es weiter. */
+.noten .dingreihe-mehr {
+  top: auto;
+  right: -5px;
+  bottom: -5px;
+  left: auto;
+}
+/* Hallt noch mehr als einmal */
+.note-zuege {
+  position: absolute;
+  bottom: -3px;
+  left: -3px;
+  z-index: 1;
+  min-width: 15px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 8px;
+  background: var(--papier);
+  color: var(--tinte);
+  font-size: 0.75rem;
+  line-height: 1.1;
+  text-align: center;
+}

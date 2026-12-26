@@ -56,8 +56,13 @@ export interface Umfeld extends Pick<Auftrag, 'faktor' | 'echo' | 'rueckweg'> {
 }
 export const OHNE: Umfeld = { l: null, plus: false, stapel: fest(1), karte: false }
 
+/** Der Text kennt die Höhe des Zustands aus `u.stapel`, nicht aus dem Kampf. */
+const malHoehe = (u: Umfeld, z: Zahl, w: Wert): Wert =>
+  z.jeStapel ? { wert: w.wert * u.stapel.wert, basis: w.basis * u.stapel.basis } : w
+
 /** Eine Zahl ohne Zustände; `je` nur bei Stapeln und im Kampf */
-export function zahl(u: Umfeld, z: Zahl): Wert {
+export function zahl(u: Umfeld, { jeStapel, ...z }: Zahl): Wert {
+  if (jeStapel) return malHoehe(u, { ...z, jeStapel }, zahl(u, z))
   if (z.je === 'stapel') {
     const mal = z.mal ?? 1
     return { wert: z.n + mal * u.stapel.wert, basis: z.n + mal * u.stapel.basis }
@@ -69,17 +74,23 @@ export function zahl(u: Umfeld, z: Zahl): Wert {
 export function jeEinheit(u: Umfeld, z: Zahl): Wert {
   const basis = z.mal ?? 1
   const wert = basis + (u.plus ? (z.malPlus ?? 0) : 0)
-  return u.l ? fest(wert) : { wert, basis }
+  return malHoehe(u, z, u.l ? fest(wert) : { wert, basis })
 }
 /** Der feste Teil einer Zahl mit Zähler: die 3 in «3 Schaden und dazu dein halber Schutz» */
 export function grundzahl(u: Umfeld, z: Zahl): Wert {
   const wert = z.n + (u.plus ? (z.plus ?? 0) : 0)
-  return u.l ? fest(wert) : { wert, basis: z.n }
+  return malHoehe(u, z, u.l ? fest(wert) : { wert, basis: z.n })
 }
+/** Den Zuschlag für den ersten Angriff verbraucht schon der Wurf, der Rückweg bekommt ihn nie. */
 export const schadenWert = (u: Umfeld, w: Wert, ersterTreffer: boolean): Wert =>
   u.l && u.karte
     ? {
-        wert: schadenGerechnet(u.l, verstaerkt(u.l, 'schaden', w.wert, u), u.ziel, ersterTreffer),
+        wert: schadenGerechnet(
+          u.l,
+          verstaerkt(u.l, 'schaden', w.wert, u),
+          u.ziel,
+          ersterTreffer && !u.rueckweg,
+        ),
         basis: w.wert,
       }
     : w
