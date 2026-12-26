@@ -72,7 +72,7 @@ export interface Fortschritt {
   laeufeSeitHund: number
   /** Punkte des gezählten Tageslaufs je Datum (JJJJ-MM-TT) */
   tage: Record<string, number>
-  /** Aus dem Stand der Etappe 1 abgeleitet und im Titel noch nicht gezeigt */
+  /** Neu und noch nirgends gezeigt: aus dem Stand der Etappe 1 oder von einem Lauf ohne Schlussbild */
   neueHunde: string[]
 }
 

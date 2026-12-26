@@ -26,7 +26,7 @@ export const frageNeu = (app: App, offen: Lauf, tu: () => void): void =>
     tu,
   })
 
-/** Hunde, die ein Stand aus Etappe 1 mitbringt: einmal vorstellen. Wer noch nicht wählbar ist, wartet damit. */
+/** Neue Hunde, die noch kein Schlussbild gezeigt hat: einmal vorstellen. Wer noch nicht wählbar ist, wartet damit. */
 function stelleVor(app: App): void {
   const neue = app.speicher.fortschritt().neueHunde
   const da = HUNDEFOLGE.filter((h) => neue.includes(h) && HELDEN[h])

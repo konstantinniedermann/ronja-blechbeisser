@@ -467,7 +467,10 @@ export function starteApp(wurzel: HTMLElement): void {
 
   function beginne(baue: () => Lauf): Lauf {
     // Ein noch offener Lauf endet damit und zählt. Erst danach entsteht der neue: War es der Tageslauf, ist er Übung.
-    if (lauf) speicher.beendeLauf(gibAuf(lauf), Date.now())
+    const ende = lauf && speicher.beendeLauf(gibAuf(lauf), Date.now())
+    // Hier gibt es kein Schlussbild: Neue Hunde stellt der Titel beim nächsten Mal vor.
+    if (ende && ende.hunde.length > 0)
+      speicher.aendereFortschritt((f) => ({ ...f, neueHunde: [...f.neueHunde, ...ende.hunde] }))
     const r = speicher.beginneLauf(baue())
     lauf = r.lauf
     geschehen = []

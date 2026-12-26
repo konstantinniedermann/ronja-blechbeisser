@@ -12,6 +12,7 @@ import {
   HUNDE,
   HUNDENAME,
   LETZTE,
+  MENUE,
   MODUS,
   TAG,
   TITEL,
@@ -133,6 +134,28 @@ test('Stand aus Etappe 1: Alles bleibt, drei Hunde sind da und werden einmal vor
   await expect(titel(page)).toContainText(TITEL.name)
   await page.waitForTimeout(600)
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('ein neuer Lauf über dem alten: Der Hund vom besiegten Boss geht nicht verloren', async ({
+  page,
+  konsole,
+}) => {
+  void konsole
+  await page.goto('./?test')
+  await losgehen(page)
+  await page.evaluate(() => {
+    const b = window.__blech!
+    b.setze({ ...b.lauf()!, akt: 2, bosse: ['bossSchnitter'] })
+    b.neu({ seed: 'DANACH' })
+  })
+  expect(await fortschritt(page)).toMatchObject({ hunde: ['gaius'], neueHunde: ['gaius'] })
+  await page.goBack()
+  await tippe(fenster(page).getByRole('button', { name: MENUE.zumTitel }))
+  await expect(titel(page)).toContainText(TITEL.name)
+  // Vorgestellt wird, wer schon wählbar ist.
+  if (!waehlbar('gaius')) return
+  await expect(fenster(page)).toContainText(HUNDE.neueText([HUNDENAME.gaius]))
+  await expect.poll(async () => (await fortschritt(page)).neueHunde).toEqual([])
 })
 
 test('Tageslauf: Der erste Versuch zählt, der zweite am selben Tag ist Übung, morgen zählt wieder einer', async ({
