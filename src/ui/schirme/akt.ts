@@ -1,4 +1,5 @@
 // Bild und höchstens zwei Sätze zu Beginn eines Akts. Ein Tipp irgendwohin geht weiter.
+import { gebietVon } from '../../sim/orte.ts'
 import { aktNummer } from '../../sim/punkte.ts'
 import { el, knopf } from '../dom.ts'
 import { AKT, ENDLOS, fuerHund } from '../texte.ts'
@@ -20,7 +21,7 @@ export function aktSchirm(app: App): Schirmbau {
       'tafel erzaehlt',
       el('p', 'leise', AKT.nummer(aktNummer(l))),
       ueberschrift(akt?.name ?? ''),
-      el('p', '', l.endlos ? ENDLOS.akt : fuerHund(akt?.text ?? '', hundename(l.held))),
+      el('p', '', l.endlos ? (ENDLOS.akt[gebietVon(l)] ?? '') : fuerHund(akt?.text ?? '', hundename(l.held))),
       knopf(AKT.los, weiter, { klasse: 'knopf haupt' }),
     ),
   )

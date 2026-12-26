@@ -14,6 +14,7 @@ import { einfuehrungGesehen, freieInhalte, offeneGebiete, tagGespielt, tagSeed }
 import { hoereAufInstallation } from './homescreen.ts'
 import { zeigeKampf, type Kampfschirm } from './kampf/ablauf.ts'
 import type { Kampfeinstellungen } from './kampf/bewegung.ts'
+import { kampfort } from './kampf/buehne.ts'
 import { absturzSchirm } from './schirme/absturz.ts'
 import { aktSchirm } from './schirme/akt.ts'
 import { letzteSchirm, sammlungSchirm } from './schirme/archiv.ts'
@@ -225,7 +226,7 @@ export function starteApp(wurzel: HTMLElement): void {
 
   function kampfSchirm(l: Lauf): void {
     const boss = GRUPPEN[l.kampf?.gruppe ?? '']?.art === 'boss'
-    zeigeHintergrund({ ort: aktortVon(l), dunkel: 'kaum' })
+    zeigeHintergrund({ ort: kampfort(l), dunkel: 'kaum' })
     ton.musik(boss ? 'boss' : aktmusik(l))
     const einfuehrung = !speicher.fortschritt().einfuehrung
     kampf = zeigeKampf(platz, {
@@ -245,7 +246,6 @@ export function starteApp(wurzel: HTMLElement): void {
       },
     })
   }
-  const aktortVon = (l: Lauf) => GRUPPEN[l.kampf?.gruppe ?? '']?.ort ?? 'garten'
 
   function zeigeHintergrund(s: Pick<Schirmbau, 'ort' | 'dunkel'>): void {
     tausche(hinter, ortsbild(s.ort))

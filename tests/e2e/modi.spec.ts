@@ -2,7 +2,10 @@
 // der Testzugang.
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
-import { HELDEN } from '../../src/daten/index.ts'
+import { GEBIETE, HELDEN } from '../../src/daten/index.ts'
+import { neuerLauf, tu, weiterHinauf } from '../../src/sim/lauf.ts'
+import { gebietVon } from '../../src/sim/orte.ts'
+import { aktNummer } from '../../src/sim/punkte.ts'
 import type { HeldId, Lauf } from '../../src/sim/typen.ts'
 import { HUNDEFOLGE } from '../../src/ui/fortschritt.ts'
 import {
@@ -19,6 +22,7 @@ import {
   TITEL,
   WAHL,
 } from '../../src/ui/texte.ts'
+import { siege } from '../fixtures/orte.ts'
 import { expect, test } from './ablage.ts'
 import { nurLokal } from './fremd.ts'
 import { fenster, gewinne, knopf, lauf, losgehen, tippe, titel } from './schirmhilfe.ts'
@@ -251,7 +255,7 @@ test('Endlos: nach dem Sieg weiter hinauf, über einen Boss hinaus, am Ende ein 
     await tippe(page.locator('[data-weiter]'))
     await tippe(fenster(page).getByRole('button').last())
     await expect(page.locator('.aktbild')).toContainText(AKT.nummer(akt))
-    await expect(page.locator('.aktbild')).toContainText(ENDLOS.akt)
+    await expect(page.locator('.aktbild')).toContainText(ENDLOS.akt[gebietVon((await lauf(page))!)]!)
     await tippe(knopf(page, AKT.los))
     await expect(page.locator('.wegschirm')).toBeVisible()
   }
@@ -292,6 +296,47 @@ test('Endlos: nach dem Sieg weiter hinauf, über einen Boss hinaus, am Ende ein 
   await expect(page.locator('[data-lauf]')).toHaveCount(1)
   await expect(page.locator('[data-lauf]')).toContainText(LETZTE.sieg)
   await expect(page.locator('[data-stand=ronja]')).toContainText('13')
+})
+
+test('Endlos in allen sechs Gebieten: Aktbild, Karte, Kampf und Boss zeigen das geloste', async ({
+  page,
+  konsole,
+}) => {
+  void konsole
+  test.setTimeout(120_000)
+  // Echte Läufe aus der Simulation, je Gebiet der erste Akt ab 5
+  const staende = new Map<string, Lauf>()
+  let l = neuerLauf({ seed: 'SECHS', held: 'ronja', stufe: 0, frei: [] })
+  l.akt = 3
+  siege(l, 'boss')
+  l = weiterHinauf(l)
+  while (staende.size < Object.keys(GEBIETE).length) {
+    l = tu(l, { art: 'weiter' }).lauf
+    if (aktNummer(l) > 4 && !staende.has(gebietVon(l))) staende.set(gebietVon(l), structuredClone(l))
+    siege(l, 'boss')
+  }
+  await page.goto('./?test')
+  for (const [id, stand] of staende) {
+    const { bilder, name } = GEBIETE[id]!
+    const hinten = (bild: string) =>
+      expect(page.locator(`img[src$="/orte/${bild}.webp"]`).first(), id).toBeAttached()
+    await page.evaluate((x) => window.__blech!.setze(x), stand)
+    await expect(page.locator('.aktbild')).toContainText(ENDLOS.akt[id]!)
+    await expect(titel(page)).toContainText(name)
+    await lesbar(page)
+    await tippe(knopf(page, AKT.los))
+    await expect(titel(page)).toHaveText(new RegExp(`^Akt ${aktNummer(stand)}: .*${name}$`))
+    await hinten(bilder.kampf)
+    await expect(page.locator('.ortsschild')).toHaveCount(GEBIETE[id]!.haken ? 1 : 0)
+    await page.evaluate(() => {
+      const b = window.__blech!
+      const x = b.lauf()!
+      b.setze({ ...x, reihe: 9, spalte: x.weg.knoten.find((k) => k.reihe === 9)!.spalte })
+    })
+    await tippe(page.locator('.ort-boss'))
+    await expect(page.locator('.kampf')).toBeVisible()
+    await expect(page.locator('.k-ort')).toHaveAttribute('src', new RegExp(`/${bilder.boss}\\.webp$`))
+  }
 })
 
 test('Eigene Regeln mit drei Schaltern: Sie wirken, und der Lauf bringt nichts', async ({

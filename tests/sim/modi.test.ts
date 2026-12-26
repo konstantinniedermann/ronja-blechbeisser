@@ -15,7 +15,7 @@ import {
 } from '../../src/sim/lauf.ts'
 import { aktNummer, besiegteBosse, endlosReihen, punkte } from '../../src/sim/punkte.ts'
 import { maschinenKraft, maschinenSchaden, regel } from '../../src/sim/rechnen.ts'
-import type { GebietDef, GruppeDef, HeldDef, Kampf, Lauf } from '../../src/sim/typen.ts'
+import type { HeldDef, Kampf, Lauf } from '../../src/sim/typen.ts'
 import { frist } from '../../tools/grenzen.ts'
 import { siege } from '../fixtures/orte.ts'
 
@@ -26,37 +26,14 @@ const imKampf = (l: Lauf, gruppe: string): Lauf => ({
   kampf: { gruppe, art: GRUPPEN[gruppe]!.art } as Kampf,
 })
 
-/** Die drei neuen Gebiete, solange die echten Daten sie nicht haben */
-const NEUE = ['wald', 'bach', 'pass']
-const dazu: { gebiete: string[]; gruppen: string[]; held: boolean } = {
-  gebiete: [],
-  gruppen: [],
-  held: false,
-}
+/** Solange nicht alle Hunde gefüllt sind, braucht es für die Wahl des Tages einen zweiten. */
+let dazu = false
 beforeEach(() => {
-  NEUE.forEach((id, i) => {
-    const akt = i + 1
-    if (!GEBIETE[id]) {
-      GEBIETE[id] = { id, akt, name: id, bilder: { kampf: id, boss: id }, haken: [] } as GebietDef
-      dazu.gebiete.push(id)
-    }
-    if (Object.values(GRUPPEN).some((g) => g.gebiet === id)) return
-    for (const g of Object.values(GRUPPEN).filter((g) => g.akt === akt && !g.gebiet)) {
-      const neu: GruppeDef = { ...g, id: `${id}-${g.id}`, gebiet: id }
-      GRUPPEN[neu.id] = neu
-      dazu.gruppen.push(neu.id)
-    }
-  })
-  if (!HELDEN.gaius) {
-    HELDEN.gaius = { ...HELDEN.ronja!, id: 'gaius', name: 'Gaius' } as HeldDef
-    dazu.held = true
-  }
+  dazu = !HELDEN.gaius
+  if (dazu) HELDEN.gaius = { ...HELDEN.ronja!, id: 'gaius', name: 'Gaius' } as HeldDef
 })
 afterEach(() => {
-  for (const id of dazu.gebiete.splice(0)) delete GEBIETE[id]
-  for (const id of dazu.gruppen.splice(0)) delete GRUPPEN[id]
-  if (dazu.held) delete HELDEN.gaius
-  dazu.held = false
+  if (dazu) delete HELDEN.gaius
 })
 
 describe('Eigene Regeln', () => {
@@ -110,7 +87,7 @@ describe('Eigene Regeln', () => {
   })
   it('Würfeldeck: Ein Hund ohne eigene Karten behält sein Startdeck', () => {
     const l = neuerLauf({ seed: 'W', held: 'gaius', stufe: 0, frei: [], schalter: ['wuerfeldeck'] })
-    if (dazu.held) expect(l.deck.map((k) => k.id)).toEqual(HELDEN.gaius!.deck)
+    if (dazu) expect(l.deck.map((k) => k.id)).toEqual(HELDEN.gaius!.deck)
     expect(l.deck.length).toBeGreaterThanOrEqual(10)
   })
   it('Dachbodenfund: drei verschiedene Relikte zum Startrelikt', () => {
@@ -147,7 +124,7 @@ describe('Tageslauf', () => {
     expect(b).toEqual({ ...a, eigenerSeed: true })
     expect(a).toMatchObject({ modus: 'tag', stufe: 1, eigenerSeed: false })
     expect(a.schalter).toHaveLength(1)
-    expect(a.gebiete?.sort()).toEqual([...NEUE].sort())
+    expect(a.gebiete?.sort()).toEqual(['bach', 'pass', 'wald'])
   })
   it('lost über die Tage jeden Hund und jeden Schalter', () => {
     const w = tage.map(tageswahl)

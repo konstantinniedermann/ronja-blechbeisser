@@ -476,7 +476,15 @@ export const ENDLOS = {
   frage: 'Der Sieg ist gebucht. Der Weg geht noch weiter.',
   schluss: 'Schluss',
   weiter: 'Weiter hinauf',
-  akt: 'Mit jedem Akt stehen hier stärkere Maschinen. Ein Ende hat noch niemand gefunden.',
+  /** Text des Aktbilds, je Gebiet */
+  akt: {
+    garten: 'Im Garten haben die Toaster dazugelernt. Geerntet wird hier schon lange nichts mehr.',
+    dorf: 'Im Dorf wird noch immer gekehrt, jetzt mit mehr Nachdruck.',
+    werk: 'Das Werk stand ungefähr eine Nacht lang still. Die hat es genutzt.',
+    wald: 'Im Wald räumt noch immer jemand auf. Übrig sind fast nur noch die Maschinen.',
+    bach: 'Am Bach steht das Wasser inzwischen höher. Die Maschinen stört das weniger als dich.',
+    pass: 'Oben am Pass schneit es weiter. Das Werk hat Nachschub bestellt.',
+  } as Record<string, string>,
   boss: 'Am Ende des Akts. Danach hat Ronja wieder volle Kraft, und es geht weiter hinauf.',
   reihen: (n: number) => `${mehrzahl(n, 'Reihe', 'Reihen')} über den Sieg hinaus`,
   rekord: (name: string) => `So weit kamst du mit ${name} noch nie.`,

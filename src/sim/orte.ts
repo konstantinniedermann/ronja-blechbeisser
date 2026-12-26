@@ -366,9 +366,13 @@ function gehe(l: Lauf, reihe: number, spalte: number, e: Ereignis[]): void {
   betrete(l, ziel.art, e)
 }
 
+/** Kennung des Gebiets, auch der gewohnten, die nicht im Lauf stehen */
+export const gebietVon = (l: Lauf): string =>
+  l.gebiet ?? Object.values(GEBIETE).find((g) => g.akt === l.akt && !g.haken)!.id
+
 /** Endlos: irgendein Gebiet aus allen Akten, nur nicht das eben verlassene */
 function naechstesGebiet(l: Lauf): void {
-  const hier = l.gebiet ?? Object.values(GEBIETE).find((g) => g.akt === l.akt && !g.haken)?.id
+  const hier = gebietVon(l)
   const ziel = waehleAus(
     l,
     'weg',
