@@ -1,73 +1,73 @@
 # Balance
 
-Gemessen am 26. Dezember 2026 mit dem Suchbot (`src/sim/bots/suchbot.ts`). Er spielt wie ein ordentlicher, nicht perfekter Mensch, sieht nur, was auf dem Schirm steht, und wurde während der Abstimmung nicht verändert.
+Gemessen am 26. Dezember 2026. Zwei Massstäbe:
+
+- **Suchbot** (`src/sim/bots/suchbot.ts`): rechnet seinen Zug voraus, sieht aber nur, was auf dem Schirm steht. Er spielt besser als die meisten Menschen. An ihm hängen Sieg, Spielweisen und Lauflänge.
+- **Zwei Spielerinnen ohne Suche** (`src/sim/bots/spielerin.ts`): Die einfache deckt sich ab 4 ungedecktem Schaden, sonst greift sie an. Die umsichtige bringt zuerst Maschinen zum Ausfallen und nutzt Leckerli. An ihnen hängt Akt 1.
 
 ```sh
-node tools/balance.mjs --laeufe 375 --reihe U --frei nichts           # 1500 Läufe, ohne Freischaltungen
-node tools/balance.mjs --laeufe 375 --reihe U --frei alles            # 1500 Läufe, mit allen
-node tools/balance.mjs --laeufe 250 --reihe U --stufe 1 --kurz        # Stufen 1 bis 5, je 1000 Läufe
-node tools/balance.mjs --paare --laeufe 6                             # jedes Kartenpaar gegen das Werk
+node tools/balance.mjs --neigung bot --laeufe 375 --reihe X3 --frei nichts             # 1500 Läufe Suchbot, ebenso --frei alles
+node tools/balance.mjs --neigung spielerinnen --laeufe 1500 --reihe X3 --frei nichts   # je Spielerin 1500, ebenso --frei alles
+node tools/balance.mjs --neigung bot --laeufe 375 --reihe X3 --stufe 1 --kurz          # Stufen 1 bis 5
+node tools/balance.mjs --paare --laeufe 6                                              # jedes Kartenpaar gegen das Werk
 ```
 
-`--laeufe` gilt je Neigung (frei, Wirbel, Decke, Ruf). Kurzform: `make balance`. Die Schlussmessung benutzt einen Seedbereich, der beim Abstimmen nie vorkam. Zwei frühere Schlussmessungen (`S`, `T`) führten noch zu Änderungen: Auf `S` war Stufe 1 nicht schwerer als Stufe 0, auf `T` gewann Ruf 2.01-mal so oft wie Wirbel.
+Kurzform: `make balance`. `--laeufe` gilt je Neigung. Jede Neigung hat eigene Seeds, die Läufe sind also unabhängig. Der Abschnitt «Verstösse gegen die Ziele» meldet alles ausserhalb der Vorgaben, ab 1000 Läufen des Suchbots auch Karten ohne Sieg oder ohne Niederlage.
+
+Die Reihe `X3` kam beim Abstimmen nie vor. Zwei frühere Schlussmessungen führten noch zu Änderungen: Nach `X1` wurde der Übergang zu Akt 2 geglättet, auf `X2` gewann der Suchbot mit allen Freischaltungen 36.9 %.
 
 ## Ergebnis auf Stufe 0
-| | Vorgabe | vorher, ohne | vorher, mit allen | **nachher, ohne** | **nachher, mit allen** |
-|---|---|---|---|---|---|
-| Läufe | | 1000 | 1000 | 1500 | 1500 |
-| Akt 1 geschafft | 65–85 % | 99.4 % | 99.6 % | **83.3 %** | **65.3 %** |
-| Sieg | 15–35 % | 64.9 % | 76.2 % | **25.7 %** | **28.3 %** |
-| Sieg frei | | 63.2 % | 80.8 % | 22.9 % | 29.9 % |
-| Sieg Wirbel | | 40.8 % | 64.0 % | 23.7 % | 20.3 % |
-| Sieg Decke | | 90.0 % | 89.6 % | 29.1 % | 30.7 % |
-| Sieg Ruf | | 65.6 % | 70.4 % | 27.2 % | 32.3 % |
-| stärkste zu schwächster Spielweise | höchstens 2 | 2.2 | 1.4 | **1.3** | **1.6** |
-| Median gespielte Karten | 180–320 | 219 | 244 | **207** | **184** |
-| häufigster Boss unter den Niederlagen | höchstens 45 % | Werk rund 94 % | Werk rund 85 % | Werk 35.8 % | Schnitter 39.9 % |
-| allererster Kampf | leicht | 0.3 Kraft | | 7.2 Kraft, nie verloren | 7.2 Kraft, nie verloren |
+Fehlerangaben: 95 %.
 
-Der Zufallsfehler liegt je Spielweise bei rund ±4.5, zusammen bei rund ±2.3 Prozentpunkten (95 %).
+| Suchbot, je 1500 Läufe | Vorgabe | ohne Freischaltungen | mit allen |
+|---|---|---|---|
+| Sieg | 15–35 % | **24.8 % ± 2.2** | **27.7 % ± 2.3** |
+| Sieg frei | | 20.3 % ± 4.1 | 32.5 % ± 4.7 |
+| Sieg Wirbel | | 22.7 % ± 4.2 | 21.1 % ± 4.1 |
+| Sieg Decke | | 28.5 % ± 4.6 | 27.2 % ± 4.5 |
+| Sieg Ruf | | 27.7 % ± 4.5 | 30.1 % ± 4.6 |
+| stärkste zu schwächster Neigung | höchstens 2 | 1.4 | 1.5 |
+| Median gespielte Karten | 180–320 | 218 | 228 |
+| Akt 1 geschafft | darf über 85 % liegen | 98.9 % | 97.1 % |
+| Akt 2 geschafft | | 67.3 % | 63.5 % |
+| häufigster Boss unter den Niederlagen | höchstens 45 % | Werk, rund 40 % | Kehrmaschine, rund 30 % |
+| Karten ohne Sieg oder ohne Niederlage | keine | keine | keine |
+
+| Spielerinnen, je 1500 Läufe | Vorgabe | ohne Freischaltungen | mit allen |
+|---|---|---|---|
+| Akt 1, umsichtig | 65–85 %, mit allen höchstens 10 Punkte tiefer | **78.5 %** | **70.9 %** |
+| Akt 1, einfach | mindestens 55 %, mit allen höchstens 10 Punkte tiefer | **72.3 %** | **64.1 %** |
+| Akt 2, umsichtig / einfach | | 14.0 / 9.7 % | 14.2 / 11.7 % |
+| **Sieg**, umsichtig / einfach | | **0.9 / 0.4 %** | **2.2 / 0.7 %** |
+
+**Ohne Vorausrechnen gewinnt also fast niemand.** Der allererste Kampf kostet den Suchbot im Mittel 2.7 und die Spielerinnen 4.5 Kraft; verloren hat ihn niemand.
 
 ## Stufen, ohne Freischaltungen
-| Stufe | Läufe | Akt 1 | Sieg |
-|---|---|---|---|
-| 0 | 1500 | 83.3 % | 25.7 % |
-| 1 | 1000 | 78.2 % | 27.4 % |
-| 2 | 1000 | 64.9 % | 15.1 % |
-| 3 | 1000 | 53.6 % | 10.7 % |
-| 4 | 1000 | 48.2 % | 10.2 % |
-| 5 | 1000 | 33.2 % | 4.3 % |
+@STUFEN@
 
 ## Was geändert wurde
-Alle Werte stehen in `docs/spec.md` (§5, §7, §8) und `docs/inhalt.md`.
+Alle Werte stehen in `docs/spec.md` (§5 bis §8) und `docs/inhalt.md`.
 
 | Änderung | Grund |
 |---|---|
-| Alle Maschinen ausser dem Werk: rund 20 bis 40 % mehr Kraft, deutlich mehr Schaden | Normale Kämpfe kosteten im Median nichts, Akt 1 gelang fast immer |
-| Mikrowelle: 112 Kraft, Bing 44, Abbruch erst ab 45 Schaden; Mähroboter: 106 Kraft, Mähen 25 | Harte Kämpfe in Akt 1 kosteten kaum mehr als normale |
-| Der Schnitter: 180 Kraft; Die Kehrmaschine: 350 Kraft | Niederlagen verteilen sich jetzt auf drei Bosse statt nur auf das Werk |
-| Das Werk: weniger Kraft (380) und Schild (24), dafür mehr Schaden | Das Schild bestrafte Wirbel, lange Kämpfe belohnten Decke |
-| Laufband: 2 statt 3 Schnell | Die Gruppe «Schleudergang» beendete zu viele Läufe |
-| Deckenburg, Kuschelkönigin, Unter die Decke, Deckenwurf schwächer | Decke gewann 90 % |
-| Rückwärtsdreh, Wirbelwind, Letzte Runde, Schwanzjagd, Im Vorbeirennen stärker | Wirbel war die schwächste Spielweise |
-| Ruf: Gaius, Ruf: Yuki und Ruf: Hera schwächer | Ruf lag nach der ersten Runde vorn |
-| Leitwölfin: Kosten 1 und weniger Schutz; Nicht zu bremsen: Kosten 2/1 | Als Talente zu teuer, um sich zu lohnen |
-| Doppelschnapper, Aus vollem Lauf, Schütteln, Schnüffeln etwas stärker | Lagen bei den Grundkarten hinten |
-| Kurz antäuschen, Zugluft, Brummkreisel schwächer | Das erste Paket allein hob den Sieg um rund 10 Punkte |
-| Halsband, Kauseil, Nähkorb seltener; Daunenjacke 5 | Gehörten zu den stärksten Relikten |
-| Discokugel 5 Schwung; Alarmanlage nur noch 1 Struppig | Lohnten sich kaum |
-| Tief durchatmen 2 (3) Puste, Sturkopf kostet 0 | Wurden nie genommen |
-| Paketschwellen 100, 450, 900, 1500, 2200 | Ein Lauf gibt im Mittel rund 250 Punkte: erstes Paket nach etwa einem Lauf, alle nach etwa neun |
+| Maschinen und Gruppen in Akt 1 deutlich schwächer als in der ersten Runde, auch der Schnitter | Sie waren nur auf den Suchbot abgestimmt; die Spielerinnen schafften Akt 1 zu 22 und 31 % |
+| Akt‑1‑Maschinen in Akt 2 mit ×1.1 bis ×1.3, in Akt 3 mit ×2.25, Kühlschrank und Küche dort ×1.65 | Die Schwierigkeit gehört in Akt 2 und 3, ohne Sprung am Übergang |
+| Kehrmaschine 385, Kühlschrank 178, Werk 458 Kraft | Mit allen Freischaltungen lag der Sieg über 35 % |
+| Schnüffeln, Unter die Decke, Doppelschnapper, Tief durchatmen, Leitwölfin und fünf weitere Karten mit eigener Wirkung | Zu nahe an Karten aus Slay the Spire |
+| Neutrale Karten 30 % billiger als andere, mit stärkerer Wirkung | Einige kamen in keinem Sieg vor |
+| Freischaltbare Wirbelkarten stärker | Wirbel gewann mit allen Freischaltungen nur 14 % |
+| Kurz antäuschen 5 (8) Schutz, Nicht zu bremsen 3 Schutz, Daunenjacke 4, Magnet −14 Kraft | Danach die stärksten Freischaltungen und das stärkste Bossrelikt |
+| Stufe 1: +8 % Schaden aller Maschinen ausser Bossen; Stufe 2: +6 % Kraft; Stufe 4: Schlafen heilt 15 % | Mehr harte Kämpfe allein machten Stufe 1 nicht schwerer |
+| Mikrowelle bricht ab 28 Schaden ab | Der Hinweis soll früh erreichbar sein |
+| Paketschwellen 100, 450, 900, 1500, 2200 (unverändert) | Ein Lauf des Suchbots gibt im Mittel rund 280 Punkte: erstes Paket nach einem Lauf, alle nach etwa acht |
 
 ## Ausreisser und Kombinationen
-- **Über dem Doppelten des Mittels** liegt keine Karte und kein Relikt, das oft genug vorkam. Am nächsten kommen, mit allen Freischaltungen, Magnet (55 %), Dauerdreher (54 %), Leitwölfin (54 %) und Werkzeugkasten (53 %) bei 28.3 % Sieg über alle Läufe. Wer etwas spät im Lauf findet, ist schon weit gekommen; das hebt alle diese Werte.
-- **Kartenpaare:** `--paare` spielt jedes Paar (je drei ausgebaute Exemplare in einem Deck aus zwölf Karten) sechsmal gegen das Werk. Kein Paar gewinnt auch nur einmal; höchstens 17 Karten in einem Zug (Schnüffeln mit Tief durchatmen). Vor der Abstimmung gewannen Deckenwurf mit Deckenburg und Zottelfell mit Kuschelkönigin jedes Mal.
-- **Freie Kartenwahl** aus dem ganzen Vorrat (`--vorrat`, 240 Läufe mit einem Zwischenstand der Zahlen) gewann nicht öfter als gewöhnliche Läufe. Das belegt nur, dass der Bot dort nichts Unschlagbares baut.
+- **Über dem Doppelten des Mittels** liegt nur der Fluch «Schlechtes Gewissen» mit allen Freischaltungen (58.9 % bei 27.7 %). Er kommt in nur 56 Läufen vor, und wohl nur bei Läufen, die schon weit sind. Am nächsten kommen Flickendecke (52.4 %) und Magnet (45.4 %).
+- **Kartenpaare:** `--paare` spielt jedes Paar (je drei ausgebaute Exemplare in einem Deck aus zwölf Karten) sechsmal gegen das Werk. @PAARE@
 - `tests/daten/schleifen.test.ts` sichert die bekannten Schleifen ab.
 
 ## Bekannte Grenzen
-- **Akt 1 liegt an beiden Rändern der Vorgabe:** 83.3 % ohne und 65.3 % mit allen Freischaltungen. Bei rund ±2 Punkten Zufallsfehler kann der wahre Wert mit allen knapp unter 65 % liegen. Eine Zahl an den Maschinen verschiebt beide Werte zusammen; den Abstand macht vermutlich der grössere Vorrat, der die frühe Auswahl verwässert.
-- **Stufe 1 ist nicht schwerer als Stufe 0.** Sie bringt nur mehr harte Kämpfe, und die geben Relikte und lassen sich umgehen. Teurere harte Kämpfe in Akt 1 änderten daran nichts (24.9 gegen 21.5 % Sieg bei je 1500 Läufen). Das braucht eine Regel, zum Beispiel etwas mehr Schaden der Maschinen ab Stufe 1.
-- **Neutrale Karten** gibt es nur am Marktstand. Der Bot nimmt Gute Nase, Bellen, Mittagsschlaf und Sturkopf nie, weil er sie niedrig schätzt. Als Zugabe zum Startdeck schnitten Bellen und Mittagsschlaf in einer Zwischenmessung aber überdurchschnittlich ab.
-- **Schwere Kette** wird in rund 5 % der Fälle gewählt und gewinnt selten. Mit 2 statt 1 Puste liess sie einen Schleifentest durchfallen, dazwischen gibt es keine ganze Zahl.
+- **Für die Spielerinnen ist Akt 2 eine Wand:** Von denen, die Akt 1 schaffen, kommen nur 13 bis 20 % durch Akt 2. Leichter wäre er nur, wenn auch der Suchbot öfter gewinnt.
+- **Seltene Karten sind unsicher:** Neutrale Karten kommen in 1500 Läufen nur rund 25- bis 220-mal ins Deck. Belegt ist, dass jede in Siegen und Niederlagen vorkommt, nicht ihr genauer Wert.
+- **Schwere Kette** wird in rund 4 % der Fälle gewählt und gewinnt selten (3.3 % ohne, 15.9 % mit Freischaltungen). Mit 2 statt 1 Puste liess sie einen Schleifentest durchfallen.
 - Der Bot plant nur innerhalb eines Zugs und bewertet Karten nach Schätzwerten. Menschen finden Kombinationen, die er übersieht.
