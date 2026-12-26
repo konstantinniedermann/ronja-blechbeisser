@@ -98,9 +98,30 @@ describe('Lauf beenden', () => {
 
   it('führt die Statistik je Held', () => {
     const f = nach(ende(), ende({ phase: 'sieg', ende: null }), ende({ held: 'gaius' }, 3))
-    expect(heldStand(f, 'ronja')).toEqual({ laeufe: 2, siege: 1, beste: 150, gewonnen: 0 })
-    expect(heldStand(f, 'gaius')).toEqual({ laeufe: 1, siege: 0, beste: 15, gewonnen: null })
-    expect(heldStand(f, 'hera')).toEqual({ laeufe: 0, siege: 0, beste: 0, gewonnen: null })
+    expect(heldStand(f, 'ronja')).toEqual({
+      laeufe: 2,
+      siege: 1,
+      beste: 150,
+      gewonnen: 0,
+      punkte: 200,
+      endlos: 0,
+    })
+    expect(heldStand(f, 'gaius')).toEqual({
+      laeufe: 1,
+      siege: 0,
+      beste: 15,
+      gewonnen: null,
+      punkte: 15,
+      endlos: 0,
+    })
+    expect(heldStand(f, 'hera')).toEqual({
+      laeufe: 0,
+      siege: 0,
+      beste: 0,
+      gewonnen: null,
+      punkte: 0,
+      endlos: 0,
+    })
   })
 
   it('ein eigener Seed steht in der Liste und schaltet nichts frei', () => {
@@ -245,7 +266,10 @@ describe('Lesen', () => {
       ...leererFortschritt(),
       gesehen: { karten: ['a'], relikte: [], maschinen: [] },
       letzte: [gut],
-      helden: { ronja: { laeufe: 4, siege: 0, beste: 0, gewonnen: null } },
+      helden: { ronja: { laeufe: 4, siege: 0, beste: 0, gewonnen: null, punkte: 0, endlos: 0 } },
+      // Ohne eigene Angaben gilt der Stand als einer aus Etappe 1.
+      hunde: ['gaius', 'hera'],
+      neueHunde: ['gaius', 'hera'],
     })
   })
 
