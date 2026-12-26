@@ -1,0 +1,48 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Texte > Wortlaut > Karten 1`] = `
+"Schaufelhieb (1): 6 Schaden. / Als Fundstück: 1 Markiert.  +  8 Schaden. / Als Fundstück: 1 Markiert.
+Erdwall (1): 5 Schutz. / Als Fundstück: Ziehe 1 Karte.  +  8 Schutz. / Als Fundstück: Ziehe 1 Karte.
+Einbuddeln (0): Vergrabe 1 Karte.  +  Vergrabe 1 Karte, dazu 3 Schutz.
+Ausbuddeln (1, ausgebaut 0): Buddle alle Karten aus.
+Erdhaufen (1): 6 Schutz. Vergrabe 1 Karte.  +  9 Schutz. Vergrabe 1 Karte.
+Morscher Ast (2): 13 Schaden. / Als Fundstück: 6 Schutz.  +  17 Schaden. / Als Fundstück: 6 Schutz.
+Maulwurfshügel (1): 7 Schutz. / Ab 2 vergrabenen Karten: 1 Struppig.  +  10 Schutz. / Ab 2 vergrabenen Karten: 1 Struppig.
+Knochenhieb (1): 5 Schaden, dazu 2 je vergrabene Karte.  +  7 Schaden, dazu 2 je vergrabene Karte.
+Loch buddeln (1): Ziehe 2 Karten. Vergrabe 1 Karte.  +  Ziehe 3 Karten. Vergrabe 1 Karte.
+Nachgraben (1): 6 Schaden. Buddle 1 Karte aus.  +  9 Schaden. Buddle 1 Karte aus.
+Dreckspritzer (0): 3 Schaden an alle. / Als Fundstück: 3 Schutz.  +  4 Schaden an alle. / Als Fundstück: 3 Schutz.
+Spürnase (0): Vergrabe 1 Karte aus der Ablage.  +  Vergrabe 1 Karte aus der Ablage, dazu 3 Schutz.
+Dreck werfen (1): 5 Schaden und 1 Matt. / Vergräbt sich.  +  7 Schaden und 1 Matt. / Vergräbt sich.
+Alter Stiefel (1): 5 Schaden an alle. / Vergräbt sich.  +  7 Schaden an alle. / Vergräbt sich.
+Blechnapf (1): 6 Schutz. / Vergräbt sich.  +  8 Schutz. / Vergräbt sich.
+Auf Vorrat (1, ausgebaut 0): Vergrabe 2 Karten. / Im nächsten Zug 2 Karten mehr. / Verbraucht.
+Erdbeben (2): 6 Schaden an alle, dazu 2 je vergrabene Karte.  +  8 Schaden an alle, dazu 2 je vergrabene Karte.
+Eiserne Reserve (2): 14 Schutz. / Als Fundstück: 1 Dickes Blech.  +  18 Schutz. / Als Fundstück: 1 Dickes Blech.
+Tiefer graben (1): Fundstücke sind um 25 % stärker.  +  Fundstücke sind um 50 % stärker.
+Stollen (1): Taucht eine Karte auf: 2 Schutz.  +  Taucht eine Karte auf: 3 Schutz.
+Schatzkarte (0): Ziehe 1 Karte. Buddle 1 Karte aus. / Verbraucht.  +  Ziehe 2 Karten. Buddle 1 Karte aus. / Verbraucht.
+Umgraben (1, ausgebaut 0): Buddle alle Karten aus. Vergrabe 1 Karte.
+Treuer Stock (1): 3× 3 Schaden. / Vergräbt sich.  +  3× 4 Schaden. / Vergräbt sich.
+Rostige Falle (1): 1 Markiert an alle. / Vergräbt sich.  +  2 Markiert an alle. / Vergräbt sich.
+Rohdiamant (2): 9 Schaden. / Als Fundstück: 1 Biss. / Vergräbt sich.  +  12 Schaden. / Als Fundstück: 1 Biss. / Vergräbt sich.
+Dinoknochen (4): 36 Schaden.  +  44 Schaden.
+Alles verstecken (2): 12 Schutz. Vergrabe alle Handkarten. / Verbraucht.  +  16 Schutz. Vergrabe alle Handkarten. / Verbraucht.
+Erdarbeiten (2, ausgebaut 1): Taucht je Zug die erste Karte auf: 1 Puste.
+Zeitkapsel (2, ausgebaut 1): Vergrabenes taucht 1 Zug früher auf.
+Familienerbstück (1): Als Fundstück: 14 Schaden. Sonst: 8 Schaden. / Vergräbt sich.  +  Als Fundstück: 18 Schaden. Sonst: 10 Schaden. / Vergräbt sich."
+`;
+
+exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `
+"Alte Schaufel: Jede 2. aufgetauchte Karte: 3 Schutz.
+Grabkralle: Fundstücke sind um 15 % stärker.
+Wühlkiste: Zugende ab 2 vergrabenen Karten: 5 Schutz.
+Stirnlampe: Taucht je Zug die erste Karte auf: Ziehe 1 Karte.
+Spitzhacke: Taucht eine Karte auf: 2 Schaden an alle.
+Schatztruhe: Jede 5. aufgetauchte Karte: 1 Biss.
+Trüffel: Buddle alle Karten aus, dazu 1 Puste.
+Tiefer graben: Fundstücke sind um 1 % stärker.
+Stollen: Taucht eine Karte auf: 1 Schutz.
+Erdarbeiten: Taucht je Zug die erste Karte auf: 1 Puste.
+Zeitkapsel: Vergrabenes taucht 1 Zug früher auf."
+`;
