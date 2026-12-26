@@ -154,7 +154,16 @@ const TALENTE: ZustandDef[] = [
     haken: [
       {
         wann: 'zugBeginn',
-        tu: [{ t: 'wenn', bed: { art: 'inFahrt' }, dann: [{ t: 'puste', wert: JE_STAPEL }] }],
+        tu: [
+          {
+            t: 'wenn',
+            bed: { art: 'inFahrt' },
+            dann: [
+              { t: 'puste', wert: JE_STAPEL },
+              { t: 'schutz', wert: { n: 0, je: 'stapel', mal: 4 } },
+            ],
+          },
+        ],
       },
     ],
   },

@@ -130,13 +130,13 @@ const ZUSTAND_WERT: Record<string, number> = {
   struppig: 3.5,
   biss: 6,
   flink: 5,
-  blech: 2,
+  blech: 3,
   vorrat: 4,
   doppelt: 9,
   kuschelkoenigin: 4,
 }
 function zustandWert(z: string, n: number, b: Deckbild): number {
-  if (z === 'erholung') return ((n * (n + 1)) / 2) * 0.8
+  if (z === 'erholung') return (n * (n + 1)) / 2
   if (z === 'taeuschung') return 1 + 2 * Math.min(3, b.pirouetten)
   if (z === 'dauerdreher') return 5 + 3 * Math.min(4, b.pirouetten)
   if (z === 'nichtZuBremsen') return 14 + Math.max(0, 4 - b.pirouetten)

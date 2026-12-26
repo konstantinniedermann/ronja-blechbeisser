@@ -135,7 +135,7 @@ describe('Karten', () => {
           for (const z of Object.values(ZUSTAENDE)) {
             if (!z.erklaerung || talent) continue
             const n = zahlVor(text, z.name)
-            const alle = text.includes(`${z.name} an alle`)
+            const alle = new RegExp(`${z.name}( und \\d+ \\p{L}+)? an alle`, 'u').test(text)
             p.k.gegner.forEach((g, i) => {
               const trifft = z.art === 'schlecht' && (alle || i === 0)
               expect(angelegt(p, g.nr, z.id), `${wo} ${z.id}`).toBe(trifft ? n : 0)

@@ -38,7 +38,8 @@ const PREISE = {
   relikt: { klein: [140, 160], mittel: [230, 270], selten: [280, 320] },
   leckerli: { klein: [48, 56], mittel: [60, 68], selten: [72, 80] },
 } satisfies Record<string, Record<string, Spanne>>
-const NEUTRAL_AUFSCHLAG = 1.2
+/** Neutrale Karten sind Zugaben: gut zu haben, aber keine Grundlage für ein Deck. */
+const NEUTRAL_ANTEIL = 0.7
 const ENTFERNEN_AUFSCHLAG = 25
 const ANGEBOT = { karten: 5, relikte: 3, leckerli: 3 }
 
@@ -142,10 +143,10 @@ function baueStand(l: Lauf): Ware[] {
     waren.push(w)
     ids.push(w.id)
   }
-  const legeKarte = (von: Lauf['held'] | 'neutral', aufschlag: number) => {
+  const legeKarte = (von: Lauf['held'] | 'neutral', anteil: number) => {
     const k = ziehKarte(l, 'orte', { von, ohne: ids })
     if (!k) return
-    const p = Math.round(preis(PREISE.karte[k.selten]) * aufschlag)
+    const p = Math.round(preis(PREISE.karte[k.selten]) * anteil)
     lege({ art: 'karte', id: k.id, plus: false, preis: p, verkauft: false })
   }
   for (let i = 0; i < ANGEBOT.karten; i++) legeKarte(l.held, 1)
@@ -153,7 +154,7 @@ function baueStand(l: Lauf): Ware[] {
     const billig = waehleAus(l, 'orte', waren)
     billig.preis = Math.round(billig.preis / 2)
   }
-  legeKarte('neutral', NEUTRAL_AUFSCHLAG)
+  legeKarte('neutral', NEUTRAL_ANTEIL)
   for (let i = 0; i < ANGEBOT.relikte; i++) {
     const id = ziehRelikt(l, 'orte', { ohne: ids })
     if (id === null) break

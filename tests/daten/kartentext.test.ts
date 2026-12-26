@@ -196,8 +196,8 @@ describe('Zahlen', () => {
     expect(zahlen(kartentext(karte('pirouette'), true))).toEqual([{ art: 'zahl', wert: 3, basis: 2 }])
     expect(zahlen(kartentext({ nr: 1, id: 'leitwoelfin', plus: true }))[0]).toEqual({
       art: 'zahl',
-      wert: 4,
-      basis: 3,
+      wert: 3,
+      basis: 2,
     })
   })
 
@@ -220,8 +220,8 @@ describe('Zahlen', () => {
     const p = probe({ schwung: 6, schutz: 7 })
     expect(text('pirouette', false, p.l)).toBe('Entladen: 2 Schaden je Schwung an alle (jetzt 12).')
     expect(text('rueckwaertsdreh', true, p.l)).toBe('Entladen: 6 Schutz je Schwung (jetzt 36).')
-    expect(text('freudentanz', false, p.l)).toBe('Entladen: Ziehe 1 Karte je 2 Schwung (jetzt 3).')
-    expect(text('freudentanz', true, p.l)).toBe('Entladen: Ziehe 1 Karte je 2 Schwung und 1 mehr (jetzt 4).')
+    expect(text('freudentanz', false, p.l)).toBe('Entladen: Ziehe 1 Karte je 2 Schwung (jetzt 3), dazu 4 Schutz.')
+    expect(text('freudentanz', true, p.l)).toBe('Entladen: Ziehe 1 Karte je 2 Schwung und 1 mehr (jetzt 4), dazu 4 Schutz.')
     expect(text('wirbelwind', false, p.l)).toBe(
       'Entladen: Je Schwung 6 Schaden an zufällige Gegner (jetzt 36).',
     )
@@ -257,7 +257,7 @@ describe('Zahlen', () => {
     expect(alsText(zustandstext('druck', 1))).toBe('Fällt er jetzt aus, platzt er und macht dir 14 Schaden.')
     const p = probe({ gruppe: 'kesselhaus' })
     expect(alsText(absichttext(p.l, p.g0.nr))).toBe(
-      'Druck aufbauen: setzt sich unter Druck (platzt beim Ausfallen: 18 Schaden).',
+      'Druck aufbauen: setzt sich unter Druck (platzt beim Ausfallen: 22 Schaden).',
     )
     expect(alsText(zustandstext('druck', 1, p.l, p.g0.nr))).toContain('18 Schaden')
     expect(begriff('druck', p.l, p.g0.nr).text).toContain('18 Schaden')

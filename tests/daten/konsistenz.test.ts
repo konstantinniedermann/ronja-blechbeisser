@@ -19,6 +19,7 @@ import {
   zustand,
 } from '../../src/daten/index.ts'
 import { BEGRIFFE } from '../../src/daten/begriffe.ts'
+import { VERSTAERKT } from '../../src/daten/maschinen/bau.ts'
 import { absichtSchaden, starteKampf } from '../../src/sim/kampf.ts'
 import { neuerLauf } from '../../src/sim/lauf.ts'
 import type { Baustein, Folge, MaschineDef, MaschinenBaustein, Muster } from '../../src/sim/typen.ts'
@@ -314,14 +315,14 @@ describe('Maschinen', () => {
 
   it('Laufband und Presse nur verstärkt, mit den Zahlen aus der Spec', () => {
     for (const g of gruppen)
-      if (g.maschinen.some((id) => ['laufband', 'presse'].includes(id))) expect(g.staerke, g.id).toBe(1.6)
+      if (g.maschinen.some((id) => ['laufband', 'presse'].includes(id))) expect(g.staerke, g.id).toBe(VERSTAERKT)
     const l = neuerLauf({ seed: 'WERK', held: 'ronja', stufe: 0, frei: [] })
     starteKampf(l, 'presswerk', [])
     const g = l.kampf!.gegner
-    expect(g.map((x) => x.maxKraft)).toEqual([146, 101])
+    expect(g.map((x) => x.maxKraft)).toEqual([160, 110])
     g[0]!.absicht = { zug: 'runter' }
     g[1]!.absicht = { zug: 'band' }
-    expect(g.map((x) => absichtSchaden(l, x.nr)?.schaden)).toEqual([40, 14])
+    expect(g.map((x) => absichtSchaden(l, x.nr)?.schaden)).toEqual([44, 16])
   })
 
   it('Schutz, der nie verfällt, wächst nicht nach: Sonst endet der Kampf nie', () => {

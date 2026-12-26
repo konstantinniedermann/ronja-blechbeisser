@@ -44,9 +44,9 @@ describe('Anzeige gleich Treffer', () => {
     // Aus der ersten Runde hat die Presse 2 Schnell. Was das Laufband jetzt gleich tut, entscheidet über den Rest.
     expect(p.g[1]!.zustaende).toEqual({ schnell: 2 })
     p.g0.absicht = { zug: 'band' }
-    expect(angezeigt(p)).toEqual([11, 33])
+    expect(angezeigt(p)).toEqual([10, 30])
     p.g0.absicht = { zug: 'tempo' }
-    expect(angezeigt(p)).toEqual([null, 35])
+    expect(angezeigt(p)).toEqual([null, 32])
     pruefeRunde(p, 'Laufband vor Presse')
   })
 
@@ -97,9 +97,9 @@ describe('Anzeige gleich Treffer', () => {
       p.g0.kraft = 5
       return p
     }
-    expect(angezeigt(lage({}))).toEqual([8, 17])
+    expect(angezeigt(lage({}))).toEqual([9, 19])
     const p = lage({ struppig: 5 })
-    expect(angezeigt(p)).toEqual([8, 17 + 5])
+    expect(angezeigt(p)).toEqual([9, 19 + 5])
     pruefeRunde(p, 'Doppelschicht')
     expect(p.finde('besiegt')).toHaveLength(1)
     expect(p.g.map((g) => g.id)).toEqual(['schichtboiler'])
@@ -196,7 +196,7 @@ describe('Die Anzeige verrät nichts Verdecktes', () => {
     [
       'gewürfelte Handlung nach einem Phasenwechsel',
       { gegner: ['launisch', 'hammer'], relikte: ['rudelfoto'], hand: ['russ'] },
-      [14, 10],
+      [11, 10],
     ],
     [
       'gerufene Maschinen mit gewürfelter Handlung',
@@ -220,7 +220,7 @@ describe('Die Anzeige verrät nichts Verdecktes', () => {
 
 it('Wechselt die Phase mitten im Mehrfachangriff, melden alle Treffer dieselbe Handlung', () => {
   const p = probe({ gegner: ['schnitter'], zustaende: { struppig: 3 } }).zugEnde()
-  p.g0.kraft = 95
+  p.g0.kraft = 88
   p.g0.schutz = 0
   p.zugEnde()
   expect(p.arten()).toContain('gegnerPhase')

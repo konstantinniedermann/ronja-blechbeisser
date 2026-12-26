@@ -65,13 +65,13 @@ describe('Angriffe', () => {
     ['schuetteln', 6, 9],
     ['zerren', 8, 11],
     ['wirbelwind', 18, 21],
-    ['ueberschlag', 9, 12],
+    ['ueberschlag', 11, 14],
     ['deckenwurf', 5, 7],
     ['rufHera', 12, 18],
-    ['rufYuki', 7, 10],
+    ['rufYuki', 6, 9],
     ['letzteRunde', 24, 30],
     ['pirouette', 6, 9],
-    ['alterKnochen', 9, 12],
+    ['alterKnochen', 11, 15],
     ['ausreisser', 8, 11],
   ])('%s macht %i, ausgebaut %i Schaden', (id, normal, plus) => {
     const mit = (karte: string) => probe({ hand: [karte], schwung: 3, schutz: 7 }).spiele(id).g0.kraft
@@ -104,8 +104,8 @@ describe('Angriffe', () => {
   it('Ruf: Yuki trifft alle und markiert sie in Fahrt', () => {
     const p = probe({ gegner: ['puppe', 'puppe'], hand: ['rufYuki'], schwung: 5 }).spiele('rufYuki')
     expect(p.g.map((g) => [g.kraft, g.zustaende.markiert])).toEqual([
-      [93, 2],
-      [93, 2],
+      [94, 2],
+      [94, 2],
     ])
   })
 })
@@ -118,7 +118,7 @@ describe('Tricks', () => {
     ['sturkopf', 7, 10],
     ['deckenburg', 7, 10],
     ['rueckwaertsdreh', 15, 18],
-    ['kurzAntaeuschen', 4, 7],
+    ['kurzAntaeuschen', 6, 9],
     ['rufGaius', 14, 19],
   ])('%s gibt %i, ausgebaut %i Schutz', (id, normal, plus) => {
     const mit = (karte: string) => probe({ hand: [karte], schwung: 3 }).spiele(id).k.schutz
@@ -196,8 +196,8 @@ describe('Tricks', () => {
       .spiele('tiefDurchatmen')
       .spiele('sturkopf')
       .spiele('mittagsschlaf')
-    expect([p.l.kraft, p.k.puste, p.k.schutz, p.k.schwung]).toEqual([52, 0, 7, 8])
-    expect(p.g0.zustaende).toEqual({ matt: 2, markiert: 2 })
+    expect([p.l.kraft, p.k.puste, p.k.schutz, p.k.schwung]).toEqual([53, 0, 7, 8])
+    expect(p.g0.zustaende).toEqual({ matt: 2, markiert: 1 })
     expect(p.k.zustaende).toEqual({ blech: 1, erholung: 4 })
     expect(p.ids('verbraucht')).toEqual(['leckerliTeilen', 'tiefDurchatmen', 'mittagsschlaf'])
   })
@@ -250,9 +250,9 @@ describe('Talente', () => {
     const p = probe({ hand: ['leitwoelfin+', 'anknurren', 'russ'] })
       .spiele('leitwoelfin')
       .spiele('anknurren')
-    expect(p.k.schwung).toBe(6)
+    expect(p.k.schwung).toBe(5)
     p.zugEnde()
-    expect(p.k.schwung).toBe(10)
+    expect(p.k.schwung).toBe(8)
   })
 
   it('Dauerdreher setzt auf 3, auch doppelt gelegt', () => {

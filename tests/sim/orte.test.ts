@@ -106,7 +106,7 @@ describe('Marktstand', () => {
       expect(new Set(w.map((x) => x.id)).size).toBe(12)
       expect(w.slice(0, 5).every((x) => KARTEN[x.id]!.held === 'ronja')).toBe(true)
       expect(KARTEN[w[5]!.id]!.held).toBe('neutral')
-      expect(w[5]!.preis >= 54 && w[5]!.preis <= 66).toBe(true)
+      expect(w[5]!.preis >= 31 && w[5]!.preis <= 39).toBe(true)
       let billig = 0
       for (const x of [...w.slice(0, 5), ...w.slice(6, 9)]) {
         const [von, bis] = spannen[x.art + (x.art === 'karte' ? KARTEN[x.id]!.selten : RELIKTE[x.id]!.stufe)]!
