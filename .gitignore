@@ -11,6 +11,7 @@ NOTES.local.md
 test-results/
 playwright-report/
 .claude/worktrees/
+.superpowers/
 __pycache__/
 # Rohdateien aus Suno: gross, bleiben auf dem Rechner. Ins Spiel kommen nur die geschnittenen.
 /musik-roh/
