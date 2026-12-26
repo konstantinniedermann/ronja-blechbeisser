@@ -11,7 +11,7 @@ import { ALLG } from '../texte.ts'
 import type { Merker } from './merker.ts'
 
 /** `lauf`: der Schirm, den der offene Lauf verlangt */
-export type Ansicht = 'titel' | 'neu' | 'sammlung' | 'letzte' | 'einstellungen' | 'lauf'
+export type Ansicht = 'titel' | 'neu' | 'eigen' | 'tag' | 'sammlung' | 'letzte' | 'einstellungen' | 'lauf'
 export type Fensterwahl = Omit<Parameters<typeof oeffneFenster>[1], 'zu'>
 
 export interface App {
@@ -32,7 +32,12 @@ export interface App {
   /** Schliesst alle Fenster */
   raeume(): void
   melde(text: string): void
-  starte(o: { held: HeldId; stufe: number; seed: string | null }): void
+  /** `schalter`: Eigene Regeln, auch ohne einen einzigen Schalter */
+  starte(o: { held: HeldId; stufe: number; seed: string | null; schalter?: string[] }): void
+  /** Tageslauf dieses Datums. Ist es inzwischen ein anderer Tag, zeigt sich zuerst der neue. */
+  starteTag(datum: string): void
+  /** Nach dem Sieg in den Endlos */
+  hinauf(): void
   /** Beendet den offenen Lauf vorzeitig und zeigt das Schlussbild. */
   gibAuf(): void
   /** Nach dem Schlussbild oder beim Löschen: Es gibt keinen Lauf mehr. */

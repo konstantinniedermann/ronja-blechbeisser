@@ -1,4 +1,6 @@
 // Alle Texte der Oberfläche ausser den Kartentexten. Hochdeutsch mit «ss».
+import type { HeldId } from '../sim/typen.ts'
+
 export const TITEL = {
   name: 'Ronja',
   untertitel: 'Blechbeisser',
@@ -66,7 +68,8 @@ export const trenne = (name: string) =>
 // ---------- Kopfzeile und Menü ----------
 export const KOPF = {
   kraft: (n: number, max: number) => `Kraft ${n} von ${max}`,
-  akt: (n: number) => `Akt ${['I', 'II', 'III'][n - 1] ?? n}`,
+  akt: (n: number) =>
+    `Akt ${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n - 1] ?? n}`,
   deck: (n: number) => `Dein Deck ansehen, ${mehrzahl(n, 'Karte', 'Karten')}`,
   menue: 'Menü',
   relikte: 'Relikte',
@@ -100,6 +103,8 @@ export const MENUE = {
   frage: 'Lauf aufgeben?',
   frageText: 'Ronja kehrt um, und der Lauf zählt als Niederlage. Die Punkte bis hierher bekommst du.',
   frageTextEigen: 'Ronja kehrt um, und der Lauf ist vorbei. Punkte gibt es mit eigener Seriennummer keine.',
+  frageTextUebung: 'Ronja kehrt um, und der Lauf ist vorbei. Punkte gibt es in der Übung keine.',
+  frageTextRegeln: 'Ronja kehrt um, und der Lauf ist vorbei. Punkte gibt es mit Eigenen Regeln keine.',
   frageJa: 'Aufgeben',
   frageNein: 'Weiterspielen',
 }
@@ -338,7 +343,7 @@ export const SAMMLUNG = {
   titel: 'Sammlung',
   arten: { karten: 'Karten', relikte: 'Relikte', maschinen: 'Maschinen' },
   stand: (n: number, von: number) => `${n} von ${von} gesehen`,
-  gruppe: { ronja: 'Ronja', neutral: 'Für alle Hunde', last: 'Schrott und Flüche' },
+  gruppe: { neutral: 'Für alle Hunde', last: 'Schrott und Flüche' },
   akt: (n: number) => `Akt ${n}`,
   unbekannt: 'Unbekannt',
   paket: (name: string) => `Steckt im Paket «${name}».`,
@@ -378,7 +383,7 @@ export const EINSTELLUNGEN = {
   frageText: 'Punkte, Pakete, Stufen, Sammlung und der offene Lauf sind danach weg. Endgültig.',
   frageJa: 'Alles löschen',
   frageNein: 'Behalten',
-  geloescht: 'Gelöscht. Ronja kennt dich nicht mehr.',
+  geloescht: 'Gelöscht. Hier kennt dich kein Hund mehr.',
   fassung: (bau: string) => `Fassung ${bau.slice(0, 7)}`,
 }
 
@@ -389,6 +394,94 @@ export const KARTE = {
   unspielbar: 'nicht spielbar',
   /** Hinter einer Zahl, die je Schwung oder je Schutz gilt */
   je: 'je',
+}
+
+// ---------- Hunde, Modi, Freischalten ----------
+/** Auch für Hunde, die noch nicht wählbar sind */
+export const HUNDENAME: Record<HeldId, string> = {
+  ronja: 'Ronja',
+  gaius: 'Gaius',
+  hera: 'Hera',
+  yuki: 'Yuki',
+  ivy: 'Ivy',
+  ava: 'Ava',
+  tschiggi: 'Tschiggi',
+}
+export const HUNDE = {
+  wahl: 'Hund aussuchen',
+  gesperrt: (name: string) => `${name}, noch nicht dabei`,
+  naechster:
+    'Kommt dazu, sobald du einen Boss zum ersten Mal besiegst. Sonst nach zwei beendeten Läufen, aus Mitleid.',
+  nach: (name: string) => `Kommt dazu, wenn ${name} schon da ist.`,
+  unterwegs: 'Ist noch unterwegs. Kommt mit einer späteren Fassung.',
+  paket: (name: string, n: number, hund: string) => `Paket «${name}»: noch ${n} Punkte mit ${hund}`,
+  neu: (name: string) => `Neu dabei: ${name}`,
+  neuText: 'Steht ab jetzt beim neuen Lauf zur Wahl.',
+  neue: (n: number) => (n === 1 ? 'Ein neuer Hund' : 'Neue Hunde'),
+  neueText: (namen: string[]) =>
+    `${namen.length === 1 ? namen[0] : `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}`} ${
+      namen.length === 1 ? 'hat' : 'haben'
+    } von deinen Läufen gehört und ${namen.length === 1 ? 'will' : 'wollen'} mit.`,
+  ansehen: 'Ansehen',
+  gebiet: (name: string) => `Neues Gebiet: ${name}`,
+  gebietText: 'Der Weg kann ab jetzt auch dort durchführen.',
+}
+export const MODUS = {
+  tag: 'Tageslauf',
+  uebung: 'Übung',
+  eigen: 'Eigene Regeln',
+  endlos: 'Endlos',
+}
+export const TAG = {
+  vom: (datum: string) => `Tageslauf vom ${datum}`,
+  text: 'Jeden Tag ein Hund und eine Regel, für alle gleich. Der erste Versuch zählt, danach ist es Übung.',
+  regel: 'Regel des Tages',
+  offen: 'Alle Pakete und Gebiete sind dabei, auch die, die du noch nicht hast.',
+  gezaehlt: (n: number) => `Dein Versuch von heute: ${mehrzahl(n, 'Punkt', 'Punkte')}.`,
+  los: 'Losgehen',
+  ueben: 'Üben',
+  zaehlt: 'heute noch offen',
+  uebungEnde:
+    'Übung: Heute zählt nur der erste Versuch. Dieser hier gibt keine Punkte und schaltet nichts frei.',
+  gewertet: 'Der Versuch von heute ist gewertet. Morgen gibt es einen neuen.',
+}
+export const EIGEN = {
+  text: 'Alle Hunde, alle Stufen, alle Schalter. Solche Läufe geben keine Punkte und schalten nichts frei.',
+  schalter: 'Schalter',
+  ende: 'Eigene Regeln: Dieser Lauf gibt keine Punkte und schaltet nichts frei.',
+  schlafVerbot: 'Der Schalter «Schlaflos» ist an.',
+}
+/** Bis `schaltertext` in den Kartentexten steht. Gelesen nur von `schaltererklaerung` in schirme/logik.ts. */
+export const SCHALTERTEXT: Record<string, string> = {
+  gutGebaut: 'Maschinen haben 25 % mehr Kraft.',
+  schlechterTag: 'Maschinen machen 25 % mehr Schaden.',
+  vollerNapf: '1 Puste mehr je Zug.',
+  langePfoten: '1 Karte mehr je Zug.',
+  schlaflos: 'Am Schlafplatz gibt es kein Schlafen.',
+  gespartes: 'Du beginnst mit 300 Knochen.',
+  wuerfeldeck: 'Dein Startdeck sind 10 zufällige eigene Karten.',
+  dachbodenfund: 'Du beginnst mit 3 zufälligen Relikten.',
+}
+export const ENDLOS = {
+  frage: 'Der Sieg ist gebucht. Der Weg geht noch weiter.',
+  schluss: 'Schluss',
+  weiter: 'Weiter hinauf',
+  akt: 'Mit jedem Akt stehen hier stärkere Maschinen. Ein Ende hat noch niemand gefunden.',
+  boss: 'Am Ende des Akts. Danach hat Ronja wieder volle Kraft, und es geht weiter hinauf.',
+  reihen: (n: number) => `${mehrzahl(n, 'Reihe', 'Reihen')} über den Sieg hinaus`,
+  rekord: (name: string) => `So weit kamst du mit ${name} noch nie.`,
+  bisher: (n: number, name: string) => `Rekord mit ${name}: ${mehrzahl(n, 'Reihe', 'Reihen')}`,
+  ohneRekord: 'Mit eigener Seriennummer gibt es keinen Rekord.',
+  gebucht: 'Sieg und Punkte sind längst gebucht.',
+  frageText: 'Ronja kehrt um. Der Sieg bleibt, und für den Rekord zählt, was bis hierher geschafft ist.',
+  frageNeuText: 'Dein Endlos-Lauf ist noch offen. Fängst du neu an, endet er hier. Der Sieg bleibt.',
+}
+export const ABSTURZ = {
+  titel: 'Hier klemmt etwas',
+  text: 'Dieser Lauf lässt sich nicht anzeigen. Punkte, Hunde, Pakete und Sammlung sind davon nicht betroffen.',
+  rat: 'Vielleicht hilft es, die Seite neu zu laden. Sonst bleibt nur ein neuer Lauf.',
+  verwerfen: 'Lauf verwerfen',
+  zumTitel: 'Zum Titel',
 }
 
 // ---------- Kampf ----------

@@ -166,6 +166,54 @@ const ANSICHTEN = {
       await nachUnten(page)
     },
   },
+  // Stand aus Etappe 1: stellt die neuen Hunde vor.
+  'titel-hunde': {
+    vorher: (page) => stand(page, { helden: SIEGER }),
+    zeige: (page) =>
+      page
+        .locator('h1')
+        .waitFor()
+        .then(() => page.waitForTimeout(900)),
+  },
+  'neu-hund': {
+    vorher: (page) => stand(page, { helden: SIEGER, hunde: ['gaius', 'hera'], bosse: [] }),
+    async zeige(page) {
+      await tippe(page, '.titel-unten > .knopf')
+      await tippe(page, '[data-hund=gaius]')
+    },
+  },
+  'neu-gesperrt': {
+    async zeige(page) {
+      await tippe(page, '.titel-unten > .knopf')
+      await tippe(page, '[data-hund=gaius]')
+    },
+  },
+  eigen: { zeige: (page) => modus(page, 'Eigene Regeln') },
+  'eigen-schalter': {
+    async zeige(page) {
+      await modus(page, 'Eigene Regeln')
+      await tippe(page, '[data-regel=schlaflos]')
+      await page.locator('[data-regel=dachbodenfund]').scrollIntoViewIfNeeded()
+      await ruhe(page)
+    },
+  },
+  tag: { zeige: (page) => modus(page, /^Tageslauf/) },
+  'ende-frei': {
+    async zeige(page) {
+      await ende(true, { bosse: ['bossSchnitter', 'bossKehrmaschine', 'bossWerk'], gebiete: [] })(page)
+      await page.locator('[data-neuer-hund]').first().scrollIntoViewIfNeeded()
+      await ruhe(page)
+    },
+  },
+  'ende-endlos': { zeige: ende(false, { modus: 'endlos', endlos: 3 }) },
+  'endlos-akt': { zeige: (page) => lauf(page, { modus: 'endlos', endlos: 2 }).then(() => ruhe(page)) },
+  'endlos-menue': {
+    async zeige(page) {
+      await lauf(page, { ...VOLL, modus: 'endlos', endlos: 2, schalter: ['schlaflos', 'gespartes'] })
+      await weiter(page)
+      await tippe(page, '[data-f=menue]')
+    },
+  },
   akt1: { zeige: (page) => lauf(page).then(() => ruhe(page)) },
   akt2: { zeige: (page) => lauf(page, { akt: 2 }).then(() => ruhe(page)) },
   akt3: { zeige: (page) => lauf(page, { akt: 3 }).then(() => ruhe(page)) },
@@ -356,8 +404,18 @@ const ANSICHTEN = {
         .then(() => ruhe(page)),
   },
 }
+const SIEGER = { ronja: { laeufe: 9, siege: 4, beste: 700, gewonnen: 3 } }
+const stand = (page, teil) =>
+  page.addInitScript(
+    (f) => localStorage.setItem('ronja-blechbeisser:test:fortschritt', JSON.stringify({ v: 1, ...f })),
+    teil,
+  )
+const modus = async (page, name) => {
+  await page.getByRole('button', { name }).click()
+  await ruhe(page)
+}
 async function zumTitel(page, dann) {
-  await page.getByRole('button', { name: 'Zum Titel' }).click()
+  await page.getByRole('button', { name: /^(Zum Titel|Schluss)$/ }).click()
   await ruhe(page)
   await page.getByRole('button', { name: dann }).click()
   await ruhe(page)

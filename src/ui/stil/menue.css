@@ -124,6 +124,46 @@
   -webkit-user-select: text;
 }
 
+/* Sieben Köpfe nebeneinander, auch auf 360 Pixeln */
+.hundewahl {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.hundekopf {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border: 2px solid var(--umriss);
+  border-radius: 12px;
+  background: var(--blech);
+}
+.hundekopf img {
+  width: 100%;
+  height: 48px;
+  object-fit: contain;
+}
+.hundekopf[aria-checked='true'] {
+  border-color: var(--licht);
+}
+.hundekopf.gesperrt img,
+.held.gesperrt .held-bild {
+  filter: brightness(0) invert(0.32);
+}
+.held .grund {
+  color: var(--licht);
+  font-weight: 700;
+}
+.hundereihe {
+  display: flex;
+  justify-content: center;
+}
+.hundereihe img {
+  width: 33%;
+  max-width: 110px;
+  object-fit: contain;
+}
+
 /* ---------- Ende ---------- */
 .endeinhalt {
   display: flex;
@@ -148,6 +188,17 @@
   gap: var(--r2);
   border-color: var(--licht);
   text-align: center;
+}
+/* Bild links, Text rechts */
+.geoeffnet.hund {
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  text-align: left;
+}
+.geoeffnet.hund img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
 }
 p.geoeffnet {
   display: block;
@@ -241,4 +292,15 @@ p.geoeffnet {
 .rechts {
   color: var(--licht);
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Auffangnetz ---------- */
+.absturz {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+.absturz .scroll {
+  display: grid;
+  align-content: center;
+  padding: var(--r3);
 }

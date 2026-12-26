@@ -6,7 +6,7 @@ import type { Folge, LohnPosten, Moeglichkeit, Textzeile, Ware } from '../../sim
 import { bild, bildpfad, symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
 import { kleineKarte, textzeile } from '../karte.ts'
-import { ALLG, KISTE, LOHN, RAST, SPUR, STAND, trenne } from '../texte.ts'
+import { ALLG, EIGEN, fuerHund, KISTE, LOHN, RAST, SPUR, STAND, trenne } from '../texte.ts'
 import { frage, kartenFenster, leckerliFenster, reliktFenster } from './fenster.ts'
 import { kopf } from './kopf.ts'
 import {
@@ -14,6 +14,7 @@ import {
   geschehen,
   hatPlatz,
   heiltUmsonst,
+  hundename,
   reliktMit,
   schlafBringt,
   spurGrund,
@@ -156,7 +157,7 @@ export function lohnSchirm(app: App): Schirmbau {
     app,
     laufschirm(kopf(app), {
       titel: boss ? LOHN.boss : LOHN.titel,
-      text: boss ? LOHN.bossText : LOHN.text,
+      text: boss ? fuerHund(LOHN.bossText, hundename(l.held)) : LOHN.text,
       klasse: 'lohn',
       inhalt: [el('div', 'liste', ...posten.map(teil))],
       fuss: [
@@ -303,8 +304,17 @@ export function rastSchirm(app: App): Schirmbau {
                 bild: 'ort_rast',
                 text: RAST.schlafen,
                 klein:
-                  plus === 0 ? RAST.voll : plus ? RAST.schlafenText(plus, l.kraft, l.kraft + plus) : null,
-                grund: plus === null ? RAST.schlafVerbot : null,
+                  plus === 0
+                    ? fuerHund(RAST.voll, hundename(l.held))
+                    : plus
+                      ? RAST.schlafenText(plus, l.kraft, l.kraft + plus)
+                      : null,
+                grund:
+                  plus === null
+                    ? reliktMit(l, 'keinSchlafen')
+                      ? RAST.schlafVerbot
+                      : EIGEN.schlafVerbot
+                    : null,
                 f: 'schlafen',
                 tipp: () => app.tu({ art: 'rast', tat: 'schlafen' }),
               }),
@@ -400,7 +410,9 @@ export function spurSchirm(app: App): Schirmbau {
           m.text,
           el('small', '', alsText(folgen)),
           grund ? el('small', 'grund', grund) : null,
-          !grund && heiltUmsonst(l, m) ? el('small', 'umsonst', SPUR.schonVoll) : null,
+          !grund && heiltUmsonst(l, m)
+            ? el('small', 'umsonst', fuerHund(SPUR.schonVoll, hundename(l.held)))
+            : null,
         ),
       ],
       () => app.tu({ art: 'option', nr }),

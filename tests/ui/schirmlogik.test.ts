@@ -1,24 +1,29 @@
 // Ableitungen der Schirme: Gründe für Gesperrtes, Ordnung im Deck, Lage auf dem Weg.
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { heldDef, karte, KARTEN, MASCHINEN, relikt, SPUREN } from '../../src/daten/index.ts'
+import { heldDef, karte, KARTEN, MASCHINEN, relikt, SCHALTER, SPUREN } from '../../src/daten/index.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import type { Folge, Lauf, Moeglichkeit, Ware } from '../../src/sim/typen.ts'
 import {
+  datumstext,
   gegangen,
   geschehen,
   heiltUmsonst,
+  hundename,
   lagen,
+  modusname,
   ordne,
+  schaltererklaerung,
   schlafBringt,
   spurGrund,
   spurOrdner,
   startkarten,
   stelle,
+  tagesdatum,
   wareGrund,
 } from '../../src/ui/schirme/logik.ts'
-import { AKTE, GESCHEHEN, STAND, WAHL } from '../../src/ui/texte.ts'
-import { HOECHSTE_STUFE } from '../../src/ui/fortschritt.ts'
+import { AKTE, GESCHEHEN, MODUS, STAND, WAHL } from '../../src/ui/texte.ts'
+import { HOECHSTE_STUFE, HUNDEFOLGE } from '../../src/ui/fortschritt.ts'
 
 const lauf = (mehr: Partial<Lauf> = {}): Lauf => ({
   ...neuerLauf({ seed: 'SCHIRM', held: 'ronja', stufe: 0, frei: [] }),
@@ -198,5 +203,29 @@ describe('Heilen umsonst', () => {
     expect(heiltUmsonst(lauf({ kraft: voll.maxKraft - 1 }), m({ t: 'kraft', n: 9 }))).toBe(false)
     expect(heiltUmsonst(voll, m({ t: 'kraft', n: -4 }, { t: 'kraft', n: 9 }))).toBe(false)
     expect(heiltUmsonst(voll, m({ t: 'maxKraft', n: 5 }))).toBe(false)
+  })
+})
+
+describe('Modi', () => {
+  it('Datum des Geräts, nicht das von Greenwich', () => {
+    expect(tagesdatum(new Date(2027, 2, 4, 0, 5))).toBe('2027-03-04')
+    expect(tagesdatum(new Date(2027, 11, 31, 23, 59))).toBe('2027-12-31')
+    expect(datumstext('2027-03-04')).toBe('4.3.2027')
+  })
+  it('jeder Schalter hat eine Erklärung', () => {
+    for (const id of Object.keys(SCHALTER)) expect(schaltererklaerung(id)).toMatch(/\.$/)
+  })
+  it('Namen der Modi', () => {
+    expect(modusname({ eigenerSeed: true })).toBeNull()
+    expect(modusname({ modus: 'tag', eigenerSeed: false })).toBe(MODUS.tag)
+    expect(modusname({ modus: 'tag', eigenerSeed: true })).toBe(MODUS.uebung)
+  })
+  it('jeder Hund hat Namen und Bilder, auch wenn er noch nicht wählbar ist', () => {
+    const da = readdirSync('public/assets/karten')
+    for (const h of ['ronja', ...HUNDEFOLGE] as const) {
+      expect(hundename(h)).toBeTruthy()
+      for (const pose of ['wache', 'sitz', 'liegen', 'heulen', 'lauf', 'schmusen'])
+        expect(da).toContain(`${h}_${pose}.webp`)
+    }
   })
 })

@@ -158,8 +158,10 @@ export function zeigbareLaeufe(f: Fortschritt): LaufEintrag[] {
 export const einfuehrungGesehen = (f: Fortschritt): Fortschritt =>
   f.einfuehrung ? f : { ...f, einfuehrung: true }
 
-export const neueHundeGezeigt = (f: Fortschritt): Fortschritt =>
-  f.neueHunde.length === 0 ? f : { ...f, neueHunde: [] }
+export const neueHundeGezeigt = (f: Fortschritt, gezeigt: readonly string[]): Fortschritt =>
+  f.neueHunde.some((h) => gezeigt.includes(h))
+    ? { ...f, neueHunde: f.neueHunde.filter((h) => !gezeigt.includes(h)) }
+    : f
 
 export function merkeGesehen(f: Fortschritt, neu: Partial<Gesehen>): Fortschritt {
   const dazu = (art: keyof Gesehen) => [...new Set([...f.gesehen[art], ...(neu[art] ?? [])])]

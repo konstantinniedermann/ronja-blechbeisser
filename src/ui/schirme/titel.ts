@@ -1,29 +1,60 @@
-// Titel und Wahl von Held, Stufe und Seriennummer
-import { heldDef, relikt } from '../../daten/index.ts'
-import { relikttext } from '../../daten/kartentext.ts'
+// Titel
+import { HELDEN } from '../../daten/index.ts'
+import { aktNummer } from '../../sim/punkte.ts'
 import type { Lauf } from '../../sim/typen.ts'
 import { bild, bildpfad, symbol } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
-import { hoechsteStufe } from '../fortschritt.ts'
+import { HUNDEFOLGE, neueHundeGezeigt, tagGespielt } from '../fortschritt.ts'
 import { homescreenTipp } from '../homescreen.ts'
-import { kleineKarte, textzeile } from '../karte.ts'
-import { TITEL, WAHL } from '../texte.ts'
-import { frage, kartenFenster, reliktFenster } from './fenster.ts'
-import { startkarten } from './logik.ts'
-import { marke, menueschirm, type Ansicht, type App, type Schirmbau } from './schirm.ts'
+import { ALLG, ENDLOS, HUNDE, MODUS, TAG, TITEL } from '../texte.ts'
+import { frage } from './fenster.ts'
+import { hundename, tagesdatum } from './logik.ts'
+import type { Ansicht, App, Schirmbau } from './schirm.ts'
 
 /** Ein offener Lauf endet, wenn ein neuer beginnt: einmal nachfragen. */
 export const frageNeu = (app: App, offen: Lauf, tu: () => void): void =>
   frage(app, {
     titel: TITEL.frageNeu,
-    text: offen.eigenerSeed ? TITEL.frageNeuTextEigen : TITEL.frageNeuText,
+    text:
+      offen.modus === 'endlos'
+        ? ENDLOS.frageNeuText
+        : offen.eigenerSeed
+          ? TITEL.frageNeuTextEigen
+          : TITEL.frageNeuText,
     ja: TITEL.frageNeuJa,
     nein: TITEL.frageNeuNein,
     tu,
   })
 
+/** Hunde, die ein Stand aus Etappe 1 mitbringt: einmal vorstellen. Wer noch nicht wählbar ist, wartet damit. */
+function stelleVor(app: App): void {
+  const neue = app.speicher.fortschritt().neueHunde
+  const da = HUNDEFOLGE.filter((h) => neue.includes(h) && HELDEN[h])
+  if (da.length === 0) return
+  app.speicher.aendereFortschritt((f) => neueHundeGezeigt(f, da))
+  const fenster = app.fenster({
+    titel: HUNDE.neue(da.length),
+    inhalt: [
+      el('div', 'hundereihe', ...da.map((h) => bild(bildpfad('karten', `${h}_sitz`)))),
+      el('p', '', HUNDE.neueText(da.map(hundename))),
+    ],
+    fuss: [
+      knopf(ALLG.schliessen, () => fenster.schliesse()),
+      knopf(
+        HUNDE.ansehen,
+        () => {
+          fenster.schliesse()
+          app.geh('neu')
+        },
+        { klasse: 'knopf haupt' },
+      ),
+    ],
+  })
+}
+
 export function titelSchirm(app: App): Schirmbau {
   const l = app.offen()
+  const heute = tagGespielt(app.speicher.fortschritt(), tagesdatum(new Date()))
   const neu = () => (l ? frageNeu(app, l, () => app.geh('neu')) : app.geh('neu'))
   const klein = (name: string, text: string, a: Ansicht) =>
     knopf([symbol(name), text], () => app.geh(a), { klasse: 'knopf klein-hoch' })
@@ -31,6 +62,7 @@ export function titelSchirm(app: App): Schirmbau {
     ort: 'titel',
     dunkel: 'kaum',
     musik: 'menue',
+    gezeigt: () => stelleVor(app),
     e: el(
       'main',
       'schirm titel',
@@ -41,12 +73,20 @@ export function titelSchirm(app: App): Schirmbau {
         homescreenTipp(),
         l
           ? knopf(
-              el('span', '', TITEL.weiter, el('small', '', TITEL.stand(l.akt, l.kraft, l.maxKraft))),
+              el('span', '', TITEL.weiter, el('small', '', TITEL.stand(aktNummer(l), l.kraft, l.maxKraft))),
               () => app.geh('lauf'),
               { klasse: 'knopf haupt' },
             )
           : null,
         knopf(TITEL.neu, neu, { klasse: l ? 'knopf' : 'knopf haupt' }),
+        el(
+          'div',
+          'reihe',
+          knopf(el('span', '', MODUS.tag, el('small', '', heute ? MODUS.uebung : TAG.zaehlt)), () =>
+            app.geh('tag'),
+          ),
+          knopf(MODUS.eigen, () => app.geh('eigen')),
+        ),
         el(
           'div',
           'reihe',
@@ -57,136 +97,4 @@ export function titelSchirm(app: App): Schirmbau {
       ),
     ),
   }
-}
-
-/** Nur Seriennummern aus Buchstaben und Ziffern, höchstens so lang */
-const SEED_LAENGE = 12
-const saeubere = (s: string) =>
-  s
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, '')
-    .slice(0, SEED_LAENGE)
-
-export function heldenwahlSchirm(app: App): Schirmbau {
-  const held = 'ronja'
-  const d = heldDef(held)
-  const f = app.speicher.fortschritt()
-  const hoechste = hoechsteStufe(f, held)
-  let stufe = f.letzte.find((e) => e.held === held)?.stufe ?? 0
-  const aufKnopf = el('small', '')
-  const zahl = el('b', { attr: { 'aria-live': 'polite', 'data-stufe': true } })
-  const text = el('p', '')
-  const zusatz = el('p', 'leise')
-  const tiefer = knopf('−', () => setze(stufe - 1), { klasse: 'knopf rund', sagt: WAHL.leichter })
-  const hoeher = knopf('+', () => setze(stufe + 1), { klasse: 'knopf rund', sagt: WAHL.schwerer })
-  function setze(n: number) {
-    stufe = Math.max(0, Math.min(hoechste, n))
-    zahl.textContent = aufKnopf.textContent = WAHL.stufe(stufe)
-    text.textContent = WAHL.stufen[stufe] ?? ''
-    zusatz.textContent =
-      stufe > 1
-        ? WAHL.dazu
-        : stufe === hoechste && stufe < WAHL.stufen.length - 1
-          ? WAHL.naechste(stufe + 1)
-          : ''
-    zusatz.hidden = !zusatz.textContent
-    tiefer.disabled = stufe === 0
-    hoeher.disabled = stufe === hoechste
-  }
-  setze(stufe)
-
-  const feld = el('input', {
-    klasse: 'seedfeld',
-    sagt: WAHL.seedFeld,
-    attr: {
-      type: 'text',
-      id: 'seed',
-      autocomplete: 'off',
-      autocapitalize: 'characters',
-      spellcheck: 'false',
-      enterkeyhint: 'done',
-      maxlength: SEED_LAENGE,
-    },
-  })
-  feld.addEventListener('input', () => {
-    const sauber = saeubere(feld.value)
-    if (sauber !== feld.value) feld.value = sauber
-  })
-  feld.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') feld.blur()
-  })
-  const seedteil = el(
-    'div',
-    { klasse: 'stapel', attr: { hidden: true } },
-    feld,
-    el('p', 'leise', WAHL.seedText),
-  )
-  const auf = knopf(
-    WAHL.seed,
-    () => {
-      seedteil.hidden = !seedteil.hidden
-      auf.setAttribute('aria-expanded', String(!seedteil.hidden))
-      if (seedteil.hidden) feld.value = ''
-      else {
-        feld.focus()
-        seedteil.scrollIntoView({ block: 'nearest' })
-      }
-    },
-    { klasse: 'knopf leise', attr: { 'aria-expanded': 'false' } },
-  )
-
-  const e = menueschirm(
-    app,
-    WAHL.titel,
-    el(
-      'section',
-      'tafel held',
-      bild(bildpfad('karten', `${held}_wache`), 'held-bild'),
-      el('div', '', el('h2', '', d.name), marke('kraft', WAHL.kraft(d.kraft)), el('p', 'leise', d.spruch)),
-      el('p', 'held-mechanik', symbol('schwung'), d.mechanik),
-    ),
-    el('h2', '', WAHL.relikt),
-    knopf(
-      [
-        symbol(`relikt_${d.relikt}`, 'zeilenbild'),
-        el('span', '', relikt(d.relikt).name, el('small', '', ...textzeile(relikttext(d.relikt)))),
-      ],
-      () => reliktFenster(app, d.relikt),
-      { klasse: 'blank zeile' },
-    ),
-    el('h2', '', WAHL.deck),
-    el(
-      'div',
-      'rasterplatz',
-      el(
-        'div',
-        'raster vier',
-        ...startkarten(held).map(({ id, anzahl }) =>
-          el(
-            'div',
-            'mit-schild',
-            kleineKarte({ karte: { id, plus: false }, tipp: () => kartenFenster(app, { id, plus: false }) }),
-            el('span', 'schild', WAHL.mal(anzahl)),
-          ),
-        ),
-      ),
-    ),
-    el('section', 'tafel stufen', el('div', 'stufenwahl', tiefer, zahl, hoeher), text, zusatz),
-    auf,
-    seedteil,
-  )
-  e.append(
-    el(
-      'footer',
-      'fuss',
-      knopf(
-        el('span', '', `${WAHL.los} `, aufKnopf),
-        () => app.starte({ held, stufe, seed: feld.value.trim() || null }),
-        {
-          klasse: 'knopf haupt',
-        },
-      ),
-    ),
-  )
-  return { ort: 'titel', dunkel: 'stark', musik: 'menue', e }
 }

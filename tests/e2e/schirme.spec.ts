@@ -9,6 +9,7 @@ import {
   DECKWAHL,
   EINSTELLUNGEN,
   ENDE,
+  ENDLOS,
   KISTE,
   KOPF,
   LETZTE,
@@ -89,7 +90,7 @@ test('ein ganzer Lauf vom Titel bis zum Sieg an allen Ortsarten vorbei', async (
   ])
     expect([...besucht]).toContain(was)
   await expect(page.getByText(ENDE.stufeOffen(1))).toBeVisible()
-  await tippe(knopf(page, ENDE.zumTitel))
+  await tippe(knopf(page, ENDLOS.schluss))
   await tippe(knopf(page, TITEL.letzte))
   await expect(page.locator('[data-lauf]')).toContainText(LETZTE.sieg)
 })

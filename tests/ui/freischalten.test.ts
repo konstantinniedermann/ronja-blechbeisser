@@ -190,7 +190,7 @@ describe('Stand aus Etappe 1', () => {
     expect(von([eintrag(1)], 99).hunde).toEqual(HUNDEFOLGE)
   })
   it('nur einmal: Ein neuer oder gelöschter Stand wird nicht abgeleitet, gezeigt wird nur einmal', () => {
-    const f = neueHundeGezeigt(rund(alt))
+    const f = neueHundeGezeigt(rund(alt), HUNDEFOLGE)
     expect(rund(f)).toEqual(f)
     expect(rund({ ...f, hunde: [], bosse: [] })).toMatchObject({ hunde: [], bosse: [], neueHunde: [] })
     expect(rund(leererFortschritt())).toEqual(leererFortschritt())

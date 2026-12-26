@@ -1,15 +1,17 @@
 // Schlussbild: wer es war, Punkte, Leiste, Freigeschaltetes
-import { MASCHINEN, PAKETE, relikt } from '../../daten/index.ts'
-import { AUFGEGEBEN } from '../../sim/lauf.ts'
-import { punkteTeile } from '../../sim/punkte.ts'
-import type { PaketDef } from '../../sim/typen.ts'
-import { symbol } from '../bild.ts'
+import { GEBIETE, HELDEN, MASCHINEN, PAKETE, relikt } from '../../daten/index.ts'
+import { AUFGEGEBEN, darfHinauf } from '../../sim/lauf.ts'
+import { aktNummer, endlosReihen, punkteTeile } from '../../sim/punkte.ts'
+import type { Lauf, PaketDef } from '../../sim/typen.ts'
+import { bild, bildpfad, symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
-import { leiste } from '../fortschritt.ts'
+import { heldStand, HUNDEFOLGE, leiste, type Fortschritt } from '../fortschritt.ts'
 import { kleineKarte } from '../karte.ts'
-import { ENDE, trenne } from '../texte.ts'
+import { EIGEN, ENDE, ENDLOS, fuerHund, HUNDE, TAG, trenne } from '../texte.ts'
 import { deckFenster } from './deck.ts'
 import { kartenFenster, reliktFenster } from './fenster.ts'
+import { hundename } from './logik.ts'
+import type { Schluss } from './merker.ts'
 import { ueberschrift, type App, type Schirmbau } from './schirm.ts'
 
 export function paketinhalt(app: App, p: PaketDef): HTMLElement {
@@ -35,14 +37,75 @@ export function paketinhalt(app: App, p: PaketDef): HTMLElement {
   )
 }
 
+/** Neue Hunde und Gebiete */
+function freigeschaltet(schluss: Schluss | null): Kind[] {
+  const hunde = HUNDEFOLGE.filter((h) => schluss?.hunde.includes(h))
+  return [
+    ...hunde.map((h) =>
+      el(
+        'section',
+        { klasse: 'tafel geoeffnet hund', attr: { 'data-neuer-hund': h } },
+        bild(bildpfad('karten', `${h}_sitz`)),
+        el('div', '', el('h2', '', HUNDE.neu(hundename(h))), el('p', '', HELDEN[h]?.spruch ?? HUNDE.neuText)),
+      ),
+    ),
+    ...(schluss?.gebiete ?? []).flatMap((id) => {
+      const d = GEBIETE[id]
+      if (!d) return []
+      return el(
+        'section',
+        { klasse: 'tafel geoeffnet hund', attr: { 'data-neues-gebiet': id } },
+        symbol(`gebiet_${id}`),
+        el('div', '', el('h2', '', HUNDE.gebiet(d.name)), el('p', '', HUNDE.gebietText)),
+      )
+    }),
+  ]
+}
+
+/** Nach dem Endlos zählt nur, wie weit es ging. */
+function endlosTeil(l: Lauf, f: Fortschritt, rekord: boolean): HTMLElement {
+  const name = hundename(l.held)
+  return el(
+    'div',
+    { klasse: 'fortgang', attr: { 'data-endlos': endlosReihen(l) } },
+    el('p', '', el('b', '', ENDLOS.reihen(endlosReihen(l)))),
+    el(
+      'p',
+      '',
+      l.eigenerSeed
+        ? ENDLOS.ohneRekord
+        : rekord
+          ? ENDLOS.rekord(name)
+          : ENDLOS.bisher(heldStand(f, l.held).endlos, name),
+    ),
+    el('p', 'leise', ENDLOS.gebucht),
+  )
+}
+
+/** Warum dieser Lauf nichts brachte */
+const ohneWertung = (l: Lauf): string =>
+  l.modus === 'tag' ? TAG.uebungEnde : l.modus === 'eigen' ? EIGEN.ende : ENDE.eigenerSeed
+
 export function endeSchirm(app: App): Schirmbau {
   const l = app.lauf()
   const sieg = l.phase === 'sieg'
+  const endlos = l.modus === 'endlos'
+  const name = hundename(l.held)
+  const akt = aktNummer(l)
   const vorherF = app.speicher.fortschritt()
   const a = app.speicher.beendeLauf(l, Date.now())
   // Beim zweiten Zeichnen (Neuladen) ist schon gezählt; gefeiert wird, was der Merker noch weiss.
   if (a?.gezaehlt)
-    app.merker.setze(l, { schluss: { vorher: vorherF.punkte, pakete: a.pakete, stufe: a.stufe } })
+    app.merker.setze(l, {
+      schluss: {
+        vorher: vorherF.punkte,
+        pakete: a.pakete,
+        stufe: a.stufe,
+        hunde: a.hunde,
+        gebiete: a.gebiete,
+        rekord: a.endlos?.rekord ?? false,
+      },
+    })
   const schluss = app.merker.hole(l).schluss
   const f = app.speicher.fortschritt()
   const teile = punkteTeile(l)
@@ -55,49 +118,64 @@ export function endeSchirm(app: App): Schirmbau {
     [ENDE.siegpunkte, teile.sieg],
     [ENDE.stufe(l.stufe), teile.stufe],
   ]
-  const naechste = leiste(f)
+  // Vom Tageslauf zählt nur der erste, auch wenn ein anderer Tab schneller war.
+  const leer = l.eigenerSeed || f.letzte.some((e) => e.kennung === l.kennung && e.eigenerSeed)
+  const naechste = endlos ? null : leiste(f)
+  const eigene = l.held === 'ronja' ? null : leiste(f, l.held)
   const vorher = schluss && !pakete.length ? leiste({ ...f, punkte: schluss.vorher }) : null
   const fuell = el('span', { klasse: 'fuellung' })
   const setze = (anteil: number) => fuell.style.setProperty('transform', `scaleX(${anteil})`)
   setze(vorher?.anteil ?? 0)
-  const fortgang: Kind[] = l.eigenerSeed
-    ? [el('p', 'fortgang', ENDE.eigenerSeed)]
-    : [
-        ...pakete.map((p) =>
-          el(
-            'section',
-            { klasse: 'tafel geoeffnet', attr: { 'data-paket': p.id } },
-            el('h2', '', ENDE.paket(p.name)),
-            el('p', '', ENDE.paketText),
-            paketinhalt(app, p),
+  const fortgang: Kind[] = endlos
+    ? [endlosTeil(l, f, schluss?.rekord ?? false)]
+    : leer
+      ? [el('p', 'fortgang', ohneWertung(l))]
+      : [
+          ...freigeschaltet(schluss),
+          ...pakete.map((p) =>
+            el(
+              'section',
+              { klasse: 'tafel geoeffnet', attr: { 'data-paket': p.id } },
+              el('h2', '', ENDE.paket(p.name)),
+              el('p', '', ENDE.paketText),
+              paketinhalt(app, p),
+            ),
           ),
-        ),
-        typeof schluss?.stufe === 'number'
-          ? el('p', 'tafel geoeffnet', symbol('krone', 'imtext'), ENDE.stufeOffen(schluss.stufe))
-          : null,
-        naechste
-          ? el(
-              'div',
-              'fortgang',
-              el('p', '', ENDE.naechstes(naechste.paket.name)),
-              el('div', { klasse: 'leiste', attr: { 'aria-hidden': true } }, fuell),
-              el('p', 'leise', ENDE.noch(Math.max(0, naechste.bis - f.punkte))),
-            )
-          : el('p', 'leise', ENDE.allesOffen),
-      ]
+          typeof schluss?.stufe === 'number'
+            ? el('p', 'tafel geoeffnet', symbol('krone', 'imtext'), ENDE.stufeOffen(schluss.stufe))
+            : null,
+          naechste
+            ? el(
+                'div',
+                'fortgang',
+                el('p', '', ENDE.naechstes(naechste.paket.name)),
+                el('div', { klasse: 'leiste', attr: { 'aria-hidden': true } }, fuell),
+                el('p', 'leise', ENDE.noch(Math.max(0, naechste.bis - f.punkte))),
+              )
+            : el('p', 'leise', ENDE.allesOffen),
+          eigene
+            ? el(
+                'p',
+                'fortgang',
+                HUNDE.paket(eigene.paket.name, Math.max(0, eigene.bis - eigene.stand), name),
+              )
+            : null,
+          l.modus === 'tag' ? el('p', 'fortgang', TAG.gewertet) : null,
+        ]
 
   const wer = l.ende === null ? undefined : MASCHINEN[l.ende]
   const text = sieg
     ? ENDE.siegText
     : l.ende === AUFGEGEBEN
       ? l.reihe === 0
-        ? ENDE.aufgegebenVorher(l.akt)
-        : ENDE.aufgegebenText(l.akt, l.reihe)
+        ? ENDE.aufgegebenVorher(akt)
+        : ENDE.aufgegebenText(akt, l.reihe)
       : wer
-        ? ENDE.gegen(wer.name, l.akt, l.reihe)
-        : ENDE.selbst(l.akt, l.reihe)
-  const titel = sieg ? ENDE.sieg : l.ende === AUFGEGEBEN ? ENDE.aufgegeben : ENDE.schlaf
-  const nach = (a: 'neu' | 'titel') => () => {
+        ? ENDE.gegen(wer.name, akt, l.reihe)
+        : ENDE.selbst(akt, l.reihe)
+  const titel = sieg ? ENDE.sieg : l.ende === AUFGEGEBEN ? ENDE.aufgegeben : fuerHund(ENDE.schlaf, name)
+  const wieder = l.modus === 'tag' ? 'tag' : l.modus === 'eigen' ? 'eigen' : 'neu'
+  const nach = (a: 'neu' | 'eigen' | 'tag' | 'titel') => () => {
     app.vergissLauf()
     app.geh(a)
   }
@@ -117,27 +195,46 @@ export function endeSchirm(app: App): Schirmbau {
         'div',
         { klasse: 'scroll endeinhalt', attr: { 'data-scroll': 'ende' } },
         el('div', 'endeluft'),
-        el('div', 'tafel erzaehlt', ueberschrift(titel), el('p', '', text)),
+        el(
+          'div',
+          'tafel erzaehlt',
+          ueberschrift(titel),
+          el('p', '', fuerHund(text, name)),
+          darfHinauf(l) ? el('p', '', ENDLOS.frage) : null,
+        ),
         ...fortgang,
         el(
           'section',
           'tafel punkte',
-          el('h2', '', ENDE.punkte),
-          el(
-            'dl',
-            '',
-            ...posten.filter(([, n]) => n > 0).flatMap(([was, n]) => [el('dt', '', was), el('dd', '', n)]),
-            el('dt', 'summe', ENDE.summe),
-            el('dd', { klasse: 'summe', attr: { 'data-summe': true } }, teile.summe),
-          ),
+          endlos ? null : el('h2', '', ENDE.punkte),
+          endlos
+            ? null
+            : el(
+                'dl',
+                '',
+                ...posten
+                  .filter(([, n]) => n > 0)
+                  .flatMap(([was, n]) => [el('dt', '', was), el('dd', '', n)]),
+                el('dt', 'summe', ENDE.summe),
+                el('dd', { klasse: 'summe', attr: { 'data-summe': true } }, teile.summe),
+              ),
           knopf(ENDE.deck, () => deckFenster(app, { karten: l.deck }), { klasse: 'knopf leise' }),
         ),
       ),
       el(
         'footer',
         'fuss',
-        knopf(ENDE.zumTitel, nach('titel')),
-        knopf(ENDE.nochmals, nach('neu'), { klasse: 'knopf haupt' }),
+        ...(darfHinauf(l)
+          ? [
+              knopf(ENDLOS.schluss, nach('titel')),
+              knopf(ENDLOS.weiter, () => app.hinauf(), { klasse: 'knopf haupt' }),
+            ]
+          : [
+              knopf(ENDE.zumTitel, nach('titel')),
+              knopf(ENDE.nochmals, nach(wieder), {
+                klasse: 'knopf haupt',
+              }),
+            ]),
       ),
     ),
   }

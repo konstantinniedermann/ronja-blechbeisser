@@ -1,22 +1,23 @@
 // Sammlung und letzte Läufe
-import { HELDEN, KARTEN, MASCHINEN, PAKETE, RELIKTE } from '../../daten/index.ts'
+import { KARTEN, MASCHINEN, PAKETE, RELIKTE } from '../../daten/index.ts'
 import { AUFGEGEBEN } from '../../sim/lauf.ts'
-import type { KarteDef, MaschineDef, ReliktDef } from '../../sim/typen.ts'
+import type { HeldId, KarteDef, MaschineDef, ReliktDef } from '../../sim/typen.ts'
 import { bild, bildpfad, kartenbild, maschinenbild, symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
-import { heldStand, zeigbareLaeufe, type LaufEintrag } from '../fortschritt.ts'
+import { heldStand, HUNDEFOLGE, zeigbareLaeufe, type LaufEintrag } from '../fortschritt.ts'
 import { kleineKarte } from '../karte.ts'
-import { ALLG, ENDE, KOPF, LETZTE, MENUE, SAMMLUNG, trenne, WAHL } from '../texte.ts'
+import { ALLG, ENDE, KOPF, LETZTE, MENUE, MODUS, SAMMLUNG, trenne, WAHL } from '../texte.ts'
 import { deckFenster, reiterleiste } from './deck.ts'
 import { kartenFenster, reliktFenster } from './fenster.ts'
+import { hundename, modusname } from './logik.ts'
 import { marke, menueschirm, type App, type Schirmbau } from './schirm.ts'
 
 type Abteilung = keyof typeof SAMMLUNG.arten
 let abteilung: Abteilung = 'karten'
 
-/** Karten aus Etappe 1 in Gruppen */
+const HUNDE: readonly HeldId[] = ['ronja', ...HUNDEFOLGE]
 const KARTENGRUPPEN: [string, (d: KarteDef) => boolean][] = [
-  [SAMMLUNG.gruppe.ronja, (d) => d.held === 'ronja'],
+  ...HUNDE.map((h): [string, (d: KarteDef) => boolean] => [hundename(h), (d) => d.held === h]),
   [SAMMLUNG.gruppe.neutral, (d) => d.held === 'neutral'],
   [SAMMLUNG.gruppe.last, (d) => d.held === 'schrott' || d.held === 'fluch'],
 ]
@@ -79,7 +80,14 @@ export function sammlungSchirm(app: App): Schirmbau {
     relikte: () => ({
       von: Object.keys(RELIKTE),
       gesehen: f.gesehen.relikte,
-      teile: [gruppe(null, Object.values(RELIKTE).map(relikt))],
+      teile: [undefined, ...HUNDE].map((h) =>
+        gruppe(
+          h ? hundename(h) : SAMMLUNG.gruppe.neutral,
+          Object.values(RELIKTE)
+            .filter((d) => d.held === h)
+            .map(relikt),
+        ),
+      ),
     }),
     maschinen: () => ({
       von: Object.keys(MASCHINEN),
@@ -174,7 +182,7 @@ function laufFenster(app: App, e: LaufEintrag): void {
 export function letzteSchirm(app: App): Schirmbau {
   const f = app.speicher.fortschritt()
   const laeufe = zeigbareLaeufe(f)
-  const s = heldStand(f, 'ronja')
+  const gelaufen = HUNDE.map((h) => ({ h, s: heldStand(f, h) })).filter(({ s }) => s.laeufe > 0)
   const zahl = (name: string, n: number) => el('div', '', el('b', '', n), el('span', '', name))
   return {
     ort: 'titel',
@@ -183,15 +191,21 @@ export function letzteSchirm(app: App): Schirmbau {
     e: menueschirm(
       app,
       LETZTE.titel,
-      s.laeufe > 0
-        ? el(
+      ...gelaufen.map(({ h, s }) =>
+        el(
+          'section',
+          { klasse: 'tafel', attr: { 'data-stand': h } },
+          gelaufen.length > 1 ? el('h2', 'mitte', hundename(h)) : null,
+          el(
             'div',
-            'tafel zahlen',
+            'zahlen',
             zahl(LETZTE.laeufe, s.laeufe),
             zahl(LETZTE.siege, s.siege),
             zahl(LETZTE.beste, s.beste),
-          )
-        : null,
+            s.endlos > 0 ? zahl(MODUS.endlos, s.endlos) : null,
+          ),
+        ),
+      ),
       laeufe.length === 0
         ? el('p', 'mitte', LETZTE.leer)
         : el(
@@ -210,10 +224,10 @@ export function letzteSchirm(app: App): Schirmbau {
                       'small',
                       '',
                       [
-                        HELDEN[e.held]?.name,
+                        hundename(e.held),
                         WAHL.stufe(e.stufe),
                         wann(e.zeit),
-                        ...(e.eigenerSeed ? [LETZTE.eigenerSeed] : []),
+                        ...[modusname(e) ?? (e.eigenerSeed ? LETZTE.eigenerSeed : [])].flat(),
                       ].join(', '),
                     ),
                   ),
