@@ -24,7 +24,7 @@ bach normal abwasser: geschirrspueler, tauchsieder (1)
 bach normal hochdruckMitToastern: toaster, toaster, hochdruckreiniger (1.1)
 bach normal treibholz: holzspalter, laubblaeser, drohne (1.2)
 bach hart hartKesselwagen: hochdruckreiniger, boiler (1)
-bach hart hartEisbach: kuehlschrank, drohne (1)
+bach hart hartEisbach: kuehlschrank, drohne (0.7)
 bach hart hartSiedepunkt: tauchsieder, tauchsieder, tauchsieder (1, Versatz 0 1 2)
 bach boss bossPumpe: pumpe (1)
 pass leicht schneeMitToaster: schneekanone, toaster (1.6)
@@ -82,9 +82,9 @@ Der Häcksler
   Anwerfen: bekommt 10 Schutz und 1 Biss.
 Die Pumpe
   Ansaugen: macht 10 Schaden und bekommt 2 Biss.
-  Kolben: macht 2× 9 Schaden.
+  Kolben: macht 2× 8 Schaden.
   Druck: holt aus und bekommt 12 Schutz.
-  Überlauf: macht 30 Schaden.
+  Überlauf: macht 22 Schaden.
   Ansaugen: macht 10 Schaden und bekommt 2 Biss.
 Späher
   Anpeilen: gibt dir 2 Markiert.

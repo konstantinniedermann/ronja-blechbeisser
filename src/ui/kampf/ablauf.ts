@@ -9,7 +9,7 @@ import { brauchtZiel, erlaubtKampf, kostenVon, vorschau } from '../../sim/kampf.
 import type { Befehl, Ereignis, Karte, Lauf } from '../../sim/typen.ts'
 import { wirktAufEins } from '../../sim/wirkung.ts'
 import { symbol } from '../bild.ts'
-import { el, knopf, schliesseFenster, schreibe, type Fenster } from '../dom.ts'
+import { beobachteVerborgene, el, knopf, schliesseFenster, schreibe, type Fenster } from '../dom.ts'
 import { fuerHund, KAMPF } from '../texte.ts'
 import { erstelleBewegung, type Kampfeinstellungen } from './bewegung.ts'
 import { erstelleBuehne } from './buehne.ts'
@@ -37,6 +37,8 @@ export interface Kampfangaben {
   menue?(): void
   /** Sieg oder Niederlage ist zu Ende gezeigt. Kommt genau einmal. */
   beendet(): void
+  /** Ein Fehler hat die Vorführung abgebrochen. Der Kampf zeigt danach nichts mehr. */
+  absturz?(fehler: unknown): void
 }
 export interface Kampfschirm {
   /** Räumt den Schirm weg */
@@ -337,7 +339,16 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     buehne.zeigeVorschau(null)
     buehne.verbinde([])
     buehne.zeigeZiele(false, null)
-    void fuehreVor(vorher, befehl, r.ereignisse)
+    fuehreVor(vorher, befehl, r.ereignisse).catch(scheitere)
+  }
+
+  /** Der Befehl gilt und ist gespeichert, nur zeigen lässt er sich nicht. */
+  function scheitere(fehler: unknown) {
+    if (!o.absturz) throw fehler
+    // Steht der Kampf nicht mehr da, stört es niemanden.
+    if (zu) return console.error(fehler)
+    zu = true
+    o.absturz(fehler)
   }
 
   async function fuehreVor(vorher: Lauf, befehl: Befehl, ereignisse: Ereignis[]) {
@@ -732,6 +743,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   }
 
   wurzel.append(schirm)
+  beobachteVerborgene(schirm)
   richte()
   // Der erste Aufruf des Beobachters kommt sofort und stört nicht: Er rechnet nur dieselben Masse nochmals.
   beobachter.observe(schirm)

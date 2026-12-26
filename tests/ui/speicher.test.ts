@@ -301,6 +301,37 @@ describe('Unbrauchbare Stände', () => {
     expect(lege(aendere)).toEqual({ verworfen: 'beschaedigt' })
   })
 
+  const gegner = (d: object) => (l: Record<string, never>) => Object.assign(l['kampf']['gegner'][0]!, d)
+  it.each<[string, (l: Record<string, never>) => void]>([
+    ['negative Kraft', (l) => Object.assign(l, { kraft: -4 })],
+    ['halbe Kraft', (l) => Object.assign(l, { kraft: 12.5 })],
+    ['keine Kraft im Ganzen', (l) => Object.assign(l, { maxKraft: 0 })],
+    ['Knochen ohne Ende', (l) => Object.assign(l, { knochen: 1e12 })],
+    ['Schulden', (l) => Object.assign(l, { knochen: -1 })],
+    ['halbe Reihe', (l) => Object.assign(l, { reihe: 2.5 })],
+    ['Akt null', (l) => Object.assign(l, { akt: 0 })],
+    ['negative Stufe', (l) => Object.assign(l, { stufe: -1 })],
+    ['Endlos rückwärts', (l) => Object.assign(l, { endlos: -2 })],
+    ['Zufall ausserhalb', (l) => Object.assign(l['zufall'], { weg: 2 ** 32 })],
+    ['Zähler', (l) => Object.assign(l['zaehler'], { reihen: -5 })],
+    ['Maschine mit negativer Kraft', gegner({ kraft: -1 })],
+    ['Maschine mit riesiger Kraft', gegner({ maxKraft: 1e300 })],
+    ['halber Schutz', (l) => Object.assign(l['kampf'], { schutz: 0.5 })],
+    ['Zustand gebrochen', (l) => Object.assign(l['kampf']['zustaende'], { biss: 1.5 })],
+    ['Anzahl ohne Ende', (l) => Object.assign(l['kampf']['wahl'], { anzahl: 1e9 })],
+    ['Schaden ohne Ende', (l) => Object.assign(l['kampf']['rest'][0]!['tu'][0]!['wert'], { n: 1e9 })],
+  ])('ausserhalb des Möglichen: %s', (_, aendere) => {
+    expect(lege(aendere)).toEqual({ verworfen: 'beschaedigt' })
+  })
+
+  it.each<[string, object]>([
+    ['Stufe', { stufe: 11 }],
+    ['Akt', { akt: 4 }],
+  ])('%s höher als bekannt: vielleicht eine neuere Fassung, bleibt liegen', (_, d) => {
+    expect(lege((l) => Object.assign(l, d))).toEqual({ verworfen: 'unbekannt' })
+    expect(g.lies('lauf').lauf).not.toBeNull()
+  })
+
   it.each<[string, (l: Record<string, never>) => void]>([
     ['Karte', (l) => Object.assign(l['deck'][0]!, { id: 'fort' })],
     ['geerbter Name', (l) => Object.assign(l['deck'][0]!, { id: 'constructor' })],

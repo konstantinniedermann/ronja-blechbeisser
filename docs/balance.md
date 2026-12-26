@@ -46,6 +46,45 @@ Reihe `PB`, Suchbot 800, Spielerinnen je 2000 Läufe; Stufe 0 wie oben.
 | 4 | 10.8 % ± 2.1 | 40.7 % | 0.5 % |
 | 5 | 6.4 % ± 1.7 | 30.9 % | 0.1 % |
 
+Stufen 5 bis 10, mit allen Freischaltungen: Reihe `ST`, Ronja, Suchbot (Neigung «frei») 75, Umsichtige 300 Läufe. Nicht mit der Tabelle oben vergleichbar.
+
+| Stufe | Suchbot Akt 1 / Akt 2 / Sieg | Umsichtige Akt 1 / Akt 2 |
+|---|---|---|
+| 5 | 64 / 39 / 6.7 % | 25.7 / 5.0 % |
+| 6 | 59 / 36 / 5.3 % | 22.3 / 3.7 % |
+| 7 | 59 / 32 / 5.3 % | 22.3 / 3.3 % |
+| 8 | 53 / 24 / 2.7 % | 17.0 / 2.3 % |
+| 9 | 56 / 25 / 6.7 % | 11.7 / 1.7 % |
+| 10 | 27 / 12 / 1.3 % | 4.7 / 0.0 % |
+
+## Die anderen Hunde
+Grobe Abstimmung, keine Feinabstimmung. Stufe 0, alle Freischaltungen, Neigung «frei». Gewohnte Gebiete: Reihe `M`, Suchbot 75, Umsichtige 100 Läufe. Neue Gebiete (Wald, Bach und Pass offen): Reihe `G`, Suchbot 60 Läufe. Unterschiede unter etwa 15 Punkten sind Zufall.
+
+| Hund | Suchbot Sieg | Suchbot Akt 1 / Akt 2 | Suchbot Sieg, neue Gebiete | Umsichtige Akt 1 / Sieg |
+|---|---|---|---|---|
+| Ronja | 38.7 % ± 11.0 | 100 / 92 % | 38.3 % ± 12.3 | 83 / 7 % |
+| Gaius | 56.0 % ± 11.2 | 93 / 75 % | 30.0 % ± 11.6 | 56 / 7 % |
+| Hera | 45.3 % ± 11.3 | 92 / 72 % | 25.0 % ± 11.0 | 49 / 1 % |
+| Yuki | 41.3 % ± 11.1 | 92 / 73 % | 31.7 % ± 11.8 | 68 / 2 % |
+| Ivy | 66.7 % ± 10.7 | 100 / 84 % | 58.3 % ± 12.5 | 98 / 1 % |
+| Ava | 50.7 % ± 11.3 | 89 / 75 % | 33.3 % ± 11.9 | 65 / 4 % |
+| Tschiggi | 72.0 % ± 10.2 | 99 / 91 % | 38.3 % ± 12.3 | 68 / 8 % |
+
+Angestrebt waren für den Suchbot 20 bis 50 % je Hund und in Akt 1 ungefähr Ronjas Wert.
+
+```sh
+node tools/balance.mjs --held ivy --neigung frei --laeufe 75 --reihe M --frei alles          # ein Hund
+node tools/balance.mjs --held ivy --neigung frei --laeufe 60 --reihe G --frei alles --gebiete wald,bach,pass
+```
+
+Verlorene Bosskämpfe des Suchbots, alle sieben Hunde zusammen, Reihe `G`:
+
+| Akt | gewohnt | neu |
+|---|---|---|
+| 1 | Schnitter 6 von 223 | Häcksler 6 von 187 |
+| 2 | Kehrmaschine 11 von 181 | Pumpe 16 von 124 |
+| 3 | Werk 24 von 121 | Vorhut 8 von 64 |
+
 ## Was die Spielerinnen in Akt 2 und 3 entlastet
 Gleichmässig weniger Schaden und Kraft hilft dem Suchbot fast so sehr wie ihnen. Diese Hebel wirken bei ihnen stärker:
 
@@ -59,6 +98,11 @@ Gleichmässig weniger Schaden und Kraft hilft dem Suchbot fast so sehr wie ihnen
 | Deckenburg, Zottelfell, Dauerdreher und Flickendecke schwächer | Lange Bosskämpfe belohnen Decke und Talente; mit allen Freischaltungen gewann Decke rund 60 % |
 
 ## Offen
+- **Ivy und Tschiggi gewinnen mit dem Suchbot in den gewohnten Gebieten zu oft** (67 und 72 %, angestrebt höchstens 50 %), Ivy auch in den neuen (58 %). Die umsichtige Spielerin gewinnt mit Ivy 1 %, mit Tschiggi 8 %, also nicht deutlich öfter als mit Ronja. Gaius liegt mit 56 % knapp über dem Ziel.
+- **Mit Hera und Gaius ist Akt 1 für die umsichtige Spielerin schwerer als mit Ronja** (49 und 56 gegen 83 %). Ob das an den Hunden liegt oder daran, dass diese Spielerin nicht vorausrechnet, ist nicht getrennt.
+- **Die Pumpe gewinnt gut doppelt so oft wie die Kehrmaschine** (13 gegen 6 %), bei so wenigen Kämpfen nicht gesichert.
+- **Stufe 7 ist nicht messbar schwerer als Stufe 6.** Auf Stufe 9 gewinnt der Suchbot öfter als auf Stufe 8 (5 gegen 2 von 75 Läufen, im Rahmen des Zufalls), die Umsichtige schafft Akt 1 dort seltener.
+- **Der Suchbot wurde nach den Messungen in «Stufe 0» und «Stufen, ohne Freischaltungen» geändert:** Bei Karten mit «Sonst» zählt er nur noch einen der beiden Zweige. Mit Ronja, allen Freischaltungen und denselben 150 Seeds gewann er vorher 30.7 % ± 7.4, danach 34.7 % ± 7.6.
 - **Akt 2 bleibt für die Spielerinnen schwer:** Rund die Hälfte derer, die Akt 1 schaffen, kommt nicht durch. Ihr Sieg liegt nur knapp beim Ziel von 5 %.
 - **Stufe 1 und Stufe 3 sind für den Suchbot nicht messbar schwerer** als die Stufe davor. Bei den kleinen Schadenszahlen der Bosse verschwindet der Zuschlag von 10 % oft beim Runden. Ein Versuch mit 25 % auf Stufe 1 und 20 % auf Stufe 3 war zu hart.
 - **Das Werk beendet 82.6 % der verlorenen Läufe des Suchbots, mit allen Freischaltungen 74.0 %.** Angestrebt waren höchstens 45 % je Boss.

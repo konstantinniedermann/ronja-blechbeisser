@@ -33,7 +33,7 @@ pruefeHund('ivy', {
       p.spiele('eishauch')
       expect([p.k.schutz, p.k.hand.length]).toEqual([0, 1])
       p.spiele('eishauch')
-      expect([p.k.schutz, p.ids('hand')]).toEqual([3, ['ducken']])
+      expect([p.k.schutz, p.ids('hand')]).toEqual([2, ['ducken']])
     },
     schneekugel: () => {
       const p = ivy(Array<string>(4).fill('schneeball'), { ...zwei, relikte: ['schneekugel'] })
@@ -159,12 +159,12 @@ describe('Karten mit besonderer Regel', () => {
 
   it('Frostluft: zuerst Frost, dann sinken alle Schwellen und frieren ein', () => {
     const p = ivy(['frostluft'], zwei)
-    p.g[0]!.zustaende.frost = 3
+    p.g[0]!.zustaende.frost = 4
     p.spiele('frostluft')
     expect([frost(p), eis(p), schwellen(p)]).toEqual([
       [0, 1],
       [1, 0],
-      [7, 4],
+      [8, 5],
     ])
   })
 
@@ -203,7 +203,7 @@ describe('Karten mit besonderer Regel', () => {
     p.spiele('tauwetter')
     expect(p.k.puste).toBe(9 - 1 - 1 + 4)
     p.spiele('schneepflug')
-    expect([p.verlust(), p.k.puste]).toEqual([[26, 26, 26], 11 - 2 + 2])
+    expect([p.verlust(), p.k.puste]).toEqual([[24, 24, 24], 11 - 2 + 2])
     expect(p.ids('verbraucht')).toEqual(['tauwetter', 'schneepflug'])
   })
 
@@ -233,7 +233,7 @@ describe('Talente', () => {
   it('Frostschutz: je Einfrieren einmal, zwei Stück zählen zusammen', () => {
     const p = ivy(['frostschutz', 'frostschutz+', 'eiszeit'], zwei)
     p.spiele('frostschutz').spiele('frostschutz').spiele('eiszeit')
-    expect(p.k.schutz).toBe(2 * (8 + 11))
+    expect(p.k.schutz).toBe(2 * (6 + 9))
   })
 
   it('Raureif: Frost je Treffer, der laufende Angriff wird schon schwächer', () => {

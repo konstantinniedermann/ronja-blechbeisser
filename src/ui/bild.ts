@@ -50,6 +50,11 @@ export type Heldenbild =
   'ruhe' | 'ausholen' | 'angriff' | 'treffer' | 'muede' | `dreh${0 | 1 | 2 | 3 | 4 | 5}`
 export const heldenbild = (held: HeldId, was: Heldenbild) => bildpfad('figuren', `${held}_${was}`)
 export const ortsbild = (ort: string) => bildpfad('orte', ort)
+/** Aktbild oder Schlussbild mit diesem Hund, sonst das mit Ronja. Was es gibt, steht seit dem Bauen fest. */
+export function hundeort(ort: string, held: HeldId, da: readonly string[] = __ORTE__): string {
+  const eigenes = `${ort}_${held}`
+  return da.includes(eigenes) ? eigenes : ort
+}
 
 /** So lange (ms) wartet ein Schirm höchstens auf seine Bilder. */
 const HOECHSTENS = 300

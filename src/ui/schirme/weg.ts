@@ -1,12 +1,13 @@
 // Wegkarte: der ganze Akt, der Boss oben. Leuchtende Orte sind ein Tipp entfernt, alle anderen erklären sich.
 import { GEBIETE, gruppe, maschine } from '../../daten/index.ts'
+import { aktNummer } from '../../sim/punkte.ts'
 import type { Knoten, Lauf, Ortsart } from '../../sim/typen.ts'
 import { bild, bildpfad, maschinenbild, symbol } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
-import { AKTE, ORTSREGEL, WEG } from '../texte.ts'
+import { AKTE, ENDLOS, fuerHund, ORTSREGEL, WEG } from '../texte.ts'
 import { ortsregelFenster } from './fenster.ts'
 import { kopf } from './kopf.ts'
-import { gegangen, lagen, stelle, type Lage } from './logik.ts'
+import { gegangen, hundename, lagen, stelle, type Lage } from './logik.ts'
 import { aktmusik, aktort, akttext, ueberschrift, type App, type Schirmbau } from './schirm.ts'
 
 const SVG = 'http://www.w3.org/2000/svg'
@@ -38,7 +39,16 @@ const WARUM: Record<Lage, string> = {
 }
 
 const erklaerung = (l: Lauf, art: Knoten['art']) =>
-  art === 'boss' && l.akt === AKTE.length ? WEG.bossLetzter : WEG.erklaerung[art]
+  fuerHund(
+    art !== 'boss'
+      ? WEG.erklaerung[art]
+      : l.endlos
+        ? ENDLOS.boss
+        : l.akt === AKTE.length
+          ? WEG.bossLetzter
+          : WEG.erklaerung.boss,
+    hundename(l.held),
+  )
 
 function erklaere(app: App, k: Knoten, lage: Lage): void {
   const l = app.lauf()
@@ -147,7 +157,7 @@ export function wegSchirm(app: App): Schirmbau {
     'main',
     'schirm laufschirm wegschirm',
     kopf(app),
-    ueberschrift(WEG.titel(l.akt, akttext(l)?.name ?? ''), 'nur-vorlesen'),
+    ueberschrift(WEG.titel(aktNummer(l), akttext(l)?.name ?? ''), 'nur-vorlesen'),
     el(
       'div',
       { klasse: 'scroll wegplatz', attr: { 'data-scroll': `weg-${l.akt}`, 'data-ziel': '.moeglich' } },

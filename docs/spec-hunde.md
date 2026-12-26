@@ -51,7 +51,7 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 | imWegStehen | Im Weg stehen | K | Trick | 1 | 7 (9) Schutz, 1 Markiert. |
 | anlehnen | Anlehnen | K | Angriff | 1 | 8 (11) Schaden. Ab 10 Schutz: 1 Matt. |
 | nachlegen | Nachlegen | K | Trick | 1 | 7 (9) Schutz. Ab 15 Schutz: Ziehe 1 Karte. |
-| sitzstreik | Sitzstreik | K | Trick | 2 | 13 (17) Schutz, 1 Matt an alle. |
+| sitzstreik | Sitzstreik | K | Trick | 2 | 11 (15) Schutz, 1 Matt an alle. |
 | winterspeck | Winterspeck | K | Trick | 1 | 5 (7) Schutz, 3 (4) Erholung. Verbraucht. |
 | querLiegen | Quer liegen | K | Trick | 1 | 5 (7) Schutz, 1 Struppig. |
 | grollen | Grollen | K | Trick | 0 | 2 (3) Struppig. Verbraucht. |
@@ -61,14 +61,14 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 | uebergewicht | Übergewicht | M | Talent | 1 | Jeder Rempler hat 3 (4) Wucht mehr. |
 | schwerpunkt | Schwerpunkt | M | Talent | 1 | Standfest hält 6 (9) Schutz mehr. |
 | massiv | Massiv | M | Trick | 1 | Ab 20 Schutz: 2 Puste, ziehe 1 (2) Karte. Sonst: 8 (10) Schutz. Verbraucht. |
-| winterschlaf | Winterschlaf | M | Trick | 2 | 16 (21) Schutz. Im nächsten Zug 2 Karten mehr. Verbraucht. |
+| winterschlaf | Winterschlaf | M | Trick | 2 | 13 (17) Schutz. Im nächsten Zug 2 Karten mehr. Verbraucht. |
 | igelfell | Igelfell | M | Talent | 2/1 | Zugende ab 15 Schutz: 1 Struppig. |
-| nachtragend | Nachtragend | M | Talent | 1 | Bei jedem Treffer gegen dich: 2 (3) Schutz. |
+| nachtragend | Nachtragend | M | Talent | 1 | Bei jedem Treffer gegen dich: 1 (2) Schutz. |
 | stachelwalze | Stachelwalze | M | Angriff | 2 | 3 (4) Schaden je Struppig an alle. |
 | festbeissen | Festbeissen | M | Angriff | 2 | 9 (12) Schaden, 2 Struppig. |
-| erdrutsch | Erdrutsch | S | Angriff | 3 | Rempeln: 10 (14) Schaden an alle, dazu 3 je Wucht. |
+| erdrutsch | Erdrutsch | S | Angriff | 3 | Rempeln: 8 (12) Schaden an alle, dazu 2 je Wucht. |
 | unbeirrbar | Unbeirrbar | S | Trick | 1/0 | Bis Zugende kosten Rempler keinen Schutz. Verbraucht. |
-| denkmal | Denkmal | S | Talent | 2 | Zugende: 1 Schaden je 3 (2) Schutz an alle. |
+| denkmal | Denkmal | S | Talent | 2 | Zugende: 1 Schaden je 4 (3) Schutz an alle. |
 | machtwort | Machtwort | S | Trick | 1 | 1 Matt an alle je 10 (8) Schutz. Verbraucht. |
 | mieseLaune | Miese Laune | S | Talent | 2/1 | Beim ersten Treffer je Zug: 1 Biss. |
 
@@ -84,7 +84,7 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 
 | id | Relikt | Stufe | Wirkung |
 |---|---|---|---|
-| breitesHalsband | Breites Halsband | Start | Jeder 2. Rempler: 4 Schutz. |
+| breitesHalsband | Breites Halsband | Start | Jeder 2. Rempler: 3 Schutz. |
 | tuerstopper | Türstopper | klein | Jeder Rempler hat 2 Wucht mehr. |
 | sandsack | Sandsack | mittel | Standfest hält 5 Schutz mehr. |
 | igelkissen | Igelkissen | mittel | Beim ersten Treffer je Zug: 3 Schaden an alle. |
@@ -110,9 +110,9 @@ Drei Spielweisen: **Dauerwurf** (werfen, holen, werfen), **Ballmeer** (viele Bä
 
 | id | Karte | | Art | Kosten | Wirkung |
 |---|---|---|---|---|---|
-| gelberBall | Gelber Ball | Start | Angriff | 1 | 5 (7) Schaden. Rückweg: 3 (4) Schaden. Ball. |
-| wegducken | Wegducken | Start | Trick | 1 | Ab 4 Handkarten: 7 (10) Schutz. Sonst: 5 (7) Schutz. |
-| hinterherhechten | Hinterherhechten | Start | Angriff | 1 | 4 (6) Schaden, dazu 2 je liegender Ball. |
+| gelberBall | Gelber Ball | Start | Angriff | 1 | 6 (8) Schaden. Rückweg: 4 (5) Schaden. Ball. |
+| wegducken | Wegducken | Start | Trick | 1 | Ab 4 Handkarten: 8 (11) Schutz. Sonst: 6 (8) Schutz. |
+| hinterherhechten | Hinterherhechten | Start | Angriff | 1 | 6 (8) Schaden, dazu 2 je liegender Ball. |
 | bring | Bring! | Start | Trick | 1/0 | Hole alle Bälle zurück. |
 | flummi | Flummi | K | Angriff | 0 | 2 (4) Schaden. Rückweg: 2 (3) Schaden. Ball. |
 | medizinball | Medizinball | K | Angriff | 2 | 12 (15) Schaden. Rückweg: 8 (10) Schaden. Ball. |
@@ -181,7 +181,7 @@ Drei Spielweisen: **Regenwetter** (alle nass halten), **Volle Ladung** (viel Nas
 | id | Karte | | Art | Kosten | Wirkung |
 |---|---|---|---|---|---|
 | nassePfote | Nasse Pfote | Start | Angriff | 1 | 4 (6) Schaden, 2 Nass. |
-| abschuetteln | Abschütteln | Start | Trick | 1 | 4 (6) Schutz, 1 Nass an alle. |
+| abschuetteln | Abschütteln | Start | Trick | 1 | 5 (7) Schutz, 1 Nass an alle. |
 | funkenschlag | Funkenschlag | Start | Angriff | 1 | Kurzschluss: 3 (4) Schaden je Nass. |
 | pfuetze | Pfütze | Start | Trick | 0 | 3 (4) Nass. |
 | gartenschlauch | Gartenschlauch | K | Trick | 1 | 3 (4) Nass an alle. |
@@ -258,7 +258,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | eispickel | Eispickel | Start | Angriff | 1 | Ist das Ziel Eingefroren: 16 (21) Schaden. Sonst: 7 (9) Schaden. |
 | schneeball | Schneeball | K | Angriff | 0 | 2× 2 (3) Schaden, 1 Frost. |
 | anhauchen | Anhauchen | K | Trick | 0 | 2 (3) Frost. Verbraucht. |
-| eisblock | Eisblock | K | Trick | 2 | 10 (13) Schutz, 3 Frost. |
+| eisblock | Eisblock | K | Trick | 2 | 10 (13) Schutz, 2 Frost. |
 | kaltstellen | Kaltstellen | K | Trick | 1 | 6 (9) Schutz. Schwelle am Ziel sinkt um 1. |
 | kaelteschock | Kälteschock | K | Angriff | 2 | 12 (16) Schaden. Hat das Ziel Frost: 2 Frost. |
 | schneegestoeber | Schneegestöber | K | Angriff | 2 | 3× 4 (5) Schaden an zufällige Gegner. 1 Frost an alle. |
@@ -268,9 +268,9 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | schlittern | Schlittern | K | Angriff | 1 | Ist das Ziel Eingefroren: 7 (9) Schaden. Ziehe 2 Karten. Sonst: 7 (9) Schaden. |
 | unterwolle | Unterwolle | K | Trick | 1 | 7 (10) Schutz. Ist eine Maschine Eingefroren: Ziehe 1 Karte. |
 | blitzeis | Blitzeis | M | Angriff | 1 | 5 (7) Schaden, 3 (4) Frost. Verbraucht. |
-| frostluft | Frostluft | M | Trick | 1 | 1 (2) Frost an alle. Alle Schwellen sinken um 2. |
-| frostschutz | Frostschutz | M | Talent | 1 | Friert eine Maschine ein: 8 (11) Schutz. |
-| raureif | Raureif | M | Talent | 1/0 | Bei jedem Treffer gegen dich: 1 Frost an den Angreifer. |
+| frostluft | Frostluft | M | Trick | 1 | 1 (2) Frost an alle. Alle Schwellen sinken um 1. |
+| frostschutz | Frostschutz | M | Talent | 1 | Friert eine Maschine ein: 6 (9) Schutz. |
+| raureif | Raureif | M | Talent | 2/1 | Bei jedem Treffer gegen dich: 1 Frost an den Angreifer. |
 | frostbeule | Frostbeule | M | Trick | 1 | Schwelle am Ziel steigt um 3. 3 (5) Frost. |
 | frostbrand | Frostbrand | M | Angriff | 2 | 3 (4) Schaden je Frost am Ziel an alle. |
 | winterruhe | Winterruhe | M | Trick | 2 | 4 (6) Erholung, 2 Frost an alle. Verbraucht. |
@@ -281,7 +281,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | ewigesEis | Ewiges Eis | S | Talent | 2 | Beim Einfrieren bleiben 3 (4) Frost. |
 | nordwind | Nordwind | S | Angriff | 2 | 6 (8) Schaden und 2 Frost an alle. Alle Schwellen steigen um 2. |
 | bruchkante | Bruchkante | S | Talent | 1 | Eingefrorene nehmen je Treffer 4 (6) Schaden mehr. |
-| schneepflug | Schneepflug | S | Angriff | 2 | 1 Puste je eingefrorene Maschine. 12 (16) Schaden an alle. Verbraucht. |
+| schneepflug | Schneepflug | S | Angriff | 2 | 1 Puste je eingefrorene Maschine. 10 (14) Schaden an alle. Verbraucht. |
 
 | Spielweise | Karten |
 |---|---|
@@ -296,7 +296,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 
 | id | Relikt | Stufe | Wirkung |
 |---|---|---|---|
-| kuehlakku | Kühlakku | Start | Friert eine Maschine ein: Ziehe 1 Karte, dazu 3 Schutz. |
+| kuehlakku | Kühlakku | Start | Friert eine Maschine ein: Ziehe 1 Karte, dazu 2 Schutz. |
 | schneekugel | Schneekugel | klein | Jeder 4. Angriff: 1 Frost an alle. |
 | thermometer | Thermometer | mittel | Alle Schwellen sind 1 tiefer. |
 | streusalz | Streusalz | mittel | Eingefrorene nehmen je Treffer 2 Schaden mehr. |
@@ -341,17 +341,17 @@ Drei Spielweisen: **Kanon** (viele Echos auf einmal warten lassen), **Nachhall**
 | schallwelle | Schallwelle | K | Angriff | 1 | 3 (4) Schaden an alle, dazu 2 je wartendes Echo. |
 | publikum | Publikum | M | Talent | 1 | Zugende ab 2 Echos: 4 (6) Schutz. |
 | luftholen | Luftholen | M | Trick | 0 | Ab 3 Echos: 2 Puste. Sonst: Ziehe 1 (2) Karte. Verbraucht. |
-| stimmgabel | Stimmgabel | M | Talent | 1 | Echos machen 2 (3) Schaden und Schutz mehr. |
+| stimmgabel | Stimmgabel | M | Talent | 1 | Echos machen 1 (2) Schaden und Schutz mehr. |
 | bergecho | Bergecho | M | Trick | 1 | Die nächsten 2 (3) Echos wirken mit voller Kraft. |
 | ohrwurm | Ohrwurm | M | Trick | 1 | Nimm 1 Karte aus der Ablage auf die Hand, dazu 2 (5) Schutz. Die nächste Karte hat Echo. |
-| wiegenlied | Wiegenlied | M | Trick | 2 | 2 Matt an alle, 4 (6) Erholung. Echo. Verbraucht. |
+| wiegenlied | Wiegenlied | M | Trick | 2 | 1 Matt an alle, 4 (6) Erholung. Echo. Verbraucht. |
 | dacapo | Dacapo | M | Trick | 1/0 | Alle Echos wirken sofort. |
 | paukenschlag | Paukenschlag | M | Angriff | 2 | 8 (12) Schaden. Alle Echos wirken sofort. |
 | hohesC | Hohes C | M | Angriff | 1 | 8 (11) Schaden. 1 Echo wirkt sofort. |
 | mehrstimmig | Mehrstimmig | M | Talent | 1 | Jedes Echo: 1 (2) Schaden an alle. |
 | doppelecho | Doppelecho | S | Talent | 3/2 | Neue Echos hallen 1 Zug länger. |
 | grosseBuehne | Grosse Bühne | S | Talent | 2/1 | Zugbeginn ab 3 Echos: Ziehe 2 Karten. |
-| arie | Arie | S | Angriff | 3 | 10 (14) Schaden und 2 Markiert an alle. Echo. |
+| arie | Arie | S | Angriff | 3 | 8 (12) Schaden und 2 Markiert an alle. Echo. |
 | selbstbewusst | Selbstbewusst | S | Trick | 1 | 1 (2) Biss. Echo. Verbraucht. |
 | schlussakkord | Schlussakkord | S | Trick | 2/1 | Alle Echos wirken sofort zweimal. Verbraucht. |
 
@@ -397,7 +397,7 @@ Drei Spielweisen: **Vorrat** (Grosses vergraben und warten), **Wühler** (dauern
 | id | Karte | | Art | Kosten | Wirkung |
 |---|---|---|---|---|---|
 | schaufelhieb | Schaufelhieb | Start | Angriff | 1 | 6 (8) Schaden. Als Fundstück: 1 Markiert. |
-| erdwall | Erdwall | Start | Trick | 1 | 5 (8) Schutz. Als Fundstück: Ziehe 1 Karte. |
+| erdwall | Erdwall | Start | Trick | 1 | 6 (9) Schutz. Als Fundstück: Ziehe 1 Karte. |
 | einbuddeln | Einbuddeln | Start | Trick | 0 | Vergrabe 1 Karte. Ausgebaut dazu: 3 Schutz. |
 | ausbuddeln | Ausbuddeln | Start | Trick | 1/0 | Buddle alle Karten aus. |
 | erdhaufen | Erdhaufen | K | Trick | 1 | 6 (9) Schutz. Vergrabe 1 Karte. |
@@ -420,12 +420,12 @@ Drei Spielweisen: **Vorrat** (Grosses vergraben und warten), **Wühler** (dauern
 | umgraben | Umgraben | M | Trick | 1/0 | Buddle alle Karten aus. Vergrabe 1 Karte. |
 | treuerStock | Treuer Stock | M | Angriff | 1 | 3× 3 (4) Schaden. Vergräbt sich. |
 | rostigeFalle | Rostige Falle | M | Trick | 1 | 1 (2) Markiert an alle. Vergräbt sich. |
-| rohdiamant | Rohdiamant | M | Angriff | 2 | 9 (12) Schaden. Als Fundstück: 1 Biss. Vergräbt sich. |
-| dinoknochen | Dinoknochen | S | Angriff | 4 | 36 (44) Schaden. |
-| allesVerstecken | Alles verstecken | S | Trick | 2 | 12 (16) Schutz. Vergrabe alle Handkarten. Verbraucht. |
+| rohdiamant | Rohdiamant | M | Angriff | 2 | 7 (10) Schaden. Als Fundstück: 1 Biss. Vergräbt sich. |
+| dinoknochen | Dinoknochen | S | Angriff | 4 | 30 (38) Schaden. |
+| allesVerstecken | Alles verstecken | S | Trick | 2 | 9 (13) Schutz. Vergrabe alle Handkarten. Verbraucht. |
 | erdarbeiten | Erdarbeiten | S | Talent | 2/1 | Taucht je Zug die erste Karte auf: 1 Puste. |
 | zeitkapsel | Zeitkapsel | S | Talent | 2/1 | Vergrabenes taucht 1 Zug früher auf. |
-| familienerbstueck | Familienerbstück | S | Angriff | 1 | Als Fundstück: 14 (18) Schaden. Sonst: 8 (10) Schaden. Vergräbt sich. |
+| familienerbstueck | Familienerbstück | S | Angriff | 1 | Als Fundstück: 12 (16) Schaden. Sonst: 8 (10) Schaden. Vergräbt sich. |
 
 | Spielweise | Karten |
 |---|---|
@@ -433,7 +433,7 @@ Drei Spielweisen: **Vorrat** (Grosses vergraben und warten), **Wühler** (dauern
 | Wühler | Loch buddeln · Nachgraben · Dreckspritzer · Spürnase · Tiefer graben · Stollen · Schatzkarte · Umgraben · Erdarbeiten |
 | Alte Bekannte | Dreck werfen · Alter Stiefel · Blechnapf · Treuer Stock · Rostige Falle · Rohdiamant · Zeitkapsel · Familienerbstück |
 
-- «Familienerbstück» macht als Fundstück 14 × 1.5 = 21 Schaden. Auf der Karte steht dann 21, in der Sammlung 14 mit dem Begriff Fundstück.
+- «Familienerbstück» macht als Fundstück 12 × 1.5 = 18 Schaden. Auf der Karte steht dann 18, in der Sammlung 12 mit dem Begriff Fundstück.
 - «Rohdiamant»: Aus 1 Biss werden als Fundstück durch den Faktor 2.
 - «Dinoknochen» kostet 4 und ist ohne Hilfe unspielbar. Das ist der Witz daran.
 - «Zeitkapsel» gilt nur für Karten, die danach vergraben werden, und wirkt einmal, auch wenn zwei liegen: früher als nach 1 Zug taucht nichts auf.
@@ -472,7 +472,7 @@ Alles in diesem Abschnitt baut **Task 12**, samt Kartentext, Fachwörtern, Prüf
 ### Neue Zähler und Bedingungen
 `Zahl` bekommt zwei freiwillige Felder:
 - `z` (Zustand) für die drei letzten Zähler.
-- `jeStapel: true` im Haken eines Zustands: Das fertige Ergebnis, nach dem Abrunden, gilt mal die Höhe dieses Zustands. So wirkt ein zweites gleiches Talent nochmals. Der Zustandstext zeigt die fertige Zahl: Zwei Denkmäler heissen «Zugende: 2 Schaden je 3 Schutz an alle». Gilt für Denkmal, Ballbesitz, Hamsterbacken und Siebzehn Bälle samt ihren `…Plus`, ebenso für Überschäumen. In `bausteine.ts` heisst der Helfer `jeStapel(je(…))`.
+- `jeStapel: true` im Haken eines Zustands: Das fertige Ergebnis, nach dem Abrunden, gilt mal die Höhe dieses Zustands. So wirkt ein zweites gleiches Talent nochmals. Der Zustandstext zeigt die fertige Zahl: Zwei Denkmäler heissen «Zugende: 2 Schaden je 4 Schutz an alle». Gilt für Denkmal, Ballbesitz, Hamsterbacken und Siebzehn Bälle samt ihren `…Plus`, ebenso für Überschäumen. In `bausteine.ts` heisst der Helfer `jeStapel(je(…))`.
 
 | Zähler | zählt | Text |
 |---|---|---|
@@ -611,7 +611,7 @@ Kraft und Schaden wie in Spec §8, vor Verstärkung der Gruppe. Bei Schneekanone
 | schneekanone | Schneekanone | 112 | Einschneien: 2 Matt, 10 Schaden · Pulverschnee: 4× 6 Schaden · Lawine: 30 Schaden | Zuerst zuschlagen, solange du nicht Matt bist |
 | seilwinde | Seilwinde | 120 | Straffen: 14 Schutz für die anderen · Einholen: 18 Schaden · Überlast: 12 Schaden, 2 Biss für die anderen | Die Helferin oder die Schläger zuerst? |
 | haecksler | Der Häcksler (Boss) | 170 | siehe unten | Hält deine Deckung immer mehr kleine Treffer aus? |
-| pumpe | Die Pumpe (Boss) | 380 | siehe unten | Schaffst du 40 Schaden, bevor sie überläuft? |
+| pumpe | Die Pumpe (Boss) | 270 | siehe unten | Schaffst du 40 Schaden, bevor sie überläuft? |
 | vorhutSpaeher | Späher (Boss) | 95 | Anpeilen: 2 Markiert · Sturzflug: 13 Schaden · Ausweichen | Wer fällt zuerst? |
 | vorhutRamme | Ramme (Boss) | 190 | Anlauf nehmen: holt aus, 10 Schutz · Rammen: 32 Schaden · Nachdrücken: 14 Schaden | |
 | vorhutNachschub | Nachschub (Boss) | 150 | Tempo: 1 Schnell für die anderen · Versorgen: 10 Schutz für die anderen · Ausladen: 12 Schaden, 1 Schraube in die Ablage | |
@@ -622,7 +622,7 @@ Kraft und Schaden wie in Spec §8, vor Verstärkung der Gruppe. Bei Schneekanone
 - Tipp: «Häckselt jede Runde schneller, bis er verstopft. Dann ist er offen.»
 
 **Die Pumpe** (Bach). `abbruchAb: 40`, wie bei der Mikrowelle.
-- Muster 1: Ansaugen (Angriff, Stärken: 10 Schaden, 2 Biss) → Kolben (Angriff: 2× 9) → Druck (Laden, Schutz: 12 Schutz) → Überlauf (Angriff: 30), dann von vorne.
+- Muster 1: Ansaugen (Angriff, Stärken: 10 Schaden, 2 Biss) → Kolben (Angriff: 2× 8) → Druck (Laden, Schutz: 12 Schutz) → Überlauf (Angriff: 22), dann von vorne.
 - 40 Schaden in einem Zug brechen ab, sie beginnt wieder beim Ansaugen. Der Biss bleibt: Wer immer abbricht, bekommt eine stärkere Pumpe.
 - Bei halber Kraft: Rohrbruch (Angriff, Schwächen: 12 Schaden, 1 Zerzaust) → Doppelkolben (Angriff: 4× 5) → Druck → Überlauf, dann von vorne.
 - Tipp: «Baut Druck auf und läuft dann über. 40 Schaden in einem Zug, und sie fängt von vorne an.»
@@ -639,7 +639,7 @@ Stärke in Klammern, ohne Angabe 1. Versatz heisst: Gleiche Maschinen beginnen a
 | Gebiet | leicht (3) | normal (6) | hart (3) | Boss |
 |---|---|---|---|---|
 | Wald | einHolzspalter: Holzspalter · laubMitToaster: Toaster, Laubbläser · zweiLaubblaeser: 2 Laubbläser (0.75, Versatz) | holzUndLaub: Holzspalter, Laubbläser · spalterMitToastern: 2 Toaster, Holzspalter · laubMitDrohne: Laubbläser, Drohne · waldwaesche: Waschmaschine, Laubbläser · dreiImLaub: 2 Toaster, Laubbläser · unterholz: Tumbler, Holzspalter (0.9) | hartHolzplatz: 2 Holzspalter (Versatz) · hartLichtung: Mähroboter, Toaster (0.9) · hartGeblaese: 2 Laubbläser, Drohne (Versatz) | bossHaecksler |
-| Bach | einHochdruck: Hochdruckreiniger · siederMitToastern: 2 Toaster, Tauchsieder (1.1) · siederMitDrohne: Tauchsieder, Drohne (1.1) | waschplatz: Hochdruckreiniger, Tauchsieder · zweiSieder: 2 Tauchsieder (Versatz) · bachwaesche: Waschmaschine, Tauchsieder (1.3) · abwasser: Geschirrspüler, Tauchsieder · hochdruckMitToastern: 2 Toaster, Hochdruckreiniger (1.1) · treibholz: Holzspalter, Laubbläser, Drohne (1.2) | hartKesselwagen: Hochdruckreiniger, Boiler · hartEisbach: Kühlschrank, Drohne · hartSiedepunkt: 3 Tauchsieder (Versatz) | bossPumpe |
+| Bach | einHochdruck: Hochdruckreiniger · siederMitToastern: 2 Toaster, Tauchsieder (1.1) · siederMitDrohne: Tauchsieder, Drohne (1.1) | waschplatz: Hochdruckreiniger, Tauchsieder · zweiSieder: 2 Tauchsieder (Versatz) · bachwaesche: Waschmaschine, Tauchsieder (1.3) · abwasser: Geschirrspüler, Tauchsieder · hochdruckMitToastern: 2 Toaster, Hochdruckreiniger (1.1) · treibholz: Holzspalter, Laubbläser, Drohne (1.2) | hartKesselwagen: Hochdruckreiniger, Boiler · hartEisbach: Kühlschrank, Drohne (0.7) · hartSiedepunkt: 3 Tauchsieder (Versatz) | bossPumpe |
 | Pass | schneeMitToaster: Schneekanone, Toaster (1.6) · windeMitDrohne: Drohne, Seilwinde (1.6) · schneeUndLaub: Laubbläser, Schneekanone (1.6) | bergstation: Schneekanone, Seilwinde (1.6) · lastenzug: Presse, Seilwinde (1.6) · luftpost: 2 Drohnen, Seilwinde (1.6, Versatz) · dauerschnee: 2 Schneekanonen (1.6, Versatz) · holzfaeller: 2 Holzspalter, Laubbläser (1.6, Versatz) · schmelzwasser: Hochdruckreiniger, Tauchsieder (1.35) | hartSteinschlag: Holzspalter, Presse (1.6) · hartWintersturm: Mähroboter, Schneekanone (1.6) · hartGipfel: Kühlschrank, Seilwinde (1.35) | bossVorhut |
 
 - Stärke unter 1 senkt nur die Kraft, nicht den Schaden. Das kann `maschinenSchaden` schon.

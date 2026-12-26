@@ -4,8 +4,9 @@
 import { karte, maschine } from '../../daten/index.ts'
 import { erlaubtKampf, probiere } from '../kampf.ts'
 import { lebende } from '../lage.ts'
-import { maschinenSchaden, regelAus } from '../rechnen.ts'
+import { hatZustand, maschinenSchaden, regel, regelAus } from '../rechnen.ts'
 import type { Befehl, Gegner, Kampf, Karte, Lauf, MaschinenBaustein, Muster } from '../typen.ts'
+import { hundelage } from './hundelage.ts'
 import { type Deckbild, deckbild, grundwert } from './wert.ts'
 
 const BREITE = 14
@@ -61,13 +62,16 @@ function kennung(l: Lauf): string {
 }
 
 // ---------- Maschinen einschätzen ----------
-function schadenVon(l: Lauf, g: Gegner, tu: MaschinenBaustein[], oel: number): number {
-  const mehr = regelAus(g.zustaende, 'schadenPlus')
+/** `frostWeg`: So viel Frost zählt nicht mit. */
+function schadenVon(l: Lauf, g: Gegner, tu: MaschinenBaustein[], oel: number, frostWeg = 0): number {
+  const mehr = regelAus(g.zustaende, 'schadenPlus') + frostWeg
+  const nass = g.zustaende.nass ? regel(l, 'nassDaempft') : 0
   let s = 0
   for (const b of tu) {
     if (b.t === 'angriff')
       s +=
-        (maschinenSchaden(l, g.id, b.schaden + (b.je ? b.je.schaden * oel : 0)) + mehr) *
+        // Frost und Nass machen einen Treffer schwächer, nie zu Gewinn.
+        Math.max(0, maschinenSchaden(l, g.id, b.schaden + (b.je ? b.je.schaden * oel : 0)) + mehr - nass) *
         Math.max(1, b.mal ?? 1)
     else if (b.t === 'ruf') s += 5 * b.anzahl
     else if (b.t === 'karte') s += 1.5 * b.anzahl
@@ -82,12 +86,14 @@ const VORAUS = 3
 /** Üblicher Schaden je Runde. Feste Abfolgen hat ein Spieler nach ein paar Kämpfen im Kopf, bei gewürfelten zählt das Mittel. */
 function gefahr(l: Lauf, g: Gegner, oel: number): { bald: number; mittel: number } {
   const def = maschine(g.id)
+  // Mit dem Einfrieren ist der Frost weg, auf Dauer zählt er hier nicht. Was er in den nächsten Runden bringt, steht in hundelage.ts.
+  const taut = g.zustaende.frost ?? 0
   const m: Muster = def.phasen?.[g.phase - 1]?.muster ?? def.muster
   if (m.art === 'wahl') {
     let summe = 0
     let gewicht = 0
     for (const z of m.zuege) {
-      summe += z.gewicht * schadenVon(l, g, def.zuege[z.zug]!.tu, oel)
+      summe += z.gewicht * schadenVon(l, g, def.zuege[z.zug]!.tu, oel, taut)
       gewicht += z.gewicht
     }
     return { bald: summe / gewicht, mittel: summe / gewicht }
@@ -96,7 +102,7 @@ function gefahr(l: Lauf, g: Gegner, oel: number): { bald: number; mittel: number
   let summe = 0
   let stelle = g.stelle
   for (let i = 0; i < VORAUS; i++) {
-    const s = schadenVon(l, g, def.zuege[m.zuege[stelle] ?? '']?.tu ?? [], oel)
+    const s = schadenVon(l, g, def.zuege[m.zuege[stelle] ?? '']?.tu ?? [], oel, i === 0 ? 0 : taut)
     if (i === 0) bald = s
     summe += s
     stelle = stelle + 1 < m.zuege.length ? stelle + 1 : (m.ab ?? 0)
@@ -157,7 +163,8 @@ function bewerteLage(l: Lauf, u: Umfeld, boss: boolean): number {
   for (const a of alle) {
     bis += a.zaeh
     kommt += a.mittel * (0.5 + bis / u.schlag)
-    bald += a.bald * (a.g.zustaende.matt ? 0.75 : 1)
+    // Eingefroren lässt sie die nächste Handlung aus.
+    if (!hatZustand(a.g, 'eingefroren')) bald += a.bald * (a.g.zustaende.matt ? 0.75 : 1)
     summe += a.mittel
   }
   const runden = Math.min(8, bis / u.schlag)
@@ -204,8 +211,15 @@ function bewerteLage(l: Lauf, u: Umfeld, boss: boolean): number {
   // Schutz, der liegen blieb, fängt die nächste Runde ab.
   w += Math.min(k.schutz, bald) * 0.6 + Math.max(0, k.schutz - bald) * (z.decke ? 0.2 : 0.05)
   w += Math.max(0, k.puste - 3) * 2.5 + Math.max(0, k.hand.length - 5) * 2
-  return jetzt - restverlust(-w) - 0.3 * runden
+  if (l.held !== 'ronja') w += hundelage(l, u.bild, { gegner: alle, runden, jeSchaden, bald })
+  // Auch wer nichts mehr abbekommt, muss den Kampf irgendwann gewinnen.
+  const zaudern = LANG_JE_RUNDE * Math.max(0, k.runde - LANG_AB) ** 2 * (bis / u.schlag)
+  return jetzt - restverlust(-w) - 0.3 * runden - zaudern
 }
+
+/** Ab dieser Runde drängt der Bot auf das Ende, jede Runde etwas mehr. */
+const LANG_AB = 20
+const LANG_JE_RUNDE = 0.05
 
 /** Kein Vorteil ist mehr wert als das Ende des Kampfs: Der erwartete Verlust nähert sich der Null, erreicht sie aber nie. */
 const GLATT = 6

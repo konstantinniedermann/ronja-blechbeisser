@@ -35,14 +35,14 @@ export const BACH: readonly MaschineDef[] = [
   maschine(
     'pumpe',
     'Die Pumpe',
-    380,
+    270,
     'gross',
     `Baut Druck auf und läuft dann über. ${ABBRUCH} Schaden in einem Zug, und sie fängt von vorne an.`,
     {
       ansaugen: ['Ansaugen', ['angriff', 'staerken'], hau(10), setz('biss', 2)],
-      kolben: ['Kolben', 'angriff', hau(9, 2)],
+      kolben: ['Kolben', 'angriff', hau(8, 2)],
       druck: ['Druck', ['laden', 'schutz'], panzer(12)],
-      ueberlauf: ['Überlauf', 'angriff', hau(30)],
+      ueberlauf: ['Überlauf', 'angriff', hau(22)],
       rohrbruch: ['Rohrbruch', ['angriff', 'schwaechen'], hau(12), setz('zerzaust', 1, 'held')],
       doppelkolben: ['Doppelkolben', 'angriff', hau(5, 4)],
     },

@@ -11,7 +11,7 @@ Schubs (0): Rempeln: 2 Schaden, dazu 1 je Wucht.  +  Rempeln: 5 Schaden, dazu 1 
 Im Weg stehen (1): 7 Schutz und 1 Markiert.  +  9 Schutz und 1 Markiert.
 Anlehnen (1): 8 Schaden. / Ab 10 Schutz: 1 Matt.  +  11 Schaden. / Ab 10 Schutz: 1 Matt.
 Nachlegen (1): 7 Schutz. / Ab 15 Schutz: Ziehe 1 Karte.  +  9 Schutz. / Ab 15 Schutz: Ziehe 1 Karte.
-Sitzstreik (2): 13 Schutz und 1 Matt an alle.  +  17 Schutz und 1 Matt an alle.
+Sitzstreik (2): 11 Schutz und 1 Matt an alle.  +  15 Schutz und 1 Matt an alle.
 Winterspeck (1): 5 Schutz und 3 Erholung. / Verbraucht.  +  7 Schutz und 4 Erholung. / Verbraucht.
 Quer liegen (1): 5 Schutz und 1 Struppig.  +  7 Schutz und 1 Struppig.
 Grollen (0): 2 Struppig. / Verbraucht.  +  3 Struppig. / Verbraucht.
@@ -21,20 +21,20 @@ Tür eindrücken (1): Rempeln: 5 Schaden. Ziehe 1 Karte je 5 Wucht.  +  Rempeln:
 Übergewicht (1): Jeder Rempler hat 3 Wucht mehr.  +  Jeder Rempler hat 4 Wucht mehr.
 Schwerpunkt (1): Standfest hält 6 Schutz mehr.  +  Standfest hält 9 Schutz mehr.
 Massiv (1): Ab 20 Schutz: 2 Puste. Ziehe 1 Karte. Sonst: 8 Schutz. / Verbraucht.  +  Ab 20 Schutz: 2 Puste. Ziehe 2 Karten. Sonst: 10 Schutz. / Verbraucht.
-Winterschlaf (2): 16 Schutz. / Im nächsten Zug 2 Karten mehr. / Verbraucht.  +  21 Schutz. / Im nächsten Zug 2 Karten mehr. / Verbraucht.
+Winterschlaf (2): 13 Schutz. / Im nächsten Zug 2 Karten mehr. / Verbraucht.  +  17 Schutz. / Im nächsten Zug 2 Karten mehr. / Verbraucht.
 Igelfell (2, ausgebaut 1): Zugende ab 15 Schutz: 1 Struppig.
-Nachtragend (1): Bei jedem Treffer gegen dich: 2 Schutz.  +  Bei jedem Treffer gegen dich: 3 Schutz.
+Nachtragend (1): Bei jedem Treffer gegen dich: 1 Schutz.  +  Bei jedem Treffer gegen dich: 2 Schutz.
 Stachelwalze (2): 3 Schaden je Struppig an alle.  +  4 Schaden je Struppig an alle.
 Festbeissen (2): 9 Schaden und 2 Struppig.  +  12 Schaden und 2 Struppig.
-Erdrutsch (3): Rempeln: 10 Schaden an alle, dazu 3 je Wucht.  +  Rempeln: 14 Schaden an alle, dazu 3 je Wucht.
+Erdrutsch (3): Rempeln: 8 Schaden an alle, dazu 2 je Wucht.  +  Rempeln: 12 Schaden an alle, dazu 2 je Wucht.
 Unbeirrbar (1, ausgebaut 0): Bis Zugende kosten Rempler keinen Schutz. / Verbraucht.
-Denkmal (2): Zugende: 1 Schaden je 3 Schutz an alle.  +  Zugende: 1 Schaden je 2 Schutz an alle.
+Denkmal (2): Zugende: 1 Schaden je 4 Schutz an alle.  +  Zugende: 1 Schaden je 3 Schutz an alle.
 Machtwort (1): 1 Matt an alle je 10 Schutz. / Verbraucht.  +  1 Matt an alle je 8 Schutz. / Verbraucht.
 Miese Laune (2, ausgebaut 1): Beim ersten Treffer je Zug: 1 Biss."
 `;
 
 exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `
-"Breites Halsband: Jeder 2. Rempler: 4 Schutz.
+"Breites Halsband: Jeder 2. Rempler: 3 Schutz.
 Türstopper: Jeder Rempler hat 2 Wucht mehr.
 Sandsack: Standfest hält 5 Schutz mehr.
 Igelkissen: Beim ersten Treffer je Zug: 3 Schaden an alle.
@@ -46,7 +46,7 @@ Schwerpunkt: Standfest hält 1 Schutz mehr.
 Igelfell: Zugende ab 15 Schutz: 1 Struppig.
 Nachtragend: Bei jedem Treffer gegen dich: 1 Schutz.
 Unbeirrbar: Bis Zugende kosten Rempler keinen Schutz.
+Denkmal: Zugende: 1 Schaden je 4 Schutz an alle.
 Denkmal: Zugende: 1 Schaden je 3 Schutz an alle.
-Denkmal: Zugende: 1 Schaden je 2 Schutz an alle.
 Miese Laune: Beim ersten Treffer je Zug: 1 Biss."
 `;

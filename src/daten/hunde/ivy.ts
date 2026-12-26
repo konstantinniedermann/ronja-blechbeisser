@@ -87,7 +87,7 @@ export const KARTEN: readonly KarteDef[] = [
     'eisblock',
     'Eisblock',
     2,
-    [schutz(z(10, 3)), gib('frost', z(3), 'eins')],
+    [schutz(z(10, 3)), gib('frost', z(2), 'eins')],
     ['wache', 'zustand_eingefroren'],
   ),
   klein.trick(
@@ -153,18 +153,18 @@ export const KARTEN: readonly KarteDef[] = [
     'frostluft',
     'Frostluft',
     1,
-    [gib('frost', z(1, 1), 'alle'), schwelle(z(-2), 'alle')],
+    [gib('frost', z(1, 1), 'alle'), schwelle(z(-1), 'alle')],
     ['heulen', 'relikt_thermometer'],
   ),
   mittel.talent(
     'frostschutz',
     'Frostschutz',
     1,
-    [gib('frostschutz', z(8, 3))],
+    [gib('frostschutz', z(6, 3))],
     ['sitz', 'zustand_frostschutz'],
   ),
-  mittel.talent('raureif', 'Raureif', 1, [gib('raureif', z(1))], ['wache', 'zustand_raureif'], {
-    kostenPlus: 0,
+  mittel.talent('raureif', 'Raureif', 2, [gib('raureif', z(1))], ['wache', 'zustand_raureif'], {
+    kostenPlus: 1,
   }),
   mittel.trick(
     'frostbeule',
@@ -212,7 +212,7 @@ export const KARTEN: readonly KarteDef[] = [
     'schneepflug',
     'Schneepflug',
     2,
-    [puste(jeGefrorene(1)), schaden(z(12, 4), 'alle')],
+    [puste(jeGefrorene(1)), schaden(z(10, 4), 'alle')],
     ['lauf', 'schaufel'],
     WEG,
   ),
@@ -229,7 +229,7 @@ const von =
   })
 
 export const RELIKTE: readonly ReliktDef[] = [
-  von('start')('kuehlakku', 'Kühlakku', [{ wann: 'eingefroren', tu: [ziehen(z(1)), schutz(z(3))] }]),
+  von('start')('kuehlakku', 'Kühlakku', [{ wann: 'eingefroren', tu: [ziehen(z(1)), schutz(z(2))] }]),
   von('klein')('schneekugel', 'Schneekugel', [
     { wann: 'karteGespielt', art: 'angriff', jede: 4, tu: [gib('frost', z(1), 'alle')] },
   ]),

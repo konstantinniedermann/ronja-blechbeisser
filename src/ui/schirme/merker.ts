@@ -1,5 +1,6 @@
 // Kleinigkeiten der Darstellung, die ein Neuladen überstehen sollen, aber nicht zum Spielstand gehören: gegangener Weg,
 // gesehenes Aktbild, was am jetzigen Ort geschah, was das Schlussbild zu feiern hatte. Fehlen sie, fehlt nur Schmuck.
+import { aktNummer } from '../../sim/punkte.ts'
 import type { Ereignis, Lauf } from '../../sim/typen.ts'
 import type { Ablage } from '../ablage.ts'
 import { geschehen } from './logik.ts'
@@ -11,6 +12,10 @@ export interface Schluss {
   vorher: number
   pakete: string[]
   stufe: number | null
+  hunde: string[]
+  gebiete: string[]
+  /** Der Endlos brachte mehr Reihen als je zuvor. */
+  rekord: boolean
 }
 interface Stand {
   kennung: string
@@ -27,6 +32,8 @@ export interface Merker {
   setze(l: Lauf, teil: Partial<Omit<Stand, 'kennung' | 'akt'>>): void
 }
 
+const texte = (x: unknown): string[] =>
+  Array.isArray(x) ? x.filter((y): y is string => typeof y === 'string') : []
 const istZahl = (x: unknown): x is number => typeof x === 'number'
 
 /** Nur, was sich auch zeigen lässt: Eine andere Fassung kann Unbekanntes hinterlassen. */
@@ -51,7 +58,10 @@ function lies(ablage: () => Ablage): Stand | null {
       akt: x.akt,
       spalten: Array.isArray(x.spalten) ? x.spalten.filter(istZahl) : [],
       aktbild: x.aktbild === true,
-      schluss: ganz ? s : null,
+      // Die letzten drei fehlen in Ständen aus Etappe 1.
+      schluss: ganz
+        ? { ...s, hunde: texte(s.hunde), gebiete: texte(s.gebiete), rekord: s.rekord === true }
+        : null,
       geschehen: zeigbar(x.geschehen),
     }
   } catch {
@@ -63,8 +73,8 @@ export function erstelleMerker(ablage: () => Ablage): Merker {
   let stand = lies(ablage)
   const hole = (l: Lauf): Stand => {
     const kennung = l.kennung ?? l.seed
-    if (stand?.kennung === kennung && stand.akt === l.akt) return stand
-    return { kennung, akt: l.akt, spalten: [], aktbild: false, schluss: null, geschehen: null }
+    if (stand?.kennung === kennung && stand.akt === aktNummer(l)) return stand
+    return { kennung, akt: aktNummer(l), spalten: [], aktbild: false, schluss: null, geschehen: null }
   }
   return {
     hole,

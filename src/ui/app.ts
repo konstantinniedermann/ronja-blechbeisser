@@ -3,28 +3,32 @@ import { erstelleTon } from '../audio/audio.ts'
 import { lageAus } from '../audio/ausEreignis.ts'
 import type { Stueck } from '../audio/musik.ts'
 import { GRUPPEN } from '../daten/index.ts'
-import { gibAuf, neuerLauf, tu } from '../sim/lauf.ts'
+import { gibAuf, neuerLauf, tageslauf, tu, weiterHinauf } from '../sim/lauf.ts'
+import { aktNummer } from '../sim/punkte.ts'
 import type { Befehl, Ereignis, Lauf } from '../sim/typen.ts'
 import { neuerSeed } from '../sim/zufall.ts'
 import { ablageFuer } from './ablage.ts'
 import { bilderDa, ladeGemach, ortsbild, tausche } from './bild.ts'
-import { el, knopf, oeffneFenster, type Fenster } from './dom.ts'
-import { einfuehrungGesehen, freieInhalte } from './fortschritt.ts'
+import { beobachteVerborgene, el, knopf, oeffneFenster, type Fenster } from './dom.ts'
+import { einfuehrungGesehen, freieInhalte, offeneGebiete, tagGespielt, tagSeed } from './fortschritt.ts'
 import { hoereAufInstallation } from './homescreen.ts'
 import { zeigeKampf, type Kampfschirm } from './kampf/ablauf.ts'
 import type { Kampfeinstellungen } from './kampf/bewegung.ts'
+import { kampfort } from './kampf/buehne.ts'
+import { absturzSchirm } from './schirme/absturz.ts'
 import { aktSchirm } from './schirme/akt.ts'
 import { letzteSchirm, sammlungSchirm } from './schirme/archiv.ts'
 import { deckwahlSchirm } from './schirme/deck.ts'
 import { einstellungenSchirm } from './schirme/einstellungen.ts'
 import { endeSchirm } from './schirme/ende.ts'
-import { istZuEnde, voraus } from './schirme/logik.ts'
+import { istZuEnde, tagesdatum, voraus } from './schirme/logik.ts'
 import { menueFenster } from './schirme/menue.ts'
 import { erstelleMerker } from './schirme/merker.ts'
 import { kisteSchirm, lohnSchirm, rastSchirm, spurSchirm, standSchirm } from './schirme/orte.ts'
 import { aktmusik, zeigeMehrUnten, type Ansicht, type App, type Schirmbau } from './schirme/schirm.ts'
 import { gewonnen, testlauf, verloren } from './schirme/testzugang.ts'
-import { frageNeu, heldenwahlSchirm, titelSchirm } from './schirme/titel.ts'
+import { frageNeu, titelSchirm } from './schirme/titel.ts'
+import { heldenwahlSchirm, tagSchirm } from './schirme/wahl.ts'
 import { wegSchirm } from './schirme/weg.ts'
 import { erstelleSpeicher, type Einstellungen, type Stand } from './speicher.ts'
 import { ALLG, HINWEISE, UEBERHOLT, VERWORFEN } from './texte.ts'
@@ -144,7 +148,7 @@ export function starteApp(wurzel: HTMLElement): void {
   function ladeStill(): void {
     lade()
     // Die Wahl für den neuen Lauf bleibt stehen; `starte` fragt nach, wenn nun einer offen ist.
-    if (ansicht === 'neu') return
+    if (['neu', 'eigen', 'tag'].includes(ansicht)) return
     schluessel = ''
     if (!lauf && ansicht === 'lauf') ansicht = 'titel'
     zeichne()
@@ -162,7 +166,13 @@ export function starteApp(wurzel: HTMLElement): void {
   function fuehreAus(b: Befehl): { lauf: Lauf; ereignisse: Ereignis[] } {
     const vorher = offenerLauf()
     if (ueberholtOffen) return { lauf: vorher, ereignisse: [] }
-    const r = tu(vorher, b)
+    let r: ReturnType<typeof tu>
+    try {
+      r = tu(vorher, b)
+    } catch (f) {
+      queueMicrotask(() => zeigeAbsturz(f))
+      return { lauf: vorher, ereignisse: [] }
+    }
     if (r.lauf === vorher) return r
     lauf = r.lauf
     for (const e of r.ereignisse) {
@@ -173,7 +183,7 @@ export function starteApp(wurzel: HTMLElement): void {
     gespeichert(speicher.speichereLauf(lauf))
     return r
   }
-  const ortVon = (l: Lauf) => [l.phase, l.akt, l.reihe, l.spalte].join()
+  const ortVon = (l: Lauf) => [l.phase, aktNummer(l), l.reihe, l.spalte].join()
   function befehl(b: Befehl, { vonSelbst = false } = {}): boolean {
     const vorher = offenerLauf()
     const { lauf: nachher, ereignisse } = fuehreAus(b)
@@ -216,7 +226,7 @@ export function starteApp(wurzel: HTMLElement): void {
 
   function kampfSchirm(l: Lauf): void {
     const boss = GRUPPEN[l.kampf?.gruppe ?? '']?.art === 'boss'
-    zeigeHintergrund({ ort: aktortVon(l), dunkel: 'kaum' })
+    zeigeHintergrund({ ort: kampfort(l), dunkel: 'kaum' })
     ton.musik(boss ? 'boss' : aktmusik(l))
     const einfuehrung = !speicher.fortschritt().einfuehrung
     kampf = zeigeKampf(platz, {
@@ -228,6 +238,7 @@ export function starteApp(wurzel: HTMLElement): void {
         ? { hinweise: { erledigt: () => void speicher.aendereFortschritt(einfuehrungGesehen) } }
         : {}),
       menue: () => menueFenster(app),
+      absturz: zeigeAbsturz,
       beendet: () => {
         geschehen = []
         // Ein Menü über dem letzten Zug gälte einem beendeten Lauf.
@@ -236,7 +247,6 @@ export function starteApp(wurzel: HTMLElement): void {
       },
     })
   }
-  const aktortVon = (l: Lauf) => GRUPPEN[l.kampf?.gruppe ?? '']?.ort ?? 'garten'
 
   function zeigeHintergrund(s: Pick<Schirmbau, 'ort' | 'dunkel'>): void {
     tausche(hinter, ortsbild(s.ort))
@@ -246,6 +256,8 @@ export function starteApp(wurzel: HTMLElement): void {
   function baue(): Schirmbau {
     if (ansicht === 'titel') return titelSchirm(app)
     if (ansicht === 'neu') return heldenwahlSchirm(app)
+    if (ansicht === 'eigen') return heldenwahlSchirm(app, true)
+    if (ansicht === 'tag') return tagSchirm(app)
     if (ansicht === 'sammlung') return sammlungSchirm(app)
     if (ansicht === 'letzte') return letzteSchirm(app)
     if (ansicht === 'einstellungen') return einstellungenSchirm(app)
@@ -271,14 +283,66 @@ export function starteApp(wurzel: HTMLElement): void {
   }
   const schluesselJetzt = (): string => {
     if (ansicht !== 'lauf' || !lauf) return ansicht
-    const { phase, akt, reihe, spalte, wahl, kennung } = lauf
-    return [kennung, phase, akt, reihe, spalte, wahl ? 'wahl' : '', merker.hole(lauf).aktbild].join()
+    const { phase, reihe, spalte, wahl, kennung } = lauf
+    return [
+      kennung,
+      phase,
+      aktNummer(lauf),
+      reihe,
+      spalte,
+      wahl ? 'wahl' : '',
+      merker.hole(lauf).aktbild,
+    ].join()
   }
 
   /** Zählt die Neubauten: Überholt einer den anderen, erscheint nur der letzte. */
   let bauNr = 0
   /** Der alte Schirm steht noch da, gilt aber nicht mehr. */
   let wartet = false
+
+  // ---------- Auffangnetz ----------
+  /** Statt des Laufs steht der Hinweis da, dass er sich nicht zeigen lässt. */
+  let abgestuerzt = false
+  function versuche(f: () => void): void {
+    try {
+      f()
+    } catch (fehler) {
+      zeigeAbsturz(fehler)
+    }
+  }
+  /** Der Lauf lässt sich nicht zeichnen. Er bleibt gespeichert, bis man ihn verwirft; der Fortschritt bleibt ohnehin. */
+  function zeigeAbsturz(fehler: unknown): void {
+    if (ansicht !== 'lauf') throw fehler
+    console.error(fehler)
+    abgestuerzt = true
+    wartet = false
+    bauNr++
+    schluessel = ''
+    raeume()
+    const alter = kampf
+    kampf = null
+    try {
+      alter?.schliesse()
+    } catch {
+      // Er ist ohnehin weg.
+    }
+    zeige(
+      absturzSchirm({
+        verwirf() {
+          // Was der Lauf bis hierher verdient hat, bleibt. War er schon gebucht, zählt er nicht nochmals.
+          try {
+            if (lauf) speicher.beendeLauf(gibAuf(lauf), Date.now())
+          } catch (f) {
+            console.error(f)
+          }
+          vergissLauf()
+          geh('titel')
+        },
+        zumTitel: () => geh('titel'),
+      }),
+      false,
+    )
+  }
 
   /**
    * Baut den Schirm neu. Bleibt es derselbe, bleiben auch Rollstand und Fokus, und nichts bewegt sich. Ein anderer
@@ -287,6 +351,10 @@ export function starteApp(wurzel: HTMLElement): void {
    * nach `UNGEFRAGT` etwas an.
    */
   function zeichne(kampfFertig = false, ungefragt = kampfFertig): void {
+    abgestuerzt = false
+    versuche(() => zeichneNeu(kampfFertig, ungefragt))
+  }
+  function zeichneNeu(kampfFertig: boolean, ungefragt: boolean): void {
     const neu = schluesselJetzt()
     const nr = ++bauNr
     wartet = false
@@ -310,7 +378,7 @@ export function starteApp(wurzel: HTMLElement): void {
       schluessel = neu
       letzterWechsel = performance.now()
       if (ungefragt) gesperrtBis = letzterWechsel + UNGEFRAGT
-      zeige(s, false)
+      versuche(() => zeige(s, false))
       window.setTimeout(() => ladeGemach(voraus(ansicht, lauf)), 200)
     })
   }
@@ -332,6 +400,7 @@ export function starteApp(wurzel: HTMLElement): void {
     if (!gleich) s.e.classList.add('neu')
     zeigeMehrUnten(s.e)
     platz.replaceChildren(s.e)
+    beobachteVerborgene(s.e)
     s.gezeigt?.()
     for (const e of platz.querySelectorAll<HTMLElement>('[data-scroll]')) {
       const [x, y] = (gleich && rollen.get(e.dataset.scroll)) || [0, 0]
@@ -361,6 +430,10 @@ export function starteApp(wurzel: HTMLElement): void {
   addEventListener('popstate', () => {
     // Fenster des Kampfs kennt nur der Kampf; Escape schliesst sie, ausser der offenen Wahl.
     if (gesperrt()) return schuetze()
+    if (abgestuerzt && fenster.length === 0) {
+      geh('titel')
+      return
+    }
     const oben = [...wurzel.querySelectorAll('.vorhang')].at(-1)
     const wahlImKampf = fenster.length === 0 && lauf?.kampf?.wahl
     if (oben) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
@@ -377,12 +450,13 @@ export function starteApp(wurzel: HTMLElement): void {
   })
 
   // ---------- App ----------
-  /** Kennung des offenen Laufs, dessen Ende der Titel schon erfragt hat */
+  /** Kennung des offenen Laufs, dessen Ende der Titel gerade erfragt hat */
   let darfEnden: string | undefined
-  function geh(a: Ansicht): void {
+  function geh(a: Ansicht, zugestimmt = false): void {
     raeume()
     ansicht = a === 'lauf' && !lauf ? 'titel' : a
-    if (a === 'neu') darfEnden = app.offen()?.kennung
+    // Gilt nur für diesen einen Besuch der Wahl: Wer sie verlässt, hat es sich anders überlegt.
+    darfEnden = zugestimmt ? app.offen()?.kennung : undefined
     zeichne()
     schuetze()
   }
@@ -400,15 +474,25 @@ export function starteApp(wurzel: HTMLElement): void {
     ton.schalter({ musik: e.musik, klaenge: e.klaenge })
   }
 
-  function beginne(l: Lauf): Lauf {
-    // Ein noch offener Lauf endet damit und zählt.
+  function beginne(baue: () => Lauf): Lauf {
+    // Ein noch offener Lauf endet damit und zählt. Erst danach entsteht der neue: War es der Tageslauf, ist er Übung.
     if (lauf) speicher.beendeLauf(gibAuf(lauf), Date.now())
-    const r = speicher.beginneLauf(l)
+    const r = speicher.beginneLauf(baue())
     lauf = r.lauf
     geschehen = []
     geh('lauf')
     gespeichert(r.stand)
     return r.lauf
+  }
+
+  /** Fragt nach, wenn dadurch ein offener Lauf endet. */
+  function beginneNeu(baue: () => Lauf): void {
+    // Ein anderer Tab kann inzwischen einen Lauf begonnen haben.
+    if (speicher.ueberholt()) lade()
+    const los = () => void beginne(baue)
+    const offen = app.offen()
+    if (offen && offen.kennung !== darfEnden) frageNeu(app, offen, los)
+    else los()
   }
 
   const app: App = {
@@ -424,22 +508,34 @@ export function starteApp(wurzel: HTMLElement): void {
     fenster: oeffne,
     raeume,
     melde,
-    starte({ held, stufe, seed }) {
-      // Ein anderer Tab kann inzwischen einen Lauf begonnen haben.
-      if (speicher.ueberholt()) lade()
-      const los = () =>
-        void beginne(
-          neuerLauf({
-            seed: seed ?? neuerSeed(Math.random()),
-            held,
-            stufe,
-            frei: freieInhalte(speicher.fortschritt()),
-            eigenerSeed: seed !== null,
-          }),
-        )
-      const offen = app.offen()
-      if (offen && offen.kennung !== darfEnden) frageNeu(app, offen, los)
-      else los()
+    starte: ({ held, stufe, seed, schalter }) =>
+      beginneNeu(() => {
+        const f = speicher.fortschritt()
+        return neuerLauf({
+          seed: seed ?? neuerSeed(Math.random()),
+          held,
+          stufe,
+          frei: freieInhalte(f),
+          gebiete: offeneGebiete(f).map((g) => g.id),
+          eigenerSeed: seed !== null || schalter !== undefined,
+          ...(schalter ? { modus: 'eigen', schalter } : {}),
+        })
+      }),
+    starteTag(datum) {
+      if (tagesdatum(new Date()) !== datum) return zeichne()
+      beginneNeu(() => tageslauf(tagSeed(datum), tagGespielt(speicher.fortschritt(), datum)))
+    },
+    hinauf() {
+      const sieg = offenerLauf()
+      const neu = weiterHinauf(sieg)
+      if (neu === sieg) return
+      // Der Sieg muss gebucht sein, bevor es weitergeht. Doppelt zählt er nie.
+      speicher.beendeLauf(sieg, Date.now())
+      lauf = neu
+      geschehen = []
+      merker.setze(neu, { schluss: null, geschehen: null })
+      gespeichert(speicher.speichereLauf(neu))
+      zeichne()
     },
     gibAuf() {
       lauf = gibAuf(offenerLauf())
@@ -526,7 +622,7 @@ export function starteApp(wurzel: HTMLElement): void {
         geh('lauf')
       },
       neu: ({ seed, stufe = 0, held = 'ronja', frei }) =>
-        beginne(neuerLauf({ seed, held, stufe, frei: frei ?? freieInhalte(speicher.fortschritt()) })),
+        beginne(() => neuerLauf({ seed, held, stufe, frei: frei ?? freieInhalte(speicher.fortschritt()) })),
       gewinne() {
         greifEin(gewonnen(offenerLauf()))
         zeichne()

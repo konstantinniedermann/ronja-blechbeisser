@@ -210,7 +210,13 @@ const mitFortschritt = (page: Page, f: object) =>
 test('Heldenwahl: zuletzt gespielte Stufe vorgewählt, sie steht auf dem Knopf', async ({ page, konsole }) => {
   void konsole
   const held = { laeufe: 4, siege: 3, beste: 500, gewonnen: 3 }
-  await mitFortschritt(page, { helden: { ronja: held }, letzte: [EINTRAG], gezaehlt: ['x'] })
+  await mitFortschritt(page, {
+    helden: { ronja: held },
+    letzte: [EINTRAG],
+    gezaehlt: ['x'],
+    hunde: ['gaius', 'hera', 'yuki'],
+    bosse: ['bossSchnitter', 'bossKehrmaschine', 'bossWerk'],
+  })
   await page.goto('./?test')
   await tippe(knopf(page, TITEL.neu))
   const los = page.locator('.fuss .haupt')
