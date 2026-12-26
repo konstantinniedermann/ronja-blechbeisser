@@ -1,6 +1,18 @@
 // Maschinen im Werk (Spec §8). Dazu kommen verstärkte Fassungen aus Akt 1 und 2, siehe gruppen.ts.
 import type { MaschineDef } from '../../sim/typen.ts'
-import { folge, hau, jeOelfleck, loese, maschine, panzer, ruf, setz, VERSTAERKT, wirf } from './bau.ts'
+import {
+  folge,
+  hau,
+  hauImWerk,
+  jeOelfleck,
+  kraftImWerk,
+  loese,
+  maschine,
+  panzer,
+  ruf,
+  setz,
+  wirf,
+} from './bau.ts'
 
 const SCHICHT: Partial<MaschineDef> = {
   start: { zustaende: { bund: 5 } },
@@ -8,10 +20,6 @@ const SCHICHT: Partial<MaschineDef> = {
 }
 
 // Laufband und Presse treten nur in verstärkten Gruppen auf. Die Zahlen hier sind die, die man dort sieht.
-const kraftImWerk = (n: number) => Math.round(n / VERSTAERKT)
-/** Vom Zuschlag auf die Kraft gilt für den Schaden die Hälfte (maschinenSchaden). */
-const hauImWerk = (n: number) => hau(n / (1 + (VERSTAERKT - 1) / 2))
-
 export const AKT3: readonly MaschineDef[] = [
   maschine(
     'laufband',

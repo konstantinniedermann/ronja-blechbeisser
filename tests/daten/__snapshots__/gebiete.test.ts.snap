@@ -1,0 +1,104 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`39 neue Gruppen, wörtlich nach der Spec 1`] = `
+"wald leicht einHolzspalter: holzspalter (1)
+wald leicht laubMitToaster: toaster, laubblaeser (1)
+wald leicht zweiLaubblaeser: laubblaeser, laubblaeser (0.75, Versatz 0 1)
+wald normal holzUndLaub: holzspalter, laubblaeser (1)
+wald normal spalterMitToastern: toaster, toaster, holzspalter (1)
+wald normal laubMitDrohne: laubblaeser, drohne (1)
+wald normal waldwaesche: waschmaschine, laubblaeser (1)
+wald normal dreiImLaub: toaster, toaster, laubblaeser (1)
+wald normal unterholz: tumbler, holzspalter (0.9)
+wald hart hartHolzplatz: holzspalter, holzspalter (1, Versatz 0 1)
+wald hart hartLichtung: maehroboter, toaster (0.9)
+wald hart hartGeblaese: laubblaeser, laubblaeser, drohne (1, Versatz 0 1 0)
+wald boss bossHaecksler: haecksler (1)
+bach leicht einHochdruck: hochdruckreiniger (1)
+bach leicht siederMitToastern: toaster, toaster, tauchsieder (1.1)
+bach leicht siederMitDrohne: tauchsieder, drohne (1.1)
+bach normal waschplatz: hochdruckreiniger, tauchsieder (1)
+bach normal zweiSieder: tauchsieder, tauchsieder (1, Versatz 0 1)
+bach normal bachwaesche: waschmaschine, tauchsieder (1.3)
+bach normal abwasser: geschirrspueler, tauchsieder (1)
+bach normal hochdruckMitToastern: toaster, toaster, hochdruckreiniger (1.1)
+bach normal treibholz: holzspalter, laubblaeser, drohne (1.2)
+bach hart hartKesselwagen: hochdruckreiniger, boiler (1)
+bach hart hartEisbach: kuehlschrank, drohne (1)
+bach hart hartSiedepunkt: tauchsieder, tauchsieder, tauchsieder (1, Versatz 0 1 2)
+bach boss bossPumpe: pumpe (1)
+pass leicht schneeMitToaster: schneekanone, toaster (1.6)
+pass leicht windeMitDrohne: drohne, seilwinde (1.6)
+pass leicht schneeUndLaub: laubblaeser, schneekanone (1.6)
+pass normal bergstation: schneekanone, seilwinde (1.6)
+pass normal lastenzug: presse, seilwinde (1.6)
+pass normal luftpost: drohne, drohne, seilwinde (1.6, Versatz 0 1 0)
+pass normal dauerschnee: schneekanone, schneekanone (1.6, Versatz 0 1)
+pass normal holzfaeller: holzspalter, holzspalter, laubblaeser (1.6, Versatz 0 1 0)
+pass normal schmelzwasser: hochdruckreiniger, tauchsieder (1.35)
+pass hart hartSteinschlag: holzspalter, presse (1.6)
+pass hart hartWintersturm: maehroboter, schneekanone (1.6)
+pass hart hartGipfel: kuehlschrank, seilwinde (1.35)
+pass boss bossVorhut: vorhutSpaeher, vorhutRamme, vorhutNachschub (1, Versatz 0 2 0)"
+`;
+
+exports[`Maschinen > Kraft und Handlungen der Reihe nach, mit den Zahlen aus der Spec 1`] = `
+"Laubbläser
+  Aufwirbeln: legt 2 Russ in deinen Nachziehstapel.
+  Gegenluft: macht 6 Schaden und gibt dir 1 Matt.
+  Vollgas: macht 12 Schaden.
+  Aufwirbeln: legt 2 Russ in deinen Nachziehstapel.
+Holzspalter
+  Klotz auflegen: bekommt 6 Schutz.
+  Spalten: macht 20 Schaden.
+  Splitter: macht 3× 3 Schaden.
+  Klotz auflegen: bekommt 6 Schutz.
+Hochdruckreiniger
+  Vorspülen: macht 8 Schaden und gibt dir 2 Zerzaust.
+  Strahl: macht 23 Schaden.
+  Fächerdüse: macht 3× 6 Schaden.
+  Vorspülen: macht 8 Schaden und gibt dir 2 Zerzaust.
+Tauchsieder
+  Aufkochen: macht 9 Schaden und bekommt 4 Struppig.
+  Sieden: macht 2× 8 Schaden.
+  Abkühlen: verliert «Struppig» und bekommt 10 Schutz.
+  Aufkochen: macht 9 Schaden und bekommt 4 Struppig.
+Schneekanone
+  Einschneien: macht 10 Schaden und gibt dir 2 Matt.
+  Pulverschnee: macht 4× 6 Schaden.
+  Lawine: macht 30 Schaden.
+  Einschneien: macht 10 Schaden und gibt dir 2 Matt.
+Seilwinde
+  Straffen: gibt den anderen 14 Schutz.
+  Einholen: macht 18 Schaden.
+  Überlast: macht 12 Schaden und gibt den anderen 2 Biss.
+  Straffen: gibt den anderen 14 Schutz.
+Der Häcksler
+  Anwerfen: bekommt 10 Schutz und 1 Biss.
+  Häckseln: macht 2× 5 Schaden.
+  Schneller: macht 3× 5 Schaden.
+  Noch schneller: macht 4× 5 Schaden.
+  Verstopft: bekommt 2 Markiert.
+  Anwerfen: bekommt 10 Schutz und 1 Biss.
+Die Pumpe
+  Ansaugen: macht 10 Schaden und bekommt 2 Biss.
+  Kolben: macht 2× 9 Schaden.
+  Druck: bekommt 12 Schutz.
+  Überlauf: macht 30 Schaden.
+  Ansaugen: macht 10 Schaden und bekommt 2 Biss.
+Späher
+  Anpeilen: gibt dir 2 Markiert.
+  Sturzflug: macht 13 Schaden.
+  Ausweichen: weicht aus.
+  Anpeilen: gibt dir 2 Markiert.
+Ramme
+  Nachdrücken: macht 14 Schaden.
+  Anlauf nehmen: bekommt 10 Schutz.
+  Rammen: macht 32 Schaden.
+  Nachdrücken: macht 14 Schaden.
+Nachschub
+  Tempo: gibt den anderen 1 Schnell.
+  Versorgen: gibt den anderen 10 Schutz.
+  Ausladen: macht 12 Schaden und legt 1 Schraube in deine Ablage.
+  Tempo: gibt den anderen 1 Schnell."
+`;

@@ -312,6 +312,8 @@ export interface MaschineDef {
 export type Kampfart = 'normal' | 'hart' | 'boss'
 export interface GruppeDef {
   id: string
+  /** Wie sie auf der Wegkarte heisst; fehlt er, wie ihre erste Maschine */
+  name?: string
   akt: number
   art: Kampfart
   maschinen: string[]
@@ -332,6 +334,8 @@ export interface GebietDef {
   id: string
   akt: number
   name: string
+  /** Name der Ortsregel */
+  regel?: string
   /** Hintergründe */
   bilder: { kampf: string; boss: string }
   /** Ortsregel */
