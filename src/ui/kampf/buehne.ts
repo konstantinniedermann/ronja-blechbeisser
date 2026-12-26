@@ -13,6 +13,7 @@ import {
   symbol,
   symbolpfad,
   tausche,
+  zustandssymbol,
   type Heldenbild,
 } from '../bild.ts'
 import { el, schreibe, setzeStil } from '../dom.ts'
@@ -596,7 +597,7 @@ export function erstelleBuehne(
       case 'zustand':
         rechne(e.wer, (s) => (s.zustaende = { ...s.zustaende, [e.z]: e.jetzt }))
         if (e.n <= 0) return 0
-        schwebe(e.wer, 'zust', symbol(`zustand_${e.z}`), `+${e.n}`)
+        schwebe(e.wer, 'zust', symbol(zustandssymbol(e.z)), `+${e.n}`)
         return 140
       case 'abgewehrt':
         schwebe(e.wer, 'wort', symbol('zustand_blech'), KAMPF.abgewehrt)

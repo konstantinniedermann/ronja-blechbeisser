@@ -1,5 +1,5 @@
 // Bildpfade, Vorladen und Ersatz. Fehlt ein Bild, bleibt das Spiel bedienbar: Es verschwindet, sein Text bleibt.
-import { MASCHINEN } from '../daten/index.ts'
+import { MASCHINEN, ZUSTAENDE } from '../daten/index.ts'
 import type { Gegner, HeldId, KarteDef } from '../sim/typen.ts'
 import { GELIEHEN } from './geliehen.ts'
 
@@ -7,6 +7,12 @@ export type Ordner = 'figuren' | 'karten' | 'orte' | 'symbole'
 export const bildpfad = (ordner: Ordner, name: string) => `./assets/${ordner}/${name}.webp`
 
 export const symbolpfad = (name: string) => bildpfad('symbole', GELIEHEN[name] ?? name)
+
+/** Name des Symbols eines Zustands, für `symbol`. Talente mit zwei Fassungen teilen sich eines (`ZustandDef.bild`). */
+export function zustandssymbol(id: string): string {
+  const eigen = `zustand_${id}`
+  return eigen in GELIEHEN ? eigen : `zustand_${ZUSTAENDE[id]?.bild ?? id}`
+}
 
 /** Schmuckbild. `sagt` nur, wenn der Text daneben es nicht schon sagt. */
 export function bild(pfad: string, klasse = '', sagt = ''): HTMLImageElement {
