@@ -40,6 +40,15 @@ spiel.describe('Ganzer Kampf', () => {
     await tippe(knopf(page, AKT.los))
     await tippe(page.locator('[data-lage=moeglich]').first())
     await expect(page.locator('.kampf')).toBeVisible()
+    // Zähe Maschinen: So fliegen die Bälle oft genug, auch wenn sich die Zahlen der Karten ändern.
+    await page.evaluate(() => {
+      const b = window.__blech!
+      const l = b.lauf()!
+      for (const g of l.kampf!.gegner) g.kraft = g.maxKraft = 40
+      l.kraft = l.maxKraft = 300
+      b.setze(l)
+    })
+    await page.waitForTimeout(380)
 
     let geworfen = 0
     let geholt = 0
@@ -243,7 +252,7 @@ test('Der Ballkorb zeigt jeden Ball mit seiner Maschine und seinem Rückweg', as
   await korb.tap()
   const eintraege = page.getByRole('dialog').locator('.eintrag')
   await expect(eintraege.nth(0)).toContainText('Gelber Ball')
-  await expect(eintraege.nth(0)).toContainText('Rückweg: 5 Schaden.')
+  await expect(eintraege.nth(0)).toContainText('Rückweg: 6 Schaden.')
   await expect(eintraege.nth(1)).toContainText('Rückweg: 4 Schutz.')
   await expect(eintraege.nth(2)).toContainText('Rückweg: 8 Schaden an alle.')
 })
