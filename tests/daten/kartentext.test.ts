@@ -26,27 +26,14 @@ import {
 } from '../../src/daten/kartentext.ts'
 import type { Lauf, Textzeile, TextTeil } from '../../src/sim/typen.ts'
 import { probe } from '../sim/hilfe-kampf.ts'
+import { gemeinsame, umbruch } from './herkunft.ts'
 
-/** Echte Karten: ohne die Proben, die hilfe-kampf.ts einträgt */
-const karten = Object.values(KARTEN).filter((k) => k.name !== k.id)
-const relikte = Object.values(RELIKTE).filter((r) => r.name !== r.id)
-const leckerli = Object.values(LECKERLI).filter((l) => l.name !== l.id)
+/** Echte Inhalte: ohne die Proben, die hilfe-kampf.ts einträgt, und ohne die der sechs Hunde (hunde/<hund>.test.ts) */
+const karten = gemeinsame(KARTEN)
+const relikte = gemeinsame(RELIKTE)
+const leckerli = gemeinsame(LECKERLI)
 const maschinen = Object.values(MASCHINEN).filter((m) => m.name !== m.id)
 
-/** Zeilen nach dem Umbruch an Wortgrenzen */
-function umbruch(zeilen: Textzeile[], breite = 34): string[] {
-  return zeilen.flatMap((z) => {
-    const fertig: string[] = []
-    let zeile = ''
-    for (const wort of alsText(z).split(' ')) {
-      if (zeile && zeile.length + 1 + wort.length > breite) {
-        fertig.push(zeile)
-        zeile = wort
-      } else zeile = zeile ? `${zeile} ${wort}` : wort
-    }
-    return [...fertig, zeile]
-  })
-}
 const text = (id: string, plus = false, l?: Lauf, ziel?: number) =>
   kartentext(karte(id), plus, l, ziel).map(alsText).join(' ')
 const zahlen = (zeilen: Textzeile[]) =>
@@ -59,7 +46,7 @@ describe('Länge', () => {
     for (const k of karten)
       for (const plus of [false, true])
         for (const l of [undefined, p.l]) {
-          const zeilen = umbruch(kartentext(k, plus, l))
+          const zeilen = umbruch(kartentext(k, plus, l).map(alsText))
           expect(zeilen.length, `${k.id}: ${zeilen.join(' / ')}`).toBeLessThanOrEqual(3)
           for (const z of zeilen) expect(z.length, z).toBeLessThanOrEqual(34)
         }
@@ -87,9 +74,9 @@ describe('Wortlaut', () => {
     expect(relikte.map((r) => `${r.name}: ${alsText(relikttext(r.id))}`).join('\n')).toMatchSnapshot()
     expect(leckerli.map((l) => `${l.name}: ${alsText(leckerlitext(l.id))}`).join('\n')).toMatchSnapshot()
     expect(
-      Object.keys(ZUSTAENDE)
+      gemeinsame(ZUSTAENDE)
         .map(
-          (id) =>
+          ({ id }) =>
             `${ZUSTAENDE[id]!.name}: ${alsText(zustandstext(id, 1))}  3:  ${alsText(zustandstext(id, 3))}`,
         )
         .join('\n'),

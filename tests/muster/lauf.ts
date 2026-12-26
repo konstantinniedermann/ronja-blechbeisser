@@ -2,10 +2,19 @@
 import { GRUPPEN } from '../../src/daten/index.ts'
 import { starteKampf } from '../../src/sim/kampf.ts'
 import { FASSUNG } from '../../src/sim/lauf.ts'
-import type { Kampfart, Karte, Lauf } from '../../src/sim/typen.ts'
+import type { HeldId, Kampfart, Karte, Lauf } from '../../src/sim/typen.ts'
 import { stroeme } from '../../src/sim/zufall.ts'
+import './hunde.ts'
 
 export interface Muster {
+  held?: HeldId
+  /** Karte bei der Maschine an dieser Stelle */
+  baelle?: [id: string, stelle: number][]
+  echos?: string[]
+  /** Karte und Züge bis zum Auftauchen */
+  gruben?: [id: string, zuege: number][]
+  /** Stellen der Fundstücke auf der Hand */
+  fund?: number[]
   gegner?: string[]
   art?: Kampfart
   akt?: number
@@ -23,7 +32,7 @@ export interface Muster {
   gespieltImZug?: number
   zustaende?: Record<string, number>
   /** Abweichungen je Maschine, von links */
-  maschinen?: { kraft?: number; schutz?: number; zustaende?: Record<string, number> }[]
+  maschinen?: { kraft?: number; schutz?: number; schwelle?: number; zustaende?: Record<string, number> }[]
   schnell?: boolean
   wenigerBewegung?: 'system' | 'an' | 'aus'
   hinweise?: boolean
@@ -54,7 +63,7 @@ export function baueLauf(m: Muster): Lauf {
     seed: 'MUSTER',
     eigenerSeed: false,
     zufall: stroeme('MUSTER'),
-    held: 'ronja',
+    held: m.held ?? 'ronja',
     stufe: 0,
     frei: [],
     akt: m.akt ?? 1,
@@ -97,5 +106,12 @@ export function baueLauf(m: Muster): Lauf {
     const da = k.gegner[i]
     if (da) Object.assign(da, g, { zustaende: { ...da.zustaende, ...g.zustaende } })
   })
+  const stelle = (i: number) => k.gegner[i]?.nr ?? 1
+  if (m.baelle)
+    k.baelle = m.baelle.map(([id, i]) => ({ karte: karteAus(id, k.naechsteNr++), ziel: stelle(i) }))
+  if (m.echos)
+    k.echos = m.echos.map((id) => ({ nr: k.naechsteNr++, id, plus: false, ziel: stelle(0), zuege: 1 }))
+  if (m.gruben) k.gruben = m.gruben.map(([id, zuege]) => ({ karte: karteAus(id, k.naechsteNr++), zuege }))
+  for (const i of m.fund ?? []) if (k.hand[i]) k.hand[i].fund = true
   return l
 }

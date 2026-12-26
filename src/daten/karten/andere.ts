@@ -106,7 +106,7 @@ export const LAST: readonly KarteDef[] = [
   last(
     'schrott',
     'kurzschluss',
-    'Kurzschluss',
+    'Wackelkontakt',
     { pose: 'schuetteln', symbol: 'gewitter' },
     { beimZiehen: [puste(z(-1))] },
   ),

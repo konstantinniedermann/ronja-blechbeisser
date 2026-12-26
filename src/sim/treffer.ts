@@ -1,8 +1,9 @@
 // Schaden, Schutz, Heilung und Zustände an Held und Maschinen, samt Ausfall und Niederlage.
-import { maschine, RELIKTE, zustand } from '../daten/index.ts'
+import { maschine, RELIKTE, ZUSTAENDE, zustand } from '../daten/index.ts'
 import { beginneMuster, maschineTut } from './gegner.ts'
 import { loeseAus } from './haken.ts'
-import { type Lage, lebende, melde } from './lage.ts'
+import { pruefeAlleSchwellen, pruefeFrost } from './frost.ts'
+import { type Lage, lebende, lenkeUm, melde } from './lage.ts'
 import { kartenZurueck } from './stapel.ts'
 import {
   ERSTER_ANGRIFF,
@@ -85,10 +86,15 @@ export function legeZustand(x: Lage, wer: Gegner | null, z: Zustand, n: number):
   if (hoehe === 'abgewehrt') {
     melde(x, { art: 'abgewehrt', wer: wer ? wer.nr : 'held', z })
     legeZustand(x, wer, 'blech', -1)
-  } else setzeZustand(x, wer, z, hoehe)
+    return
+  }
+  setzeZustand(x, wer, z, hoehe)
+  if (wer) {
+    if (z === 'frost' && n > 0) pruefeFrost(x, wer)
+  } else if (ZUSTAENDE[z]?.regeln?.schwellePlus) pruefeAlleSchwellen(x)
 }
 
-function setzeZustand(x: Lage, wer: Gegner | null, z: Zustand, hoehe: number): void {
+export function setzeZustand(x: Lage, wer: Gegner | null, z: Zustand, hoehe: number): void {
   const { zustaende } = wer ?? x.k
   const n = hoehe - (zustaende[z] ?? 0)
   if (n === 0) return
@@ -184,6 +190,7 @@ function faelltAus(x: Lage, g: Gegner): void {
     const { wennAndereFaellt } = maschine(o.id)
     if (wennAndereFaellt) maschineTut(x, o, wennAndereFaellt)
   }
+  lenkeUm(x.k, g.nr)
   loeseAus(x, 'gegnerBesiegt')
   if (!x.ende && lebende(x.k).length === 0) x.ende = 'sieg'
 }

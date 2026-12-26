@@ -1,8 +1,9 @@
 // Haken von Zuständen, Talenten und Relikten auslösen. Zähler liegen in kampf.haken.
-import { RELIKTE, ZUSTAENDE } from '../daten/index.ts'
+import { GEBIETE, RELIKTE, ZUSTAENDE } from '../daten/index.ts'
 import { type Lage, melde } from './lage.ts'
+import { erfuellt } from './rechnen.ts'
 import type { Anlass, Baustein, Haken, Kartenart } from './typen.ts'
-import { bedingung, fuehre } from './wirkung.ts'
+import { fuehre } from './wirkung.ts'
 
 /** Harte Grenzen gegen Ketten, die sich selbst auslösen: je Befehl und in der Tiefe. Danach bleibt es still. */
 const HAKEN_JE_BEFEHL = 400
@@ -13,7 +14,7 @@ export interface Umstand {
   ziel?: number | null
 }
 
-/** Zuerst Zustände und Talente, dann Relikte in der Reihenfolge des Erhalts. */
+/** Zuerst Zustände und Talente, dann Relikte in der Reihenfolge des Erhalts, zuletzt der Ort. */
 export function loeseAus(x: Lage, wann: Anlass, u: Umstand = {}): void {
   if (x.ende) return
   const { k, l } = x
@@ -34,12 +35,16 @@ export function loeseAus(x: Lage, wann: Anlass, u: Umstand = {}): void {
       if (h.jede) r.stand = k.haken[schluessel] ?? 0
     })
   }
+  if (!l.gebiet) return
+  GEBIETE[l.gebiet]?.haken?.forEach((h, i) => {
+    if (h.wann === wann) pruefe(x, h, 'ort', l.gebiet as string, `o:${l.gebiet}:${i}`, 1, u)
+  })
 }
 
 function pruefe(
   x: Lage,
   h: Haken,
-  quelle: 'relikt' | 'zustand',
+  quelle: 'relikt' | 'zustand' | 'ort',
   id: string,
   schluessel: string,
   stapel: number,
@@ -47,7 +52,7 @@ function pruefe(
 ): void {
   if (x.ende || stapel <= 0 || (h.art && h.art !== u.art)) return
   const ziel = u.ziel ?? null
-  if (wirktNichts(x, h.tu, ziel)) return
+  if (wirktNichts(x, h.tu, ziel, stapel)) return
   if (x.haken >= HAKEN_JE_BEFEHL || x.tiefe >= TIEFE) return
   const zaehler = x.k.haken
   if (h.jede) {
@@ -69,6 +74,6 @@ function pruefe(
 }
 
 /** Steht alles unter Bedingungen, die gerade nicht erfüllt sind, löst der Haken gar nicht erst aus. */
-function wirktNichts(x: Lage, tu: Baustein[], ziel: number | null): boolean {
-  return tu.every((b) => b.t === 'wenn' && !b.sonst && !bedingung(x, b.bed, ziel, null))
+function wirktNichts(x: Lage, tu: Baustein[], ziel: number | null, stapel: number): boolean {
+  return tu.every((b) => b.t === 'wenn' && !b.sonst && !erfuellt(x.l, b.bed, { ziel, schwung: null, stapel }))
 }

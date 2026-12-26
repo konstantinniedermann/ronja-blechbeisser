@@ -1,0 +1,58 @@
+import { expect, it } from 'vitest'
+import { gebiettext, alsText } from '../../src/daten/kartentext.ts'
+import { gib, kurzschluss, puste, schaden, wenn, z, ziehen } from '../../src/daten/bausteine.ts'
+import { GEBIETE } from '../../src/daten/index.ts'
+import type { Haken } from '../../src/sim/typen.ts'
+import { vorschau } from '../../src/sim/kampf.ts'
+import { blitzpfad, verbundene } from '../../src/ui/kampf/funken.ts'
+import { karte, probe } from '../sim/hunde/hilfe.ts'
+
+karte('uiFunke', [wenn({ art: 'keinSchutz' }, [kurzschluss(z(2))])])
+karte('uiBiss', [schaden(z(5), 'alle')])
+
+it('Funken verbinden ohne Ziel alle Nassen, mit Ziel nur, wen es trifft', () => {
+  const p = probe({ hand: ['uiFunke', 'uiBiss'], gegner: ['puppe', 'puppe', 'puppe'] })
+  const [a, b, c] = p.g.map((g) => g.nr) as [number, number, number]
+  p.g[0]!.zustaende.nass = 2
+  p.g[2]!.zustaende.nass = 1
+  const [funke, biss] = p.k.hand as [(typeof p.k.hand)[0], (typeof p.k.hand)[0]]
+  expect(verbundene(p.l, funke, null)).toEqual([a, c])
+  expect(verbundene(p.l, funke, vorschau(p.l, funke.nr, a))).toEqual([a, c])
+  // Ein trockenes Ziel löst nichts aus.
+  expect(verbundene(p.l, funke, vorschau(p.l, funke.nr, b))).toEqual([])
+  expect(verbundene(p.l, biss, vorschau(p.l, biss.nr))).toEqual([])
+})
+
+it('der Blitz geht durch alle Punkte', () => {
+  const d = blitzpfad([
+    { x: 10, y: 20 },
+    { x: 110, y: 20 },
+    { x: 200, y: 50 },
+  ])
+  expect(d).toMatch(/^M10 20L/)
+  expect(d).toContain('L110 20L')
+  expect(d).toMatch(/L200 50$/)
+  expect(blitzpfad([])).toBe('')
+})
+
+it('Ortsregeln als Text (docs/spec-hunde.md §9), ohne Regel leer', () => {
+  const text = (h: Haken) => {
+    GEBIETE.uiOrt = {
+      ...{ id: 'uiOrt', akt: 1, name: 'P', bilder: { kampf: 'garten', boss: 'obst' } },
+      haken: [h],
+    }
+    return alsText(gebiettext('uiOrt'))
+  }
+  const beide = (name: string, n: number) => [gib(name, z(n), 'alle'), gib(name, z(n))]
+  expect([
+    text({ wann: 'zugBeginn', jede: 3, tu: beide('markiert', 2) }),
+    text({ wann: 'zugBeginn', jede: 2, tu: [ziehen(z(2)), puste(z(-1))] }),
+    text({ wann: 'kampfBeginn', tu: beide('biss', 1) }),
+  ]).toEqual([
+    'Jeder 3. Zugbeginn: 2 Markiert an alle. Du bekommst 2 Markiert.',
+    'Jeder 2. Zugbeginn: Ziehe 2 Karten, dazu 1 Puste weniger.',
+    'Kampfbeginn: 1 Biss an alle Maschinen und 1 Biss.',
+  ])
+  expect(gebiettext('garten')).toEqual([])
+  delete GEBIETE.uiOrt
+})

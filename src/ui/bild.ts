@@ -1,16 +1,11 @@
 // Bildpfade, Vorladen und Ersatz. Fehlt ein Bild, bleibt das Spiel bedienbar: Es verschwindet, sein Text bleibt.
 import { MASCHINEN } from '../daten/index.ts'
 import type { Gegner, HeldId, KarteDef } from '../sim/typen.ts'
+import { GELIEHEN } from './geliehen.ts'
 
 export type Ordner = 'figuren' | 'karten' | 'orte' | 'symbole'
 export const bildpfad = (ordner: Ordner, name: string) => `./assets/${ordner}/${name}.webp`
 
-/** Zustände ohne eigenes Bild leihen sich eines. */
-const GELIEHEN: Record<string, string> = {
-  zustand_zugluftPlus: 'zustand_zugluft',
-  zustand_zottelfell: 'zustand_struppig',
-  zustand_nachschub: 'nachziehen',
-}
 export const symbolpfad = (name: string) => bildpfad('symbole', GELIEHEN[name] ?? name)
 
 /** Schmuckbild. `sagt` nur, wenn der Text daneben es nicht schon sagt. */

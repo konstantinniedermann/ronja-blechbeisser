@@ -1,10 +1,10 @@
 // Kopfzeile im Kampf: Kraft, Knochen, Deck, Menü, darunter Relikte und Leckerli.
-import { leckerli, RELIKTE } from '../../daten/index.ts'
+import { GEBIETE, leckerli, RELIKTE } from '../../daten/index.ts'
 import type { Lauf } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, schreibe, verborgene } from '../dom.ts'
 import { KAMPF } from '../texte.ts'
-import { zeigeKarten, zeigeRelikt } from './fenster.ts'
+import { zeigeKarten, zeigeOrt, zeigeRelikt } from './fenster.ts'
 
 export function erstelleKopfzeile(
   schirm: HTMLElement,
@@ -63,7 +63,18 @@ export function erstelleKopfzeile(
       const stand = JSON.stringify([lauf.relikte, lauf.leckerli])
       if (stand === gezeichnet) return
       gezeichnet = stand
+      const gebiet = GEBIETE[lauf.gebiet ?? '']
       relikte.replaceChildren(
+        // Ein Ort mit eigener Regel steht als Schild zuvorderst.
+        ...(gebiet?.haken
+          ? [
+              knopf(symbol(`gebiet_${gebiet.id}`), () => zeigeOrt(schirm, gebiet.id), {
+                klasse: 'blank tippbar',
+                sagt: gebiet.name,
+                attr: { 'data-ort': gebiet.id },
+              }),
+            ]
+          : []),
         ...lauf.relikte.map((r) =>
           knopf(
             [symbol(`relikt_${r.id}`), r.stand > 0 ? el('b', '', r.stand) : null],

@@ -43,15 +43,20 @@ export function verdecke(l: Lauf): Lauf {
 function kennung(l: Lauf): string {
   const k = l.kampf
   if (!k || l.phase !== 'kampf') return `${l.phase}${l.kraft}`
-  const hand = k.hand.map((c) => `${c.id}${c.plus ? '+' : ''}${c.kostenJetzt ?? ''}`).sort()
+  const hand = k.hand
+    .map((c) => `${c.id}${c.plus ? '+' : ''}${c.kostenJetzt ?? ''}${c.fund ? 'f' : ''}`)
+    .sort()
   const gegner = k.gegner.map(
-    (g) => `${g.nr}:${g.kraft}:${g.schutz}:${g.absicht.zug}:${JSON.stringify(g.zustaende)}`,
+    (g) =>
+      `${g.nr}:${g.kraft}:${g.schutz}:${g.absicht.zug}:${JSON.stringify(g.zustaende)}${g.schwelle ?? ''}`,
   )
   return [
     [l.kraft, k.schutz, k.puste, k.schwung, k.zug.length, k.ablage.length, k.runde, k.wahl?.tat ?? ''],
     hand,
     gegner,
     [JSON.stringify(k.zustaende), l.leckerli],
+    // Bei Bällen, Echos und Vergrabenem zählt die Reihenfolge.
+    JSON.stringify([k.baelle, k.echos, k.gruben]),
   ].join('|')
 }
 

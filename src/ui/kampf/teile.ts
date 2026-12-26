@@ -83,18 +83,50 @@ export function erstelleSchwungleiste() {
   }
 }
 
-/** Zustände als Symbole mit Höhe. Was nicht Platz hat, zählt die letzte Marke zusammen. */
+/** Bälle, die vor einer Maschine liegen. Ab dem vierten steht die Zahl da. */
+export function zeichneBaelle(e: HTMLElement, n: number): void {
+  if (e.dataset.n === String(n)) return
+  e.dataset.n = String(n)
+  e.replaceChildren(
+    ...Array.from({ length: n > 3 ? 1 : n }, () => symbol('ball')),
+    ...(n > 3 ? [el('b', '', n)] : []),
+  )
+}
+
+/** Frost einer Maschine, gefüllt bis zur Schwelle. So breit wie zwei Zustände. */
+function thermometer(frost: number, schwelle: number): HTMLElement {
+  return el(
+    'span',
+    { klasse: 'thermometer', attr: { 'data-z': 'frost' } },
+    symbol('zustand_frost', '', ZUSTAENDE.frost?.name ?? ''),
+    el(
+      'span',
+      'thermometer-rohr',
+      el('i', { stil: { transform: `translateX(${Math.min(1, frost / schwelle) * 100 - 100}%)` } }),
+      el('b', '', `${frost}/${schwelle}`),
+    ),
+  )
+}
+/** Marken, deren Platz das Thermometer braucht */
+const THERMOMETER = 2
+
+/** Zustände als Symbole mit Höhe. Was nicht Platz hat, zählt die letzte Marke zusammen. An Maschinen steht Frost zuerst,
+ * als Thermometer. */
 export function zeichneZustaende(
   e: HTMLElement,
   zustaende: Record<string, number>,
-  hoechstens: number,
+  platz: number,
+  frost?: { schwelle: number; immer: boolean },
 ): void {
-  const alle = Object.entries(zustaende).filter(([, n]) => n > 0)
-  const stand = `${hoechstens}|${alle.join()}`
+  const kalt = frost && (frost.immer || (zustaende.frost ?? 0) > 0)
+  const alle = Object.entries(zustaende).filter(([z, n]) => n > 0 && !(kalt && z === 'frost'))
+  const hoechstens = Math.max(1, kalt ? platz - THERMOMETER : platz)
+  const stand = `${hoechstens}|${alle.join()}|${kalt ? `${zustaende.frost ?? 0}/${frost.schwelle}` : ''}`
   if (e.dataset.stand === stand) return
   e.dataset.stand = stand
   const zeigt = alle.length > hoechstens ? alle.slice(0, hoechstens - 1) : alle
   e.replaceChildren(
+    ...(kalt ? [thermometer(zustaende.frost ?? 0, frost.schwelle)] : []),
     ...zeigt.map(([id, n]) => {
       const d = ZUSTAENDE[id]
       return el(

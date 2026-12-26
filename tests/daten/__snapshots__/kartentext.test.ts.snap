@@ -113,7 +113,7 @@ Ausreisser (0): 8 Schaden. / Flüchtig. Verbraucht.  +  11 Schaden. / Flüchtig.
 Schraube (-): Unspielbar.
 Russ (-): Unspielbar. Flüchtig.
 Ölfleck (1): Zugende auf der Hand: Du nimmst 2 Schaden. / Verbraucht.
-Kurzschluss (-): Unspielbar. / Beim Ziehen: 1 Puste weniger.
+Wackelkontakt (-): Unspielbar. / Beim Ziehen: 1 Puste weniger.
 Flohstich (-): Unspielbar. / Zugende auf der Hand: Du verlierst 1 Kraft.
 Verfilzt (-): Unspielbar.
 Schlechtes Gewissen (-): Unspielbar. Nicht entfernbar."
@@ -147,7 +147,7 @@ Daunenjacke: Bis zu 4 Schutz verfallen nie.
 Goldener Napf: Kampfbeginn: 1 Biss und 1 Flink.
 Notfallkeks: Einmal je Lauf: Statt einzuschlafen, stehst du mit 30 % Kraft auf.
 Werkzeugkasten: 1 Puste mehr je Zug. Kampfbeginn: 2 Ölflecke in den Nachziehstapel.
-Batterie: 1 Puste mehr je Zug. Kampfbeginn: 1 Kurzschluss in den Nachziehstapel.
+Batterie: 1 Puste mehr je Zug. Kampfbeginn: 1 Wackelkontakt in den Nachziehstapel.
 Schwere Kette: 1 Puste mehr je Zug. 1 Karte weniger je Zug.
 Alarmanlage: 1 Puste mehr je Zug. Kampfbeginn: 1 Struppig an alle Maschinen.
 Magnet: 1 Puste mehr je Zug. Deine volle Kraft sinkt um 14."
@@ -176,6 +176,9 @@ Struppig: Wer angreift, nimmt je Treffer 1 Schaden.  3:  Wer angreift, nimmt je 
 Erholung: Heilt am Zugende 1 Kraft, danach 1 weniger.  3:  Heilt am Zugende 3 Kraft, danach 1 weniger.
 Kuscheldecke: Schutz verfällt nicht. Noch 1 Zug.  3:  Schutz verfällt nicht. Noch 3 Züge.
 Dickes Blech: Wehrt den nächsten schlechten Zustand ab.  3:  Wehrt die nächsten 3 schlechten Zustände ab.
+Nass: Tut allein nichts. Ein Kurzschluss macht daraus Schaden.  3:  Tut allein nichts. Ein Kurzschluss macht daraus Schaden.
+Frost: Macht je Treffer 1 Schaden weniger. An der Schwelle friert die Maschine ein.  3:  Macht je Treffer 3 Schaden weniger. An der Schwelle friert die Maschine ein.
+Eingefroren: Lässt die nächste Handlung aus.  3:  Lässt die nächste Handlung aus.
 Vorrat: Im nächsten Zug 1 Puste mehr.  3:  Im nächsten Zug 3 Puste mehr.
 Nachschub: Im nächsten Zug 1 Karte mehr.  3:  Im nächsten Zug 3 Karten mehr.
 Angetäuscht: Die nächste Pirouette behält die Hälfte des Schwungs.  3:  Die nächsten 3 Pirouetten behalten die Hälfte des Schwungs.

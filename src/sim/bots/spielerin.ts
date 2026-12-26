@@ -18,7 +18,7 @@ const nenntSchutz = (tu: readonly Baustein[]): boolean =>
   tu.some(
     (b) =>
       b.t === 'schutz' ||
-      (b.t === 'entladen' && nenntSchutz(b.tu)) ||
+      ((b.t === 'entladen' || b.t === 'rempeln') && nenntSchutz(b.tu)) ||
       (b.t === 'wenn' && (nenntSchutz(b.dann) || nenntSchutz(b.sonst ?? []))),
   )
 

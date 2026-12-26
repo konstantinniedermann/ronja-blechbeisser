@@ -541,17 +541,18 @@ Mehrere `nassRest` oder `rest: 'haelfte'`: Es zählt der grösste. Alle anderen 
 |---|---|
 | `Karte.fund?: true` | Fundstück; verschwindet wie `kostenJetzt`, wenn die Karte die Hand verlässt |
 | `Kampf.baelle?: { karte, ziel }[]` | liegende Bälle, älteste zuerst |
-| `Kampf.echos?: { id, plus, ziel, zuege }[]` | wartende Echos, `zuege` meist 1 |
+| `Kampf.echos?: { nr, id, plus, ziel, zuege }[]` | wartende Echos, `zuege` meist 1; `nr` ist eindeutig je Kampf |
 | `Kampf.gruben?: { karte, zuege }[]` | vergrabene Karten und Züge bis zum Auftauchen |
 | `Gegner.schwelle?: number` | fehlt: 6 |
-| `Auftrag.wucht?`, `Auftrag.faktor?`, `Auftrag.echo?` | für `rempeln`, Echo und Fundstück |
+| `Auftrag.wucht?`, `Auftrag.faktor?`, `Auftrag.echo?`, `Auftrag.rueckweg?` | für `rempeln`, Echo, Fundstück und Rückweg; `faktor` in Prozent (50, 100, 150), damit kein Rundungsfehler eine Zahl hebt |
+| `Auftrag.schritt?` | nächster Schritt eines mehrteiligen Ablaufs (Ball, Echo, Auftauchen, Haken), damit eine offene Wahl ihn anhalten kann |
 | `Lauf.gebiete?: string[]`, `Lauf.gebiet?: string` | offene neue Gebiete ab Laufbeginn; Gebiet des laufenden Akts. Fehlen sie: Garten, Dorf, Werk |
 | `Lauf.modus?`, `Lauf.schalter?: string[]`, `Lauf.endlos?: number` | §10; `endlos` ist die Nummer des Endlos-Akts |
 | `GruppeDef.gebiet?`, `PaketDef.held?`, `KarteDef.nurHeld?` | §9, §15, §12 |
 | `GebietDef { id, akt, name, bilder, haken? }`, `SchalterDef { id, name, regeln? }` | `loeseAus` kennt das Gebiet als dritte Quelle nach den Relikten, `regel()` die Schalter |
 | `HeldDef.regeln?: Regeln` | dauernde Regeln eines Hundes, Gaius: `{ schutzBleibt: 10 }`; `regel()` zählt sie mit |
 
-Neue Ereignisse für die Oberfläche: `rempelt`, `ballLiegt`, `ballZurueck`, `kurzschluss`, `eingefroren`, `aufgetaut`, `echoWartet`, `echoHallt`, `vergraben`, `aufgetaucht`.
+Neue Ereignisse für die Oberfläche: `rempelt`, `ballLiegt`, `ballZurueck`, `kurzschluss`, `schwelle`, `eingefroren`, `aufgetaut`, `echoWartet`, `echoHallt`, `vergraben`, `aufgetaucht`.
 
 ### Neue Fachwörter
 | Wort | Erklärung |

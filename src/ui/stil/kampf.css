@@ -877,6 +877,285 @@
   color: var(--tinte);
 }
 
+/* ---------- Zeichen der Hunde ---------- */
+.k-tafel.ohne-leiste {
+  grid-template-rows: 18px 24px;
+  gap: 5px;
+}
+.ohne-leiste .zustaende {
+  height: 24px;
+  font-size: 0.95rem;
+}
+.ohne-leiste .zustand img {
+  width: 24px;
+  height: 24px;
+}
+/* Rechts neben dem Hund, über der Zeile. Die Lesekarte liegt darüber. */
+.k-zeichen {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% - var(--zeile) + 6px);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 3px;
+  border: 1.5px solid rgb(247 236 213 / 0.3);
+  border-radius: 12px;
+  background: rgb(11 15 28 / 0.72);
+  color: var(--text);
+}
+.zahlschild {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 42px;
+}
+.zahlschild img {
+  width: 100%;
+  height: 100%;
+}
+.zahlschild.leer img {
+  opacity: 0.45;
+}
+.zahlschild b,
+.huegel b {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 9px;
+  background: var(--papier);
+  color: var(--tinte);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.dingreihe {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 3px;
+}
+.k-zeichen:has(.dingreihe:empty) {
+  display: none;
+}
+.dingreihe-mehr {
+  position: absolute;
+  top: -12px;
+  left: -10px;
+  padding: 0 5px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 9px;
+  background: var(--licht);
+  color: var(--tinte);
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+.huegel {
+  position: relative;
+  width: 34px;
+  height: 34px;
+}
+.huegel img {
+  width: 100%;
+  height: 100%;
+}
+.bildchen {
+  position: relative;
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 7px;
+  background: var(--rahmen, var(--blech-hell));
+  overflow: hidden;
+}
+.bildchen img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bildchen .bildchen-symbol {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 50%;
+}
+/* Gaius: Jeder Stein hält, was lose darüber liegt, steht als Zahl daneben. */
+.sockel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 26px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+}
+.sockel-steine {
+  display: flex;
+  flex: 1;
+  gap: 1px;
+}
+.sockel-steine i {
+  flex: 1;
+  height: 11px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 2px;
+  background: rgb(247 236 213 / 0.2);
+}
+.sockel-steine i.an {
+  background: linear-gradient(#c9ccd6, #868c9c);
+}
+.sockel-lose {
+  color: #a9d6ff;
+}
+.sockel-wucht {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.sockel img {
+  width: 16px;
+  height: 16px;
+}
+.g-baelle {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 2px #000;
+}
+.g-baelle img {
+  width: 24px;
+  height: 24px;
+}
+.thermometer {
+  display: inline-flex;
+  align-items: center;
+}
+.thermometer > img {
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+}
+.thermometer-rohr {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 15px;
+  margin-left: -6px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 0 8px 8px 0;
+  background: #14273f;
+  overflow: hidden;
+}
+.thermometer-rohr i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#8fdcff, #2f8fcb);
+}
+.thermometer-rohr b {
+  position: relative;
+  padding-left: 3px;
+  color: #fff;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 3px #000,
+    0 0 2px #000;
+}
+/* Eisblock, die Absicht ist durchgestrichen */
+.gegner.eis .g-figur::after {
+  content: '';
+  position: absolute;
+  inset: -3% -2% -2%;
+  border: 2px solid rgb(214 244 255 / 0.85);
+  border-radius: 10px;
+  background:
+    linear-gradient(
+      115deg,
+      transparent 22%,
+      rgb(255 255 255 / 0.5) 23% 30%,
+      transparent 31% 38%,
+      rgb(255 255 255 / 0.3) 39% 42%,
+      transparent 43%
+    ),
+    rgb(126 205 245 / 0.42);
+}
+.kampf .gegner.eis:not(.aus) :is(.g0, .g1) {
+  animation: none;
+}
+.gegner.eis .absicht {
+  position: relative;
+  border-color: #8fdcff;
+}
+.gegner.eis .absicht > * {
+  opacity: 0.55;
+}
+.gegner.eis .absicht::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  left: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: #d6f4ff;
+  box-shadow: 0 0 0 1px var(--umriss);
+  transform: rotate(-14deg);
+}
+.k-funken {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Die Funken eines Treffers liegen über den Maschinen, die der Vorschau hinter ihren Tafeln. */
+.k-held ~ .k-funken {
+  z-index: 37;
+}
+.k-funken.an {
+  visibility: visible;
+}
+.k-funken path {
+  fill: none;
+  stroke-linejoin: round;
+}
+.k-funken .rand {
+  stroke: #1c5fb0;
+  stroke-width: 7;
+}
+.k-funken .kern {
+  stroke: #e9f8ff;
+  stroke-width: 2.5;
+}
+.schwebt.ding {
+  font-size: 1.6rem;
+}
+.eintrag .bildchen {
+  width: 34px;
+}
+.eintrag > div > p {
+  margin: 0;
+}
+
 /* ---------- Bewegung ---------- */
 .kampf:not(.ruhig) .atmet {
   animation: atmen 2.6s ease-in-out infinite;

@@ -395,34 +395,27 @@ export const KARTE = {
 const karten = (n: number) => (n === 1 ? '1 Karte' : `${n} Karten`)
 /** Wo lange Kartennamen brechen dürfen, wenn die Karte schmal ist */
 export const TRENNUNG: Record<string, string> = Object.fromEntries(
-  [
-    'an|täuschen',
-    'aus|reisser',
-    'be|wegung',
-    'brem|sen',
-    'dauer|dreher',
-    'decken|burg',
-    'decken|wurf',
-    'doppel|schnapper',
-    'durch|atmen',
-    'freuden|tanz',
-    'kurz|schluss',
-    'kuschel|königin',
-    'leit|wölfin',
-    'mittags|schlaf',
-    'pfoten|hieb',
-    'rückwärts|dreh',
-    'schnüf|feln',
-    'schüt|teln',
-    'schwanz|jagd',
-    'schlech|tes',
-    'täu|schen',
-    'über|schlag',
-    'vorbei|rennen',
-    'waden|beisser',
-    'wirbel|wind',
-    'zottel|fell',
-  ].map((w) => [w.replace('|', ''), w]),
+  (
+    'abriss|birne ab|schütteln an|täuschen auf|wischen aus|buddeln aus|reisser ball|besitz ' +
+    'be|wegung borsten|hieb breit|seite brem|sen bruch|kante dauer|dreher decken|burg ' +
+    'decken|wurf dino|knochen donner|wetter doppel|echo doppel|schnapper dreck|spritzer durch|atmen ' +
+    'durch|marsch ein|buddeln ein|drücken ein|sammeln erd|arbeiten familien|erbstück fest|beissen ' +
+    'frech|dachs freuden|tanz frost|beule frost|brand frost|schutz funken|schlag garten|schlauch ' +
+    'gewitter|front hamster|backen hinterher|hechten hoch|spannung jagd|fieber kabel|salat kälte|schock ' +
+    'kalt|stellen katzen|jammer knochen|hieb kreuz|feuer kuschel|königin leit|wölfin leucht|ball ' +
+    'maulwurfs|hügel medizin|ball mehr|stimmig mittags|schlaf nach|graben nach|tragend nass|forsch ' +
+    'nicker|chen pauken|schlag pfoten|hieb pfützen|sprung rein|springen roh|diamant rückwärts|dreh ' +
+    'rutsch|partie schall|welle schatz|karte schaufel|hieb schlech|tes schlit|tern schluss|akkord ' +
+    'schnee|ball schnee|gestöber schnee|pflug schnüf|feln schulter|stoss schüt|teln schwanz|jagd ' +
+    'schwer|punkt seifen|blase selbst|bewusst sitz|streik spiel|stunde stachel|walze stimm|gabel ' +
+    'stolper|falle strand|ball täu|schen trocken|schütteln über|gewicht über|schäumen über|schlag ' +
+    'über|schwemmung über|spannung unbe|irrbar unschulds|blick unter|wolle ver|stecken voll|treffer ' +
+    'vorbei|rennen vor|greifen wackel|kontakt waden|beisser warm|gespielt wasser|fall wetter|leuchten ' +
+    'wiegen|lied winter|ruhe winter|schlaf winter|speck wirbel|wind zeit|kapsel zottel|fell '
+  )
+    .trim()
+    .split(' ')
+    .map((w) => [w.replace('|', ''), w]),
 )
 
 export const KAMPF = {
@@ -468,6 +461,11 @@ export const KAMPF = {
   abgebrochen: 'unterbrochen',
   geplatzt: 'geplatzt',
   eingesaugt: (n: number) => `${karten(n)} eingesaugt`,
+  wucht: (n: number) => `${n} Wucht`,
+  eingefroren: 'eingefroren',
+  aufgetaut: 'aufgetaut',
+  laesstAus: 'Eingefroren, lässt die nächste Handlung aus',
+  baelle: (n: number) => mehrzahl(n, 'Ball liegt', 'Bälle liegen') + ' davor',
   aufgestanden: 'Noch ein Keks, noch eine Runde',
   gewonnen: 'Ruhe im Blech',
   verloren: 'Ronja legt sich hin',
@@ -477,12 +475,14 @@ export const KAMPF = {
     verbrauchen: (n: number) => `${karten(n)} verbrauchen`,
     aufDieHand: (n: number) => `${karten(n)} auf die Hand`,
     ausbauen: (n: number) => `${karten(n)} ausbauen`,
+    vergraben: (n: number) => `${karten(n)} vergraben`,
   },
   wahlKnopf: {
     abwerfen: 'Abwerfen',
     verbrauchen: 'Verbrauchen',
     aufDieHand: 'Nehmen',
     ausbauen: 'Ausbauen',
+    vergraben: 'Vergraben',
   },
   wahlLesen: 'Tippe eine Karte an.',
   kampfAnsehen: 'Kampf ansehen',
@@ -497,4 +497,40 @@ export const KAMPF = {
   },
   hinweisWeiter: 'Weiter',
   hinweisWeg: 'Überspringen',
+}
+
+/** Manche Sätze nennen Ronja, gelten aber für jeden Hund. */
+export const fuerHund = (text: string, name: string) => text.replaceAll('Ronja', name)
+
+/** Eigene Zeichen der Hunde im Kampf, je Hund ein Block */
+export const ZEICHEN = {
+  gaius: {
+    sagt: (haelt: number, wucht: number) => `Standfest bis ${haelt} Schutz. Ein Rempler hätte ${wucht} Wucht`,
+    standfest: (n: number) => `Standfest ${n}`,
+    haelt: (n: number) => `Bis zu ${n} Schutz bleiben stehen. Was darüber liegt, ist im nächsten Zug weg.`,
+    wucht: (n: number) => `${n} Wucht hätte ein Rempler jetzt`,
+  },
+  hera: {
+    sagt: (n: number) => (n ? mehrzahl(n, 'Ball liegt', 'Bälle liegen') : 'Kein Ball liegt'),
+    leer: 'Gespielte Bälle bleiben bei der Maschine, bis Hera sie holt.',
+    bei: (ball: string, maschine: string) => `${ball} (${maschine})`,
+  },
+  yuki: {
+    sagt: (n: number) => (n ? mehrzahl(n, 'nasse Maschine', 'nasse Maschinen') : 'Alles trocken'),
+    nass: (maschine: string, n: number) => `${maschine}: ${n} Nass`,
+  },
+  ivy: {
+    stand: (maschine: string, frost: number, schwelle: number) => `${maschine}: ${frost} von ${schwelle}`,
+  },
+  ava: {
+    sagt: (n: number) => (n ? mehrzahl(n, 'Echo wartet', 'Echos warten') : 'Kein Echo wartet'),
+    leer: 'Karten mit Echo melden sich im nächsten Zug nochmals.',
+    mal: (n: number) => `, noch ${n} Züge`,
+    stumm: 'Davon hallt nichts nach.',
+  },
+  tschiggi: {
+    sagt: (n: number) => (n ? mehrzahl(n, 'Karte vergraben', 'Karten vergraben') : 'Nichts vergraben'),
+    leer: 'Was hier liegt, taucht nach ein paar Zügen gratis und stärker wieder auf.',
+    in: (n: number) => (n === 1 ? 'im nächsten Zug' : `in ${n} Zügen`),
+  },
 }

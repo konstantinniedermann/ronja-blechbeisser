@@ -193,7 +193,13 @@ export class Kampfseite {
     }
     const kraft = await this.lies((m) => `${m.lauf.kraft}/${m.lauf.maxKraft}`)
     await expect(page.locator('.k-tafel .balken-text')).toHaveText(kraft)
-    await expect(page.locator('.schwungleiste b')).toHaveText(String(k.schwung))
+    if ((await this.lies((m) => m.lauf.held)) === 'ronja')
+      await expect(page.locator('.schwungleiste b')).toHaveText(String(k.schwung))
+    else await expect(page.locator('.schwungleiste')).toHaveCount(0)
+    for (const [i, g] of k.gegner.entries()) {
+      const liegen = (k.baelle ?? []).filter((b) => b.ziel === g.nr).length
+      await expect(this.gegner(i).locator('.g-baelle')).toHaveAttribute('data-n', String(liegen))
+    }
   }
 }
 

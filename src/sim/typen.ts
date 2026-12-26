@@ -17,13 +17,31 @@ export type Zustand =
 
 /** `stapel`: Höhe des Zustands, zu dem der Haken gehört. */
 export type Zaehler =
-  'schwung' | 'schutz' | 'gespielt' | 'verbraucht' | 'hand' | 'fehlendeKraft' | 'stapel' | 'oelfleck'
+  | 'schwung'
+  | 'schutz'
+  | 'gespielt'
+  | 'verbraucht'
+  | 'hand'
+  | 'fehlendeKraft'
+  | 'stapel'
+  | 'oelfleck'
+  | 'wucht' // beim Rempeln festgehalten, sonst 0
+  | 'baelle' // liegende Bälle
+  | 'echos' // wartende Echos
+  | 'gruben' // vergrabene Karten
+  | 'maschinen' // stehende Maschinen
+  // Mit Zustand im Feld `z`
+  | 'beiDir' // Höhe am Helden
+  | 'amZiel' // Höhe am gewählten Ziel
+  | 'maschinenMit' // stehende Maschinen, die ihn haben
 
 /** n + mal × abrunden(Zähler / teiler). `plus` und `malPlus` sind Zuschläge der ausgebauten Karte. */
 export interface Zahl {
   n: number
   plus?: number
   je?: Zaehler
+  /** Zustand für `beiDir`, `amZiel` und `maschinenMit` */
+  z?: Zustand
   mal?: number
   malPlus?: number
   teiler?: number
@@ -36,7 +54,12 @@ export type Bedingung =
   | { art: 'kraftUnter'; anteil: number }
   | { art: 'keinSchutz' }
   | { art: 'schutzUebrig' }
+  /** Der Zähler steht mindestens auf `n`. */
+  | { art: 'ab'; was: Zaehler; n: number; z?: Zustand }
+  /** Die gespielte Karte kam aus dem Boden. */
+  | { art: 'fundstueck' }
 
+export type Wahltat = 'abwerfen' | 'verbrauchen' | 'aufDieHand' | 'ausbauen' | 'vergraben'
 export type Baustein =
   | { t: 'schaden'; wert: Zahl; ziel: Ziel; mal?: Zahl }
   /** Kraftverlust des Helden, geht an Schutz vorbei (Flohstich) oder nicht (Ölfleck). */
@@ -46,12 +69,25 @@ export type Baustein =
   | { t: 'zustand'; z: Zustand; wert: Zahl; ziel: Ziel }
   | { t: 'ziehen' | 'puste' | 'heilen' | 'schwung'; wert: Zahl }
   | { t: 'entladen'; tu: Baustein[] }
+  /** Die Hälfte des Schutzes geht weg und gilt in `tu` als Wucht. */
+  | { t: 'rempeln'; tu: Baustein[] }
+  /** Bälle zurückholen, die ältesten zuerst; ohne `anzahl` alle. `bleiben`: Nur die Rückwege wirken. */
+  | { t: 'holen'; anzahl?: Zahl; bleiben?: boolean }
+  /** `wert` je Nass am Ziel, an alle nassen Maschinen. `rest`: Die abgerundete Hälfte des Nass bleibt. */
+  | { t: 'kurzschluss'; wert: Zahl; ziel: 'eins' | 'alle'; rest?: 'haelfte' }
+  /** Verschiebt die Schwelle, an der Frost die Maschine einfriert. */
+  | { t: 'schwelle'; wert: Zahl; ziel: 'eins' | 'alle' }
+  /** Wartende Echos sofort wirken lassen, die ältesten zuerst; ohne `anzahl` alle, jedes `mal` Mal */
+  | { t: 'hallen'; anzahl?: Zahl; mal?: number }
+  /** Vergrabenes auf die Hand, das älteste zuerst; ohne `anzahl` alles */
+  | { t: 'ausbuddeln'; anzahl?: Zahl }
   | { t: 'karte'; id: string; anzahl: Zahl; nach: 'hand' | 'ablage' | 'zug' }
   | {
       t: 'waehlen'
       aus: 'hand' | 'ablage' | 'zug'
       anzahl: Zahl
-      tat: 'abwerfen' | 'verbrauchen' | 'aufDieHand' | 'ausbauen'
+      /** `vergraben` mit `anzahl` 10 aus der Hand heisst alle. */
+      tat: Wahltat
       gratis?: boolean
     }
   | { t: 'wenn'; bed: Bedingung; dann: Baustein[]; sonst?: Baustein[] }
@@ -74,6 +110,15 @@ export interface KarteDef {
   fluechtig?: boolean
   angeboren?: boolean
   bleibt?: boolean
+  /** Macht die Karte zum Ball: Sie bleibt beim Ziel liegen. Das hier wirkt, wenn sie zurückkommt; `eins` ist die Maschine,
+   * bei der sie liegt. */
+  rueckweg?: Baustein[]
+  /** Hallt zu Beginn des nächsten Zugs mit halber Kraft nach */
+  echo?: boolean
+  /** Geht nach dem Spielen in den Boden statt in die Ablage */
+  vergraebtSich?: boolean
+  /** Neutrale Karte, die nur bei diesem Hund vorkommt */
+  nurHeld?: HeldId
   /** Zählt als Ruf-Karte (Megafon) */
   ruf?: boolean
   /** Im Laden und bei Ereignissen nicht entfernbar */
@@ -89,6 +134,8 @@ export interface Karte {
   plus: boolean
   /** Überschriebene Kosten, bis die Karte gespielt oder abgelegt wird */
   kostenJetzt?: number
+  /** Fundstück aus dem Boden, ebenso lange */
+  fund?: true
 }
 
 export type Anlass =
@@ -102,6 +149,12 @@ export type Anlass =
   | 'kampfEnde'
   | 'verbraucht'
   | 'gemischt'
+  | 'rempler' // nach der Wirkung eines Remplers
+  | 'rueckweg' // je Ball nach seinem Rückweg
+  | 'kurzschluss' // hat etwas verbraucht
+  | 'eingefroren' // Ziel ist die Maschine
+  | 'echo' // je Echo nach dem Hallen
+  | 'aufgetaucht' // je Karte, die aus dem Boden auf die Hand kommt
 export interface Haken {
   wann: Anlass
   tu: Baustein[]
@@ -142,6 +195,29 @@ export type Regel =
   | 'halberSchaden' // Ausweichen
   | 'ersteKarteTeurer' // Eisfach
   | 'behaeltSchutz' // Schutz verfällt nicht, auch beim Helden (Kuscheldecke)
+  // Rempeln
+  | 'standfestPlus' // zählt zu schutzBleibt
+  | 'wuchtPlus' // Zuschlag je Rempler, kostet keinen Schutz
+  | 'remplerGratis' // Rempler ziehen keinen Schutz ab
+  // Bälle
+  | 'rueckwegPlus' // so viel mehr Schaden im Rückweg, je Treffer
+  | 'ballRabatt'
+  // Nass
+  | 'kurzschlussPlus' // so viel mehr Schaden je Nass
+  | 'nassRest' // so viel Nass bleibt am Ziel; bei mehreren zählt der grösste
+  | 'nassDaempft' // nasse Maschinen machen je Treffer so viel weniger Schaden
+  // Frost
+  | 'schwellePlus' // verschiebt alle Schwellen
+  | 'frostRest' // so viel Frost bleibt beim Einfrieren
+  | 'eisbruch' // Eingefrorene nehmen je Treffer aus Angriffen so viel mehr
+  // Echo
+  | 'naechsteEcho' // nächste Karte hat Echo, verbraucht einen Stapel
+  | 'echoPlus' // so viel mehr Schaden und Schutz im Echo, je Treffer
+  | 'echoVoll' // nächstes Echo mit voller Kraft, verbraucht einen Stapel
+  | 'echoDauer' // neue Echos hallen so viele Züge länger
+  // Vergraben
+  | 'fundPlus' // Fundstücke sind um so viele Prozentpunkte stärker
+  | 'grabZeit' // Vergrabenes taucht so viele Züge früher auf, frühestens nach 1
   | (string & {})
 export type Regeln = Partial<Record<Regel, number>>
 
@@ -241,12 +317,31 @@ export interface GruppeDef {
   maschinen: string[]
   /** Startstelle im Muster je Maschine (nur `folge`), damit gleiche Maschinen nicht im Gleichschritt handeln */
   versatz?: number[]
+  /** Kommt nur in diesem Gebiet vor; fehlt es, im gewohnten Gebiet des Akts */
+  gebiet?: string
   /** Nur in den ersten drei Kämpfen des Akts */
   leicht?: boolean
   gewicht?: number
   ort?: string
   /** Kraft der Maschinen mal so viel (verstärkte Fassungen) */
   staerke?: number
+}
+
+/** Schauplatz eines Akts. Ohne `haken` ist es der gewohnte, sonst muss es erst offen sein (`Lauf.gebiete`). */
+export interface GebietDef {
+  id: string
+  akt: number
+  name: string
+  /** Hintergründe */
+  bilder: { kampf: string; boss: string }
+  /** Ortsregel */
+  haken?: Haken[]
+}
+/** Eigene Regel eines Laufs, wirkt wie ein Relikt */
+export interface SchalterDef {
+  id: string
+  name: string
+  regeln?: Regeln
 }
 
 // ---------- Ereignisse am Weg («Spur») ----------
@@ -293,6 +388,8 @@ export interface HeldDef {
   /** Ein Satz für die Heldenwahl */
   spruch: string
   mechanik: string
+  /** Gelten immer (Gaius: Standfest) */
+  regeln?: Regeln
 }
 export interface PaketDef {
   id: string
@@ -301,6 +398,8 @@ export interface PaketDef {
   punkte: number
   karten: string[]
   relikte: string[]
+  /** Zählt nur Punkte, die mit diesem Hund gesammelt sind */
+  held?: HeldId
 }
 
 // ---------- Zustand ----------
@@ -340,6 +439,27 @@ export interface Gegner {
   eingesaugt?: { karten: Karte[]; rest: number; offen?: number }
   /** Kraft, die die laufende Karte schon gekostet hat (Tarnung) */
   schadenJeKarte?: number
+  /** Bei so viel Frost friert sie ein; fehlt: 6 */
+  schwelle?: number
+}
+/** Ein Ball liegt bei seinem Ziel. */
+export interface Ball {
+  karte: Karte
+  ziel: number
+}
+export interface Echo {
+  /** Eindeutig je Kampf */
+  nr: number
+  id: string
+  plus: boolean
+  ziel: number | null
+  /** So viele Züge hallt es noch */
+  zuege: number
+}
+export interface Grube {
+  karte: Karte
+  /** Züge bis zum Auftauchen */
+  zuege: number
 }
 /** Offene Wahl im Kampf. Teil des Zustands, übersteht Speichern und Laden. */
 export interface OffeneWahl {
@@ -347,9 +467,21 @@ export interface OffeneWahl {
   /** Wählbare Kartennummern */
   nrn: number[]
   anzahl: number
-  tat: 'abwerfen' | 'verbrauchen' | 'aufDieHand' | 'ausbauen'
+  tat: Wahltat
   gratis?: boolean
 }
+/** Schritt eines Ablaufs, den eine offene Wahl anhalten kann. Nummern statt Karten: Unterwegs kann sich alles ändern. */
+export type Schritt =
+  /** Ball mit dieser Nummer: Rückweg, dann auf die Hand */
+  | { art: 'ball'; nr: number; bleibt: boolean }
+  /** Karte, die gerade zurückkommt */
+  | { art: 'aufDieHand'; karte: Karte }
+  /** Echo mit dieser Nummer verbrauchen und hallen lassen */
+  | { art: 'echo'; nr: number; mal: number }
+  | { art: 'hall'; id: string; plus: boolean }
+  /** Vergrabene Karte mit dieser Nummer auf die Hand; `selbst`: ist von selbst aufgetaucht */
+  | { art: 'auftauchen'; nr: number; selbst: boolean }
+  | { art: 'haken'; wann: Anlass }
 /** Was nach einer offenen Wahl noch zu tun ist. */
 export interface Auftrag {
   tu: Baustein[]
@@ -360,8 +492,17 @@ export interface Auftrag {
   stapel: number
   /** Wirkung einer gespielten Karte: Biss, Matt, Markiert, Flink und Zerzaust zählen nur dann. */
   karte?: boolean
-  /** Schritte nach der Wirkung der Karte: Haken, Schwung, Ablage */
-  abschluss?: { karte: Karte; pirouette: boolean }
+  /** Wucht, mit der gerade gerempelt wird */
+  wucht?: number
+  /** Fundstück oder Echo: Schaden, Schutz, Kraft und Zustände in Prozent */
+  faktor?: number
+  /** Hall einer Karte, keine gespielte Karte */
+  echo?: true
+  /** Rückweg eines Balls */
+  rueckweg?: true
+  /** Schritte nach der Wirkung der Karte: Haken, Schwung, Ablage. `echo`: Danach wartet ein Echo. */
+  abschluss?: { karte: Karte; pirouette: boolean; echo?: true }
+  schritt?: Schritt
 }
 export interface Kampf {
   art: Kampfart
@@ -380,6 +521,10 @@ export interface Kampf {
   gegner: Gegner[]
   wahl: OffeneWahl | null
   rest: Auftrag[]
+  /** Liegende Bälle, wartende Echos, vergrabene Karten; je der älteste Eintrag zuerst */
+  baelle?: Ball[]
+  echos?: Echo[]
+  gruben?: Grube[]
   gespieltImZug: number
   gespieltImKampf: number
   angriffeImKampf: number
@@ -459,6 +604,15 @@ export interface Lauf {
   leckerliChance: number
   /** Preis für das nächste Entfernen */
   entfernPreis: number
+  /** Neue Gebiete, die bei Laufbeginn offen waren. Fehlt es, kommen nur Garten, Dorf und Werk vor. */
+  gebiete?: string[]
+  /** Gebiet des laufenden Akts, wenn es nicht das gewohnte ist */
+  gebiet?: string
+  /** Fehlt: gewöhnlicher Lauf */
+  modus?: 'tag' | 'endlos' | 'eigen' | (string & {})
+  schalter?: string[]
+  /** Nummer des Akts nach dem dritten */
+  endlos?: number
   gesehen: { gruppen: string[]; spuren: string[]; relikte: string[] }
   zaehler: {
     karten: number
@@ -515,7 +669,22 @@ export type Ereignis =
   | { art: 'maxKraft'; n: number; jetzt: number }
   | { art: 'zustand'; wer: Wer; z: Zustand; n: number; jetzt: number }
   | { art: 'abgewehrt'; wer: Wer; z: Zustand }
-  | { art: 'ausgeloest'; quelle: 'relikt' | 'zustand'; id: string }
+  | { art: 'ausgeloest'; quelle: 'relikt' | 'zustand' | 'ort'; id: string }
+  | { art: 'rempelt'; wucht: number }
+  | { art: 'ballLiegt'; karte: Karte; ziel: number }
+  /** Der Ball macht sich auf den Rückweg; `bleibt`: und liegt danach wieder da. Auf die Hand kommt er mit `karteZurueck`. */
+  | { art: 'ballZurueck'; nr: number; ziel: number; bleibt: boolean }
+  /** `ziel` verliert `nass`, Schaden nehmen alle in `getroffen`. */
+  | { art: 'kurzschluss'; ziel: number; nass: number; getroffen: number[] }
+  | { art: 'schwelle'; nr: number; jetzt: number }
+  | { art: 'eingefroren'; nr: number }
+  | { art: 'aufgetaut'; nr: number }
+  | { art: 'echoWartet'; echo: Echo }
+  /** `rest`: So viele Züge wartet es noch. */
+  | { art: 'echoHallt'; nr: number; id: string; ziel: number | null; rest: number }
+  | { art: 'vergraben'; karte: Karte; zuege: number }
+  /** Auf der Hand als Fundstück; `selbst`: ohne Ausbuddeln, kostet 0 */
+  | { art: 'aufgetaucht'; karte: Karte; selbst: boolean }
   | { art: 'gegnerZug'; nr: number; zug: string }
   | { art: 'gegnerNeu'; nr: number; id: string }
   | { art: 'gegnerPhase'; nr: number; phase: number }

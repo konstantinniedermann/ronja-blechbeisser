@@ -22,7 +22,8 @@ import { BEGRIFFE } from '../../src/daten/begriffe.ts'
 import { VERSTAERKT } from '../../src/daten/maschinen/bau.ts'
 import { absichtSchaden, starteKampf } from '../../src/sim/kampf.ts'
 import { neuerLauf } from '../../src/sim/lauf.ts'
-import type { Baustein, Folge, MaschineDef, MaschinenBaustein, Muster } from '../../src/sim/typen.ts'
+import type { Folge, MaschineDef, MaschinenBaustein, Muster } from '../../src/sim/typen.ts'
+import { bausteineVon, flach, gemeinsame, HUNDE } from './herkunft.ts'
 
 const karten = Object.values(KARTEN)
 const relikte = Object.values(RELIKTE)
@@ -35,20 +36,8 @@ const zaehle = (liste: readonly string[]) => {
   return n
 }
 
-/** Alle Bausteine samt denen in Verzweigungen */
-const flach = (tu: readonly Baustein[]): Baustein[] =>
-  tu.flatMap((b) => [
-    b,
-    ...(b.t === 'entladen' ? flach(b.tu) : []),
-    ...(b.t === 'wenn' ? [...flach(b.dann), ...flach(b.sonst ?? [])] : []),
-  ])
 const alleBausteine = [
-  ...karten.flatMap((k) => [
-    ...k.tu,
-    ...(k.plus?.tu ?? []),
-    ...(k.beimZiehen ?? []),
-    ...(k.zugEndeHand ?? []),
-  ]),
+  ...karten.flatMap(bausteineVon),
   ...relikte.flatMap((r) => (r.haken ?? []).flatMap((h) => h.tu)),
   ...Object.values(ZUSTAENDE).flatMap((z) => (z.haken ?? []).flatMap((h) => h.tu)),
   ...Object.values(LECKERLI).flatMap((l) => l.tu),
@@ -65,7 +54,12 @@ const muster = (m: MaschineDef): Muster[] => [m.muster, ...(m.phasen ?? []).map(
 
 describe('Mengen', () => {
   it('Karten nach Herkunft und Seltenheit', () => {
-    expect(zaehle(karten.map((k) => k.held))).toEqual({ ronja: 38, neutral: 8, schrott: 4, fluch: 3 })
+    expect(zaehle(gemeinsame(KARTEN).map((k) => k.held))).toEqual({
+      ronja: 38,
+      neutral: 8,
+      schrott: 4,
+      fluch: 3,
+    })
     expect(zaehle(karten.filter((k) => k.held === 'ronja').map((k) => k.selten))).toEqual({
       start: 4,
       klein: 14,
@@ -75,14 +69,14 @@ describe('Mengen', () => {
   })
 
   it('31 Relikte, 10 Leckerli, 12 Spuren', () => {
-    expect(zaehle(relikte.map((r) => r.stufe))).toEqual({
+    expect(zaehle(gemeinsame(RELIKTE).map((r) => r.stufe))).toEqual({
       start: 1,
       klein: 12,
       mittel: 8,
       selten: 5,
       boss: 5,
     })
-    expect([Object.keys(LECKERLI).length, spuren.length]).toEqual([10, 12])
+    expect([gemeinsame(LECKERLI).length, spuren.length]).toEqual([10, 12])
   })
 
   it('je Akt genug Gruppen, jede mit 1 bis 4 Maschinen und einem Angriff', () => {
@@ -122,6 +116,23 @@ const hatAngriff = (id: string, zug: string) =>
   maschine(id).zuege[zug]?.tu.some((b) => b.t === 'angriff') ?? false
 
 describe('Verweise', () => {
+  it('keine Kennung kommt doppelt vor, auch nicht bei zwei Hunden', () => {
+    const hunde = Object.values(HUNDE)
+    for (const [was, tafel] of [
+      ['KARTEN', KARTEN],
+      ['RELIKTE', RELIKTE],
+      ['LECKERLI', LECKERLI],
+      ['ZUSTAENDE', ZUSTAENDE],
+    ] as const) {
+      const eigene = hunde.flatMap((h): readonly { id: string }[] => h[was])
+      expect(Object.keys(tafel)).toHaveLength(
+        gemeinsame<{ id: string; name: string }>(tafel).length + eigene.length,
+      )
+    }
+    const pakete = PAKETE.map((p) => p.id)
+    expect(new Set(pakete).size).toBe(pakete.length)
+  })
+
   it('die Kennung ist überall der Schlüssel', () => {
     for (const tafel of [KARTEN, RELIKTE, LECKERLI, ZUSTAENDE, MASCHINEN, GRUPPEN, SPUREN, HELDEN, BEGRIFFE])
       for (const [id, d] of Object.entries(tafel)) expect(d.id).toBe(id)
@@ -153,10 +164,11 @@ describe('Verweise', () => {
     expect(zaehle(ronja.deck)).toEqual({ schnapper: 4, ducken: 4, pirouette: 1, anlauf: 1 })
     ronja.deck.forEach((id) => karte(id))
     relikt(ronja.relikt)
-    const ausPaketen = PAKETE.flatMap((p) => [...p.karten, ...p.relikte])
+    const gemeinsam = PAKETE.filter((p) => p.held === undefined)
+    const ausPaketen = gemeinsam.flatMap((p) => [...p.karten, ...p.relikte])
     expect(new Set(ausPaketen).size).toBe(15)
     for (const p of PAKETE) {
-      expect(p.karten.length + p.relikte.length).toBe(3)
+      if (p.held === undefined) expect(p.karten.length + p.relikte.length).toBe(3)
       p.karten.forEach((id) => karte(id))
       p.relikte.forEach(relikt)
     }
@@ -170,7 +182,7 @@ describe('Verweise', () => {
   })
 
   it('Pakete gehen der Reihe nach auf: `punkte` ist die Gesamtsumme und steigt streng', () => {
-    const p = PAKETE.map((x) => x.punkte)
+    const p = PAKETE.filter((x) => x.held === undefined).map((x) => x.punkte)
     expect(p).toHaveLength(5)
     for (let i = 1; i < p.length; i++) expect(p[i]!).toBeGreaterThan(p[i - 1]!)
     // Akt 1 geschafft: 10 Reihen und ein Boss
@@ -190,7 +202,8 @@ describe('Bilder', () => {
   /** Zustände aus docs/inhalt.md, die ein Bild haben */
   const ZUSTANDSBILDER =
     'biss flink matt markiert zerzaust struppig erholung decke blech vorrat taeuschung doppelt leitwoelfin ' +
-    'dauerdreher nichtZuBremsen zugluft kuschelkoenigin tarnung ausweichen eisfach druck blechpanzer bund schnell'
+    'dauerdreher nichtZuBremsen zugluft kuschelkoenigin tarnung ausweichen eisfach druck blechpanzer bund schnell ' +
+    'nass frost eingefroren'
   const FIGUREN =
     'toaster waschmaschine drohne tumbler maehroboter mikrowelle schnitter geschirrspueler boiler backofen ' +
     'kuehlschrank kehrmaschine laufband presse werk'
@@ -203,7 +216,7 @@ describe('Bilder', () => {
   const figuren = new Set(FIGUREN.split(' '))
 
   it('Karten: Pose und Symbol gibt es, Rufkarten zeigen den gerufenen Hund', () => {
-    for (const k of karten) {
+    for (const k of gemeinsame(KARTEN)) {
       expect(posen, k.id).toContain(k.bild.pose)
       expect(symbole, k.id).toContain(k.bild.symbol)
       expect(k.bild.hund, k.id).toBe(k.ruf ? k.name.replace('Ruf: ', '').toLowerCase() : undefined)
@@ -211,7 +224,7 @@ describe('Bilder', () => {
   })
 
   it('Zustände', () => {
-    for (const z of Object.values(ZUSTAENDE)) expect(symbole).toContain(`zustand_${z.bild ?? z.id}`)
+    for (const z of gemeinsame(ZUSTAENDE)) expect(symbole).toContain(`zustand_${z.bild ?? z.id}`)
   })
 
   it('Maschinen und Spuren', () => {
