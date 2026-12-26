@@ -128,38 +128,45 @@ for (const [breite, hoehe] of [
         })
   })
 
-test('Bring! mit zehn Bällen läuft flott, danach stimmt alles', async ({ kampf }) => {
-  const { page } = kampf
-  await kampf.oeffne({
-    held: 'hera',
-    gegner: ['waschmaschine', 'waschmaschine', 'waschmaschine'],
-    hand: ['bring'],
-    relikte: ['ballnetz', 'wurfarm'],
-    baelle: baelle(3, 3).concat([['gelberBall', 0]]),
-    maschinen: [0, 1, 2].map(() => ({ kraft: 60 })),
+for (const was of ['Bring!', 'Apportierholz'])
+  test(`${was} mit zehn Bällen läuft flott, danach stimmt alles`, async ({ kampf }) => {
+    const { page } = kampf
+    await kampf.oeffne({
+      held: 'hera',
+      gegner: ['waschmaschine', 'waschmaschine', 'waschmaschine'],
+      hand: was === 'Bring!' ? ['bring'] : [],
+      zug: [],
+      ablage: [],
+      leckerli: ['apportierholz'],
+      relikte: ['ballnetz', 'wurfarm'],
+      baelle: baelle(3, 3).concat([['gelberBall', 0]]),
+      maschinen: [0, 1, 2].map(() => ({ kraft: 60 })),
+    })
+    const los = page.getByRole('button', { name: 'Essen', exact: true })
+    if (was === 'Bring!') await kampf.tippe(0)
+    else await page.getByRole('button', { name: was }).tap()
+    await page.waitForTimeout(400)
+    const dauer = await page
+      .evaluate(async () => {
+        const schirm = document.querySelector<HTMLElement>('.kampf')!
+        const seit = (was: string) =>
+          new Promise<number>((ok) => {
+            const schau = () =>
+              schirm.dataset.spielt === was ? ok(performance.now()) : requestAnimationFrame(schau)
+            schau()
+          })
+        const w = window as unknown as { dauer: Promise<number> }
+        w.dauer = seit('karte').then(async (von) => (await seit('nein')) - von)
+      })
+      .then(async () => {
+        if (was === 'Bring!') await kampf.tippe(0)
+        else await los.tap()
+        return page.evaluate(() => (window as unknown as { dauer: Promise<number> }).dauer)
+      })
+    expect(dauer).toBeLessThan(1200)
+    await kampf.stimmt()
+    expect((await kampf.kampf()).hand).toHaveLength(10)
   })
-  await kampf.tippe(0)
-  await page.waitForTimeout(400)
-  const dauer = await page
-    .evaluate(async () => {
-      const schirm = document.querySelector<HTMLElement>('.kampf')!
-      const seit = (was: string) =>
-        new Promise<number>((ok) => {
-          const schau = () =>
-            schirm.dataset.spielt === was ? ok(performance.now()) : requestAnimationFrame(schau)
-          schau()
-        })
-      const w = window as unknown as { dauer: Promise<number> }
-      w.dauer = seit('karte').then(async (von) => (await seit('nein')) - von)
-    })
-    .then(async () => {
-      await kampf.tippe(0)
-      return page.evaluate(() => (window as unknown as { dauer: Promise<number> }).dauer)
-    })
-  expect(dauer).toBeLessThan(1200)
-  await kampf.stimmt()
-  expect((await kampf.kampf()).hand).toHaveLength(10)
-})
 
 test('Der Ballkorb zeigt jeden Ball mit seiner Maschine und seinem Rückweg', async ({ kampf }) => {
   const { page } = kampf
