@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { schreibeServiceWorker } from '../../tools/offline-plugin.ts'
 import { HUNDEFOLGE } from '../../src/ui/fortschritt.ts'
-import { AKT, HUNDENAME, KOPF, MENUE, TITEL } from '../../src/ui/texte.ts'
+import { AKT, ENDE, HUNDENAME, KOPF, MENUE, TITEL } from '../../src/ui/texte.ts'
 import { expect, test, type Ablage } from './ablage.ts'
 import { AUCH_LIVE, nurLokalAusser } from './fremd.ts'
 import { gespeichert, kampfschritt } from './kampfhilfe.ts'
@@ -124,7 +124,6 @@ test('ohne Netz neu gestartet: jeder andere Hund, von der Wahl bis er schläft, 
   await ablage.stoppe()
   for (const held of HUNDEFOLGE)
     await test.step(held, async () => {
-      await page.goto('about:blank')
       await page.goto(ablage.url + '?test')
       await tippe(knopf(page, TITEL.neu))
       await tippe(page.locator(`[data-hund=${held}]`))
@@ -143,6 +142,8 @@ test('ohne Netz neu gestartet: jeder andere Hund, von der Wahl bis er schläft, 
       await verliere(page)
       await expect(page.getByRole('heading', { level: 1 })).toContainText(HUNDENAME[held])
       await alleBilderDa(page, `${held}: Schlussbild`)
+      // Sonst öffnet der nächste Start wieder das Schlussbild.
+      await tippe(knopf(page, ENDE.zumTitel))
     })
 })
 

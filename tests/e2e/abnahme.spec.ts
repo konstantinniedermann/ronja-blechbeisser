@@ -222,20 +222,24 @@ test('Sammlung mit allen Hunden und Maschinen: Jeder Name bleibt in seiner Kache
   await lege(page, { 'ronja-blechbeisser:fortschritt': { v: 1, einfuehrung: true, gesehen } })
   await page.goto('./?test')
   await tippe(knopf(page, TITEL.sammlung))
-  for (const [art, alle] of Object.entries(gesehen)) {
-    await tippe(page.locator(`[data-reiter=${art}]`))
-    await expect(page.locator('.raster > *')).toHaveCount(alle.length)
-    await expect(page.locator('.umriss')).toHaveCount(0)
-    const zuBreit = await page.locator('.warending').evaluateAll((kacheln) =>
-      kacheln
-        .filter((k) => {
-          const text = document.createRange()
-          text.selectNodeContents(k.querySelector('span')!)
-          const [t, r] = [text.getBoundingClientRect(), k.getBoundingClientRect()]
-          return t.left < r.left + 4 || t.right > r.right - 4
-        })
-        .map((k) => k.textContent),
-    )
-    expect(zuBreit, art).toEqual([])
+  // 430 breit sind es vier Spalten, die Kacheln also noch schmaler.
+  for (const width of [360, 430]) {
+    await page.setViewportSize({ width, height: 800 })
+    for (const [art, alle] of Object.entries(gesehen)) {
+      await tippe(page.locator(`[data-reiter=${art}]`))
+      await expect(page.locator('.raster > *')).toHaveCount(alle.length)
+      await expect(page.locator('.umriss')).toHaveCount(0)
+      const zuBreit = await page.locator('.warending').evaluateAll((kacheln) =>
+        kacheln
+          .filter((k) => {
+            const text = document.createRange()
+            text.selectNodeContents(k.querySelector('span')!)
+            const [t, r] = [text.getBoundingClientRect(), k.getBoundingClientRect()]
+            return t.left < r.left + 4 || t.right > r.right - 4
+          })
+          .map((k) => k.textContent),
+      )
+      expect(zuBreit, `${art}, ${width} breit`).toEqual([])
+    }
   }
 })
