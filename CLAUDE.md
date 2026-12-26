@@ -1,5 +1,5 @@
 # Ronja: Blechbeisser – Deckbuilder
-Handyspiel im Browser, Hochformat. Spezifikation: `docs/spec.md`, Umsetzungsplan: `docs/plan.md`. Beide liegen bewusst im Repo.
+Handyspiel im Browser, Hochformat. Spezifikation: `docs/spec.md` und `docs/spec-hunde.md` (Hunde, Orte, Modi), Umsetzungsplan: `docs/plan.md`. Sie liegen bewusst im Repo.
 
 ## Regeln
 - `src/sim/` und `src/daten/` bleiben frei von DOM, `Date` und `Math.random`: Spiel, Bots und Tests benutzen denselben Code. Der Zustand bleibt reines JSON.
@@ -16,6 +16,7 @@ Handyspiel im Browser, Hochformat. Spezifikation: `docs/spec.md`, Umsetzungsplan
 |---|---|
 | Regeln, Kampf, Weg | `src/sim/`, `tests/sim/` |
 | Karten, Relikte, Maschinen, Ereignisse | `src/daten/`, `tests/daten/` |
+| Ein einzelner Hund | `docs/spec-hunde.md`, `src/daten/hunde/`, `src/ui/kampf/zeichen/` |
 | Ausgewogenheit | `src/daten/`, `src/sim/bots/`, `tools/balance.mjs` |
 | Schirme, Bedienung, Texte | `src/ui/` |
 | Ton | `src/audio/`, `public/assets/musik/` |

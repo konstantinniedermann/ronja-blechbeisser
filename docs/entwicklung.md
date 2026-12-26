@@ -48,8 +48,11 @@ flowchart TD
 |---|---|
 | `src/sim/` | Alle Regeln. Eingang ist `lauf.ts`: `tu(lauf, befehl)` gibt einen neuen Zustand und Ereignisse zurück, `erlaubt(lauf)` die möglichen Befehle. Kein DOM, kein `Date`, kein `Math.random`; `tsconfig.rein.json` prüft das mit. |
 | `src/daten/` | Inhalte als Daten aus wenigen Bausteinen. `kartentext.ts` macht daraus die Kartentexte. |
+| `src/daten/hunde/` | Je Hund eine Datei mit Karten, Relikten, Leckerli und Startdeck. Werte und Regeln: [spec-hunde.md](spec-hunde.md) |
+| `src/daten/gebiete.ts`, `src/daten/schalter.ts` | Je Akt zwei Gebiete mit Ortsregel und Boss; die acht Schalter der eigenen Regeln |
 | `src/ui/app.ts` | Welcher Schirm dran ist, Befehle ausführen, speichern, Zurück-Taste |
 | `src/ui/kampf/` | Der Kampfschirm, `ablauf.ts` hält ihn zusammen |
+| `src/ui/kampf/zeichen/` | Je Hund die Anzeige seiner Mechanik, etwa Bälle, Thermometer oder Funken |
 | `src/ui/schirme/` | Alles andere: Weg, Orte, Titel, Sammlung |
 | `src/ui/texte.ts` | Alle Texte ausser den Kartentexten |
 | `src/audio/` | Geräusche entstehen im Browser, Musik kommt aus Dateien |
@@ -115,7 +118,8 @@ Techstack: [ADR 0001](adr/0001-techstack.md). Alles Kleinere: [entscheide.md](en
 ## 12. Begriffe
 | Begriff | Bedeutung |
 |---|---|
-| Lauf | ein Spiel vom Garten bis zum Werk oder bis Ronja einschläft |
+| Lauf | ein Spiel über drei Akte bis zum letzten Boss oder bis der Hund einschläft; im Endlos geht er danach weiter |
+| Gebiet | der Ort eines Akts: Garten oder Wald, Dorf oder Bach, Werk oder Pass |
 | Puste | Energie je Zug |
 | Schwung | sammelt sich mit jeder Karte, Pirouetten entladen ihn |
 | Haken | Regel, die auf einen Anlass wartet, etwa bei Relikten |

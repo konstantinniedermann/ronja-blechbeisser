@@ -875,8 +875,4 @@ Vorhanden: 12. Neu: 12, alle mit den vorhandenen Folgen. Der Folgentext entsteht
 
 **Abstand zu Slay the Spire.** Alle 194 neuen Karten samt Ausbau sind aus dem Gedächtnis gegen das Vorbild geprüft, nicht gegen eine Liste. Dabei geändert oder verworfen: «5 Schutz, Schutz verfällt nächsten Zug nicht», «11 Schutz und 2 Matt für 2», «jeder Zugbeginn: Nass an alle», «1 Karte mehr je Zug» als Talent, «2 Puste im nächsten Zug», «4 Schutz jetzt und 4 später», ein Verdoppeln von Schutz oder Nass, Karten auf der Hand behalten, und je ein Relikt für «Maschine fällt aus: Puste und Karte» und «alle 3 Züge 1 Puste».
 
-**Offen**
-- **Hintergrund `wald`** steht nicht in der Liste von Task 13, die Szene gibt es aber schon in `grafik/kacheln.py`. Bis er gerendert ist, gilt `lichtung` für Kampf und Boss.
-- **Sechs neue Maschinenmodelle:** Laubbläser, Holzspalter, Hochdruckreiniger, Tauchsieder, Schneekanone, Seilwinde stehen noch nicht in Task 13. Bis sie da sind, gilt `bild`: drohne, maehroboter, boiler, boiler, mikrowelle, laufband.
-- **Balance:** Zahlen sind geschätzt, nicht gemessen. Zuerst ansehen: Ivy gegen Bosse mit kleinen Mehrfachtreffern, Gaius mit Kuscheldecke, Yuki gegen vier Maschinen, Heras Spielstunde mit vielen Bällen.
-- **Suchbot:** Er muss liegende Bälle, wartende Echos und Vergrabenes bewerten, sonst sind seine Siegquoten für diese Hunde zu tief (Task 17).
+Was an der Ausgewogenheit offen ist, steht in [balance.md](balance.md).
