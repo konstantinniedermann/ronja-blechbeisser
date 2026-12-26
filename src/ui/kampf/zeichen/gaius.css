@@ -1,0 +1,38 @@
+/* Gaius: Jeder Stein hält, was lose darüber liegt, steht als Zahl daneben. */
+.sockel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 26px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+}
+.sockel-steine {
+  display: flex;
+  flex: 1;
+  gap: 1px;
+}
+.sockel-steine i {
+  flex: 1;
+  height: 11px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 2px;
+  background: rgb(247 236 213 / 0.2);
+}
+.sockel-steine i.an {
+  background: linear-gradient(#c9ccd6, #868c9c);
+}
+.sockel-lose {
+  color: #a9d6ff;
+}
+.sockel-wucht {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.sockel img {
+  width: 16px;
+  height: 16px;
+}
