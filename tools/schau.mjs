@@ -197,6 +197,14 @@ const ANSICHTEN = {
       await ruhe(page)
     },
   },
+  'lohn-frage': {
+    async zeige(page) {
+      await an(page, 'kampf')
+      await page.evaluate(() => window.__blech.gewinne())
+      await ruhe(page)
+      await tippe(page, '[data-weiter]')
+    },
+  },
   'lohn-karte': {
     async zeige(page) {
       await an(page, 'kampf')
@@ -363,6 +371,12 @@ const KAEMPFE = {
   hand1: [{ hand: ['schnapper'], gegner: ['toaster'] }],
   hand5: [{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], leckerli: ['kauknochen'] }],
   hand10: [{ hand: ZEHN, gegner: ['toaster', 'drohne', 'toaster'], schwung: 6 }],
+  namen: [
+    {
+      hand: ['ausVollemLauf', 'imVorbeirennen', 'schlechtesGewissen', 'nichtZuBremsen', 'kuschelkoenigin'],
+      gegner: ['waschmaschine'],
+    },
+  ],
   vier: [{ hand: FUENF, gegner: ['toaster', 'toaster', 'toaster', 'toaster'], schwung: 3 }],
   boss: [{ hand: FUENF, gegner: ['schnitter'], art: 'boss' }],
   werk: [{ hand: FUENF, gegner: ['werk'], art: 'boss', akt: 3 }],

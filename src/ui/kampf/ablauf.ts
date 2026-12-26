@@ -418,6 +418,8 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     if (entschieden) {
       if (zu) return
       zu = true
+      // Wer den ersten Kampf gewonnen hat, braucht die übrigen Hinweise nicht mehr.
+      if (einfuehrung && lauf.phase !== 'niederlage') o.hinweise?.erledigt()
       einfuehrung?.schliesse()
       o.beendet()
       return

@@ -1141,6 +1141,30 @@ test.describe('Einführung', () => {
     await expect(nummer).toHaveText('1/5')
   })
 
+  test('mit dem ersten Sieg ist sie vorbei, nach einer Niederlage kommt sie wieder', async ({ kampf }) => {
+    await kampf.oeffne({
+      hand: ['schnapper'],
+      gegner: ['toaster'],
+      maschinen: [{ kraft: 3 }],
+      hinweise: true,
+    })
+    await kampf.tippe(0)
+    await kampf.tippe(0)
+    await expect.poll(kampf.beendet).toBe(1)
+    expect(await kampf.hinweiseErledigt()).toBe(1)
+    await kampf.page.evaluate(() => sessionStorage.clear())
+    await kampf.oeffne({
+      hand: ['schraube'],
+      gegner: ['toaster', 'toaster'],
+      kraft: 1,
+      schutz: 0,
+      hinweise: true,
+    })
+    await kampf.zugEnde.click()
+    await expect.poll(kampf.beendet).toBe(1)
+    expect(await kampf.hinweiseErledigt()).toBe(0)
+  })
+
   test('lässt sich überspringen', async ({ kampf }) => {
     await kampf.oeffne({ gegner: ['waschmaschine'], hinweise: true })
     await kampf.page.getByRole('button', { name: KAMPF.hinweisWeg }).click()
