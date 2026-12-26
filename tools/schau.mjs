@@ -394,6 +394,16 @@ const GRUBEN = {
   fund: [1],
   gruben: [1, 1, 2, 2].map((n) => ['pTief', n]),
 }
+/** Vier Tafeln, so voll es geht */
+const VIER = {
+  gegner: ['toaster', 'waschmaschine', 'toaster', 'drohne'],
+  maschinen: [
+    { schutz: 12, zustaende: { matt: 12, markiert: 11, nass: 12 } },
+    { schutz: 15, zustaende: { matt: 2, markiert: 1, biss: 13, nass: 9 } },
+    { zustaende: { eingefroren: 1, matt: 1, frost: 11, nass: 13 }, schwelle: 12 },
+    { schutz: 24, zustaende: { matt: 2, frost: 14, markiert: 13, nass: 14 }, schwelle: 18 },
+  ],
+}
 const KAEMPFE = {
   hand1: [{ hand: ['schnapper'], gegner: ['toaster'] }],
   hand5: [{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], leckerli: ['kauknochen'] }],
@@ -438,9 +448,13 @@ const KAEMPFE = {
   gaius: [{ held: 'gaius', hand: ['pRempler', 'ducken'], gegner: ['waschmaschine'], schutz: 16 }],
   hera: [{ held: 'hera', ...BAELLE }],
   'hera-fenster': [{ held: 'hera', ...BAELLE }, (page) => page.locator('.k-zeichen').click()],
+  'hera-vier': [{ held: 'hera', ...BAELLE, gegner: VIER.gegner }],
   yuki: [{ held: 'yuki', ...NASS }],
+  'yuki-vier': [{ held: 'yuki', hand: NASS.hand, ...VIER }],
   'yuki-funken': [{ held: 'yuki', ...NASS }, taste('1')],
   ivy: [{ held: 'ivy', ...FROST }],
+  'ivy-vier': [{ held: 'ivy', hand: FROST.hand, ...VIER }],
+  'ivy-lesen': [{ held: 'ivy', ...FROST }, taste('2')],
   'ivy-fenster': [{ held: 'ivy', ...FROST }, (page) => page.locator('.k-tafel').click()],
   ava: [{ held: 'ava', ...ECHOS }],
   'ava-fenster': [{ held: 'ava', ...ECHOS }, (page) => page.locator('.k-zeichen').click()],

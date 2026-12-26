@@ -24,6 +24,8 @@ export interface Zeichen {
   fenster(l: Lauf): Kind[]
   /** Jede Maschine zeigt ihr Thermometer, auch ohne Frost. */
   thermometer?: boolean
+  /** Dieser Zustand steht bei den Maschinen zuvorderst und fällt nie unter «+N». */
+  vorn?: string
 }
 export type Zeichenbau = () => Zeichen
 
