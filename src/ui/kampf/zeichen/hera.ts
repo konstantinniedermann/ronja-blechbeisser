@@ -1,10 +1,11 @@
-// Hera: Ballkorb mit der Zahl der liegenden Bälle. Bei den Maschinen zeichnet sie die Bühne.
+// Hera: Ballkorb mit der Zahl der liegenden Bälle. Die Bälle bei den Maschinen stehen in hera-baelle.ts.
 import { MASCHINEN } from '../../../daten/index.ts'
 import { rueckwegtext } from '../../../daten/kartentext.ts'
 import { symbol } from '../../bild.ts'
 import { kartenname } from '../../karte.ts'
 import { ZEICHEN } from '../../texte.ts'
 import { eintrag, zahlschild, type Zeichenbau } from './bau.ts'
+import './hera.css'
 
 export const zeichen: Zeichenbau = () => {
   const korb = zahlschild('ball')

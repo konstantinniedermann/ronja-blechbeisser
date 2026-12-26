@@ -10,6 +10,7 @@ import {
   heilen,
   holen,
   je,
+  jeStapel,
   jeZ,
   kurzschluss,
   puste,
@@ -306,6 +307,28 @@ describe('Haken', () => {
     ['Kampfbeginn: Du bekommst 2 Markiert.', { wann: 'kampfBeginn', tu: [gib('markiert', z(2))] }],
     ['Kampfbeginn: Die nächste Karte hat Echo.', { wann: 'kampfBeginn', tu: [gib('echoT', z(1))] }],
   ])('%s', (text, h) => expect(alsText(relikttextVon([h]))).toBe(text))
+})
+
+describe('Talente mit «je» zeigen die fertige Zahl', () => {
+  const jeDrei = [schaden(jeStapel(je('schutz', 1, 0, 3)), 'alle')]
+  zustand('jeT', { haken: [{ wann: 'zugEnde', tu: jeDrei }] })
+  zustand('jeMalT', { haken: [{ wann: 'zugEnde', tu: [schutz(jeStapel(je('baelle', 2)))] }] })
+  zustand('dazuT', { haken: [{ wann: 'zugEnde', tu: [schutz(jeStapel(dazu(z(2), je('baelle', 1))))] }] })
+  it.each<[string, string, number]>([
+    ['Zugende: 1 Schaden je 3 Schutz an alle.', 'jeT', 1],
+    ['Zugende: 2 Schaden je 3 Schutz an alle.', 'jeT', 2],
+    ['Zugende: 6 Schutz je liegender Ball.', 'jeMalT', 3],
+    ['Zugende: 4 Schutz, dazu 2 je liegender Ball.', 'dazuT', 2],
+  ])('%s', (text, id, n) => expect(alsText(zustandstext(id, n))).toBe(text))
+
+  it('ebenso auf der Karte, auch im Kampf', () => {
+    const id = karte('jeTalent', [gib('jeT', z(1))], { art: 'talent' })
+    const p = probe({ hand: [id], schutz: 9, zustaende: { jeT: 1 } })
+    for (const l of [null, p.l])
+      expect(kartentext(p.k.hand[0]!, false, l).map(alsText)).toEqual([
+        'Zugende: 1 Schaden je 3 Schutz an alle.',
+      ])
+  })
 })
 
 describe('Regeln', () => {

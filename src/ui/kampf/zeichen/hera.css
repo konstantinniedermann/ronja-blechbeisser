@@ -1,0 +1,20 @@
+/* Bälle bei den Maschinen (hera-baelle.ts) */
+.g-baelle {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 2px #000;
+}
+.g-baelle img {
+  width: 24px;
+  height: 24px;
+}

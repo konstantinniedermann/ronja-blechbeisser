@@ -1,0 +1,110 @@
+/* Gemeinsames der Zeichen: Schild neben dem Hund, Zahlschild, Dingreihe, Kartenbildchen.
+   Was nur ein Hund braucht, steht in seiner eigenen Datei und wird nach kampf.css geladen. */
+.k-tafel.ohne-leiste {
+  grid-template-rows: 18px 24px;
+  gap: 5px;
+}
+.ohne-leiste .zustaende {
+  height: 24px;
+  font-size: 0.95rem;
+}
+.ohne-leiste .zustand img {
+  width: 24px;
+  height: 24px;
+}
+/* Rechts neben dem Hund, über der Zeile. Die Lesekarte liegt darüber. */
+.k-zeichen {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% - var(--zeile) + 6px);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 3px;
+  border: 1.5px solid rgb(247 236 213 / 0.3);
+  border-radius: 12px;
+  background: rgb(11 15 28 / 0.72);
+  color: var(--text);
+}
+.zahlschild {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 42px;
+}
+.zahlschild img {
+  width: 100%;
+  height: 100%;
+}
+.zahlschild.leer img {
+  opacity: 0.45;
+}
+.zahlschild b,
+.huegel b {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 9px;
+  background: var(--papier);
+  color: var(--tinte);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.dingreihe {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 3px;
+}
+.k-zeichen:has(.dingreihe:empty) {
+  display: none;
+}
+.dingreihe-mehr {
+  position: absolute;
+  top: -12px;
+  left: -10px;
+  padding: 0 5px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 9px;
+  background: var(--licht);
+  color: var(--tinte);
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+.bildchen {
+  position: relative;
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--umriss);
+  border-radius: 7px;
+  background: var(--rahmen, var(--blech-hell));
+  overflow: hidden;
+}
+.bildchen img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bildchen .bildchen-symbol {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 50%;
+}
+.schwebt.ding {
+  font-size: 1.6rem;
+}
+.eintrag .bildchen {
+  width: 34px;
+}
+.eintrag > div > p {
+  margin: 0;
+}

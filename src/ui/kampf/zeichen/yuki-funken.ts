@@ -1,9 +1,10 @@
-// Funken zwischen den Maschinen, die ein Kurzschluss trifft
-import { karte as karteDef } from '../../daten/index.ts'
-import { lebende } from '../../sim/lage.ts'
-import type { Vorschau } from '../../sim/kampf.ts'
-import type { Baustein, Karte, Lauf } from '../../sim/typen.ts'
-import type { Punkt } from './hand.ts'
+// Yuki: Funken zwischen den Maschinen, die ein Kurzschluss trifft. Aussehen in yuki.css.
+import { karte as karteDef } from '../../../daten/index.ts'
+import { lebende } from '../../../sim/lage.ts'
+import type { Vorschau } from '../../../sim/kampf.ts'
+import type { Baustein, Karte, Lauf } from '../../../sim/typen.ts'
+import type { Bewegung } from '../bewegung.ts'
+import type { Punkt } from '../hand.ts'
 
 const hatKurzschluss = (tu: readonly Baustein[]): boolean =>
   tu.some(
@@ -54,12 +55,25 @@ export function erstelleFunken(wohin: HTMLElement) {
   })
   e.append(...pfade)
   wohin.append(e)
+  function zeige(punkte: Punkt[]) {
+    e.classList.toggle('an', punkte.length > 1)
+    const d = blitzpfad(punkte)
+    for (const p of pfade) p.setAttribute('d', d)
+  }
+  let laeuft = 0
   return {
-    e,
-    zeige(punkte: Punkt[]) {
-      e.classList.toggle('an', punkte.length > 1)
-      const d = blitzpfad(punkte)
-      for (const p of pfade) p.setAttribute('d', d)
+    /** Bleibt stehen, bis das Nächste kommt; leer räumt alles weg. */
+    zeige,
+    /** Zuckt einmal auf. Mehrere hintereinander teilen sich die Funken, das letzte räumt sie weg. */
+    zucke(punkte: Punkt[], bewegung: Bewegung) {
+      zeige(punkte)
+      const dieser = ++laeuft
+      bewegung.spiele(e, [{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }, { opacity: 0 }], 380, {
+        art: 'blitz',
+        danach: () => {
+          if (dieser === laeuft) zeige([])
+        },
+      })
     },
   }
 }
