@@ -320,7 +320,7 @@ describe('Maschinen', () => {
     const l = neuerLauf({ seed: 'WERK', held: 'ronja', stufe: 0, frei: [] })
     starteKampf(l, 'presswerk', [])
     const g = l.kampf!.gegner
-    expect(g.map((x) => x.maxKraft)).toEqual([160, 108])
+    expect(g.map((x) => x.maxKraft)).toEqual([160, 109])
     g[0]!.absicht = { zug: 'runter' }
     g[1]!.absicht = { zug: 'band' }
     expect(g.map((x) => absichtSchaden(l, x.nr)?.schaden)).toEqual([44, 16])
@@ -337,7 +337,7 @@ describe('Maschinen', () => {
       'mikrowelle',
       'kehrmaschine',
     ])
-    expect(MASCHINEN.kehrmaschine!.tipp).toContain('25 Kraft')
+    expect(MASCHINEN.kehrmaschine!.tipp).toContain('12 Kraft')
     expect(MASCHINEN.mikrowelle!.tipp).toContain(`${MASCHINEN.mikrowelle!.abbruchAb} Schaden`)
   })
 })

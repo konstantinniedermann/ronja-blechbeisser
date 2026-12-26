@@ -111,12 +111,15 @@ describe('Haken mit Zähler', () => {
 })
 
 describe('Zugende und Zugbeginn', () => {
-  it('Wärmflasche nur ohne Schutz, Flickendecke nur mit Schutz', () => {
+  it('Wärmflasche nur ohne Schutz, Flickendecke jedes 2. Mal mit Schutz', () => {
     const o = { gegner: ['hammer'], deck: [...zehn('ducken'), ...zehn('ducken')] }
     const ohne = probe({ ...o, relikte: ['waermflasche'] }).zugEnde()
     expect([ohne.l.kraft, ohne.k.schwung]).toEqual([65, 1])
     const mitSchutz = probe({ ...o, relikte: ['waermflasche', 'flickendecke'], schutz: 1 }).zugEnde()
-    expect([mitSchutz.l.kraft, mitSchutz.k.hand.length]).toEqual([63, 6])
+    expect(mitSchutz.k.hand).toHaveLength(5)
+    mitSchutz.k.schutz = 1
+    mitSchutz.zugEnde()
+    expect([mitSchutz.l.kraft, mitSchutz.k.hand.length]).toEqual([54, 6])
     expect(mitSchutz.k.zustaende).toEqual({})
     // Ohne erfüllte Bedingung löst nichts aus.
     expect(mitSchutz.finde('ausgeloest').map((e) => e.id)).toEqual(['flickendecke', 'nachschub'])

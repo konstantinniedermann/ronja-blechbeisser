@@ -35,32 +35,32 @@ Backofen – Tropfen: legt 2 Ölflecke in deine Ablage.
 Backofen – Oberhitze: macht 9 Schaden (mehr mit jedem Ölfleck).
 Backofen – Klappe auf, Klappe zu: macht 15 Schaden und bekommt 10 Schutz.
 Kühlschrank – Tür auf: ruft 2 Toaster.
-Kühlschrank – Tür zu: macht 20 Schaden.
-Kühlschrank – Eiswürfel: macht 3× 5 Schaden und gibt dir 1 Zerzaust.
-Die Kehrmaschine – Ansaugen: macht 11 Schaden und saugt 2 Handkarten ein, bis sie 25 Kraft verliert.
-Die Kehrmaschine – Kehren: macht 22 Schaden.
-Die Kehrmaschine – Bürsten: macht 4× 6 Schaden.
-Die Kehrmaschine – Kleinkram ausleeren: ruft 1 Toaster und bekommt 1 Biss.
+Kühlschrank – Tür zu: macht 16 Schaden.
+Kühlschrank – Eiswürfel: macht 3× 4 Schaden und gibt dir 1 Zerzaust.
+Die Kehrmaschine – Ansaugen: macht 7 Schaden und saugt 2 Handkarten ein, bis sie 12 Kraft verliert.
+Die Kehrmaschine – Kehren: macht 14 Schaden.
+Die Kehrmaschine – Bürsten: macht 4× 3 Schaden.
+Die Kehrmaschine – Kleinkram ausleeren: ruft 1 Toaster und bekommt 3 Biss.
 Laufband – Tempo erhöhen: gibt den anderen 2 Schnell.
-Laufband – Bandriss: macht 10 Schaden.
-Laufband – Steigung: macht 6 Schaden und gibt dir 1 Matt.
+Laufband – Bandriss: macht 12 Schaden.
+Laufband – Steigung: macht 8 Schaden und gibt dir 1 Matt.
 Presse – Hochfahren: holt aus.
 Presse – Noch höher: holt aus.
-Presse – Herunter: macht 27 Schaden.
+Presse – Herunter: macht 34 Schaden.
 Backofen, Frühschicht – Tropfen: macht 9 Schaden und legt 1 Ölfleck in deine Ablage.
 Backofen, Frühschicht – Oberhitze: macht 12 Schaden (mehr mit jedem Ölfleck).
 Backofen, Frühschicht – Klappe auf, Klappe zu: macht 15 Schaden und bekommt 10 Schutz.
 Boiler, Spätschicht – Dampf ablassen: macht 19 Schaden.
 Boiler, Spätschicht – Abdichten: bekommt 12 Schutz und gibt den anderen 12 Schutz.
 Boiler, Spätschicht – Pfeifen: macht 2× 11 Schaden.
-Das Werk – Tore schliessen: macht 16 Schaden und bekommt 24 Schutz.
-Das Werk – Walzen: macht 4× 8 Schaden und bekommt 24 Schutz.
-Das Werk – Sirene: bekommt 24 Schutz und 1 Biss.
+Das Werk – Tore schliessen: macht 6 Schaden und bekommt 10 Schutz.
+Das Werk – Walzen: macht 4× 3 Schaden und bekommt 10 Schutz.
+Das Werk – Sirene: bekommt 10 Schutz und 3 Biss.
 Das Werk – Auswerfen: ruft 1 Toaster und 1 Drohne.
-Das Werk – Stampfen: macht 27 Schaden.
-Das Werk – Förderband: macht 3× 8 Schaden und legt 1 Schraube in deine Ablage.
-Das Werk – Glühen: macht 18 Schaden und bekommt 2 Biss.
-Das Werk – Überdruck: macht 3× 5 Schaden und bekommt 2 Biss."
+Das Werk – Stampfen: macht 14 Schaden.
+Das Werk – Förderband: macht 3× 4 Schaden und legt 1 Schraube in deine Ablage.
+Das Werk – Glühen: macht 12 Schaden und bekommt 5 Biss.
+Das Werk – Überdruck: macht 3× 4 Schaden und bekommt 5 Biss."
 `;
 
 exports[`Wortlaut > Karten 1`] = `
@@ -88,8 +88,8 @@ Wirbelwind (2): Entladen: Je Schwung 6 Schaden an zufällige Gegner.  +  Entlade
 Kurz antäuschen (1): 5 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.  +  8 Schutz. / Die nächste Pirouette behält die Hälfte des Schwungs.
 Überschlag (1): 11 Schaden. / In Fahrt: 2 Puste. / Verbraucht.  +  14 Schaden. / In Fahrt: 2 Puste. / Verbraucht.
 Deckenwurf (1): 2 Schaden und dazu dein halber Schutz, an alle.  +  4 Schaden und dazu dein halber Schutz, an alle.
-Deckenburg (2): 7 Schutz und 2 Kuscheldecke.  +  10 Schutz und 2 Kuscheldecke.
-Zottelfell (1): 2 Struppig und 1 Kuscheldecke.  +  3 Struppig und 1 Kuscheldecke.
+Deckenburg (2): 5 Schutz und 2 Kuscheldecke.  +  8 Schutz und 2 Kuscheldecke.
+Zottelfell (1): 1 Struppig und 1 Kuscheldecke.  +  2 Struppig und 1 Kuscheldecke.
 Ruf: Hera (1): 3× 4 Schaden an zufällige Gegner und 2 Schwung. / Verbraucht.  +  3× 6 Schaden an zufällige Gegner und 2 Schwung. / Verbraucht.
 Ruf: Gaius (2): 14 Schutz und 1 Kuscheldecke. / Verbraucht.  +  19 Schutz und 1 Kuscheldecke. / Verbraucht.
 Ruf: Yuki (1): 6 Schaden an alle. / In Fahrt: 2 Markiert an alle. / Verbraucht.  +  9 Schaden an alle. / In Fahrt: 2 Markiert an alle. / Verbraucht.
@@ -98,7 +98,7 @@ Ruf: Tschiggi (1, ausgebaut 0): Nimm 1 Karte aus der Ablage auf die Hand. Sie ko
 Zugluft (1): Jede 4. Karte: 3 Schaden an alle.  +  Jede 3. Karte: 3 Schaden an alle.
 Ruf: Ava (1): Die nächste Karte wirkt zweimal. / Verbraucht.  +  Die nächsten 2 Karten wirken zweimal. / Verbraucht.
 Leitwölfin (1): Je verbrauchte Karte: 2 Schwung.  +  Je verbrauchte Karte: 3 Schwung.
-Dauerdreher (1, ausgebaut 0): Pirouetten setzen den Schwung auf 3 statt 0.
+Dauerdreher (1, ausgebaut 0): Pirouetten setzen den Schwung auf 2 statt 0.
 Nicht zu bremsen (2, ausgebaut 1): Beginnt dein Zug in Fahrt: 1 Puste und 3 Schutz.
 Kuschelkönigin (2): Zugende: 2 Schutz. / Bis zu 8 Schutz verfallen nie.  +  Zugende: 3 Schutz. / Bis zu 8 Schutz verfallen nie.
 Letzte Runde (3): Entladen: 8 Schaden je Schwung. / Verbraucht.  +  Entladen: 10 Schaden je Schwung. / Verbraucht.
@@ -136,7 +136,7 @@ Kauseil: Jeder 8. Angriff: 1 Biss.
 Discokugel: Kampfbeginn: 5 Schwung.
 Trillerpfeife: Jede 3. Pirouette: 1 Puste.
 Brummkreisel: Nach jeder Pirouette: 2 Schutz.
-Flickendecke: Zugende mit Schutz: Im nächsten Zug 1 Karte mehr.
+Flickendecke: Jedes 2. Zugende mit Schutz: Im nächsten Zug 1 Karte mehr.
 Kirschkernkissen: Kampfbeginn: 2 Kuscheldecke.
 Nähkorb: Jeder 6. Trick: 1 Kuscheldecke.
 Megafon: Ruf-Karten kosten 1 weniger.
@@ -181,7 +181,7 @@ Nachschub: Im nächsten Zug 1 Karte mehr.  3:  Im nächsten Zug 3 Karten mehr.
 Angetäuscht: Die nächste Pirouette behält die Hälfte des Schwungs.  3:  Die nächsten 3 Pirouetten behalten die Hälfte des Schwungs.
 Doppelt: Die nächste Karte wirkt zweimal.  3:  Die nächsten 3 Karten wirken zweimal.
 Leitwölfin: Je verbrauchte Karte: 1 Schwung.  3:  Je verbrauchte Karte: 3 Schwung.
-Dauerdreher: Pirouetten setzen den Schwung auf 3 statt 0.  3:  Pirouetten setzen den Schwung auf 3 statt 0.
+Dauerdreher: Pirouetten setzen den Schwung auf 2 statt 0.  3:  Pirouetten setzen den Schwung auf 2 statt 0.
 Nicht zu bremsen: Beginnt dein Zug in Fahrt: 1 Puste und 3 Schutz.  3:  Beginnt dein Zug in Fahrt: 3 Puste und 9 Schutz.
 Zugluft: Jede 4. Karte: 3 Schaden an alle.  3:  Jede 4. Karte: 9 Schaden an alle.
 Zugluft: Jede 3. Karte: 3 Schaden an alle.  3:  Jede 3. Karte: 9 Schaden an alle.

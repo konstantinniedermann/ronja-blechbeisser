@@ -293,7 +293,15 @@ describe('Relikte', () => {
     },
     brummkreisel: () =>
       expect(mit('brummkreisel', { hand: ['pirouette'] }).spiele('pirouette').k.schutz).toBe(2),
-    flickendecke: () => expect(mit('flickendecke', { schutz: 1 }).zugEnde().k.hand).toHaveLength(6),
+    flickendecke: () => {
+      const p = mit('flickendecke')
+      const hand = [true, false, true, true, true].map((mitSchutz) => {
+        p.k.schutz = mitSchutz ? 1 : 0
+        return p.zugEnde().k.hand.length
+      })
+      // Ein Zugende ohne Schutz zählt nicht mit.
+      expect(hand).toEqual([5, 5, 6, 5, 6])
+    },
     kirschkernkissen: () => expect(mit('kirschkernkissen').k.zustaende).toEqual({ decke: 2 }),
     naehkorb: () => {
       const p = mit('naehkorb', { hand: Array<string>(6).fill('anlauf') })
@@ -481,11 +489,11 @@ describe('Maschinen', () => {
     },
   )
 
-  it('Das Werk: Phase 1 schirmt jede Runde mit 24 ab, Phase 3 wird immer bissiger', () => {
+  it('Das Werk: Phase 1 schirmt jede Runde mit 10 ab, Phase 3 wird immer bissiger', () => {
     const p = probe({ gegner: ['werk'], deck: Array<string>(15).fill('ducken') })
     for (let i = 0; i < 6; i++) {
       p.l.kraft = p.l.maxKraft = 500
-      expect(p.zugEnde().g0.schutz).toBe(24)
+      expect(p.zugEnde().g0.schutz).toBe(10)
     }
     const def = MASCHINEN.werk!
     const letzte = def.phasen![1]!.muster

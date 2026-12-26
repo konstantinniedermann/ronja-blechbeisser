@@ -182,10 +182,10 @@ describe('Marktstand', () => {
 })
 
 describe('Schlafplatz', () => {
-  it('schlafen heilt 30 %, ab Stufe 4 15 %, danach nur noch weiter', () => {
+  it('schlafen heilt 50 %, ab Stufe 4 15 %, danach nur noch weiter', () => {
     for (const [stufe, kraft] of [
-      [0, 31],
-      [3, 31],
+      [0, 46],
+      [3, 46],
       [4, 20],
     ] as const) {
       const l = ja(an('rast', 'TEST', { stufe, kraft: 10 }), { art: 'rast', tat: 'schlafen' })

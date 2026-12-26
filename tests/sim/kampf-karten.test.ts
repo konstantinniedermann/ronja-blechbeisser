@@ -144,7 +144,7 @@ describe('Tricks', () => {
     ['einrollen', 12, 16],
     ['unterDieDecke', 8, 11],
     ['sturkopf', 7, 10],
-    ['deckenburg', 7, 10],
+    ['deckenburg', 5, 8],
     ['rueckwaertsdreh', 15, 18],
     ['kurzAntaeuschen', 5, 8],
     ['rufGaius', 14, 19],
@@ -271,7 +271,7 @@ describe('Ruf: Ava', () => {
 describe('Talente', () => {
   it('verschwinden beim Spielen und gelten bis zum Schluss', () => {
     const p = probe({ hand: ['zottelfell+'] }).spiele('zottelfell')
-    expect([p.ids('ablage'), p.ids('verbraucht'), p.k.zustaende]).toEqual([[], [], { struppig: 3, decke: 1 }])
+    expect([p.ids('ablage'), p.ids('verbraucht'), p.k.zustaende]).toEqual([[], [], { struppig: 2, decke: 1 }])
   })
 
   it('Leitwölfin: je verbrauchte Karte Schwung, auch bei flüchtigen am Zugende', () => {
@@ -283,10 +283,10 @@ describe('Talente', () => {
     expect(p.k.schwung).toBe(8)
   })
 
-  it('Dauerdreher setzt auf 3, auch doppelt gelegt', () => {
+  it('Dauerdreher setzt auf 2, auch doppelt gelegt', () => {
     const p = probe({ hand: ['dauerdreher+', 'dauerdreher+', 'pirouette'], schwung: 5 })
     p.spiele('dauerdreher').spiele('dauerdreher').spiele('pirouette')
-    expect(p.k.schwung).toBe(3)
+    expect(p.k.schwung).toBe(2)
   })
 
   it('Nicht zu bremsen gibt nur in Fahrt Puste', () => {

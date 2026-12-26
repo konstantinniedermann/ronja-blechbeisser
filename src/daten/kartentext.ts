@@ -343,7 +343,7 @@ function anlass(h: Haken): string {
     case 'zugBeginn':
       return 'Zugbeginn'
     case 'zugEnde':
-      return 'Zugende'
+      return h.jede ? `Jedes ${h.jede}. Zugende` : 'Zugende'
     case 'karteGespielt':
       return h.jede ? `${der} ${h.jede}. ${was}` : `${der} ${was}`
     case 'pirouette':

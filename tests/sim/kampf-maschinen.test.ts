@@ -122,9 +122,9 @@ describe('Angezeigter Schaden gleich wirklicher Schaden', () => {
       const b = probe({ gruppe: 'bossSchnitter', stufe }).zugEnde().zugEnde()
       return [b.g0.maxKraft, absichtSchaden(b.l, b.g0.nr)]
     }
-    expect(boss(0)).toEqual([165, { schaden: 21, mal: 1 }])
-    expect(boss(2)).toEqual([172, { schaden: 21, mal: 1 }])
-    expect(boss(3)).toEqual([172, { schaden: 23, mal: 1 }])
+    expect(boss(0)).toEqual([174, { schaden: 21, mal: 1 }])
+    expect(boss(2)).toEqual([181, { schaden: 21, mal: 1 }])
+    expect(boss(3)).toEqual([181, { schaden: 23, mal: 1 }])
   })
 
   it('null, wenn die Absicht kein Angriff ist oder die Maschine fehlt', () => {
@@ -214,9 +214,9 @@ describe('Akt 1', () => {
   it('Schnitter: bei halber Kraft sofort das neue Muster, mitten in deinem Zug', () => {
     const p = probe({ gegner: ['schnitter'], art: 'boss' }).zugEnde()
     expect([p.g0.schutz, p.g0.zustaende, p.g0.absicht.zug]).toEqual([12, { biss: 2 }, 'maehen'])
-    triff(p, 80)
+    triff(p, 84)
     expect(p.g0.phase).toBe(0)
-    triff(p, 4)
+    triff(p, 15)
     expect([p.g0.phase, p.g0.absicht.zug, p.g0.zustaende]).toEqual([1, 'kreiseln', { biss: 3 }])
     expect(p.finde('gegnerPhase')).toEqual([{ art: 'gegnerPhase', nr: p.g0.nr, phase: 1 }])
     p.k.zustaende = {}
@@ -283,12 +283,12 @@ describe('Akt 2', () => {
     expect(new Set(p.g.map((g) => g.nr)).size).toBe(4)
   })
 
-  it('Kehrmaschine saugt nach dem Ziehen 2 Karten ein und gibt sie nach 25 Schaden zurück', () => {
+  it('Kehrmaschine saugt nach dem Ziehen 2 Karten ein und gibt sie nach 12 Schaden zurück', () => {
     const p = probe({ gegner: ['kehrmaschine'], deck: Array<string>(12).fill('ducken') }).zugEnde()
     expect([p.k.hand.length, p.g0.eingesaugt!.karten.length]).toEqual([3, 2])
     const weg = p.g0.eingesaugt!.karten.map((c) => c.nr)
     expect(p.finde('eingesaugt')).toEqual([{ art: 'eingesaugt', nr: p.g0.nr, karten: weg }])
-    triff(p, 24)
+    triff(p, 11)
     expect(p.g0.eingesaugt!.rest).toBe(1)
     triff(p, 4)
     expect(p.g0).not.toHaveProperty('eingesaugt')
@@ -315,14 +315,14 @@ describe('Akt 3', () => {
     expect(p.g.map((g) => g.zustaende)).toEqual([{}, { schnell: 2 }])
     expect(presse()).toBeNull()
     p.zugEnde()
-    expect(presse()).toEqual({ schaden: 27 + 2, mal: 1 })
+    expect(presse()).toEqual({ schaden: 34 + 2, mal: 1 })
     p.l.kraft = 72
     expect(
       p
         .zugEnde()
         .finde('schaden')
         .map((e) => e.kraft),
-    ).toEqual([6, 29])
+    ).toEqual([8, 36])
   })
 
   it('Doppelschicht: Fällt eine aus, bekommt die andere 5 Biss', () => {
@@ -333,18 +333,18 @@ describe('Akt 3', () => {
 
   it('Das Werk: Schild je Runde, dann Maschinen, dann steigender Biss', () => {
     const p = probe({ gegner: ['werk'], art: 'boss' }).zugEnde()
-    expect(p.g0.schutz).toBe(24)
-    triff(p, 160)
+    expect(p.g0.schutz).toBe(10)
+    triff(p, 170)
     expect([p.g0.phase, p.g0.absicht.zug]).toEqual([1, 'auswerfen'])
     p.k.zustaende = {}
     p.l.kraft = 72
     p.zugEnde()
     expect([p.g.length, p.g0.schutz]).toEqual([3, 0])
     triff(p, 150)
-    expect([p.g0.phase, p.g0.zustaende]).toEqual([2, { biss: 2 }])
+    expect([p.g0.phase, p.g0.zustaende]).toEqual([2, { biss: 6 }])
     p.k.zustaende = {}
     p.l.kraft = 72
-    expect(p.zugEnde().g0.zustaende).toEqual({ biss: 4 })
+    expect(p.zugEnde().g0.zustaende).toEqual({ biss: 11 })
   })
 
   it('ein Schlag über zwei Schwellen löst beide Phasen aus', () => {

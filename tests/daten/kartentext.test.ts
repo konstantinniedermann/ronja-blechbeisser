@@ -206,7 +206,8 @@ describe('Zahlen', () => {
     const [a, b] = p.g
     b!.zustaende.markiert = 1
     expect(zahlen(kartentext(karte('schnapper'), true, p.l, a!.nr))).toEqual([
-      { art: 'zahl', wert: 11, basis: 9 },
+      { art: 'zahl', wert: 10, basis: 8 },
+      { art: 'zahl', wert: 1, basis: 1 },
     ])
     expect(text('schnapper', false, p.l, b!.nr)).toBe('12 Schaden.')
     // Ohne Ziel zählt nur, was am Helden hängt.
@@ -261,10 +262,10 @@ describe('Zahlen', () => {
     expect(alsText(zustandstext('druck', 1))).toBe('Fällt er jetzt aus, platzt er und macht dir 14 Schaden.')
     const p = probe({ gruppe: 'kesselhaus' })
     expect(alsText(absichttext(p.l, p.g0.nr))).toBe(
-      'Druck aufbauen: setzt sich unter Druck (platzt beim Ausfallen: 23 Schaden).',
+      'Druck aufbauen: setzt sich unter Druck (platzt beim Ausfallen: 18 Schaden).',
     )
-    expect(alsText(zustandstext('druck', 1, p.l, p.g0.nr))).toContain('23 Schaden')
-    expect(begriff('druck', p.l, p.g0.nr).text).toContain('23 Schaden')
+    expect(alsText(zustandstext('druck', 1, p.l, p.g0.nr))).toContain('18 Schaden')
+    expect(begriff('druck', p.l, p.g0.nr).text).toContain('18 Schaden')
   })
 
   it('«den anderen» steht nur da, solange eine andere Maschine steht', () => {
