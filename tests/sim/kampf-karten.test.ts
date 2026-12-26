@@ -53,7 +53,7 @@ describe('Reihenfolge beim Spielen', () => {
 
 describe('Angriffe', () => {
   it.each([
-    ['schnapper', 6, 9],
+    ['schnapper', 6, 8],
     ['doppelschnapper', 8, 10],
     ['rempler', 13, 17],
     ['pfotenhieb', 4, 6],
@@ -61,7 +61,7 @@ describe('Angriffe', () => {
     ['ausVollemLauf', 8, 11],
     ['imVorbeirennen', 4, 6],
     ['schuetteln', 6, 9],
-    ['zerren', 8, 11],
+    ['zerren', 11, 14],
     ['wirbelwind', 18, 21],
     ['ueberschlag', 11, 14],
     ['deckenwurf', 5, 7],
@@ -76,12 +76,31 @@ describe('Angriffe', () => {
     expect([mit(id), mit(`${id}+`)]).toEqual([100 - normal, 100 - plus])
   })
 
-  it('Rempler markiert, Wadenbeisser macht matt', () => {
+  it('Rempler markiert, Wadenbeisser macht matt oder holt am matten Ziel Schwung', () => {
     const p = probe({ hand: ['rempler', 'wadenbeisser+'] })
       .spiele('rempler')
       .spiele('wadenbeisser')
-    expect(p.g0.zustaende).toEqual({ markiert: 1, matt: 2 })
-    expect(p.g0.kraft).toBe(100 - 13 - 12)
+    expect(p.g0.zustaende).toEqual({ markiert: 1, matt: 1 })
+    expect([p.g0.kraft, p.k.schwung]).toEqual([100 - 13 - 12, 2])
+    const matt = (karte: string) => {
+      const q = probe({ hand: [karte] })
+      q.g0.zustaende.matt = 1
+      q.spiele('wadenbeisser')
+      return [q.g0.zustaende.matt, q.k.schwung]
+    }
+    expect([matt('wadenbeisser'), matt('wadenbeisser+')]).toEqual([
+      [1, 4],
+      [1, 5],
+    ])
+  })
+  it('Schnapper und Ducken geben ausgebaut 1 Schwung dazu', () => {
+    const p = probe({ hand: ['schnapper', 'ducken'] })
+      .spiele('schnapper')
+      .spiele('ducken')
+    const q = probe({ hand: ['schnapper+', 'ducken+'] })
+      .spiele('schnapper')
+      .spiele('ducken')
+    expect([p.k.schwung, q.k.schwung]).toEqual([2, 4])
   })
 
   it('Aus vollem Lauf und Überschlag geben in Fahrt mehr', () => {
@@ -92,10 +111,21 @@ describe('Angriffe', () => {
     expect([p.k.puste, p.ids('verbraucht')]).toEqual([3, ['ueberschlag']])
   })
 
-  it('Zerren reisst zuerst den Schutz weg', () => {
-    const p = probe({ hand: ['zerren'] })
+  it('Zerren zieht mit Schutz fester und holt sonst Schwung', () => {
+    const zerre = (karte: string, schutz: number) => {
+      const p = probe({ hand: [karte], schutz }).spiele('zerren')
+      return [p.g0.kraft, p.k.schwung]
+    }
+    expect([zerre('zerren', 1), zerre('zerren', 0), zerre('zerren+', 0)]).toEqual([
+      [89, 1],
+      [94, 3],
+      [92, 3],
+    ])
+  })
+  it('Schutz wegreissen wirkt vor dem Schaden derselben Karte', () => {
+    const p = probe({ hand: ['aufreissen'] })
     p.g0.schutz = 20
-    p.spiele('zerren')
+    p.spiele('aufreissen')
     expect([p.g0.schutz, p.g0.kraft]).toEqual([0, 92])
   })
 
@@ -110,7 +140,7 @@ describe('Angriffe', () => {
 
 describe('Tricks', () => {
   it.each([
-    ['ducken', 5, 8],
+    ['ducken', 5, 7],
     ['einrollen', 12, 16],
     ['unterDieDecke', 8, 11],
     ['sturkopf', 7, 10],

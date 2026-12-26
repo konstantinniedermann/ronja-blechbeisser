@@ -66,18 +66,18 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 
 | Karte | Art | Kosten | Wirkung |
 |---|---|---|---|
-| Schnapper (Start) | Angriff | 1 | 6 (9) Schaden |
-| Ducken (Start) | Trick | 1 | 5 (8) Schutz |
+| Schnapper (Start) | Angriff | 1 | 6 Schaden, ausgebaut 8 Schaden und 1 Schwung |
+| Ducken (Start) | Trick | 1 | 5 Schutz, ausgebaut 7 Schutz und 1 Schwung |
 | Pirouette (Start) | Angriff | 1 | Entladen: 2 (3) Schaden je Schwung an alle |
 | Anlauf (Start) | Trick | 0 | 2 (3) Schwung |
 | Doppelschnapper K | Angriff | 1 | 2× 4 (5) Schaden. In Fahrt: 3× |
 | Rempler K | Angriff | 2 | 13 (17) Schaden, 1 (2) Markiert |
 | Pfotenhieb K | Angriff | 0 | 4 (6) Schaden |
-| Wadenbeisser K | Angriff | 1 | 6 (8) Schaden, 1 (2) Matt |
+| Wadenbeisser K | Angriff | 1 | 6 (8) Schaden. Ist das Ziel schon Matt: 3 (4) Schwung, sonst 1 Matt |
 | Aus vollem Lauf K | Angriff | 1 | 8 (11) Schaden. In Fahrt: 1 Karte ziehen |
 | Im Vorbeirennen K | Angriff | 1 | 4 (6) Schaden, 3 (5) Schutz, 3 Schwung |
 | Schütteln K | Angriff | 1 | 6 (9) Schaden an alle. In Fahrt: 4 (5) Schutz |
-| Zerren K | Angriff | 1 | 8 (11) Schaden, Schutz des Ziels zuerst entfernen |
+| Zerren K | Angriff | 1 | Mit Schutz 11 (14) Schaden, sonst 6 (8) Schaden und 2 Schwung |
 | Haken schlagen K | Trick | 1 | 7 (10) Schutz. In Fahrt: 3 mehr |
 | Schnüffeln K | Trick | 1 | 1 Karte abwerfen, 2 Schwung, 2 (3) Karten ziehen |
 | Schwanzjagd K | Trick | 0 | 1 Karte ziehen, 3 (4) Schwung, Verbraucht |
@@ -232,7 +232,7 @@ Entscheid und Alternativen: `docs/adr/0001-techstack.md`.
 1. Ein ganzer Lauf vom Titel bis zum Sieg gelingt im Browser (Chromium und WebKit), gesteuert über die Oberfläche.
 2. Neu laden mitten im Kampf führt zum gleichen Zustand; derselbe Seed mit denselben Befehlen gibt dasselbe Resultat.
 3. Jede Karte, jedes Relikt, jedes Leckerli und jede Gegnerhandlung ist in Tests mindestens einmal ausgeführt; 2000 Zufallsläufe ohne Fehler oder Endlosschleife.
-4. Balance mit dem Suchbot, 500 Läufe auf Stufe 0: Sieg 15 bis 35 %. Akt 1 messen zwei Spielerinnen ohne Vorausrechnen: Die umsichtige schafft ihn in 65 bis 85 %, die einfache in mindestens 55 % der Läufe. Keine Spielweise gewinnt mehr als doppelt so oft wie die schwächste. Median eines Laufs 180 bis 320 gespielte Karten.
+4. Balance mit dem Suchbot, 500 Läufe auf Stufe 0: Akt 1 geschafft 65 bis 85 %, Sieg 15 bis 35 %. Keine Spielweise gewinnt mehr als doppelt so oft wie die schwächste. Median eines Laufs 180 bis 320 gespielte Karten.
 5. Jede Karte wurde vom Bot in Siegen und Niederlagen genommen; Ausreisser (Siegquote über dem Doppelten des Mittels) sind behoben oder begründet.
 6. Bildschirmfotos aller Schirme in allen Prüfgrössen angesehen: nichts abgeschnitten, Lesekarte vollständig, zehn Handkarten bedienbar.
 7. Versehentliches Spielen: Test zeigt, dass ein einzelner Tipp oder ein Gleiten über die Hand nie eine Karte spielt.

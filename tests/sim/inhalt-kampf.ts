@@ -60,6 +60,7 @@ export const KARTENLISTE: KarteDef[] = [
     { t: 'wenn', bed: { art: 'kraftUnter', anteil: 0.5 }, dann: [einfach('heilen', z(2))] },
   ]),
   trick('muell', 0, [{ t: 'karte', id: 'schraube', anzahl: z(2), nach: 'hand' }]),
+  angriff('aufreissen', 0, [{ t: 'schutzWeg', ziel: 'eins' }, schaden(z(8))]),
   angriff('wucht', 0, [schaden(z(500))]),
   angriff('wuchtAlle', 0, [schaden(z(500), 'alle'), { t: 'selbstschaden', wert: z(500) }]),
 ]

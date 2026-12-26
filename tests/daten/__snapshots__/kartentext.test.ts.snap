@@ -64,18 +64,18 @@ Das Werk – Überdruck: macht 3× 5 Schaden und bekommt 2 Biss."
 `;
 
 exports[`Wortlaut > Karten 1`] = `
-"Schnapper (1): 6 Schaden.  +  9 Schaden.
-Ducken (1): 5 Schutz.  +  8 Schutz.
+"Schnapper (1): 6 Schaden.  +  8 Schaden und 1 Schwung.
+Ducken (1): 5 Schutz.  +  7 Schutz und 1 Schwung.
 Pirouette (1): Entladen: 2 Schaden je Schwung an alle.  +  Entladen: 3 Schaden je Schwung an alle.
 Anlauf (0): 2 Schwung.  +  3 Schwung.
 Doppelschnapper (1): In Fahrt: 3× 4 Schaden. Sonst: 2× 4 Schaden.  +  In Fahrt: 3× 5 Schaden. Sonst: 2× 5 Schaden.
 Rempler (2): 13 Schaden und 1 Markiert.  +  17 Schaden und 2 Markiert.
 Pfotenhieb (0): 4 Schaden.  +  6 Schaden.
-Wadenbeisser (1): 6 Schaden und 1 Matt.  +  8 Schaden und 2 Matt.
+Wadenbeisser (1): 6 Schaden. / Ist das Ziel Matt: 3 Schwung. Sonst: 1 Matt.  +  8 Schaden. / Ist das Ziel Matt: 4 Schwung. Sonst: 1 Matt.
 Aus vollem Lauf (1): 8 Schaden. / In Fahrt: Ziehe 1 Karte.  +  11 Schaden. / In Fahrt: Ziehe 1 Karte.
 Im Vorbeirennen (1): 4 Schaden, 3 Schutz und 3 Schwung.  +  6 Schaden, 5 Schutz und 3 Schwung.
 Schütteln (1): 6 Schaden an alle. / In Fahrt: 4 Schutz.  +  9 Schaden an alle. / In Fahrt: 5 Schutz.
-Zerren (1): Reiss dem Ziel den Schutz weg, dann 8 Schaden.  +  Reiss dem Ziel den Schutz weg, dann 11 Schaden.
+Zerren (1): Mit Schutz: 11 Schaden. Sonst: 6 Schaden und 2 Schwung.  +  Mit Schutz: 14 Schaden. Sonst: 8 Schaden und 2 Schwung.
 Haken schlagen (1): 7 Schutz, in Fahrt 10.  +  10 Schutz, in Fahrt 13.
 Schnüffeln (1): Wirf 1 Karte ab, dazu 2 Schwung. Ziehe 2 Karten.  +  Wirf 1 Karte ab, dazu 2 Schwung. Ziehe 3 Karten.
 Schwanzjagd (0): Ziehe 1 Karte, dazu 3 Schwung. / Verbraucht.  +  Ziehe 1 Karte, dazu 4 Schwung. / Verbraucht.

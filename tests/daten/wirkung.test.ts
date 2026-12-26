@@ -42,6 +42,8 @@ function gueltig(text: string, inFahrt: boolean, mitSchutz: boolean): string {
   text = text.replace(/Zugende auf der Hand: [^.]*\./, '')
   const haken = /^(\d+) Schutz, in Fahrt (\d+)\.$/.exec(text)
   if (haken) return `${inFahrt ? haken[2] : haken[1]} Schutz.`
+  // In den Lagen hier ist nie ein Ziel matt: Es gilt «Sonst».
+  text = text.replace(/Ist das Ziel Matt: [^.]*\. Sonst: /, '')
   // «Mit Schutz: … Sonst: …»
   const wahl = /(In Fahrt|Mit Schutz): (.*?) Sonst: ([^.]*\.)/
   text = text.replace(wahl, (_, wann: string, ja: string, nein: string) =>

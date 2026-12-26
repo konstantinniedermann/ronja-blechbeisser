@@ -38,8 +38,12 @@ const selten = {
 }
 
 export const RONJA: readonly KarteDef[] = [
-  start.angriff('schnapper', 'Schnapper', 1, [schaden(z(6, 3))], ['biss', 'zahn']),
-  start.trick('ducken', 'Ducken', 1, [schutz(z(5, 3))], ['liegen', 'schutz']),
+  start.angriff('schnapper', 'Schnapper', 1, [schaden(z(6))], ['biss', 'zahn'], {
+    plus: { tu: [schaden(z(8)), schwung(z(1))] },
+  }),
+  start.trick('ducken', 'Ducken', 1, [schutz(z(5))], ['liegen', 'schutz'], {
+    plus: { tu: [schutz(z(7)), schwung(z(1))] },
+  }),
   start.angriff(
     'pirouette',
     'Pirouette',
@@ -68,7 +72,15 @@ export const RONJA: readonly KarteDef[] = [
     'wadenbeisser',
     'Wadenbeisser',
     1,
-    [schaden(z(6, 2)), gib('matt', z(1, 1), 'eins')],
+    [
+      schaden(z(6, 2)),
+      {
+        t: 'wenn',
+        bed: { art: 'zielHat', z: 'matt' },
+        dann: [schwung(z(3, 1))],
+        sonst: [gib('matt', z(1), 'eins')],
+      },
+    ],
     ['biss', 'zustand_matt'],
   ),
   klein.angriff(
@@ -96,7 +108,14 @@ export const RONJA: readonly KarteDef[] = [
     'zerren',
     'Zerren',
     1,
-    [{ t: 'schutzWeg', ziel: 'eins' }, schaden(z(8, 3))],
+    [
+      {
+        t: 'wenn',
+        bed: { art: 'schutzUebrig' },
+        dann: [schaden(z(11, 3))],
+        sonst: [schaden(z(6, 2)), schwung(z(2))],
+      },
+    ],
     ['biss', 'handschuh'],
   ),
   klein.trick(
