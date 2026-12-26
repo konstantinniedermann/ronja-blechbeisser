@@ -168,7 +168,7 @@ Weiterarbeit auf einem Zweig `etappe-2`, damit `main` die veröffentlichte Fassu
 - [ ] Je Hund ein eigenes Zeichen auf dem Kampfbildschirm
 
 ### Task 13: Bilder Etappe 2
-- [ ] `grafik/deck.py hunde` für die sechs anderen, Orte lichtung, furt, muehle, pass, heimweg, Häcksler und Pumpe, neue Symbole
+- [ ] `grafik/deck.py hunde` für die sechs anderen, Orte wald, lichtung, furt, muehle, pass, heimweg, Häcksler und Pumpe, die sechs übrigen neuen Maschinen aus `docs/spec-hunde.md` §9 (Laubbläser, Holzspalter, Hochdruckreiniger, Tauchsieder, Schneekanone, Seilwinde), neue Symbole nach §8
 
 ### Task 14a bis 14f: Gaius, Hera, Yuki, Ivy, Ava, Tschiggi
 - [ ] Je Hund Karten, Relikte, Startdeck, Kartentexte, Tests und ein Durchlauf über die Oberfläche. Jeder Hund in eigenen Dateien, damit alle sechs gleichzeitig gehen
