@@ -157,7 +157,10 @@ const ANSICHTEN = {
     async vorher(page) {
       await page.addInitScript(() => {
         const helden = { ronja: { laeufe: 9, siege: 4, beste: 700, gewonnen: 3 } }
-        localStorage.setItem('ronja-blechbeisser:test:fortschritt', JSON.stringify({ v: 1, helden }))
+        localStorage.setItem(
+          'ronja-blechbeisser:test:fortschritt',
+          JSON.stringify({ v: 1, helden, hunde: [], bosse: [] }),
+        )
       })
     },
     async zeige(page) {

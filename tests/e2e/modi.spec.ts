@@ -314,9 +314,13 @@ test('Eigene Regeln mit drei Schaltern: Sie wirken, und der Lauf bringt nichts',
 })
 
 test('Auffangnetz: Ein Lauf, der sich nicht zeichnen lässt, sperrt niemanden aus', async ({ page }) => {
-  await lege(page, etappe1('fortschritt'))
+  // Die Hunde sind schon vorgestellt, sonst liegt ihr Fenster über dem Titel.
+  const stand = Object.entries(etappe1('fortschritt')).map(([k, w]) => [
+    k,
+    k.endsWith(':fortschritt') ? { ...(w as object), hunde: ['gaius'], bosse: ['bossSchnitter'] } : w,
+  ])
+  await lege(page, Object.fromEntries(stand))
   await page.goto('./?test')
-  await page.keyboard.press('Escape')
   await page.evaluate(() => window.__blech!.neu({ seed: 'KLEMMT' }))
   const vorher = await fortschritt(page)
   // Die Wegkarte wirft, solange der Schalter steht: So klemmt genau dieser Lauf, auch nach dem Neuladen.
