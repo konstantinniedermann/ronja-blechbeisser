@@ -106,7 +106,7 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Letzte Runde S | Angriff | 3 | Entladen: 8 (10) Schaden je Schwung an ein Ziel, Verbraucht |
 
 Dazu **8 neutrale Karten** (jeder Hund): Leckerli teilen, Bellen, Tief durchatmen, Alter Knochen, Gute Nase, Sturkopf, Mittagsschlaf, Ausreisser. Wirkung legt Task 2 fest, einfach gehalten.
-**Schrott und Flüche:** Schraube (unspielbar), Russ (unspielbar, Flüchtig), Ölfleck (für 1 Puste spielbar, Verbraucht; Zugende auf der Hand: 2 Schaden), Kurzschluss (beim Ziehen −1 Puste); Flohstich (Zugende: 1 Kraft), Verfilzt (unspielbar), Schlechtes Gewissen (unspielbar, nicht entfernbar im Laden).
+**Schrott und Flüche:** Schraube (unspielbar), Russ (unspielbar, Flüchtig), Ölfleck (für 1 Puste spielbar, Verbraucht; Zugende auf der Hand: 2 Schaden), Wackelkontakt (beim Ziehen −1 Puste); Flohstich (Zugende: 1 Kraft), Verfilzt (unspielbar), Schlechtes Gewissen (unspielbar, nicht entfernbar im Laden).
 
 ## 6. Weg durch den Akt
 Drei Akte zu 9 Reihen plus Boss, 4 bis 5 Spalten, verzweigte Wege ohne Kreuzungen. Der ganze Akt ist von Anfang an sichtbar.
@@ -136,7 +136,7 @@ Etappe 1: Startrelikt, 12 kleine, 8 mittlere, 5 seltene, 5 vom Boss. Jedes hat e
 | Flickendecke | bei jedem 2. Zugende, an dem du Schutz hast: nächster Zug 1 Karte mehr |
 | Megafon | Ruf-Karten kosten 1 weniger |
 | Werkzeugkasten (Boss) | +1 Puste, Kampfbeginn 2 Ölflecke im Nachziehstapel |
-| Batterie (Boss) | +1 Puste, Kampfbeginn 1 Kurzschluss im Nachziehstapel |
+| Batterie (Boss) | +1 Puste, Kampfbeginn 1 Wackelkontakt im Nachziehstapel |
 
 Jede Spielweise von Ronja hat mindestens drei passende Relikte.
 
@@ -192,7 +192,7 @@ Die Zeichen stehen für Symbole aus `public/assets/symbole/`.
 - **Figuren:** Bilder sind vorgerendert, Atmen, Ausfall, Rückstoss, Wackeln und Zerfall macht CSS oder die Web Animations API. Ein Angriff dauert höchstens 450 ms, Schnellmodus halbiert alles. `prefers-reduced-motion` schaltet Wackeln und Blitze ab.
 - **Kartenbilder:** Hund in passender Pose vor farbigem Grund, dazu ein Symbol. Rahmenfarbe je Art, Zeichen je Seltenheit, nie nur Farbe.
 - **Machbarkeit belegt:** `docs/referenz/buehne.webp`, entstanden mit `grafik/deck.py`. Zu beheben: Der Weg im Garten endet vorne mit einer harten Kante.
-- **Ton:** Musik aus ronja-td (vom Auftraggeber mit Suno erzeugt): Menü, Garten, Dorf, Werk, Boss. Geräusche erzeugt der Browser. Beides einzeln abschaltbar.
+- **Ton:** Musik aus ronja-td (vom Auftraggeber mit Suno erzeugt): Menü, Geschichte, Garten, Wald, Dorf, Bach, Werk, Boss. Geräusche erzeugt der Browser. Beides einzeln abschaltbar.
 
 ## 10. Fortschritt
 - **Zwischenstand:** nach jedem Befehl gespeichert, auch mitten im Kampf. Zufall steckt im gespeicherten Zustand: Neu laden ändert keine Karte und kein Resultat. Ein Stand aus einer unverträglichen Fassung wird mit einem Satz verworfen, nie mit Absturz.

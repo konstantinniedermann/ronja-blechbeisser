@@ -25,3 +25,20 @@ Je Zeile ein Entscheid während der Umsetzung. Grundsätzliches steht in `docs/a
 - Auf Stufe 4 heilt Schlafen 15 statt 25 %. Mit 25 % war sie nicht messbar schwerer als Stufe 3.
 - Zwei Tipps im Abstand weniger Pixel gelten als Doppeltipp, auch wenn dazwischen eine Kartenkante liegt. Gespielt wird die zuerst gewählte Karte.
 - Am CI verlangt der Tempotest nur 3000 statt 15 000 Karten je Sekunde, und die Zeitgrenzen sind weiter: Der Rechner dort ist langsamer, und das Tempo ist lokal geprüft.
+
+## Etappe 2
+Die Regeln der Hunde, Orte und Modi sind in `docs/spec-hunde.md` §19 begründet. Hier steht, was sich beim Bauen ergab.
+
+- **Balance ist bewusst nur grob.** Das Ziel aus Spec §13, 12 bis 40 % Siege je Hund, ist nicht erreicht: Ivy und Tschiggi gewinnen mit dem Suchbot klar zu oft, Gaius und Ava etwas. Zuerst soll gespielt werden, danach nachgestellt. Zahlen in `docs/balance.md`.
+- Die Kraft der Hunde bleibt, wie in der Spec vorgegeben. Nachgestellt wird über Karten, Relikte und Maschinen.
+- Ein zweites gleiches Talent mit «je» wirkt zusätzlich. Eine Karte ohne Wirkung versteht niemand.
+- Die Stirnlampe wirkt nur einmal je Zug, sonst entsteht eine Kette ohne Ende.
+- Ein Echo, das nichts bewirken kann, verbraucht weder Bergecho noch Kirchenglocke.
+- «Als erste Karte» gilt für ein Echo immer: Es zählt der Augenblick, in dem es hallt.
+- Boni gegen Eingefrorene zählen, was vor dem Treffer war, auch wenn er die Maschine erledigt oder auftaut.
+- Frostbeule hebt zuerst die Schwelle, dann kommt der Frost.
+- In sehr kleinen Decks darf der erste Zug einmal an die Grenze von 60 Karten kommen, wenn er auch ohne sie von selbst endet.
+- Die Wärmflasche gibt es nur bei Ronja, weil nur sie Schwung hat.
+- Akt- und Schlafbilder gibt es je Hund. Unter «Ava schläft ein» soll nicht Ronja liegen.
+- Wer nach einem Absturz den Lauf verwirft, behält Punkte, Bosse und neue Hunde.
+- Sechs neue Maschinen und der Wald haben eigene Bilder statt der Ersatzbilder aus der ersten Fassung der Spec.

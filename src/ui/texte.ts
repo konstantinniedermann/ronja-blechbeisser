@@ -512,26 +512,26 @@ const karten = (n: number) => (n === 1 ? '1 Karte' : `${n} Karten`)
 /** Wo lange Kartennamen brechen dürfen, wenn die Karte schmal ist */
 export const TRENNUNG: Record<string, string> = Object.fromEntries(
   (
-    'abriss|birne ab|schütteln an|täuschen auf|wischen aus|buddeln aus|reisser ball|besitz ' +
+    'abriss|birne ab|schütteln an|hauchen an|täuschen auf|wischen aus|buddeln aus|reisser ball|besitz ' +
     'be|wegung borsten|hieb breit|seite brem|sen bruch|kante dauer|dreher decken|burg ' +
     'decken|wurf dino|knochen donner|wetter doppel|echo doppel|schnapper dreck|spritzer durch|atmen ' +
     'durch|marsch ein|buddeln ein|drücken ein|sammeln erd|arbeiten familien|erbstück fest|beissen ' +
     'frech|dachs freuden|tanz frost|beule frost|brand frost|schutz funken|schlag garten|schlauch ' +
     'gewitter|front hamster|backen hinterher|hechten hoch|spannung jagd|fieber kabel|salat kälte|schock ' +
     'kalt|stellen katzen|jammer knochen|hieb kreuz|feuer kuschel|königin leit|wölfin leucht|ball ' +
-    'maulwurfs|hügel medizin|ball mehr|stimmig mittags|schlaf nach|graben nach|tragend nass|forsch ' +
+    'maulwurfs|hügel medizin|ball macht|wort mehr|stimmig mittags|schlaf nach|graben nach|legen nach|tragend nass|forsch ' +
     'nicker|chen pauken|schlag pfoten|hieb pfützen|sprung rein|springen roh|diamant rückwärts|dreh ' +
-    'rutsch|partie schall|welle schatz|karte schaufel|hieb schlech|tes schlit|tern schluss|akkord ' +
+    'rutsch|partie schall|welle schatz|karte schaum|bad schaufel|hieb schlech|tes schlit|tern schluss|akkord ' +
     'schnee|ball schnee|gestöber schnee|pflug schnüf|feln schulter|stoss schüt|teln schwanz|jagd ' +
     'schwer|punkt seifen|blase selbst|bewusst sitz|streik spiel|stunde stachel|walze stimm|gabel ' +
     'stolper|falle strand|ball täu|schen trocken|schütteln über|gewicht über|schäumen über|schlag ' +
-    'überschwem|mung über|spannung unbe|irrbar unschulds|blick unter|wolle ver|stecken voll|treffer ' +
+    'über|schwem|mung über|spannung um|graben unbe|irrbar unschulds|blick unter|wolle ver|stecken voll|treffer ' +
     'vorbei|rennen vor|greifen wackel|kontakt waden|beisser warm|gespielt wasser|fall wetter|leuchten ' +
-    'wiegen|lied winter|ruhe winter|schlaf winter|speck wirbel|wind zeit|kapsel zottel|fell '
+    'wiegen|lied weg|ducken winter|ruhe winter|schlaf winter|speck wirbel|wind zeit|kapsel zottel|fell '
   )
     .trim()
     .split(' ')
-    .map((w) => [w.replace('|', ''), w]),
+    .map((w) => [w.replaceAll('|', ''), w]),
 )
 
 export const KAMPF = {

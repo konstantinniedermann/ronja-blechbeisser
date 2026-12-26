@@ -187,6 +187,11 @@ button.karte {
 :is(.raster, .kartenliste) .karte.klein .karte-name.eng {
   font-size: max(calc(var(--kb) * 0.112), 11px);
 }
+/* Die ganze Breite und etwas enger, damit «Überschwem-» auch bei 360 Pixeln auf eine Zeile passt */
+:is(.raster, .kartenliste) .karte.klein .karte-name.dreiteilig {
+  padding: 0;
+  letter-spacing: -0.04em;
+}
 .klein .karte-kosten {
   top: calc(var(--breite) * -0.05);
   left: calc(var(--breite) * -0.05);
@@ -304,7 +309,8 @@ button.karte {
   align-content: center;
   gap: 3px;
   min-height: 118px;
-  padding: 6px 8px 8px;
+  /* Unten Platz für die 44 Pixel hohe Tippfläche eines Fachworts in der letzten Zeile */
+  padding: 6px 8px 12px;
   border: 2px solid var(--umriss);
   border-top: 0;
   border-radius: 0 0 8px 8px;

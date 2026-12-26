@@ -34,6 +34,11 @@ export class Kampfseite {
     await this.page.goto(`${this.url}?m=${encodeURIComponent(JSON.stringify(m))}`)
     await this.ruhe()
   }
+  /** Zeigt nach `oeffne` einen anderen Kampf auf derselben Seite. Viel schneller als neu laden. */
+  async wechsle(m: Muster): Promise<void> {
+    await this.page.evaluate((neu) => window.muster.zeige(neu), m)
+    await this.ruhe()
+  }
   /** Bis die Karten liegen und nichts mehr vorgeführt wird */
   async ruhe(): Promise<void> {
     await expect(this.page.locator('.kampf')).toHaveAttribute('data-spielt', 'nein')

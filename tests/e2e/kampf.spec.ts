@@ -13,6 +13,44 @@ const GROESSEN = [
   [1280, 800],
 ] as const
 
+/** Alle Karten, je Hund eine Gruppe, dazu alles ohne Hund: So laufen die langen Prüfungen nebeneinander. */
+const HUNDE = ['ronja', 'gaius', 'hera', 'yuki', 'ivy', 'ava', 'tschiggi'] as const
+const jederKarte = Object.values(KARTEN)
+const KARTENGRUPPEN = [
+  ...HUNDE.map((held) => ({ wer: held, held, karten: jederKarte.filter((k) => k.held === held) })),
+  {
+    wer: 'ohne Hund',
+    held: 'ronja' as const,
+    karten: jederKarte.filter((k) => !HUNDE.some((h) => h === k.held)),
+  },
+]
+/** Eine Hand nach der anderen auf derselben Seite, ohne Bewegung: Geprüft wird, was am Ende dasteht. */
+async function jedeHand(
+  kampf: Kampfseite,
+  held: (typeof HUNDE)[number],
+  haende: string[][],
+  pruefe: (hand: string[]) => Promise<void>,
+): Promise<void> {
+  const m = { held, gegner: ['waschmaschine'], wenigerBewegung: 'an' as const }
+  await kampf.oeffne({ ...m, hand: haende[0]! })
+  for (const [i, hand] of haende.entries()) {
+    if (i > 0) await kampf.wechsle({ ...m, hand })
+    const da = await kampf.page
+      .locator('.k-hand .karte')
+      .evaluateAll((alle) =>
+        alle.map((e) => (e as HTMLElement).dataset.karte! + (e.classList.contains('ausgebaut') ? '+' : '')),
+      )
+    expect(da).toEqual(hand)
+    await pruefe(hand)
+  }
+}
+test('jede Karte steht in genau einer Gruppe der langen Prüfungen', () => {
+  const geprueft = KARTENGRUPPEN.flatMap((g) => g.karten.map((k) => k.id))
+  expect(geprueft).toHaveLength(Object.keys(KARTEN).length)
+  expect(new Set(geprueft)).toEqual(new Set(Object.keys(KARTEN)))
+  for (const g of KARTENGRUPPEN) expect(g.karten.length, g.wer).toBeGreaterThan(5)
+})
+
 const kasten = async (l: Locator) => (await l.boundingBox())!
 /** Kraft, die der Balken für danach ankündigt */
 const versprochen = async (gegner: Locator) => {
@@ -586,28 +624,11 @@ test.describe('Namen in der Hand', () => {
     [390, 844],
     [430, 932],
   ] as const) {
-    test(`${width} breit: bis fünf Karten steht jeder Name ganz da, darüber der Anfang`, async ({
-      kampf,
-    }) => {
+    const pruefe = async (kampf: Kampfseite, held: (typeof HUNDE)[number], haende: string[][]) => {
       const { page } = kampf
       await page.setViewportSize({ width, height })
-      const alle = Object.values(KARTEN)
-      expect(alle.length).toBeGreaterThan(40)
-      const start = ['schnapper', 'ducken', 'pirouette', 'anlauf']
-      const haende = [start, start.slice(0, 1), start.slice(0, 2), start.slice(0, 3)]
-      for (let i = 0; i < alle.length; i += 5) {
-        haende.push(Array.from({ length: 5 }, (_, j) => alle[(i + j) % alle.length]!.id))
-      }
-      // Ausgebaut kommt ein Zeichen dazu.
-      const ausbaubar = alle.filter((k) => k.art !== 'fluch' && k.art !== 'schrott')
-      for (let i = 0; i < ausbaubar.length; i += 5) {
-        haende.push(Array.from({ length: 5 }, (_, j) => `${ausbaubar[(i + j) % ausbaubar.length]!.id}+`))
-      }
-      haende.push(alle.slice(0, 10).map((k) => k.id))
       const schlecht: string[] = []
-      for (const hand of haende) {
-        await page.evaluate(() => sessionStorage.clear()).catch(() => {})
-        await kampf.oeffne({ hand, gegner: ['waschmaschine'] })
+      await jedeHand(kampf, held, haende, async () => {
         schlecht.push(
           ...(await page.locator('.k-hand .karte').evaluateAll((karten) =>
             karten.flatMap((karte) => {
@@ -641,9 +662,27 @@ test.describe('Namen in der Hand', () => {
             }),
           )),
         )
-      }
+      })
       expect(schlecht).toEqual([])
+    }
+    test(`${width} breit: Startkarten zu ein bis vier und zehn Karten`, async ({ kampf }) => {
+      const start = ['schnapper', 'ducken', 'pirouette', 'anlauf']
+      const zehn = jederKarte.slice(0, 10).map((k) => k.id)
+      await pruefe(kampf, 'ronja', [start, start.slice(0, 1), start.slice(0, 2), start.slice(0, 3), zehn])
     })
+    for (const { wer, held, karten } of KARTENGRUPPEN)
+      test(`${width} breit, ${wer}: bei fünf Karten steht jeder Name ganz da`, async ({ kampf }) => {
+        const zuFuenft = (ids: string[]) =>
+          Array.from({ length: Math.ceil(ids.length / 5) }, (_, i) =>
+            Array.from({ length: 5 }, (_, j) => ids[(i * 5 + j) % ids.length]!),
+          )
+        // Ausgebaut kommt ein Zeichen dazu.
+        const ausbaubar = karten.filter((k) => k.art !== 'fluch' && k.art !== 'schrott')
+        await pruefe(kampf, held, [
+          ...zuFuenft(karten.map((k) => k.id)),
+          ...zuFuenft(ausbaubar.map((k) => `${k.id}+`)),
+        ])
+      })
   }
 })
 
@@ -790,33 +829,36 @@ test.describe('Lesekarte', () => {
     })
   }
 
-  test('jeder echte Kartentext passt auf 360x640 ganz auf die Karte', async ({ kampf }) => {
-    test.setTimeout(900_000)
-    const { page } = kampf
-    await page.setViewportSize({ width: 360, height: 640 })
-    const alle = Object.keys(KARTEN).flatMap((id) => [id, `${id}+`])
-    const zuLang: string[] = []
-    for (let i = 0; i < alle.length; i += 10) {
-      const hand = alle.slice(i, i + 10)
-      await page.evaluate(() => sessionStorage.clear()).catch(() => {})
-      await kampf.oeffne({ hand, gegner: ['waschmaschine'] })
-      for (const [n, id] of hand.entries()) {
-        await page.keyboard.press(String((n + 1) % 10))
-        await expect(kampf.lesekarte).toHaveAttribute('data-karte', id.replace('+', ''))
-        const [hoch, breit] = await kampf.lesekarte.evaluate((e) => {
-          const text = e.querySelector('.karte-text')!
-          const name = e.querySelector('.karte-name')!
-          return [
-            text.scrollHeight - text.clientHeight,
-            Math.max(text.scrollWidth - text.clientWidth, name.scrollWidth - name.clientWidth),
-          ] as const
-        })
-        if (hoch > 0 || breit > 0) zuLang.push(`${id}: ${hoch} zu hoch, ${breit} zu breit`)
-        await page.keyboard.press('Escape')
-      }
-    }
-    expect(zuLang).toEqual([])
-  })
+  for (const { wer, held, karten } of KARTENGRUPPEN)
+    test(`jeder echte Kartentext passt auf 360x640 ganz auf die Karte, ${wer}`, async ({ kampf }) => {
+      const { page } = kampf
+      await page.setViewportSize({ width: 360, height: 640 })
+      const alle = karten.flatMap((k) => [k.id, `${k.id}+`])
+      const haende = Array.from({ length: Math.ceil(alle.length / 10) }, (_, i) =>
+        alle.slice(i * 10, i * 10 + 10),
+      )
+      const zuLang: string[] = []
+      let gelesen = 0
+      await jedeHand(kampf, held, haende, async (hand) => {
+        for (const [n, id] of hand.entries()) {
+          await page.keyboard.press(String((n + 1) % 10))
+          await expect(kampf.lesekarte).toHaveAttribute('data-karte', id.replace('+', ''))
+          const [hoch, breit] = await kampf.lesekarte.evaluate((e) => {
+            const text = e.querySelector('.karte-text')!
+            const name = e.querySelector('.karte-name')!
+            return [
+              text.scrollHeight - text.clientHeight,
+              Math.max(text.scrollWidth - text.clientWidth, name.scrollWidth - name.clientWidth),
+            ] as const
+          })
+          if (hoch > 0 || breit > 0) zuLang.push(`${id}: ${hoch} zu hoch, ${breit} zu breit`)
+          gelesen++
+          await page.keyboard.press('Escape')
+        }
+      })
+      expect(zuLang).toEqual([])
+      expect(gelesen).toBe(2 * karten.length)
+    })
 
   test('ein Tipp auf ein Fachwort erklärt es, ohne zu spielen', async ({ kampf }) => {
     await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
