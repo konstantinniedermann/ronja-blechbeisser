@@ -24,6 +24,7 @@ import {
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import type { Ereignis, Lauf } from '../../src/sim/typen.ts'
 import { type Probe, probe } from '../sim/hilfe-kampf.ts'
+import { gemeinsame } from './herkunft.ts'
 
 const echte = <T extends { id: string; name: string }>(tafel: Record<string, T>) =>
   Object.values(tafel).filter((d) => d.name !== d.id)
@@ -70,7 +71,7 @@ const LAGEN: Record<string, Parameters<typeof probe>[0]> = {
 }
 
 describe('Karten', () => {
-  const spielbar = echte(KARTEN).filter((k) => k.kosten !== null)
+  const spielbar = gemeinsame(KARTEN).filter((k) => k.kosten !== null)
 
   it.each(spielbar.flatMap((k) => [k.id, `${k.id}+`]))('%s wirkt, wie es dasteht', (name) => {
     const plus = name.endsWith('+')
@@ -188,7 +189,7 @@ describe('Karten', () => {
   })
 
   it('Schrott und Flüche: unspielbar, mit ihrer Wirkung', () => {
-    const last = echte(KARTEN).filter((k) => k.kosten === null)
+    const last = gemeinsame(KARTEN).filter((k) => k.kosten === null)
     expect(last).toHaveLength(6)
     for (const k of last) {
       const p = grosse({ hand: [k.id], zug: Array<string>(8).fill('ducken') })
@@ -210,7 +211,7 @@ const verlustHeld = (p: Probe) =>
   summe(p.finde('schaden').map((e) => (e.wer === 'held' ? e.kraft + e.schutz : 0)))
 
 describe('Leckerli', () => {
-  it.each(echte(LECKERLI).map((l) => l.id))('%s', (id) => {
+  it.each(gemeinsame(LECKERLI).map((l) => l.id))('%s', (id) => {
     const p = grosse({ gegner: ['puppe', 'puppe'], leckerli: [id], kraft: 30, zustaende: { biss: 5 } })
     const text = alsText(leckerlitext(id))
     const { puste, schwung, schutz } = p.k
@@ -353,7 +354,7 @@ describe('Relikte', () => {
 
   it('jedes Relikt hat eine Probe', () => {
     expect(Object.keys(PROBEN).sort()).toEqual(
-      echte(RELIKTE)
+      gemeinsame(RELIKTE)
         .map((r) => r.id)
         .sort(),
     )

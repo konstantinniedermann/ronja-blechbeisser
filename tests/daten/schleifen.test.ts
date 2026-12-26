@@ -1,88 +1,39 @@
 // Kein Deck darf mit begrenzter Puste unbegrenzt viele Karten spielen.
 import { describe, expect, it } from 'vitest'
-import { KARTEN, karte, LECKERLI, RELIKTE, ZUSTAENDE } from '../../src/daten/index.ts'
-import { befehlKampf, erlaubtKampf, kostenVon } from '../../src/sim/kampf.ts'
-import type { Baustein, Haken, KarteDef, Karte } from '../../src/sim/typen.ts'
-import { type Aufbau, probe } from '../sim/hilfe-kampf.ts'
+import { KARTEN, LECKERLI, RELIKTE, ZUSTAENDE } from '../../src/daten/index.ts'
+import type { Aufbau } from '../sim/hilfe-kampf.ts'
 import { frist } from '../../tools/grenzen.ts'
+import { gemeinsame } from './herkunft.ts'
+import {
+  bringt,
+  def,
+  gratisNachschub,
+  hakenBegrenzt,
+  kartenJeZug,
+  oft,
+  pusteKommtWieder,
+  treibt,
+} from './schleifenhilfe.ts'
 
-const echte = <T extends { id: string; name: string }>(tafel: Record<string, T>) =>
-  Object.values(tafel).filter((d) => d.name !== d.id)
-const flach = (tu: readonly Baustein[]): Baustein[] =>
-  tu.flatMap((b) => [
-    b,
-    ...(b.t === 'entladen' ? flach(b.tu) : []),
-    ...(b.t === 'wenn' ? [...flach(b.dann), ...flach(b.sonst ?? [])] : []),
-  ])
-const formen = echte(KARTEN).flatMap((k) => [k.id, `${k.id}+`])
-const def = (name: string): KarteDef => karte(name.replace('+', ''), name.endsWith('+'))
-const bringt = (tu: readonly Baustein[], was: (b: Baustein) => boolean) => flach(tu).some(was)
-const bringtPuste = (b: Baustein) => b.t === 'puste' && (b.wert.n > 0 || b.wert.je !== undefined)
-const bringtKarten = (b: Baustein) =>
-  b.t === 'ziehen' || (b.t === 'waehlen' && b.tat === 'aufDieHand') || (b.t === 'karte' && b.nach === 'hand')
+const formen = gemeinsame(KARTEN).flatMap((k) => [k.id, `${k.id}+`])
 
 describe('Bauregeln', () => {
   it('was Karten bringt und wiederkommt, kostet Puste, auch mit Megafon', () => {
-    for (const name of formen) {
-      const d = def(name)
-      if (d.verbraucht || d.kosten === null || !bringt(d.tu, bringtKarten)) continue
-      expect(d.kosten - (d.ruf ? 1 : 0), name).toBeGreaterThan(0)
-    }
+    for (const name of formen) expect(gratisNachschub(name), name).toBe(false)
   })
 
   it('was Puste bringt oder Karten verbilligt, kommt nicht wieder', () => {
-    for (const name of formen) {
-      const d = def(name)
-      if (bringt(d.tu, bringtPuste) || bringt(d.tu, (b) => b.t === 'waehlen' && !!b.gratis))
-        expect(d.verbraucht, name).toBe(true)
-    }
+    for (const name of formen) expect(pusteKommtWieder(name), name).toBe(false)
   })
 
   it('Haken mit Puste oder Karten: einmal je Zug, zu festen Zeiten, oder nur nach bezahlten Pirouetten', () => {
-    const haken: [string, Haken][] = [...echte(RELIKTE), ...echte(ZUSTAENDE)].flatMap((d) =>
-      (d.haken ?? []).map((h): [string, Haken] => [d.id, h]),
-    )
-    for (const [id, h] of haken) {
-      if (!bringt(h.tu, (b) => bringtPuste(b) || bringtKarten(b))) continue
-      const fest = ['kampfBeginn', 'zugBeginn', 'zugEnde'].includes(h.wann) || h.jeZugEinmal === true
-      // Drei Pirouetten kosten mindestens 3 Puste und bringen höchstens 1 zurück.
-      const bezahlt = h.wann === 'pirouette' && (h.jede ?? 1) >= 3
-      expect(fest || bezahlt, id).toBe(true)
-    }
+    for (const d of [...gemeinsame(RELIKTE), ...gemeinsame(ZUSTAENDE)])
+      for (const h of d.haken ?? []) expect(hakenBegrenzt(h), d.id).toBe(true)
     for (const name of formen)
       if (bringt(def(name).tu, (b) => b.t === 'entladen')) expect(def(name).kosten, name).toBeGreaterThan(0)
-    for (const l of echte(LECKERLI)) expect(l.tu.length).toBeGreaterThan(0)
+    for (const l of gemeinsame(LECKERLI)) expect(l.tu.length).toBeGreaterThan(0)
   })
 })
-
-/** Karten je Zug über zehn Züge. Der Spieler nimmt immer die Karte, die in `reihenfolge` zuerst kommt. */
-function kartenJeZug(deck: string[], ziehkarteZuerst: boolean, o: Aufbau = {}): number[] {
-  const { l } = probe({ deck, seed: deck.join(), ...o })
-  const k = l.kampf!
-  for (const g of k.gegner) g.kraft = g.maxKraft = 1_000_000
-  const rang = (c: Karte) => {
-    const d = karte(c.id, c.plus)
-    const zieht = bringt(d.tu, bringtKarten)
-    const pirouette = bringt(d.tu, (b) => b.t === 'entladen')
-    // Gratis vor bezahlt, Schwung sammeln vor dem Entladen
-    return (kostenVon(l, c) ?? 9) * 10 + (pirouette ? 5 : 0) + (zieht === ziehkarteZuerst ? 0 : 2)
-  }
-  const jeZug: number[] = []
-  while (jeZug.length < 10) {
-    const { runde } = k
-    const vorher = k.gespieltImKampf
-    while (k.runde === runde) {
-      const befehle = erlaubtKampf(l)
-      const wahl = befehle.find((b) => b.art === 'waehle')
-      const hand = [...k.hand].sort((a, b) => rang(a) - rang(b))
-      const spiel = hand.flatMap((c) => befehle.find((b) => b.art === 'spiele' && b.nr === c.nr) ?? [])[0]
-      befehlKampf(l, wahl ?? spiel ?? { art: 'zugEnde' }, null)
-    }
-    jeZug.push(k.gespieltImKampf - vorher)
-  }
-  return jeZug
-}
-const oft = (n: number, ...ids: string[]) => ids.flatMap((id) => Array<string>(n).fill(id))
 
 describe('Kleine Decks', () => {
   it.each([
@@ -107,13 +58,7 @@ describe('Kleine Decks', () => {
   })
 
   // Alles, was nichts kostet (Rufkarten: mit Megafon) oder Karten und Puste bringt
-  const pool = formen.filter((name) => {
-    const d = def(name)
-    return (
-      d.kosten !== null &&
-      (d.kosten - (d.ruf ? 1 : 0) <= 0 || bringt(d.tu, (b) => bringtKarten(b) || bringtPuste(b)))
-    )
-  })
+  const pool = formen.filter(treibt)
 
   it(
     'Suche: in zehn Zügen höchstens einmal mehr als 25 Karten in einem Zug',
