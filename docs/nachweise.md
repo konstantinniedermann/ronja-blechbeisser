@@ -1,23 +1,52 @@
 # Nachweise Etappe 1
-Zu [spec.md](spec.md) §13. Hier steht nur, was wirklich gelaufen ist. **Belegt auf** nennt den geprüften Commit; ändert sich danach das Spiel, ist die Prüfung zu wiederholen. **Offen** heisst: nicht gezeigt.
+Zu [spec.md](spec.md) §13. Hier steht nur, was wirklich gelaufen ist. **Belegt auf** nennt den geprüften Commit; ändert sich danach das Spiel, ist die Prüfung zu wiederholen. **Offen** heisst: nicht gezeigt. Alles vom 26. Dezember 2026.
 
-| Punkt | Befehl | Ergebnis | Datum | Stand |
-|---|---|---|---|---|
-| 1 Ganzer Lauf über die Oberfläche | `npm run e2e -- schirme.spec.ts schirme-haerte.spec.ts zusammenspiel.spec.ts kampf.spec.ts` | 296 von 296 grün auf 3148283. Darin je ein Lauf vom Titel bis zum Sieg in Chromium und WebKit, alles über Tippen. Die Maschinen sind dafür geschwächt. Dazu ein Sieg gegen ungeschwächte Maschinen in Chromium, gespielt von einem Skript über Tippen, auf dem Arbeitsstand kurz vor 05e0513. | 26.12.2026 | belegt auf 3148283 |
-| 2 Neu laden im Kampf, gleicher Seed | `npm test`, dazu «mitten im Kampf neu geladen» in `zusammenspiel.spec.ts` | 864 von 864 grün, Browsertest grün in beiden Browsern, beides auf 3148283 | 26.12.2026 | belegt auf 3148283 |
-| 3 Alles einmal ausgeführt, 2000 Zufallsläufe | `npm test` | Inhalte: grün. Zufallsläufe: 300 ohne Fehler | 26.12.2026 | **offen:** 2000 Zufallsläufe |
-| 4 Balance | | | | **offen**, folgt mit den Bots |
-| 5 Jede Karte in Siegen und Niederlagen | | | | **offen**, folgt mit den Bots |
-| 6 Bildschirmfotos aller Schirme | `node tools/schau.mjs <Ordner>` | 64 Ansichten in 4 Grössen, 256 Bilder aus Chromium, alle als Übersicht verkleinert angesehen, einzelne in voller Grösse. Nichts abgeschnitten gefunden. | 26.12.2026 | **offen:** Wiederholung, Handkarten und Hinweise sind seither geändert |
-| 7 Lesen spielt nie | wie Punkt 1 | Beide Dateien ganz grün auf 3148283, in beiden Browsern | 26.12.2026 | belegt auf 3148283 |
-| 8 Offline, Installation, Update, veröffentlichte Seite | | | | **offen**, die Seite ist noch nicht veröffentlicht |
-| Volle Abnahme | `make abnahme` | | | **offen** |
+| Punkt | Befehl | Ergebnis | Stand |
+|---|---|---|---|
+| 1 Ganzer Lauf über die Oberfläche | `npm run e2e` | «ein ganzer Lauf vom Titel bis zum Sieg» in `zusammenspiel.spec.ts`: grün in Chromium und WebKit, nur über Tippen. Die Maschinen sind dafür geschwächt. | belegt auf b5e1717 |
+| 2 Neu laden im Kampf, gleicher Seed | `npm test`, `npm run e2e` | Tests grün, im Browser in Chromium und WebKit. Dazu 30 Läufe des Suchbots, nach jedem der 12 018 Schritte gespeichert und neu geladen: Stand immer gleich, Ende gleich wie ohne Laden. | belegt auf b5e1717 |
+| 3 Alles einmal ausgeführt, 2000 Zufallsläufe | `npm test`, Zufallsläufe mit einem eigenen Skript | Inhalte: Tests grün. 2000 Zufallsläufe über alle Stufen, mit und ohne Freischaltungen, ohne Fehler und ohne Endlosschleife (höchstens 1993 Schritte). Jeder dritte mit 20 000 Kraft, damit auch die späten Orte drankommen. Das Skript liegt nicht im Repo; `npm test` enthält kürzere Reihen. | belegt auf b5e1717 |
+| 4 Balance | siehe unten | Akt 1 mit dem Suchbot: 99.2 % statt 65 bis 85 %. Die übrigen Masse sind ohne Freischaltungen erreicht, mit allen nicht ganz. | **nicht erfüllt** auf b5e1717 |
+| 5 Jede Karte in Siegen und Niederlagen | `node tools/balance.mjs --neigung bot --laeufe 250 --reihe ABNAHME --frei alles` | 1000 Läufe: jede angebotene Karte kam in Siegen und Niederlagen vor. Höchste Siegquote 57.3 % (Kuschelkönigin) bei 30.5 % im Mittel, also keine über dem Doppelten. Einige Karten sind selten genommen, Bellen und Mittagsschlaf nur in je 19 Läufen. | belegt auf b5e1717 |
+| 6 Bildschirmfotos aller Schirme | `node tools/schau.mjs <Ordner>` | 64 Ansichten in 4 Grössen, 256 Bilder aus Chromium, alle angesehen: 360x640 und 390x844 als verkleinerte Übersicht, 430x932 und 1280x800 grösser, ein Teil davon verkleinert. Nichts abgeschnitten. Lesekarte und zehn Handkarten prüfen die Browsertests. | belegt auf b5e1717, Bilder nur aus Chromium |
+| 7 Lesen spielt nie | `npm run e2e` | `kampf.spec.ts` und `zusammenspiel.spec.ts` ganz grün, Chromium und WebKit | belegt auf b5e1717 |
+| 8 Offline, Installation, Update | `npm run e2e` | `offline.spec.ts` grün, Chromium und WebKit: Start ohne Netz, Einrichten des Zwischenspeichers, neue Fassung. Auf keinen Startbildschirm gelegt. | lokal belegt auf b5e1717 |
+| 8 Veröffentlichte Seite | | Noch nicht veröffentlicht | **offen** |
+| Volle Abnahme | Inhalt von `make abnahme`, aufgeteilt | siehe unten | belegt auf b5e1717 |
 
-## Abweichung vom Mass in Punkt 4
-Für Akt 1 gilt nicht der Suchbot, sondern Spielerinnen ohne Vorausrechnen: Die umsichtige soll ihn in 65 bis 85 % der Läufe schaffen, die einfache in mindestens 55 %. Der Suchbot spielt besser als ein Mensch und darf darüber liegen. Begründung in [entscheide.md](entscheide.md). Für Sieg, Spielweisen und Lauflänge gilt der Suchbot weiter.
+## Volle Abnahme
+Die Schritte von `make abnahme` liefen einzeln und teils nebeneinander, nicht als ein Befehl. Weggelassen ist nichts.
+
+- **Lint, Bau, Prüfung für GitHub Pages:** in Ordnung (230 Dateien, 6.18 MB).
+- **Browsertests:** 326 von 326 grün im ersten Anlauf, Chromium und WebKit, drei Teile zu je einem Arbeiter.
+- **Unit-Tests:** Der erste Lauf war rot, 5 von 893. Der Rechner war stark belegt: Viermal war die Zeitgrenze überschritten, einmal das Mindesttempo der Simulation verfehlt (3995 statt 15 000 Karten je Sekunde). Die ganze Suite auf dem ruhigeren Rechner nochmals: 893 von 893 grün in 28 s. Grenzen unverändert.
+
+## Punkt 4 im Einzelnen
+Stufe 0, Suchbot, neue Seeds (Reihe `ABNAHME`):
+
+```sh
+node tools/balance.mjs --neigung bot --laeufe 125 --reihe ABNAHME                # 500 Läufe
+node tools/balance.mjs --neigung bot --laeufe 250 --reihe ABNAHME --frei alles   # 1000 Läufe
+```
+
+| | Ziel | ohne Freischaltungen | mit allen |
+|---|---|---|---|
+| Akt 1 | 65–85 % | **99.2 %, nicht erfüllt** | **96.8 %, nicht erfüllt** |
+| Sieg | 15–35 % | 28.6 % ± 4.0 | 30.5 % ± 2.9 |
+| frei / Wirbel / Decke / Ruf | Faktor höchstens 2 | 26 / 22 / 33 / 34 %, Faktor 1.6 | 30 / 18 / 45 / 28 %, **Faktor 2.46, nicht erfüllt** |
+| Median Karten | 180–320 | 256 | 281 |
+
+**Warum Akt 1 nicht erfüllt ist:** Der Suchbot rechnet voraus und spielt besser als die meisten Menschen. Akt 1 ist darum auf Spielerinnen ohne Vorausrechnen abgestimmt: Die umsichtige soll ihn in 65 bis 85 % der Läufe schaffen, die einfache in mindestens 55 %. Gemessen sind 83.9 und 76.6 %, vor der letzten Änderung an Deckenburg. Begründung in [entscheide.md](entscheide.md).
+
+**Weiter offen**, Einzelheiten in [balance.md](balance.md):
+- Akt 2 ist für die Spielerinnen schwer, der Sieg der umsichtigen liegt nur knapp beim Ziel von 5 %.
+- Stufe 1 und Stufe 3 sind für den Suchbot nicht messbar schwerer als die Stufe davor.
+- Das Werk beendet 84.6 % der verlorenen Läufe, mit allen Freischaltungen 70.1 %. Ziel waren höchstens 45 % je Boss.
+- Mit allen Freischaltungen gewinnt Decke deutlich öfter als Wirbel.
+- Kartenpaare und Paketschwellen sind nicht mit diesem Stand geprüft.
 
 ## Was niemand geprüft hat
 - **Kein echtes Telefon.** Alles lief in Chromium und WebKit auf einem Computer, mit nachgestellten Berührungen. Wie sich das Tippen anfühlt, wie flüssig es läuft und ob es auf dem iPhone Eigenheiten gibt, ist offen.
 - **Den Ton hat kein Mensch angehört.** Gemessen sind Lautstärke, Länge und die Naht der Musikschleifen, nicht der Klang.
-- **Kein Mensch hat gespielt.** Einen Lauf hat Claude bis zum Ende des zweiten Akts Zug für Zug über die Oberfläche entschieden, danach und in den weiteren Läufen spielte in den Kämpfen ein einfaches Skript, ebenfalls nur über Tippen.
+- **Kein Mensch hat gespielt.** Claude hat zwei Läufe über die Oberfläche gespielt. Im ersten entschied es bis zum Ende des zweiten Akts jeden Zug selbst, danach kämpfte ein Skript. Im zweiten, mit der endgültigen Balance, entschied es jeden Zug selbst und verlor in Akt 2. Einen Sieg gegen ungeschwächte Maschinen gab es über die Oberfläche nur mit einem Skript und auf einem älteren Stand (kurz vor 05e0513).
 - **Zurück-Taste in Chrome auf Android:** bekannte Grenze, siehe [entwicklung.md](entwicklung.md). Nie auf einem Gerät ausprobiert.

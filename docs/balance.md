@@ -62,6 +62,6 @@ Gleichmässig weniger Schaden und Kraft hilft dem Suchbot fast so sehr wie ihnen
 - **Akt 2 bleibt für die Spielerinnen schwer:** Rund die Hälfte derer, die Akt 1 schaffen, kommt nicht durch. Ihr Sieg liegt nur knapp beim Ziel von 5 %.
 - **Stufe 1 und Stufe 3 sind für den Suchbot nicht messbar schwerer** als die Stufe davor. Bei den kleinen Schadenszahlen der Bosse verschwindet der Zuschlag von 10 % oft beim Runden. Ein Versuch mit 25 % auf Stufe 1 und 20 % auf Stufe 3 war zu hart.
 - **Das Werk beendet 82.6 % der verlorenen Läufe des Suchbots, mit allen Freischaltungen 74.0 %.** Angestrebt waren höchstens 45 % je Boss.
-- **Mit allen Freischaltungen** reicht der Fehlerbereich des Suchbots knapp über 35 %, und Decke gewinnt 2.02-mal so oft wie Wirbel.
+- **Mit allen Freischaltungen** reicht der Fehlerbereich des Suchbots knapp über 35 %, und Decke gewinnt 2.02-mal so oft wie Wirbel. In der Schlussabnahme mit neuen Seeds (Reihe `ABNAHME`, 1000 Läufe, nach der Änderung an Deckenburg) war es 2.46-mal so oft: 45.2 gegen 18.4 %. Ob das an Deckenburg liegt oder am Zufall, ist nicht untersucht.
 - **Älter, nicht mit diesem Stand geprüft:** Die Suche nach zu starken Kartenpaaren (`--paare`) fand vor diesen Änderungen keines, das gegen das Werk gewinnt. Das Werk ist seither am Anfang sanfter. Die Paketschwellen beruhen auf rund 250 bis 280 Punkten je Lauf des Suchbots; jetzt sind es rund 325, die Pakete kommen also etwas früher.
 - `tests/daten/schleifen.test.ts` sichert die bekannten Schleifen ab.
