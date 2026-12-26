@@ -85,6 +85,34 @@ for (const [breite, hoehe] of [
     })
   })
 
+muster('Fenster und Note: fertige Zahl bei «je Echo», Zugmarke bei zwei Zügen', async ({ kampf }) => {
+  const { page } = kampf
+  await kampf.oeffne({
+    held: 'ava',
+    hand: ['solo', 'summen', 'refrain'],
+    gegner: ['waschmaschine'],
+    puste: 9,
+    zustaende: { vorsingen: 3, doppelecho: 1 },
+    echos: ['refrain', 'summen'],
+    relikte: ['grosseMuschel'],
+  })
+  const zeichen = page.locator('.k-zeichen')
+  await expect(zeichen.locator('.note-zuege')).toHaveCount(0)
+  // Gespielt, während Doppelecho gilt: hallt zwei Züge.
+  await kampf.tippe(1)
+  await page.waitForTimeout(60)
+  await kampf.tippe(1)
+  await kampf.ruhe()
+  expect((await kampf.kampf()).echos!.map((e) => e.zuege)).toEqual([1, 1, 2])
+  await expect(zeichen.locator('.note').last().locator('.note-zuege')).toHaveText('2')
+  await expect(zeichen.locator('.note-zuege')).toHaveCount(1)
+  await zeichen.tap()
+  const eintraege = fenster(page).locator('.eintrag:has(.bildchen)')
+  // 6 und je 2 für die zwei jüngeren, davon die Hälfte
+  await expect(eintraege.first().locator('p')).toHaveText('5 Schaden.')
+  await expect(eintraege.last().locator('strong')).toHaveText(`Summen${ZEICHEN.ava.mal(2)}`)
+})
+
 const ZEHN = 'anheulen luftAnhalten jaulen solo summen tonleiter katzenjammer arie wiegenlied anheulen'.split(
   ' ',
 )
