@@ -11,6 +11,7 @@ import {
   hakenBegrenzt,
   kartenJeZug,
   laeuftWeiter,
+  NOTBREMSE,
   oft,
   pusteKommtWieder,
   treibt,
@@ -107,7 +108,17 @@ describe('Kleine Decks', () => {
             const n = laeuftWeiter(oft(5, pool[a]!, pool[b]!), zuerst, o)
             if (n) schlimm.push(`${pool[a]}, ${pool[b]}: ${n}`)
           }
+      // Alle Dreier dauern zu lange. Diese beiden treiben am stärksten.
+      for (const c of ['freudentanz+', 'letzteReserve+'])
+        for (let a = 0; a < pool.length; a++)
+          for (let b = a; b < pool.length; b++) {
+            const n = laeuftWeiter(oft(4, pool[a]!, pool[b]!, c), true, o)
+            if (n) schlimm.push(`${pool[a]}, ${pool[b]}, ${c}: ${n}`)
+          }
       expect(schlimm).toEqual([])
+      // Die Ausnahme kommt wirklich vor, sonst prüfte das nichts.
+      const einmal = kartenJeZug(oft(4, 'anlauf', 'anlauf+', 'freudentanz+'), true, o)
+      expect(einmal.filter((n) => n >= NOTBREMSE)).toHaveLength(1)
     },
   )
 })
