@@ -54,20 +54,30 @@ export const ab = (
 export const alsFundstueck = (dann: Baustein[], sonst?: Baustein[]): Baustein =>
   wenn({ art: 'fundstueck' }, dann, sonst)
 export const rempeln = (...tu: Baustein[]): Baustein => ({ t: 'rempeln', tu })
-/** Ohne Anzahl alle */
-export const holen = (anzahl?: Zahl): Baustein => (anzahl ? { t: 'holen', anzahl } : { t: 'holen' })
-export const kurzschluss = (wert: Zahl, ziel: 'eins' | 'alle' = 'eins'): Baustein => ({
+/** Ohne Anzahl alle. `bleiben`: Nur die Rückwege wirken, die Bälle bleiben liegen. */
+export const holen = (anzahl?: Zahl, bleiben = false): Baustein => ({
+  t: 'holen',
+  ...(anzahl ? { anzahl } : {}),
+  ...(bleiben ? { bleiben } : {}),
+})
+/** `rest`: Die abgerundete Hälfte des Nass bleibt. */
+export const kurzschluss = (wert: Zahl, ziel: 'eins' | 'alle' = 'eins', rest?: 'haelfte'): Baustein => ({
   t: 'kurzschluss',
   wert,
   ziel,
+  ...(rest ? { rest } : {}),
 })
 export const schwelle = (wert: Zahl, ziel: 'eins' | 'alle' = 'eins'): Baustein => ({
   t: 'schwelle',
   wert,
   ziel,
 })
-/** Ohne Anzahl alle */
-export const hallen = (anzahl?: Zahl): Baustein => (anzahl ? { t: 'hallen', anzahl } : { t: 'hallen' })
+/** Ohne Anzahl alle, jedes `mal` Mal */
+export const hallen = (anzahl?: Zahl, mal = 1): Baustein => ({
+  t: 'hallen',
+  ...(anzahl ? { anzahl } : {}),
+  ...(mal > 1 ? { mal } : {}),
+})
 /** Ohne Anzahl alles */
 export const ausbuddeln = (anzahl?: Zahl): Baustein =>
   anzahl ? { t: 'ausbuddeln', anzahl } : { t: 'ausbuddeln' }
