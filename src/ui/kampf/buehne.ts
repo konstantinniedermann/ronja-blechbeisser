@@ -26,7 +26,7 @@ import { erstelleBalken, zeichneZustaende, type Balken, type Verlust } from './t
 import { BALL_H, zeichneBaelle } from './zeichen/hera-baelle.ts'
 import { HUNDEZEICHEN } from './zeichen/index.ts'
 import { THERMOMETER_H, zeichneThermometer } from './zeichen/ivy-frost.ts'
-import { erstelleFunken } from './zeichen/yuki-funken.ts'
+import { erstelleFunken, leitung, zeigeSchlag } from './zeichen/yuki-funken.ts'
 
 interface Ansicht {
   nr: number
@@ -742,18 +742,28 @@ export function erstelleBuehne(
     },
     pose: stelleHeld,
     /** Kommender Verlust je Maschine und eigener Zuwachs an Schutz; null räumt alles weg. */
-    zeigeVorschau(v: { gegner: Map<number, Verlust>; schutz: number } | null) {
+    zeigeVorschau(v: { gegner: Map<number, Verlust>; schutz: number[] } | null) {
       for (const a of ansichten) a.balken.vorschau((a.kraft > 0 && v?.gegner.get(a.nr)) || null)
-      gewinn.hidden = !v?.schutz
-      schreibe(gewinnZahl, `+${v?.schutz ?? 0}`)
+      const [von, bis] = [Math.min(...(v?.schutz ?? [])), Math.max(0, ...(v?.schutz ?? []))]
+      gewinn.hidden = !bis
+      gewinn.classList.toggle('spanne', bis > von)
+      schreibe(gewinnZahl, bis > von ? KAMPF.schutzSpanne(von, bis) : `+${bis}`)
     },
-    /** Funken zwischen diesen Maschinen, solange die Karte gewählt ist */
-    verbinde: (nrn: number[]) =>
+    /** Funken zwischen diesen Maschinen, solange die Karte gewählt ist; `schlaege`: Schaden im Ganzen je mögliches Ziel */
+    verbinde(nrn: number[], schlaege?: Map<number, number>) {
+      for (const a of ansichten) zeigeSchlag(a.e, a.zeile, schlaege?.get(a.nr))
       vorfunken.zeige(
-        ansichten
-          .filter((a) => nrn.includes(a.nr))
-          .map((a) => ({ x: a.x, y: parseFloat(a.e.style.top) + ABSICHT_MITTE })),
-      ),
+        leitung(
+          ansichten
+            .filter((a) => a.kraft > 0 || nrn.includes(a.nr))
+            .map((a) => ({
+              x: a.x,
+              y: parseFloat(a.e.style.top) + ABSICHT_MITTE,
+              dran: nrn.includes(a.nr),
+            })),
+        ),
+      )
+    },
     /** `waehlbar`: Jede Maschine lässt sich als Ziel antippen. `nr`: das gerade gewählte Ziel. */
     zeigeZiele(waehlbar: boolean, nr: number | null) {
       reihe.classList.toggle('waehlbar', waehlbar)

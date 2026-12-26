@@ -218,7 +218,7 @@ Drei Spielweisen: **Regenwetter** (alle nass halten), **Volle Ladung** (viel Nas
 | Seifenlauge | Einseifen · Rutschpartie · Trockenschütteln · Vollbad · Schaumbad · Aufwischen · Seifenblase · Glatt · Überschäumen |
 
 - «Donnerwetter» verbraucht das Nass nicht.
-- «Überschäumen» trägt ausgebaut einen zweiten Zustand `ueberschaeumenPlus`. Beide zählen mit `jeStapel` (§8), ein zweites Überschäumen wirkt also nochmals.
+- «Überschäumen» gibt seinen Zustand mit Höhe 3 (4). Er macht 1 Schutz je nasse Maschine und zählt mit `jeStapel` (§8), ein zweites Überschäumen wirkt also nochmals.
 - «Überspannung» lässt die abgerundete Hälfte stehen. Es zählt der grössere Rest aus Karte und Relikt, nie die Summe.
 - «Glatt» wirkt im Rechenweg wie negativer Biss der Maschine und wird in der Absicht angezeigt.
 
@@ -472,7 +472,7 @@ Alles in diesem Abschnitt baut **Task 12**, samt Kartentext, Fachwörtern, Prüf
 ### Neue Zähler und Bedingungen
 `Zahl` bekommt zwei freiwillige Felder:
 - `z` (Zustand) für die drei letzten Zähler.
-- `jeStapel: true` im Haken eines Zustands: Das fertige Ergebnis, nach dem Abrunden, gilt mal die Höhe dieses Zustands. So wirkt ein zweites gleiches Talent nochmals. Der Zustandstext zeigt die fertige Zahl: Zwei Denkmäler heissen «Zugende: 2 Schaden je 3 Schutz an alle». Gilt für Denkmal, Ballbesitz, Hamsterbacken, Siebzehn Bälle und Überschäumen samt ihren `…Plus`. In `bausteine.ts` heisst der Helfer `jeStapel(je(…))`.
+- `jeStapel: true` im Haken eines Zustands: Das fertige Ergebnis, nach dem Abrunden, gilt mal die Höhe dieses Zustands. So wirkt ein zweites gleiches Talent nochmals. Der Zustandstext zeigt die fertige Zahl: Zwei Denkmäler heissen «Zugende: 2 Schaden je 3 Schutz an alle». Gilt für Denkmal, Ballbesitz, Hamsterbacken und Siebzehn Bälle samt ihren `…Plus`, ebenso für Überschäumen. In `bausteine.ts` heisst der Helfer `jeStapel(je(…))`.
 
 | Zähler | zählt | Text |
 |---|---|---|

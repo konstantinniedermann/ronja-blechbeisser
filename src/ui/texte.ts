@@ -435,7 +435,7 @@ export const TRENNUNG: Record<string, string> = Object.fromEntries(
     'schnee|ball schnee|gestöber schnee|pflug schnüf|feln schulter|stoss schüt|teln schwanz|jagd ' +
     'schwer|punkt seifen|blase selbst|bewusst sitz|streik spiel|stunde stachel|walze stimm|gabel ' +
     'stolper|falle strand|ball täu|schen trocken|schütteln über|gewicht über|schäumen über|schlag ' +
-    'über|schwemmung über|spannung unbe|irrbar unschulds|blick unter|wolle ver|stecken voll|treffer ' +
+    'überschwem|mung über|spannung unbe|irrbar unschulds|blick unter|wolle ver|stecken voll|treffer ' +
     'vorbei|rennen vor|greifen wackel|kontakt waden|beisser warm|gespielt wasser|fall wetter|leuchten ' +
     'wiegen|lied winter|ruhe winter|schlaf winter|speck wirbel|wind zeit|kapsel zottel|fell '
   )
@@ -461,6 +461,7 @@ export const KAMPF = {
   zugEndeBereit: 'Zug beenden, es ist nichts mehr spielbar',
   schwung: (n: number, fahrt: boolean) => `Schwung ${n} von 10${fahrt ? ', in Fahrt' : ''}`,
   schutz: (n: number) => `${n} Schutz`,
+  schutzSpanne: (von: number, bis: number) => `+${von} bis\u00a0${bis}`,
   stapel: {
     zug: 'Nachziehstapel',
     ablage: 'Ablage',
@@ -555,6 +556,9 @@ export const ZEICHEN = {
   yuki: {
     sagt: (n: number) => (n ? mehrzahl(n, 'nasse Maschine', 'nasse Maschinen') : 'Alles trocken'),
     nass: (maschine: string, n: number) => `${maschine}: ${n} Nass`,
+    schlag: (n: number) => `Ein Schlag hier macht zusammen ${n} Schaden`,
+    alle: 'alle',
+    marke: 'Blaue Zahl: So viel Schaden nehmen alle zusammen, wenn du diese Maschine triffst.',
   },
   ivy: {
     stand: (maschine: string, frost: number, schwelle: number, eis: boolean) =>

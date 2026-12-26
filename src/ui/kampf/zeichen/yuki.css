@@ -26,3 +26,44 @@
   stroke: #e9f8ff;
   stroke-width: 2.5;
 }
+
+/* Was ein Schlag auf diese Maschine im Ganzen auslöst, neben ihrem Nass. Was daneben nicht Platz hat, rutscht in die
+   nächste, verdeckte Zeile, solange die Karte gewählt ist. */
+.zustaende.mit-schlag {
+  flex-wrap: wrap;
+  gap: 0 1px;
+  justify-content: center;
+  align-content: flex-start;
+  width: 100%;
+  overflow: hidden;
+  font-size: 0.72rem;
+}
+.mit-schlag .zustand {
+  height: 18px;
+}
+.mit-schlag .zustand[data-z='nass'] {
+  order: -1;
+}
+.schlag {
+  order: -2;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: 9px;
+  background: #1c5fb0;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.schlag i {
+  font-size: 0.6rem;
+  font-style: normal;
+}
+.mit-schlag img {
+  width: 13px;
+  height: 13px;
+}
+.schlag.nichts {
+  opacity: 0.6;
+}
