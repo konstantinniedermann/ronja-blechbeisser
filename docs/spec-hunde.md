@@ -181,7 +181,7 @@ Drei Spielweisen: **Regenwetter** (alle nass halten), **Volle Ladung** (viel Nas
 | id | Karte | | Art | Kosten | Wirkung |
 |---|---|---|---|---|---|
 | nassePfote | Nasse Pfote | Start | Angriff | 1 | 4 (6) Schaden, 2 Nass. |
-| abschuetteln | Abschütteln | Start | Trick | 1 | 4 (6) Schutz, 1 Nass an alle. |
+| abschuetteln | Abschütteln | Start | Trick | 1 | 5 (7) Schutz, 1 Nass an alle. |
 | funkenschlag | Funkenschlag | Start | Angriff | 1 | Kurzschluss: 3 (4) Schaden je Nass. |
 | pfuetze | Pfütze | Start | Trick | 0 | 3 (4) Nass. |
 | gartenschlauch | Gartenschlauch | K | Trick | 1 | 3 (4) Nass an alle. |
