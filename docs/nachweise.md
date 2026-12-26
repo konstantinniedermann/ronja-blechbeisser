@@ -1,15 +1,15 @@
 # Nachweise Etappe 1
-Zu [spec.md](spec.md) §13. Hier steht nur, was wirklich gelaufen ist. **Offen** heisst: auf dem heutigen Stand nicht gezeigt.
+Zu [spec.md](spec.md) §13. Hier steht nur, was wirklich gelaufen ist. **Belegt auf** nennt den geprüften Commit; ändert sich danach das Spiel, ist die Prüfung zu wiederholen. **Offen** heisst: nicht gezeigt.
 
 | Punkt | Befehl | Ergebnis | Datum | Stand |
 |---|---|---|---|---|
-| 1 Ganzer Lauf über die Oberfläche | `npm run e2e -- schirme.spec.ts schirme-haerte.spec.ts zusammenspiel.spec.ts` | 116 von 116 grün. Darin je ein Lauf vom Titel bis zum Sieg in Chromium und WebKit, alles über Tippen. Die Maschinen sind dafür geschwächt. Dazu ein Sieg gegen ungeschwächte Maschinen in Chromium, gespielt von einem Skript über Tippen. | 26.12.2026 | belegt |
-| 2 Neu laden im Kampf, gleicher Seed | `npm test`, dazu «mitten im Kampf neu geladen» in `zusammenspiel.spec.ts` | 864 von 864 grün, Browsertest grün in beiden Browsern | 26.12.2026 | belegt |
+| 1 Ganzer Lauf über die Oberfläche | `npm run e2e -- schirme.spec.ts schirme-haerte.spec.ts zusammenspiel.spec.ts kampf.spec.ts` | 296 von 296 grün auf 3148283. Darin je ein Lauf vom Titel bis zum Sieg in Chromium und WebKit, alles über Tippen. Die Maschinen sind dafür geschwächt. Dazu ein Sieg gegen ungeschwächte Maschinen in Chromium, gespielt von einem Skript über Tippen, auf dem Arbeitsstand kurz vor 05e0513. | 26.12.2026 | belegt auf 3148283 |
+| 2 Neu laden im Kampf, gleicher Seed | `npm test`, dazu «mitten im Kampf neu geladen» in `zusammenspiel.spec.ts` | 864 von 864 grün, Browsertest grün in beiden Browsern, beides auf 3148283 | 26.12.2026 | belegt auf 3148283 |
 | 3 Alles einmal ausgeführt, 2000 Zufallsläufe | `npm test` | Inhalte: grün. Zufallsläufe: 300 ohne Fehler | 26.12.2026 | **offen:** 2000 Zufallsläufe |
 | 4 Balance | | | | **offen**, folgt mit den Bots |
 | 5 Jede Karte in Siegen und Niederlagen | | | | **offen**, folgt mit den Bots |
-| 6 Bildschirmfotos aller Schirme | `node tools/schau.mjs <Ordner>` | 64 Ansichten in 4 Grössen, 256 Bilder aus Chromium, alle als Übersicht verkleinert angesehen, einzelne in voller Grösse. Nichts abgeschnitten gefunden. | 26.12.2026 | belegt |
-| 7 Lesen spielt nie | `npm run e2e -- kampf.spec.ts zusammenspiel.spec.ts` | 200 von 200 grün, vor den letzten Änderungen an Namen und Kopfzeile | 26.12.2026 | **offen:** Wiederholung auf dem Endstand |
+| 6 Bildschirmfotos aller Schirme | `node tools/schau.mjs <Ordner>` | 64 Ansichten in 4 Grössen, 256 Bilder aus Chromium, alle als Übersicht verkleinert angesehen, einzelne in voller Grösse. Nichts abgeschnitten gefunden. | 26.12.2026 | **offen:** Wiederholung, Handkarten und Hinweise sind seither geändert |
+| 7 Lesen spielt nie | wie Punkt 1 | Beide Dateien ganz grün auf 3148283, in beiden Browsern | 26.12.2026 | belegt auf 3148283 |
 | 8 Offline, Installation, Update, veröffentlichte Seite | | | | **offen**, die Seite ist noch nicht veröffentlicht |
 | Volle Abnahme | `make abnahme` | | | **offen** |
 
