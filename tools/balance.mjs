@@ -1,10 +1,11 @@
 // Viele Läufe mit dem Suchbot auswerten: make balance ARGS="--laeufe 500 --stufe 0 --neigung alle --frei nichts"
 // Dazu die beiden Spielerinnen ohne Suche als feste Messlatte. Gleiche Argumente, gleiches Ergebnis: Jede Neigung hat
 // ihre eigenen, durchnummerierten Seeds (<reihe>-<neigung>-<nummer>), damit alle Läufe voneinander unabhängig sind.
+import { HELDEN } from '../src/daten/index.ts'
 import { parseArgs } from 'node:util'
 import { Worker } from 'node:worker_threads'
 import { availableParallelism } from 'node:os'
-import { VORRAT_IDS, ZUGABEN } from './balance-lauf.mjs'
+import { vorratIds, zugabenVon } from './balance-lauf.mjs'
 
 const NEIGUNGEN = ['frei', 'wirbel', 'decke', 'ruf']
 const SPIELERINNEN = ['einfach', 'umsichtig']
@@ -13,6 +14,8 @@ const { values: o } = parseArgs({
   options: {
     laeufe: { type: 'string', default: '500' }, // je Neigung
     stufe: { type: 'string', default: '0' },
+    held: { type: 'string', default: 'ronja' },
+    gebiete: { type: 'string', default: '' }, // offene neue Gebiete mit Komma: wald, bach, pass
     neigung: { type: 'string', default: 'alle' }, // alle, bot, spielerinnen oder eine: frei, wirbel, decke, ruf, einfach, umsichtig
     frei: { type: 'string', default: 'nichts' }, // nichts, alles oder Pakete mit Komma
     reihe: { type: 'string', default: 'A' }, // Seedbereich: abstimmen mit A, Schlussmessung mit einem anderen
@@ -29,20 +32,23 @@ const zahl = (name, von, bis) => {
   return n
 }
 const LAEUFE = zahl('laeufe', 1, 100_000)
-const STUFE = zahl('stufe', 0, 5)
+const STUFE = zahl('stufe', 0, 10)
 // Höchstens 6, damit der Rechner bedienbar bleibt
 const ARBEITER = Math.min(zahl('arbeiter', 1, 6), Math.max(1, availableParallelism() - 1))
+if (!HELDEN[o.held]) throw new Error(`--held: ${Object.keys(HELDEN).join(', ')}`)
+const VORRAT_IDS = vorratIds(o.held)
 const neigungen = GRUPPEN[o.neigung] ?? [o.neigung]
 if (!neigungen.every((n) => GRUPPEN.alle.includes(n)))
   throw new Error(`--neigung: ${[...Object.keys(GRUPPEN), ...GRUPPEN.alle].join(', ')}`)
 
 // ---------- Rechnen ----------
 const paare = VORRAT_IDS.flatMap((a, i) => VORRAT_IDS.slice(i + 1).map((b) => [a, b]))
-const grund = { stufe: STUFE, frei: o.frei, vorrat: o.vorrat }
+const gebiete = o.gebiete ? o.gebiete.split(',') : []
+const grund = { held: o.held, stufe: STUFE, frei: o.frei, gebiete, vorrat: o.vorrat }
 const reihe = (mehr, name = '') =>
   Array.from({ length: LAEUFE }, (_, i) => ({ ...grund, seed: `${o.reihe}${name}-${i}`, ...mehr }))
 // '' ist der Vergleich ohne Zugabe
-const zugaben = ['', ...ZUGABEN]
+const zugaben = ['', ...zugabenVon(o.held)]
 const auftraege = o.paare
   ? paare.flatMap((paar) => reihe({ paar }))
   : o.zugabe
@@ -197,7 +203,8 @@ const SIEG_UMSICHTIG = 5
 function verstoesse(alle, bot, vergleich) {
   const von = (n) => alle.filter((r) => r.neigung === n)
   const v = []
-  if (STUFE === 0 && !o.vorrat) {
+  // Die Ziele gelten für Ronja in den gewohnten Gebieten.
+  if (STUFE === 0 && !o.vorrat && o.held === 'ronja' && gebiete.length === 0) {
     for (const [n, ab, bis] of [
       ['einfach', 55, 100],
       ['umsichtig', 65, 85],
@@ -251,8 +258,9 @@ function zeigeLaeufe(gemessen) {
   const vomBot = jede.filter((r) => NEIGUNGEN.includes(r.neigung))
   const alle = vomBot.length > 0 ? vomBot : jede
   console.log(
-    `${LAEUFE} Läufe je Neigung, Stufe ${STUFE}, Freischaltungen: ${o.frei}, Seeds ${o.reihe}-<neigung>-0 bis ${LAEUFE - 1}` +
+    `${LAEUFE} Läufe je Neigung, ${o.held}, Stufe ${STUFE}, Freischaltungen: ${o.frei}, Seeds ${o.reihe}-<neigung>-0 bis ${LAEUFE - 1}` +
       (o.vorrat ? ', freie Kartenwahl' : '') +
+      (o.gebiete ? `, offen: ${o.gebiete}` : '') +
       `, ${sekunden} s`,
   )
   titel('Übersicht')
@@ -266,6 +274,16 @@ function zeigeLaeufe(gemessen) {
   titel('Verstösse gegen die Ziele (docs/balance.md)')
   const v = verstoesse(jede, vomBot, vergleich)
   console.log(v.length > 0 ? v.join('\n') : 'keine')
+
+  titel('Kraft am Boss, Anteil an der vollen (Median; danach nur, wer ihn schafft)')
+  for (const a of [0, 1, 2]) {
+    const da = alle.filter((r) => r.kraftVorBoss[a] !== undefined)
+    const danach = da.map((r) => r.kraftNachBoss[a]).filter((n) => n > 0)
+    const prozent = (zahlen) => anteil(stelle(zahlen, 0.5), 1)
+    console.log(
+      `Akt ${a + 1}: vorher ${prozent(da.map((r) => r.kraftVorBoss[a]))} (${da.length} Läufe), danach ${prozent(danach)} (${danach.length})`,
+    )
+  }
 
   titel('Wer den Lauf beendet (Anteil an allen Niederlagen)')
   const verloren = alle.filter((r) => !r.sieg)
