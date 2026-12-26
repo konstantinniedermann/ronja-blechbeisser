@@ -1,6 +1,6 @@
 // Kleine Anzeigen der Bühne: Balken mit Vorschau, Schwungleiste, Zustände.
 import { ZUSTAENDE } from '../../daten/index.ts'
-import { symbol } from '../bild.ts'
+import { symbol, zustandssymbol } from '../bild.ts'
 import { el, schreibe } from '../dom.ts'
 import { KAMPF } from '../texte.ts'
 
@@ -113,7 +113,7 @@ export function zeichneZustaende(
       return el(
         'span',
         { klasse: `zustand ${d?.art ?? ''}`, attr: { 'data-z': id, title: d?.name } },
-        symbol(`zustand_${id}`, '', d?.name ?? id),
+        symbol(zustandssymbol(id), '', d?.name ?? id),
         d?.fest ? null : String(n),
       )
     }),
