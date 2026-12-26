@@ -22,7 +22,7 @@ it('300 Zufallsläufe ohne Fehler, mit allen Gruppen, Maschinen und Spuren', () 
   const gesehen = { gruppen: new Set<string>(), maschinen: new Set<string>(), spuren: new Set<string>() }
   const enden = { sieg: 0, niederlage: 0 }
   for (let i = 0; i < 300; i++) {
-    let l = neuerLauf({ seed: `Z${i}`, held: 'ronja', stufe: i % 6, frei: i % 2 ? alleFrei : [] })
+    let l = neuerLauf({ seed: `Z${i}`, held: 'ronja', stufe: i % 11, frei: i % 2 ? alleFrei : [] })
     // Jeder dritte Lauf ist zäh genug für alle drei Akte: Zufall allein kommt selten so weit.
     if (i % 3 === 0) l = { ...l, kraft: 20_000, maxKraft: 20_000 }
     // Die neuen Gebiete sind bei der Hälfte offen.
@@ -74,6 +74,23 @@ it('der erste Kampf gelingt auch, wer Karten nur zufällig spielt', () => {
     }
     expect(verloren.reduce((a, b) => a + b, 0) / 100, g.id).toBeLessThan(25)
   }
+})
+
+it('Flüche im Startdeck: ab Stufe 5 einer, ab Stufe 9 zwei', () => {
+  const flueche = (stufe: number) =>
+    neuerLauf({ seed: 'F', held: 'ronja', stufe, frei: [] })
+      .deck.filter((c) => KARTEN[c.id]!.art === 'fluch')
+      .map((c) => c.id)
+  expect([4, 5, 8, 9, 10].map(flueche)).toEqual([
+    [],
+    ['schlechtesGewissen'],
+    ['schlechtesGewissen'],
+    ['schlechtesGewissen', 'verfilzt'],
+    ['schlechtesGewissen', 'verfilzt'],
+  ])
+  const { deck, naechsteNr } = neuerLauf({ seed: 'F', held: 'ronja', stufe: 9, frei: [] })
+  expect(deck.map((c) => c.nr)).toEqual(deck.map((_, i) => i + 1))
+  expect(naechsteNr).toBe(deck.length + 1)
 })
 
 it('Karten tragen verschiedene Namen', () => {

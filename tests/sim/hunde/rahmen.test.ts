@@ -94,7 +94,7 @@ const HUNDE: HeldId[] = ['gaius', 'hera', 'yuki', 'ivy', 'ava', 'tschiggi']
 const BOTS: [string, number, (seed: string) => Bot][] = [
   ['Zufallsbot', 150, (seed) => zufallsbot(seed, 0.9)],
   ['Spielerin', 30, () => spielerin('umsichtig')],
-  ['Suchbot', 12, (seed) => suchbot('frei', seed)],
+  ['Suchbot', 60, (seed) => suchbot('frei', seed)],
 ]
 it.each(BOTS)(
   '%s: zufällige Kämpfe mit allen Proben enden, keine Karte geht verloren, jeder Stand ist ladbar',

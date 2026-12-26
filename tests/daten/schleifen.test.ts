@@ -90,6 +90,10 @@ describe('Kleine Decks', () => {
           'discokugel',
           'thermosflasche',
           'batterie',
+          'baustrahler',
+          'wanderrucksack',
+          'fotokopie',
+          'klapperkiste',
         ],
         zustaende: { dauerdreher: 1, leitwoelfin: 5, nichtZuBremsen: 1 },
       }
