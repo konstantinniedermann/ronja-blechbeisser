@@ -317,9 +317,13 @@ describe('Das Fenster nennt, was beim Hallen geschieht', () => {
       ['angriff', 'trick'].includes(k.art) &&
       hallendes(k).length > 0,
   )
+  // Was sich erst beim Hallen entscheidet, nennt das Fenster mit beiden Zweigen.
+  const verzweigt = hallende.filter((k) =>
+    hallendes(k).some((b) => b.t === 'wenn' && !(b.bed.art === 'ab' && b.bed.was === 'echos')),
+  )
   it('jede hallende Karte, 1 bis 12 Echos, auch mit Bergecho, stummen und längeren dazwischen', () => {
     expect(hallende.length).toBeGreaterThan(22)
-    for (const { id } of hallende)
+    for (const { id } of hallende.filter((k) => !verzweigt.includes(k)))
       for (const name of [id, `${id}+`])
         for (let n = 1; n <= 12; n++)
           for (const stelle of new Set([0, n >> 1, n - 1])) {
@@ -340,6 +344,32 @@ describe('Das Fenster nennt, was beim Hallen geschieht', () => {
             expect(ausEreignissen(teil), wo).toEqual(ausText(text))
           }
   }, 60_000)
+
+  it('Bedingungen, die erst beim Hallen feststehen: Der genannte Zweig geschieht, in beiden Fällen', () => {
+    expect(verzweigt.map((k) => k.id).sort()).toEqual(['ersterSein', 'halbePortion'])
+    const gesehen = new Set<string>()
+    for (const { id } of verzweigt)
+      for (const name of [id, `${id}+`])
+        for (const kraft of [20, 60])
+          for (const gespielt of [0, 1])
+            for (const bergecho of [0, 1]) {
+              const p = mitWartenden([[name]], bergecho ? { bergecho } : {})
+              p.l.kraft = kraft
+              p.k.gespieltImZug = gespielt
+              p.k.hand = [{ nr: p.k.naechsteNr++, id: 'dacapo', plus: false }]
+              const text = texte(p)[0]!
+              const [, wann, ja, nein] = /^(.+?): (.+) Sonst: (.+)$/.exec(text)!
+              const gilt = { 'Unter 50 % Kraft': kraft < 36, 'Als erste Karte im Zug': gespielt === 0 }[wann!]
+              expect(gilt, text).toBeDefined()
+              // «Alle Echos wirken sofort» hallt mitten im Zug.
+              p.spiele('dacapo')
+              const teil = p.e.slice(p.e.findIndex((e) => e.art === 'echoHallt') + 1)
+              const wo = `${name}, Kraft ${kraft}, gespielt ${gespielt}: ${text}`
+              expect(ausEreignissen(teil), wo).toEqual(ausText(gilt ? ja! : nein!))
+              gesehen.add(`${id} ${gilt}`)
+            }
+    expect(gesehen.size).toBe(4)
+  })
 
   it('stumme Echos verbrauchen kein Bergecho, erst das nächste mit Wirkung', () => {
     const p = mitWartenden([['vorsingen'], ['bergecho'], ['solo'], ['solo']], { bergecho: 1 })
