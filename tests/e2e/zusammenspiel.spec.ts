@@ -425,6 +425,7 @@ test('ein ganzer Lauf vom Titel bis zum Sieg mit echten Kämpfen, nur über Tipp
 }) => {
   void konsole
   test.setTimeout(1_500_000)
+  page.setDefaultTimeout(20_000)
   // Immer derselbe Lauf
   await page.addInitScript(() => (Math.random = () => 0.5))
   await page.goto('./?test')
@@ -437,7 +438,7 @@ test('ein ganzer Lauf vom Titel bis zum Sieg mit echten Kämpfen, nur über Tipp
   // Die einzige Hilfe: genug Kraft, damit Ronja sicher durchhält.
   await page.evaluate(() => {
     const b = window.__blech!
-    b.setze({ ...b.lauf()!, kraft: 2000, maxKraft: 2000 })
+    b.setze({ ...b.lauf()!, kraft: 500, maxKraft: 500 })
   })
   const bosse: string[] = []
   let kaempfe = 0

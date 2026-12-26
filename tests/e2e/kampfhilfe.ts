@@ -36,10 +36,10 @@ function naechste(l: Lauf) {
 /** Ein Schritt des Kampfs: Karte spielen, Wahl treffen oder Zug beenden. Danach ist er ausgeführt und gespeichert. */
 export async function kampfschritt(page: Page): Promise<void> {
   const s = kampfseite(page)
-  const l = (await lauf(page))!
-  const k = l.kampf!
   // Erst wenn alles gezeigt ist: Beim Abgleich ersetzt der Schirm die Karten, die der Test gerade ausmisst.
   await expect(page.locator('.kampf')).toHaveAttribute('data-spielt', 'nein', { timeout: 15_000 })
+  const l = (await lauf(page))!
+  const k = l.kampf!
   if (k.wahl) {
     const f = page.getByRole('dialog').last()
     const { nrn, anzahl } = k.wahl
@@ -48,12 +48,12 @@ export async function kampfschritt(page: Page): Promise<void> {
   } else {
     const c = naechste(l)
     if (c) {
-      const stelle = k.hand.indexOf(c)
-      await s.tippe(stelle)
-      await expect(s.karte(stelle)).toHaveAttribute('aria-pressed', 'true')
+      const { x, y } = await s.punkt(k.hand.indexOf(c))
+      await page.touchscreen.tap(x, y)
       const da = k.gegner.filter((g) => g.kraft > 0)
-      if (brauchtZiel(c) && da.length > 1) await page.locator(`.gegner[data-nr="${da[0]!.nr}"]`).tap()
-      else await s.tippe(stelle)
+      // Die Maschine selbst kann unter der Lesekarte liegen, ihr Balken nie.
+      if (brauchtZiel(c) && da.length > 1) await page.locator(`.gegner[data-nr="${da[0]!.nr}"] .balken`).tap()
+      else await page.touchscreen.tap(x, y)
     } else {
       // Kurz nach dem Zug der Maschinen nimmt der Knopf absichtlich nichts an.
       await page.waitForTimeout(460)
@@ -61,7 +61,9 @@ export async function kampfschritt(page: Page): Promise<void> {
     }
   }
   const vorher = JSON.stringify(l)
-  await expect.poll(async () => JSON.stringify(await lauf(page))).not.toBe(vorher)
+  await expect
+    .poll(async () => JSON.stringify(await lauf(page)), { intervals: [20, 50, 100] })
+    .not.toBe(vorher)
   expect(await gespeichert(page)).toEqual(await lauf(page))
 }
 

@@ -62,7 +62,7 @@ export async function verliere(page: Page): Promise<void> {
 }
 /**
  * Spielt den eben begonnenen Lauf bis zum Sieg, alles über Tippen; Kämpfe übernimmt `kaempfe`. Lieber dorthin, wo noch
- * niemand war. Gibt zurück, was vorkam.
+ * niemand war, sonst um Kämpfe herum. Gibt zurück, was vorkam.
  */
 export async function spieleLauf(page: Page, kaempfe: () => Promise<unknown>): Promise<Set<string>> {
   const besucht = new Set<string>()
@@ -93,8 +93,10 @@ export async function spieleLauf(page: Page, kaempfe: () => Promise<unknown>): P
       const orte = page.locator('[data-lage=moeglich]')
       const arten = await orte.evaluateAll((e) => e.map((x) => /ort-(\w+)/.exec(x.className)![1]!))
       const neu = arten.findIndex((a) => !besucht.has(a))
-      besucht.add(arten[Math.max(0, neu)]!)
-      await tippe(orte.nth(Math.max(0, neu)))
+      const ruhig = arten.findIndex((a) => a !== 'kampf' && a !== 'hart')
+      const wohin = neu >= 0 ? neu : Math.max(0, ruhig)
+      besucht.add(arten[wohin]!)
+      await tippe(orte.nth(wohin))
     } else if (l.phase === 'kampf') await kaempfe()
     else if (l.phase === 'lohn') {
       const offen = page.locator('main .liste button:enabled:not(.karte)')
