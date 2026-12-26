@@ -15,10 +15,10 @@ import type {
   Zustand,
 } from '../sim/typen.ts'
 import { BEGRIFFE } from './begriffe.ts'
-import { GEBIETE, karte as karteDef, leckerli, relikt, zustand } from './index.ts'
+import { GEBIETE, karte as karteDef, leckerli, relikt, schalter, zustand } from './index.ts'
 import { zeilen } from './text/bausteine.ts'
 import { alsText, mitBegriffen } from './text/fachwoerter.ts'
-import { hakensatz, regelsaetze, zustandssaetze } from './text/haken.ts'
+import { beginnsaetze, hakensatz, regelsaetze, zustandssaetze } from './text/haken.ts'
 import { zaehlt } from './text/zaehler.ts'
 import {
   faktorWert,
@@ -222,6 +222,12 @@ export function relikttext(id: string): Textzeile {
   const d = relikt(id)
   const saetze = [...regelsaetze(d.regeln, fest(1)), ...(d.haken ?? []).map((h) => hakensatz(h, fest(1)))]
   return mitBegriffen(saetze.join(' '))
+}
+
+/** Schalter der Eigenen Regeln */
+export function schaltertext(id: string): Textzeile {
+  const d = schalter(id)
+  return mitBegriffen([...regelsaetze(d.regeln, fest(1)), ...beginnsaetze(d.beginn ?? {})].join(' '))
 }
 
 /** Ortsregel eines Gebiets, leer ohne Regel */
