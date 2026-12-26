@@ -15,7 +15,7 @@ Wasserfall (2): 11 Schaden und 4 Nass.  +  14 Schaden und 5 Nass.
 Einseifen (1): 6 Schutz und 2 Nass.  +  9 Schutz und 2 Nass.
 Rutschpartie (1): 5 Schutz. / Ist das Ziel Nass: 1 Matt.  +  8 Schutz. / Ist das Ziel Nass: 1 Matt.
 Trockenschütteln (1): 4 Schutz je nasse Maschine.  +  6 Schutz je nasse Maschine.
-Vollbad (2): 3 Erholung und 2 Nass an alle. / Verbraucht.  +  4 Erholung und 3 Nass an alle. / Verbraucht.
+Vollbad (2): Du bekommst 3 Erholung. / Alle Maschinen: 2 Nass. / Verbraucht.  +  Du bekommst 4 Erholung. / Alle Maschinen: 3 Nass. / Verbraucht.
 Undicht (1): Jeder 3. Trick: 2 Nass an alle.  +  Jeder 3. Trick: 3 Nass an alle.
 Überschwemmung (1): 1 Nass an alle, dazu 1 je 2 Nass am Ziel.  +  2 Nass an alle, dazu 1 je 2 Nass am Ziel.
 Wetterleuchten (1): Je nasse Maschine 2× 3 Schaden an zufällige Gegner.  +  Je nasse Maschine 2× 4 Schaden an zufällige Gegner.
@@ -24,7 +24,7 @@ Volle Ladung (2): Kurzschluss: 5 Schaden je Nass.  +  Kurzschluss: 6 Schaden je 
 Nassforsch (1): 4 Schaden, dazu 1 je Nass am Ziel.  +  6 Schaden, dazu 1 je Nass am Ziel.
 Schaumbad (1): Nach jedem Kurzschluss: 4 Schutz.  +  Nach jedem Kurzschluss: 6 Schutz.
 Aufwischen (1): 3 Schutz, dazu 1 je Nass am Ziel.  +  5 Schutz, dazu 1 je Nass am Ziel.
-Seifenblase (1): 1 Dickes Blech und 3 Nass.  +  1 Dickes Blech und 5 Nass.
+Seifenblase (1): Du bekommst 1 Dickes Blech. / Ziel: 3 Nass.  +  Du bekommst 1 Dickes Blech. / Ziel: 5 Nass.
 Glatt (1): Nasse Maschinen machen je Treffer 1 Schaden weniger.  +  Nasse Maschinen machen je Treffer 2 Schaden weniger.
 Gewitterfront (3, ausgebaut 2): Kurzschluss an allen: 2 Schaden je Nass.
 Regentanz (1): 3 Nass an alle. / Ab 3 nassen Maschinen: 2 Puste. / Verbraucht.  +  4 Nass an alle. / Ab 3 nassen Maschinen: 2 Puste. / Verbraucht.

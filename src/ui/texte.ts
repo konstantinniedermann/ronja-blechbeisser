@@ -461,6 +461,7 @@ export const KAMPF = {
   zugEndeBereit: 'Zug beenden, es ist nichts mehr spielbar',
   schwung: (n: number, fahrt: boolean) => `Schwung ${n} von 10${fahrt ? ', in Fahrt' : ''}`,
   schutz: (n: number) => `${n} Schutz`,
+  schutzSpanne: (von: number, bis: number) => `+${von} bis\u00a0${bis}`,
   stapel: {
     zug: 'Nachziehstapel',
     ablage: 'Ablage',
@@ -528,6 +529,13 @@ export const KAMPF = {
 /** Manche Sätze nennen Ronja, gelten aber für jeden Hund. */
 export const fuerHund = (text: string, name: string) => text.replaceAll('Ronja', name)
 
+/** Platz unter zwei, drei oder vier gleichnamigen Maschinen */
+export const MASCHINENPLAETZE: Record<number, readonly string[]> = {
+  2: ['links', 'rechts'],
+  3: ['links', 'Mitte', 'rechts'],
+  4: ['ganz links', 'halb links', 'halb rechts', 'ganz rechts'],
+}
+
 /** Eigene Zeichen der Hunde im Kampf, je Hund ein Block */
 export const ZEICHEN = {
   gaius: {
@@ -549,8 +557,8 @@ export const ZEICHEN = {
     sagt: (n: number) => (n ? mehrzahl(n, 'nasse Maschine', 'nasse Maschinen') : 'Alles trocken'),
     nass: (maschine: string, n: number) => `${maschine}: ${n} Nass`,
     schlag: (n: number) => `Ein Schlag hier macht zusammen ${n} Schaden`,
-    marke:
-      'Hast du eine Karte mit Kurzschluss gewählt, steht die Wolke an jeder Maschine: So viel Schaden macht ein Schlag dort an allen zusammen.',
+    alle: 'alle',
+    marke: 'Blaue Zahl: So viel Schaden nehmen alle zusammen, wenn du diese Maschine triffst.',
   },
   ivy: {
     stand: (maschine: string, frost: number, schwelle: number, eis: boolean) =>

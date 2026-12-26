@@ -5,7 +5,6 @@ import { vorschau, type Vorschau } from '../../../sim/kampf.ts'
 import type { Baustein, Karte, Lauf } from '../../../sim/typen.ts'
 import type { Bewegung } from '../bewegung.ts'
 import type { Punkt } from '../hand.ts'
-import { symbol } from '../../bild.ts'
 import { el } from '../../dom.ts'
 import { ZEICHEN } from '../../texte.ts'
 
@@ -43,7 +42,9 @@ export function zeigeSchlag(maschine: HTMLElement, zeile: HTMLElement, summe: nu
   zeile.querySelector('.schlag')?.remove()
   zeile.classList.toggle('mit-schlag', summe !== undefined)
   if (summe === undefined) return maschine.removeAttribute('aria-description')
-  zeile.append(el('span', `schlag${summe ? '' : ' nichts'}`, symbol('gewitter'), el('b', '', summe)))
+  zeile.append(
+    el('span', `schlag${summe ? '' : ' nichts'}`, el('i', '', ZEICHEN.yuki.alle), el('b', '', summe)),
+  )
   maschine.setAttribute('aria-description', ZEICHEN.yuki.schlag(summe))
 }
 

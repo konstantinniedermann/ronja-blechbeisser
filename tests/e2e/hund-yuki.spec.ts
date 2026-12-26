@@ -10,6 +10,17 @@ const nass = (...stapel: number[]): NonNullable<Muster['maschinen']> =>
   stapel.map((n) => (n ? { zustaende: { nass: n } } : {}))
 const DREI = ['toaster', 'waschmaschine', 'toaster']
 
+/** Marke und Nass dieser Maschine stehen ganz in der sichtbaren Zeile. */
+async function ganzDa(kampf: Kampfseite, i: number): Promise<void> {
+  const zeile = (await kampf.gegner(i).locator('.zustaende').boundingBox())!
+  for (const was of ['.schlag', '.zustand[data-z=nass]']) {
+    const m = (await kampf.gegner(i).locator(was).boundingBox())!
+    expect(m.y + m.height, was).toBeLessThanOrEqual(zeile.y + zeile.height + 0.5)
+    expect(m.x, was).toBeGreaterThanOrEqual(zeile.x - 0.5)
+    expect(m.x + m.width, was).toBeLessThanOrEqual(zeile.x + zeile.width + 0.5)
+  }
+}
+
 for (const [breite, hoehe] of [
   [360, 640],
   [390, 844],
@@ -65,13 +76,44 @@ for (const [breite, hoehe] of [
       await kampf.tippe(0)
       const marken = kampf.page.locator('.schlag')
       await expect(marken).toHaveCount(4)
-      for (let i = 0; i < 4; i++) {
-        const m = (await marken.nth(i).boundingBox())!
-        const zeile = (await kampf.gegner(i).locator('.zustaende').boundingBox())!
-        expect(m.y + m.height).toBeLessThanOrEqual(zeile.y + zeile.height + 0.5)
-        expect(m.x).toBeGreaterThanOrEqual(zeile.x - 0.5)
-        expect(m.x + m.width).toBeLessThanOrEqual(zeile.x + zeile.width + 0.5)
-      }
+      for (let i = 0; i < 4; i++) await ganzDa(kampf, i)
+    })
+
+    test('dreistelliger Schaden neben zweistelligem Nass: beides ganz zu sehen, keine Wolke', async ({
+      kampf,
+    }) => {
+      await kampf.oeffne({
+        held: 'yuki',
+        hand: ['volleLadung', 'pfuetze'],
+        gegner: ['toaster', 'drohne', 'toaster', 'drohne'],
+        maschinen: [12, 11, 10, 12].map((n) => ({ kraft: 90, zustaende: { nass: n, matt: 1, biss: 3 } })),
+      })
+      await kampf.tippe(0)
+      await expect(kampf.page.locator('.schlag')).toHaveText(Array(4).fill(/^alle\s*\d{3}$/))
+      await expect(kampf.page.locator('.schlag img')).toHaveCount(0)
+      for (let i = 0; i < 4; i++) await ganzDa(kampf, i)
+    })
+
+    test('Aufwischen: Der Schutz hängt am Ziel und steht als Spanne da', async ({ kampf }) => {
+      await kampf.oeffne({
+        held: 'yuki',
+        hand: ['aufwischen', 'abschuetteln'],
+        gegner: DREI,
+        maschinen: nass(3, 5, 0),
+      })
+      const plus = kampf.page.locator('.schutz-plus')
+      await kampf.tippe(1)
+      await expect(plus).toHaveText(/^\+\d+$/)
+      await kampf.tippe(0)
+      await expect(plus).toHaveText('+3 bis 8')
+      const [a, b] = [(await plus.boundingBox())!, (await kampf.lesekarte.boundingBox())!]
+      expect(a.x + a.width).toBeLessThanOrEqual(b.x)
+      const puste = (await kampf.page.locator('.k-puste').boundingBox())!
+      expect(a.y + a.height).toBeLessThanOrEqual(puste.y + 1)
+      const vorher = (await kampf.kampf()).schutz
+      await kampf.gegner(1).locator('.balken').tap()
+      await kampf.stimmt()
+      expect((await kampf.kampf()).schutz).toBe(vorher + 8)
     })
 
     test('Gewitterfront braucht kein Ziel: Jede Maschine zeigt ihren Verlust, keine Marke', async ({
@@ -87,6 +129,15 @@ for (const [breite, hoehe] of [
       await expect(kampf.gegner(2).locator('.balken-text')).toHaveText(`${g[2]!.kraft}/${g[2]!.maxKraft}`)
     })
   })
+
+test('Das Fenster der Wolke unterscheidet zwei nasse Toaster', async ({ kampf }) => {
+  await kampf.oeffne({ held: 'yuki', hand: ['funkenschlag'], gegner: DREI, maschinen: nass(3, 0, 2) })
+  await kampf.page.locator('.k-zeichen').tap()
+  const fenster = kampf.page.getByRole('dialog')
+  await expect(fenster).toContainText('Toaster links: 3 Nass')
+  await expect(fenster).toContainText('Toaster rechts: 2 Nass')
+  await expect(fenster).toContainText(ZEICHEN.yuki.marke)
+})
 
 /** Erst nass machen, dann Kurzschluss auf die nasseste, dann alles Übrige */
 function naechste(l: Lauf): { stelle: number; ziel: number | undefined } | null {

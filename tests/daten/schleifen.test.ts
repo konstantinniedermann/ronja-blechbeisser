@@ -10,6 +10,8 @@ import {
   gratisNachschub,
   hakenBegrenzt,
   kartenJeZug,
+  laeuftWeiter,
+  NOTBREMSE,
   oft,
   pusteKommtWieder,
   treibt,
@@ -60,28 +62,30 @@ describe('Kleine Decks', () => {
   // Alles, was nichts kostet (Rufkarten: mit Megafon) oder Karten und Puste bringt
   const pool = formen.filter(treibt)
 
-  it(
-    'Suche: in zehn Zügen höchstens einmal mehr als 25 Karten in einem Zug',
+  // Unter halber Kraft geben manche Karten Puste statt Karten.
+  it.each([72, 20])(
+    'Suche mit %i Kraft: in zehn Zügen höchstens einmal mehr als 25 Karten in einem Zug',
     { timeout: frist(120_000) },
-    () => {
+    (kraft) => {
       expect(pool.length).toBeGreaterThan(15)
       const schlimm: string[] = []
       for (let a = 0; a < pool.length; a++)
         for (let b = a; b < pool.length; b++)
           for (let c = b; c < pool.length; c++) {
             const deck = oft(4, pool[a]!, pool[b]!, pool[c]!)
-            const n = kartenJeZug(deck, true)
+            const n = kartenJeZug(deck, true, { kraft })
             if (n.filter((x) => x > 25).length > 1) schlimm.push(`${deck.join()}: ${n.join(' ')}`)
           }
       expect(schlimm).toEqual([])
     },
   )
 
-  it(
-    'auch mit allen passenden Relikten und Talenten erreicht kein Zug die Notbremse von 60 Karten',
+  it.each([72, 20])(
+    'mit %i Kraft, allen passenden Relikten und Talenten: höchstens ein Zug erreicht die Notbremse, und er endet von selbst',
     { timeout: frist(120_000) },
-    () => {
+    (kraft) => {
       const o: Aufbau = {
+        kraft,
         relikte: [
           'trillerpfeife',
           'adressbuch',
@@ -97,13 +101,24 @@ describe('Kleine Decks', () => {
         ],
         zustaende: { dauerdreher: 1, leitwoelfin: 5, nichtZuBremsen: 1 },
       }
-      let meiste = 0
+      const schlimm: string[] = []
       for (let a = 0; a < pool.length; a++)
-        for (let b = a; b < pool.length; b++) {
-          const deck = oft(5, pool[a]!, pool[b]!)
-          meiste = Math.max(meiste, ...kartenJeZug(deck, true, o), ...kartenJeZug(deck, false, o))
-        }
-      expect(meiste).toBeLessThan(60)
+        for (let b = a; b < pool.length; b++)
+          for (const zuerst of [true, false]) {
+            const n = laeuftWeiter(oft(5, pool[a]!, pool[b]!), zuerst, o)
+            if (n) schlimm.push(`${pool[a]}, ${pool[b]}: ${n}`)
+          }
+      // Alle Dreier dauern zu lange. Diese beiden treiben am stärksten.
+      for (const c of ['freudentanz+', 'letzteReserve+'])
+        for (let a = 0; a < pool.length; a++)
+          for (let b = a; b < pool.length; b++) {
+            const n = laeuftWeiter(oft(4, pool[a]!, pool[b]!, c), true, o)
+            if (n) schlimm.push(`${pool[a]}, ${pool[b]}, ${c}: ${n}`)
+          }
+      expect(schlimm).toEqual([])
+      // Die Ausnahme kommt wirklich vor, sonst prüfte das nichts.
+      const einmal = kartenJeZug(oft(4, 'anlauf', 'anlauf+', 'freudentanz+'), true, o)
+      expect(einmal.filter((n) => n >= NOTBREMSE)).toHaveLength(1)
     },
   )
 })

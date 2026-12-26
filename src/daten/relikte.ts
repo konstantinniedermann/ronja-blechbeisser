@@ -34,9 +34,14 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
   klein('thermosflasche', 'Thermosflasche', [
     { wann: 'zugEnde', nurErste: true, tu: [gib('vorrat', z(1)), gib('nachschub', z(1))] },
   ]),
-  klein('waermflasche', 'Wärmflasche', [
-    { wann: 'zugEnde', tu: [{ t: 'wenn', bed: { art: 'keinSchutz' }, dann: [schutz(z(3)), schwung(z(1))] }] },
-  ]),
+  nurRonja(
+    klein('waermflasche', 'Wärmflasche', [
+      {
+        wann: 'zugEnde',
+        tu: [{ t: 'wenn', bed: { art: 'keinSchutz' }, dann: [schutz(z(3)), schwung(z(1))] }],
+      },
+    ]),
+  ),
   klein('hundepfeife', 'Hundepfeife', beginn(gib('matt', z(1), 'alle'))),
   klein('kauseil', 'Kauseil', [{ wann: 'karteGespielt', art: 'angriff', jede: 8, tu: [gib('biss', z(1))] }]),
   klein('klapperkiste', 'Klapperkiste', [{ wann: 'gemischt', tu: [schaden(z(4), 'alle')] }]),

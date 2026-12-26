@@ -59,13 +59,17 @@ export function hakenBegrenzt(h: Haken): boolean {
 export const NOTBREMSE = 60
 /** Holen alles auf einmal zurück oder lösen es aus */
 const LOEST = new Set<Baustein['t']>(['holen', 'hallen', 'ausbuddeln'])
+/** Wer ohne Notbremse so viele Karten in einem Zug spielt, hört nicht mehr auf. */
+export const ENDLOS = 300
 /** Karten je Zug über zehn Züge. Gespielt wird Gratis vor Bezahltem. `sammeln`: Bälle, Echos und Vergrabenes zuerst
- * anhäufen, dann alles auf einmal zurückholen; nur so zeigen sich ihre Schleifen. */
+ * anhäufen, dann alles auf einmal zurückholen; nur so zeigen sich ihre Schleifen. `gebremst: false` hebt die Notbremse
+ * auf und bricht bei ENDLOS ab. */
 export function kartenJeZug(
   deck: string[],
   ziehkarteZuerst: boolean,
   o: Aufbau = {},
   sammeln = false,
+  gebremst = true,
 ): number[] {
   const { l } = probe({ deck, seed: deck.join(), ...o })
   const k = l.kampf!
@@ -86,11 +90,23 @@ export function kartenJeZug(
       const wahl = befehle.find((b) => b.art === 'waehle')
       const hand = [...k.hand].sort((a, b) => rang(a) - rang(b))
       const spiel = hand.flatMap((c) => befehle.find((b) => b.art === 'spiele' && b.nr === c.nr) ?? [])[0]
+      // Der Zähler der Notbremse bleibt darunter; dass schon Karten gespielt sind, sieht der Kampf weiterhin.
+      if (!gebremst) k.gespieltImZug = Math.min(k.gespieltImZug, NOTBREMSE / 2)
       befehlKampf(l, wahl ?? spiel ?? { art: 'zugEnde' }, null)
+      if (!gebremst && k.gespieltImKampf - vorher >= ENDLOS) return [...jeZug, ENDLOS]
     }
     jeZug.push(k.gespieltImKampf - vorher)
   }
   return jeZug
+}
+/** Höchstens ein Zug erreicht die Notbremse, und nur, wenn er auch ohne sie von selbst endet und jeder folgende Zug
+ * darunter bleibt. Gibt sonst die Karten je Zug zurück. */
+export function laeuftWeiter(deck: string[], ziehkarteZuerst: boolean, o: Aufbau): string | null {
+  const einmal = (n: number[]) => n.filter((x) => x >= NOTBREMSE).length <= 1 && !n.includes(ENDLOS)
+  const mit = kartenJeZug(deck, ziehkarteZuerst, o)
+  if (Math.max(...mit) < NOTBREMSE) return null
+  const ohne = kartenJeZug(deck, ziehkarteZuerst, o, false, false)
+  return einmal(mit) && einmal(ohne) ? null : `${mit.join(' ')}, ungebremst ${ohne.join(' ')}`
 }
 export const oft = (n: number, ...ids: string[]) => ids.flatMap((id) => Array<string>(n).fill(id))
 

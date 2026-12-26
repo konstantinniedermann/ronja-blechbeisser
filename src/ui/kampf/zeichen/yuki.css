@@ -31,12 +31,12 @@
    nächste, verdeckte Zeile, solange die Karte gewählt ist. */
 .zustaende.mit-schlag {
   flex-wrap: wrap;
-  gap: 0 2px;
+  gap: 0 1px;
   justify-content: center;
   align-content: flex-start;
   width: 100%;
   overflow: hidden;
-  font-size: 0.76rem;
+  font-size: 0.72rem;
 }
 .mit-schlag .zustand {
   height: 18px;
@@ -50,15 +50,19 @@
   align-items: center;
   gap: 1px;
   height: 18px;
-  padding: 0 4px 0 2px;
+  padding: 0 3px;
   border-radius: 9px;
   background: #1c5fb0;
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
+.schlag i {
+  font-size: 0.6rem;
+  font-style: normal;
+}
 .mit-schlag img {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
 }
 .schlag.nichts {
   opacity: 0.6;

@@ -45,7 +45,7 @@ export interface Kampfschirm {
 
 /** Nach dem neuen Zug nimmt «Zug beenden» so lange (ms) keinen Tipp an: gegen zwei verlorene Züge beim Trommeln. */
 const ZUG_SPERRE = 450
-/** So lange (ms) darf eine gespielte Karte oder ein Leckerli die Vorführung aufhalten. Mit der letzten Bewegung bleibt sie unter 900. */
+/** So lange (ms) darf eine gespielte Karte, ein Leckerli oder eine Wahl die Vorführung aufhalten. Mit der letzten Bewegung bleibt sie unter 900. */
 const KARTE_HOECHSTENS = 560
 /** Dasselbe für alles, was nach dem Zugbeginn noch geschieht: Die Karten sind da schon spielbar. */
 const ZUGBEGINN_HOECHSTENS = 900
@@ -246,13 +246,14 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       return buehne.zeigeVorschau(null)
     }
     const gegner = new Map<number, Verlust>()
-    let schutz = 0
+    /** Ohne Ziel je Maschine einer: Der Schutz kann vom Ziel abhängen. */
+    const schutz: number[] = []
     if (aufEins && gezielt === null) {
       // Noch kein Ziel: Jede Maschine zeigt, was sie als Ziel verlöre.
       if (!nurZiel) {
         for (const g of lebende()) {
           const v = vorschau(lauf, c.nr, g.nr)
-          schutz = v.schutz
+          schutz.push(v.schutz)
           const eigen = v.gegner.find((e) => e.nr === g.nr)
           if (eigen) gegner.set(g.nr, eigen)
         }
@@ -261,7 +262,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       else buehne.verbinde(verbundene(lauf, c, null), schlaege(lauf, c))
     } else {
       const v = vorschau(lauf, c.nr, gezielt ?? undefined)
-      schutz = v.schutz
+      schutz.push(v.schutz)
       for (const e of v.gegner) gegner.set(e.nr, e)
       buehne.verbinde(verbundene(lauf, c, v))
     }
@@ -372,7 +373,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     let nurEffekt = false
     // Viele Treffer teilen sich die Zeit einer Karte.
     const frist = (ms: number) => performance.now() + ms * bewegung.tempo()
-    let bis = ['spiele', 'leckerli'].includes(befehl.art) ? frist(KARTE_HOECHSTENS) : Infinity
+    let bis = ['spiele', 'leckerli', 'waehle'].includes(befehl.art) ? frist(KARTE_HOECHSTENS) : Infinity
     let offen = ereignisse.filter((e) => LANGSAM.has(e.art)).length
     for (const e of ereignisse) {
       o.ton?.ereignis(e, lage)

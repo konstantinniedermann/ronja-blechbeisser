@@ -1,7 +1,8 @@
 // Hera im echten Spiel: ein ganzer Kampf nur mit Tippen, dazu viele Bälle auf kleinem Schirm
 import type { Page } from '@playwright/test'
+import { MASCHINEN } from '../../src/daten/index.ts'
 import type { Kampf } from '../../src/sim/typen.ts'
-import { AKT } from '../../src/ui/texte.ts'
+import { AKT, KAMPF } from '../../src/ui/texte.ts'
 import { test as spiel } from './ablage.ts'
 import { nurLokalAusser } from './fremd.ts'
 import { kampfschritt } from './kampfhilfe.ts'
@@ -128,6 +129,23 @@ for (const [breite, hoehe] of [
         })
   })
 
+/** Misst in der Seite, wie lange die Vorführung nach `los` dauert. */
+async function vorfuehrung({ page }: Kampfseite, los: () => Promise<void>): Promise<number> {
+  await page.evaluate(() => {
+    const schirm = document.querySelector<HTMLElement>('.kampf')!
+    const seit = (was: string) =>
+      new Promise<number>((ok) => {
+        const schau = () =>
+          schirm.dataset.spielt === was ? ok(performance.now()) : requestAnimationFrame(schau)
+        schau()
+      })
+    const w = window as unknown as { dauer: Promise<number> }
+    w.dauer = seit('karte').then(async (von) => (await seit('nein')) - von)
+  })
+  await los()
+  return page.evaluate(() => (window as unknown as { dauer: Promise<number> }).dauer)
+}
+
 for (const was of ['Bring!', 'Apportierholz'])
   test(`${was} mit zehn Bällen läuft flott, danach stimmt alles`, async ({ kampf }) => {
     const { page } = kampf
@@ -146,27 +164,66 @@ for (const was of ['Bring!', 'Apportierholz'])
     if (was === 'Bring!') await kampf.tippe(0)
     else await page.getByRole('button', { name: was }).tap()
     await page.waitForTimeout(400)
-    const dauer = await page
-      .evaluate(async () => {
-        const schirm = document.querySelector<HTMLElement>('.kampf')!
-        const seit = (was: string) =>
-          new Promise<number>((ok) => {
-            const schau = () =>
-              schirm.dataset.spielt === was ? ok(performance.now()) : requestAnimationFrame(schau)
-            schau()
-          })
-        const w = window as unknown as { dauer: Promise<number> }
-        w.dauer = seit('karte').then(async (von) => (await seit('nein')) - von)
-      })
-      .then(async () => {
-        if (was === 'Bring!') await kampf.tippe(0)
-        else await los.tap()
-        return page.evaluate(() => (window as unknown as { dauer: Promise<number> }).dauer)
-      })
+    const dauer = await vorfuehrung(kampf, () => (was === 'Bring!' ? kampf.tippe(0) : los.tap()))
     expect(dauer).toBeLessThan(1200)
     await kampf.stimmt()
     expect((await kampf.kampf()).hand).toHaveLength(10)
   })
+
+test('Frechdachs: Auch nach dem Abwerfen laufen die Rückwege flott', async ({ kampf }) => {
+  const { page } = kampf
+  await kampf.oeffne({
+    held: 'hera',
+    gegner: ['waschmaschine', 'waschmaschine', 'waschmaschine', 'waschmaschine'],
+    hand: ['frechdachs+', 'wegducken', 'bring'],
+    relikte: ['ballnetz', 'wurfarm', 'flutlicht'],
+    baelle: [
+      ['strandball', 0],
+      ['goldenerBall', 1],
+    ],
+    maschinen: [0, 1, 2, 3].map(() => ({ kraft: 60 })),
+  })
+  await kampf.tippe(0)
+  await page.waitForTimeout(400)
+  await kampf.tippe(0)
+  const dialog = page.getByRole('dialog', { name: KAMPF.wahl.abwerfen(1) })
+  await dialog.locator('[data-nr]').first().tap()
+  const dauer = await vorfuehrung(kampf, () =>
+    dialog.getByRole('button', { name: KAMPF.wahlKnopf.abwerfen }).tap(),
+  )
+  expect(dauer).toBeLessThan(900)
+  await kampf.stimmt()
+  expect((await kampf.kampf()).baelle).toEqual([])
+})
+
+test('Der Ballkorb unterscheidet gleichnamige Maschinen nach ihrem Platz', async ({ kampf }) => {
+  const { page } = kampf
+  const orte = async (gegner: string[]) => {
+    await kampf.oeffne({ held: 'hera', gegner, hand: ['bring'], baelle: baelle(gegner.length, 1) })
+    await page.locator('.k-zeichen').tap()
+    const titel = page.getByRole('dialog').locator('.eintrag strong')
+    await expect(titel.first()).toBeVisible()
+    return (await titel.allTextContents()).slice(0, gegner.length)
+  }
+  const ball = (...wo: string[]) => wo.map((w) => `Gelber Ball (${w})`)
+  expect(await orte(['toaster', 'drohne', 'toaster'])).toEqual(
+    ball('Toaster links', MASCHINEN.drohne!.name, 'Toaster rechts'),
+  )
+  expect(await orte(['toaster', 'toaster', 'toaster'])).toEqual(
+    ball('Toaster links', 'Toaster Mitte', 'Toaster rechts'),
+  )
+  expect(await orte(['toaster', 'toaster', 'toaster', 'toaster'])).toEqual(
+    ball('Toaster ganz links', 'Toaster halb links', 'Toaster halb rechts', 'Toaster ganz rechts'),
+  )
+})
+
+test('Ivys Fenster unterscheidet gleichnamige Maschinen ebenso', async ({ kampf }) => {
+  await kampf.oeffne({ held: 'ivy', gegner: ['toaster', 'drohne', 'toaster'], hand: [] })
+  await kampf.page.locator('.k-tafel').tap()
+  const eintrag = kampf.page.getByRole('dialog').locator('.eintrag').first()
+  for (const name of ['Toaster links: 0', 'Drohne: 0', 'Toaster rechts: 0'])
+    await expect(eintrag).toContainText(name)
+})
 
 test('Der Ballkorb zeigt jeden Ball mit seiner Maschine und seinem Rückweg', async ({ kampf }) => {
   const { page } = kampf

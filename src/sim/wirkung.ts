@@ -162,7 +162,8 @@ function schaden(x: Lage, art: Ziel, grund: number, mal: number, a: Auftrag): vo
       if (x.ende) return
       if (g.kraft <= 0) continue
       if (a.karte) greifeAn(x, g, grund, i === 0)
-      else verletze(x, g, grund, 'sonst')
+      // Zählt ein Haken nichts, trifft er auch niemanden.
+      else if (grund > 0) verletze(x, g, grund, 'sonst')
     }
     if (a.karte && getroffen.length > 0) ersterAngriffVorbei(x)
   }
