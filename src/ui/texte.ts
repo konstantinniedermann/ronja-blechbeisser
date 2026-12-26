@@ -58,7 +58,7 @@ export const INSTALLIEREN = {
 
 /** Trennstellen für lange Namen auf schmalen Schildern. Der Browser trennt Deutsch nicht überall gleich. */
 const HINTEN =
-  /(?<=\p{L}{4})(?=(?:tenes|jagd|schnapper|beisser|rennen|dreher|dreh|königin|wölfin|schlaf|tanz|schluss|wind|kissen|zucker|jacke|kasten|spüler|flasche|beutel|kranz|maschine|pfeife|decke|kreisel|anlage|schrank|kugel|zange|roboter|welle|zipfel|knochen|buch|sack|foto|erbse|ente|keks|ofen|sprung|blick|seite|spiel|rucksack|marken|mantel|kiste|strahler|wachs|glocke|reiniger|kanone)$)/u
+  /(?<=\p{L}{4})(?=(?:tenes|jagd|schnapper|beisser|rennen|dreher|dreh|königin|wölfin|schlaf|tanz|schluss|wind|kissen|zucker|jacke|kasten|spüler|flasche|beutel|kranz|maschine|pfeife|decke|kreisel|anlage|schrank|kugel|zange|roboter|welle|zipfel|knochen|buch|sack|foto|erbse|ente|keks|ofen|sprung|blick|seite|spiel|rucksack|marken|mantel|kiste|strahler|wachs|glocke|reiniger|kanone|ball|tasche|stiefel|meter|schuhe)$)/u
 export const trenne = (name: string) =>
   name
     .split(' ')
