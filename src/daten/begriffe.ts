@@ -183,13 +183,13 @@ const LISTE: readonly Begriff[] = [
   // Zustände allgemein, ohne Höhe. Die laufende Höhe beschreibt zustandstext.
   { id: 'biss', name: 'Biss', text: 'Jeder Treffer aus Angriffen macht je Biss 1 Schaden mehr.' },
   { id: 'flink', name: 'Flink', text: 'Karten geben je Flink 1 Schutz mehr.' },
-  { id: 'matt', name: 'Matt', text: 'Macht 25 % weniger Schaden. Sinkt jeden Zug um 1.' },
+  { id: 'matt', name: 'Matt', text: 'Macht 25\u00a0% weniger Schaden. Sinkt jeden Zug um 1.' },
   {
     id: 'markiert',
     name: 'Markiert',
-    text: 'Nimmt aus Angriffen 50 % mehr Schaden. Sinkt jeden Zug um 1.',
+    text: 'Nimmt aus Angriffen 50\u00a0% mehr Schaden. Sinkt jeden Zug um 1.',
   },
-  { id: 'zerzaust', name: 'Zerzaust', text: 'Karten geben 25 % weniger Schutz. Sinkt jeden Zug um 1.' },
+  { id: 'zerzaust', name: 'Zerzaust', text: 'Karten geben 25\u00a0% weniger Schutz. Sinkt jeden Zug um 1.' },
   { id: 'struppig', name: 'Struppig', text: 'Wer angreift, nimmt je Treffer 1 Schaden pro Struppig.' },
   { id: 'erholung', name: 'Erholung', text: 'Heilt am Zugende so viel Kraft und sinkt dann um 1.' },
   {

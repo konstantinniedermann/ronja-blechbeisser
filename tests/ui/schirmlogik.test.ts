@@ -1,7 +1,17 @@
 // Ableitungen der Schirme: Gründe für Gesperrtes, Ordnung im Deck, Lage auf dem Weg.
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { heldDef, karte, KARTEN, MASCHINEN, relikt, SCHALTER, SPUREN } from '../../src/daten/index.ts'
+import {
+  heldDef,
+  karte,
+  KARTEN,
+  MASCHINEN,
+  relikt,
+  SCHALTER,
+  SPUREN,
+  ZUSTAENDE,
+} from '../../src/daten/index.ts'
+import { BEGRIFFE } from '../../src/daten/begriffe.ts'
 import { alsText, schaltertext } from '../../src/daten/kartentext.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import type { Folge, Lauf, Moeglichkeit, Ware } from '../../src/sim/typen.ts'
@@ -229,4 +239,9 @@ describe('Modi', () => {
         expect(da).toContain(`${h}_${pose}.webp`)
     }
   })
+})
+
+it('Zahl und Prozentzeichen stehen immer auf derselben Zeile', () => {
+  const texte = JSON.stringify([WAHL.stufen, ZUSTAENDE, BEGRIFFE])
+  expect(texte.match(/.{12}\d %.{8}/g) ?? []).toEqual([])
 })

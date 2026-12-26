@@ -2,7 +2,7 @@
 // Mechanik auf dem Feld, Lesen spielt nie, alte Läufe gehen weiter. Ganze Läufe stehen in laeufe.spec.ts.
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
-import { HELDEN, KARTEN } from '../../src/daten/index.ts'
+import { HELDEN, KARTEN, MASCHINEN, RELIKTE } from '../../src/daten/index.ts'
 import { tu } from '../../src/sim/lauf.ts'
 import type { HeldId, Kampf, Lauf } from '../../src/sim/typen.ts'
 import { AKT, TITEL } from '../../src/ui/texte.ts'
@@ -207,3 +207,35 @@ for (const [name, bis] of Object.entries({
       expect((await lauf(page))!.zaehler.reihen).toBeGreaterThan(alt.zaehler.reihen)
     },
   )
+
+// ---------- Alles gesehen ----------
+test('Sammlung mit allen Hunden und Maschinen: Jeder Name bleibt in seiner Kachel', async ({
+  page,
+  konsole,
+}) => {
+  void konsole
+  const gesehen = {
+    karten: Object.keys(KARTEN),
+    relikte: Object.keys(RELIKTE),
+    maschinen: Object.keys(MASCHINEN),
+  }
+  await lege(page, { 'ronja-blechbeisser:fortschritt': { v: 1, einfuehrung: true, gesehen } })
+  await page.goto('./?test')
+  await tippe(knopf(page, TITEL.sammlung))
+  for (const [art, alle] of Object.entries(gesehen)) {
+    await tippe(page.locator(`[data-reiter=${art}]`))
+    await expect(page.locator('.raster > *')).toHaveCount(alle.length)
+    await expect(page.locator('.umriss')).toHaveCount(0)
+    const zuBreit = await page.locator('.warending').evaluateAll((kacheln) =>
+      kacheln
+        .filter((k) => {
+          const text = document.createRange()
+          text.selectNodeContents(k.querySelector('span')!)
+          const [t, r] = [text.getBoundingClientRect(), k.getBoundingClientRect()]
+          return t.left < r.left + 4 || t.right > r.right - 4
+        })
+        .map((k) => k.textContent),
+    )
+    expect(zuBreit, art).toEqual([])
+  }
+})
