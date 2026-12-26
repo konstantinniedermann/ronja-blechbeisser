@@ -6,7 +6,13 @@ import type { Ereignis, Haken } from '../../src/sim/typen.ts'
 import { vorschau } from '../../src/sim/kampf.ts'
 import type { Bewegung } from '../../src/ui/kampf/bewegung.ts'
 import { zeigeHundeereignis, type Werkzeug } from '../../src/ui/kampf/hundeereignisse.ts'
-import { blitzpfad, erstelleFunken, verbundene } from '../../src/ui/kampf/zeichen/yuki-funken.ts'
+import {
+  blitzpfad,
+  erstelleFunken,
+  leitung,
+  schlaege,
+  verbundene,
+} from '../../src/ui/kampf/zeichen/yuki-funken.ts'
 import { karte, probe } from '../sim/hunde/hilfe.ts'
 
 karte('uiFunke', [wenn({ art: 'keinSchutz' }, [kurzschluss(z(2))])])
@@ -23,6 +29,25 @@ it('Funken verbinden ohne Ziel alle Nassen, mit Ziel nur, wen es trifft', () => 
   // Ein trockenes Ziel löst nichts aus.
   expect(verbundene(p.l, funke, vorschau(p.l, funke.nr, b))).toEqual([])
   expect(verbundene(p.l, biss, vorschau(p.l, biss.nr))).toEqual([])
+})
+
+it('je mögliches Ziel der Schaden an allen zusammen, auch an Schutz und Trockenen', () => {
+  const p = probe({ hand: ['uiFunke', 'uiBiss'], gegner: ['puppe', 'puppe', 'puppe'] })
+  p.g[0]!.zustaende.nass = 2
+  p.g[2]!.zustaende.nass = 1
+  p.g[2]!.schutz = 3
+  const [funke, biss] = p.k.hand
+  // 2 je Nass: auf die erste 4 + 4, auf die trockene nichts, auf die dritte 2 + 2
+  expect([...schlaege(p.l, funke!).values()]).toEqual([8, 0, 4])
+  expect(schlaege(p.l, biss!).size).toBe(0)
+})
+
+it('die Funken gehen an Trockenen vorbei und enden bei den Getroffenen', () => {
+  const m = (x: number, dran: boolean) => ({ x, y: 100, dran })
+  const weg = leitung([m(0, false), m(100, true), m(200, false), m(300, true), m(400, false)])
+  expect([weg[0], weg.at(-1), weg.length]).toEqual([{ x: 100, y: 100 }, { x: 300, y: 100 }, 4])
+  expect(weg.slice(1, 3).every((q) => q.y < 85)).toBe(true)
+  expect(leitung([m(0, false), m(100, false)])).toEqual([])
 })
 
 it('der Blitz geht durch alle Punkte', () => {

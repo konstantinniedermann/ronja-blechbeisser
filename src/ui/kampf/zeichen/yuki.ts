@@ -25,6 +25,7 @@ export const zeichen: Zeichenbau = () => {
         ZEICHEN.yuki.sagt(nasse(l).length),
         ...nasse(l).map((g) => ZEICHEN.yuki.nass(MASCHINEN[g.id]?.name ?? g.id, g.zustaende.nass ?? 0)),
         begriff('kurzschluss').text,
+        ZEICHEN.yuki.marke,
       ),
     ],
   }
