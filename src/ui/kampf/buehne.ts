@@ -742,10 +742,12 @@ export function erstelleBuehne(
     },
     pose: stelleHeld,
     /** Kommender Verlust je Maschine und eigener Zuwachs an Schutz; null räumt alles weg. */
-    zeigeVorschau(v: { gegner: Map<number, Verlust>; schutz: number } | null) {
+    zeigeVorschau(v: { gegner: Map<number, Verlust>; schutz: number[] } | null) {
       for (const a of ansichten) a.balken.vorschau((a.kraft > 0 && v?.gegner.get(a.nr)) || null)
-      gewinn.hidden = !v?.schutz
-      schreibe(gewinnZahl, `+${v?.schutz ?? 0}`)
+      const [von, bis] = [Math.min(...(v?.schutz ?? [])), Math.max(0, ...(v?.schutz ?? []))]
+      gewinn.hidden = !bis
+      gewinn.classList.toggle('spanne', bis > von)
+      schreibe(gewinnZahl, bis > von ? KAMPF.schutzSpanne(von, bis) : `+${bis}`)
     },
     /** Funken zwischen diesen Maschinen, solange die Karte gewählt ist; `schlaege`: Schaden im Ganzen je mögliches Ziel */
     verbinde(nrn: number[], schlaege?: Map<number, number>) {

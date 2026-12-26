@@ -456,6 +456,7 @@ export const KAMPF = {
   zugEndeBereit: 'Zug beenden, es ist nichts mehr spielbar',
   schwung: (n: number, fahrt: boolean) => `Schwung ${n} von 10${fahrt ? ', in Fahrt' : ''}`,
   schutz: (n: number) => `${n} Schutz`,
+  schutzSpanne: (von: number, bis: number) => `+${von} bis\u00a0${bis}`,
   stapel: {
     zug: 'Nachziehstapel',
     ablage: 'Ablage',
