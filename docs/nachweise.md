@@ -1,6 +1,17 @@
 # Nachweise
 Hier steht nur, was wirklich gelaufen ist. **Offen** heisst: nicht gezeigt. Ändert sich das Spiel nach dem genannten Stand, ist die Prüfung zu wiederholen.
 
+# Nach dem ersten Anspielen
+Festes Fenster, Hinweise, Zielwahl, Kartensymbole, Vorschau aufs Zugende. Stand: 26. Dezember 2026. Regeln und Spielwerte sind gleich, darum keine neuen Balance-Läufe.
+
+| Was | Befehl | Ergebnis |
+|---|---|---|
+| Einheitentests | `npm test` | alle grün. Die Vorschau aufs Zugende stimmt für alle Paare von Maschinen über sechs Runden mit dem echten Verlust überein, ebenso die Warnung vor dem Einschlafen bei wenig Kraft, mit und ohne Notfallkeks. |
+| Browserreihe | `make abnahme` | 740 von 748 grün, acht rot: vier Tests, je in Chromium und WebKit. Einer war ein echter Fehler (der Titel wartete bei schlechtem Netz auf ein Hundebild), einer eine verschobene Ersatzstelle für fliegende Zeichen in zwei Tests, einer eine überholte Testannahme. Nach der Korrektur laufen `offline.spec.ts`, `hunde.spec.ts` und die Tests zur Pirouette in beiden Browsern: 112 von 112 grün. **Die ganze Reihe ist danach nicht noch einmal gelaufen.** |
+| Bilder | `node tools/schau.mjs <Ordner>` | rund 60 angesehen, die meisten in 360x640 und 390x844, drei in 1280x800 |
+
+**Nicht geprüft:** Das Rollen der Seite liess sich im Testbrowser nie nachstellen. Ob das Fenster auf dem echten Telefon steht und Listen sauber rollen, zeigt erst das Gerät. Ob die Hinweise Neulingen helfen, ebenso.
+
 # Etappe 2
 Zu [spec-hunde.md](spec-hunde.md); die Punkte 1 bis 8 aus [spec.md](spec.md) §13 gelten hier für jeden Hund und jeden Modus. Stand: 26. Dezember 2026, veröffentlicht als 5c91baf (Markierung `etappe-2`). Das Spiel darin ist dasselbe wie auf 5a2cba9, wo die Punkte 1 bis 3, 7 und 8 lokal geprüft sind; die Bilder zu Punkt 6 sind älter.
 

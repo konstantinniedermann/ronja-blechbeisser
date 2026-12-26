@@ -484,7 +484,7 @@ export function erstelleBuehne(
     if (!schild) return mitte('held')
     const [a, b] = [schild.getBoundingClientRect(), wohin.getBoundingClientRect()]
     // Leer ist es ausgeblendet: Dann gilt die Stelle, an der es mit einem Ding stünde.
-    if (!a.width) return { x: o.masse().b - 32, y: o.masse().zeile - 30 }
+    if (!a.width) return { x: o.masse().b - 32, y: o.masse().zeile - 58 }
     return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2 }
   }
   const werkzeug = {

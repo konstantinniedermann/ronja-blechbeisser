@@ -1405,8 +1405,10 @@ test.describe('Masse und Bewegung', () => {
           .not.toBeNull()
         expect(await kampf.befehle()).toHaveLength(1)
         if ((await kampf.ereignisse()).some((e) => e.art === 'entladen')) {
-          // Der Freudensprung nach dem Sieg (640 ms) gehört nicht zur Karte.
-          const held = (await aufgezeichnet(page)).filter((b) => b.wer.startsWith('held ') && b.ms !== 640)
+          // Der Freudensprung nach dem Sieg gehört nicht zur Karte.
+          const held = (await aufgezeichnet(page)).filter(
+            (b) => b.wer.startsWith('held ') && !b.bilder.includes('-18px'),
+          )
           expect(held).toHaveLength(1)
         }
         // Der Sieg danach hat seine eigene Pause.

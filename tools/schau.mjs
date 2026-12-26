@@ -632,13 +632,6 @@ const KAEMPFE = {
     ]),
   ),
   toedlich: [{ hand: FUENF, gegner: ['waschmaschine', 'waschmaschine'], kraft: 6, schutz: 0 }],
-  'ziel-leckerli': [
-    { hand: FUENF, gegner: VIER.gegner, leckerli: ['klette'] },
-    async (page) => {
-      await page.locator('.fach.voll').first().click()
-      await page.getByRole('button', { name: 'Essen', exact: true }).click()
-    },
-  ],
   sieg: [
     { hand: ['schnapper'], gegner: ['toaster'], maschinen: [{ kraft: 3 }] },
     async (page) => {

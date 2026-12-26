@@ -15,6 +15,8 @@ const hash = (inhalt: string | Buffer) => createHash('sha256').update(inhalt).di
 const TITELBILDER: string[] = [
   'assets/orte/titel.webp',
   ...['stern', 'krone', 'ort_kampf'].map((name) => `assets/symbole/${name}.webp`),
+  // Der nächste Hund als Umriss
+  ...['gaius', 'hera', 'yuki', 'ivy', 'ava', 'tschiggi'].map((held) => `assets/karten/${held}_wache.webp`),
 ]
 
 /** 0: Kern, sofort und vollständig. 1: Bilder und Übriges. 2: Musik, ganz zuletzt. */
