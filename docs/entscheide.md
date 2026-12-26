@@ -24,3 +24,4 @@ Je Zeile ein Entscheid während der Umsetzung. Grundsätzliches steht in `docs/a
 - Stufe 1 bringt ausser mehr harten Kämpfen auch etwas mehr Schaden aller Maschinen ausser Bossen. Harten Kämpfen kann man ausweichen, und sie geben Relikte.
 - Auf Stufe 4 heilt Schlafen 15 statt 25 %. Mit 25 % war sie nicht messbar schwerer als Stufe 3.
 - Zwei Tipps im Abstand weniger Pixel gelten als Doppeltipp, auch wenn dazwischen eine Kartenkante liegt. Gespielt wird die zuerst gewählte Karte.
+- Am CI verlangt der Tempotest nur 3000 statt 15 000 Karten je Sekunde, und die Zeitgrenzen sind weiter: Der Rechner dort ist langsamer, und das Tempo ist lokal geprüft.

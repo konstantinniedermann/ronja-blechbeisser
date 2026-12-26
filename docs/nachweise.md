@@ -5,12 +5,12 @@ Zu [spec.md](spec.md) §13. Hier steht nur, was wirklich gelaufen ist. **Belegt 
 |---|---|---|---|
 | 1 Ganzer Lauf über die Oberfläche | `npm run e2e` | «ein ganzer Lauf vom Titel bis zum Sieg» in `zusammenspiel.spec.ts`: grün in Chromium und WebKit, nur über Tippen. Die Maschinen sind dafür geschwächt. | belegt auf b5e1717 |
 | 2 Neu laden im Kampf, gleicher Seed | `npm test`, `npm run e2e` | Tests grün, im Browser in Chromium und WebKit. Dazu 30 Läufe des Suchbots, nach jedem der 12 018 Schritte gespeichert und neu geladen: Stand immer gleich, Ende gleich wie ohne Laden. | belegt auf b5e1717 |
-| 3 Alles einmal ausgeführt, 2000 Zufallsläufe | `npm test`, Zufallsläufe mit einem eigenen Skript | Inhalte: Tests grün. 2000 Zufallsläufe über alle Stufen, mit und ohne Freischaltungen, ohne Fehler und ohne Endlosschleife (höchstens 1993 Schritte). Jeder dritte mit 20 000 Kraft, damit auch die späten Orte drankommen. Das Skript liegt nicht im Repo; `npm test` enthält kürzere Reihen. | belegt auf b5e1717 |
+| 3 Alles einmal ausgeführt, 2000 Zufallsläufe | `npm test` | Inhalte: Tests grün. `tests/sim/bots-zufall.test.ts` spielt 2000 Zufallsläufe über alle Stufen, mit und ohne Freischaltungen, ohne Fehler und ohne Endlosschleife. Dazu einmalig 2000 weitere mit anderen Seeds und einem Skript, das nicht im Repo liegt: ebenfalls ohne Fehler. | belegt auf b5e1717 |
 | 4 Balance | siehe unten | Akt 1 mit dem Suchbot: 99.2 % statt 65 bis 85 %. Die übrigen Masse sind ohne Freischaltungen erreicht, mit allen nicht ganz. | **nicht erfüllt** auf b5e1717 |
 | 5 Jede Karte in Siegen und Niederlagen | `node tools/balance.mjs --neigung bot --laeufe 250 --reihe ABNAHME --frei alles` | 1000 Läufe: jede angebotene Karte kam in Siegen und Niederlagen vor. Höchste Siegquote 57.3 % (Kuschelkönigin) bei 30.5 % im Mittel, also keine über dem Doppelten. Einige Karten sind selten genommen, Bellen und Mittagsschlaf nur in je 19 Läufen. | belegt auf b5e1717 |
 | 6 Bildschirmfotos aller Schirme | `node tools/schau.mjs <Ordner>` | 64 Ansichten in 4 Grössen, 256 Bilder aus Chromium, alle angesehen: 360x640 und 390x844 als verkleinerte Übersicht, 430x932 und 1280x800 grösser, ein Teil davon verkleinert. Nichts abgeschnitten. Lesekarte und zehn Handkarten prüfen die Browsertests. | belegt auf b5e1717, Bilder nur aus Chromium |
 | 7 Lesen spielt nie | `npm run e2e` | `kampf.spec.ts` und `zusammenspiel.spec.ts` ganz grün, Chromium und WebKit | belegt auf b5e1717 |
-| 8 Offline, Installation, Update | `npm run e2e` | `offline.spec.ts` grün, Chromium und WebKit: Start ohne Netz, Einrichten des Zwischenspeichers, neue Fassung. Auf keinen Startbildschirm gelegt. | lokal belegt auf b5e1717 |
+| 8 Offline, Installation, Update | `npm run e2e` | `offline.spec.ts` grün, Chromium und WebKit: Start ohne Netz, Einrichten des Zwischenspeichers. Nach dem Wechsel auf eine neue Fassung ist derselbe Lauf mitten im Kampf mit gleichem Zustand offen und geht weiter; Einstellungen und Fortschritt sind noch da. Die neue Fassung im Test hat andere Dateien, aber dieselben Spielregeln. Auf keinen Startbildschirm gelegt. | lokal belegt auf b846336 |
 | 8 Veröffentlichte Seite | | Noch nicht veröffentlicht | **offen** |
 | Volle Abnahme | Inhalt von `make abnahme`, aufgeteilt | siehe unten | belegt auf b5e1717 |
 
@@ -20,6 +20,8 @@ Die Schritte von `make abnahme` liefen einzeln und teils nebeneinander, nicht al
 - **Lint, Bau, Prüfung für GitHub Pages:** in Ordnung (230 Dateien, 6.18 MB).
 - **Browsertests:** 326 von 326 grün im ersten Anlauf, Chromium und WebKit, drei Teile zu je einem Arbeiter.
 - **Unit-Tests:** Der erste Lauf war rot, 5 von 893. Der Rechner war stark belegt: Viermal war die Zeitgrenze überschritten, einmal das Mindesttempo der Simulation verfehlt (3995 statt 15 000 Karten je Sekunde). Die ganze Suite auf dem ruhigeren Rechner nochmals: 893 von 893 grün in 28 s. Grenzen unverändert.
+
+**Danach auf b846336** (Prüfgrenzen am CI, Symbol für Android im Webmanifest, Test zum Update; Regeln, Karten und Schirme unverändert): `offline.spec.ts` und `start.spec.ts` 22 von 22 grün in Chromium und WebKit, Lint, Bau und Prüfung für GitHub Pages in Ordnung. Unit-Tests wie am CI (`CI=1 BLECH_STRENG=1 npm test`): 893 von 893 grün. Mit den lokalen Grenzen (`npm test`) waren bei stark belegtem Rechner zuerst 4, dann 1 Test an Zeitgrenze oder Mindesttempo rot; auf dem ruhigen Rechner 893 von 893 grün in 30 s, Grenzen unverändert. Die übrigen Browsertests sind nicht wiederholt.
 
 ## Punkt 4 im Einzelnen
 Stufe 0, Suchbot, neue Seeds (Reihe `ABNAHME`):
@@ -36,11 +38,11 @@ node tools/balance.mjs --neigung bot --laeufe 250 --reihe ABNAHME --frei alles  
 | frei / Wirbel / Decke / Ruf | Faktor höchstens 2 | 26 / 22 / 33 / 34 %, Faktor 1.6 | 30 / 18 / 45 / 28 %, **Faktor 2.46, nicht erfüllt** |
 | Median Karten | 180–320 | 256 | 281 |
 
-**Warum Akt 1 nicht erfüllt ist:** Der Suchbot rechnet voraus und spielt besser als die meisten Menschen. Akt 1 ist darum auf Spielerinnen ohne Vorausrechnen abgestimmt: Die umsichtige soll ihn in 65 bis 85 % der Läufe schaffen, die einfache in mindestens 55 %. Gemessen sind 83.9 und 76.6 %, vor der letzten Änderung an Deckenburg. Begründung in [entscheide.md](entscheide.md).
+**Warum Akt 1 nicht erfüllt ist:** Der Suchbot rechnet voraus und spielt besser als die meisten Menschen. Akt 1 ist darum auf Spielerinnen ohne Vorausrechnen abgestimmt: Die umsichtige soll ihn in 65 bis 85 % der Läufe schaffen, die einfache in mindestens 55 %. Gemessen sind 83.9 und 76.6 %. Beide Werte stammen von vor der Änderung an Deckenburg (5 auf 6 Schutz) und sind seither nicht neu gemessen. Begründung in [entscheide.md](entscheide.md).
 
 **Weiter offen**, Einzelheiten in [balance.md](balance.md):
-- Akt 2 ist für die Spielerinnen schwer, der Sieg der umsichtigen liegt nur knapp beim Ziel von 5 %.
-- Stufe 1 und Stufe 3 sind für den Suchbot nicht messbar schwerer als die Stufe davor.
+- Akt 2 ist für die Spielerinnen schwer, der Sieg der umsichtigen liegt nur knapp beim Ziel von 5 %. Gemessen vor der Änderung an Deckenburg.
+- Stufe 1 und Stufe 3 sind für den Suchbot nicht messbar schwerer als die Stufe davor. Gemessen vor der Änderung an Deckenburg.
 - Das Werk beendet 84.6 % der verlorenen Läufe, mit allen Freischaltungen 70.1 %. Ziel waren höchstens 45 % je Boss.
 - Mit allen Freischaltungen gewinnt Decke deutlich öfter als Wirbel.
 - Kartenpaare und Paketschwellen sind nicht mit diesem Stand geprüft.

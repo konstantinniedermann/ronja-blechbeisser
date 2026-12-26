@@ -102,6 +102,7 @@ Techstack: [ADR 0001](adr/0001-techstack.md). Alles Kleinere: [entscheide.md](en
 - `?test` in der Adresse öffnet `window.__blech`: Lauf setzen, Kampf entscheiden. Er benutzt einen eigenen Speicherbereich.
 - `tests/muster/` ist eine Seite für einzelne Kämpfe mit fester Hand. Sie wird nie ausgeliefert.
 - Viele Kampftests messen Zeiten. Auf einem ausgelasteten Rechner können sie rot werden, ohne dass am Spiel etwas falsch ist: zuerst allein wiederholen, dann urteilen.
+- Ist `CI` gesetzt, gelten für die Unit-Tests weitere Zeitgrenzen und ein tieferes Mindesttempo (`tools/grenzen.ts`); übersprungen wird auch dort nichts.
 
 ## 11. Bekannte Grenzen
 - **Zurück-Taste in Chrome auf Android:** Der Browser überspringt Verlaufseinträge, die ohne Berührung entstanden sind. Wer zweimal «Zurück» drückt, ohne dazwischen zu tippen, kann das Spiel verlassen. Der Lauf ist dann gespeichert.
