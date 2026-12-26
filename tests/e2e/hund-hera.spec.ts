@@ -6,7 +6,7 @@ import { test as spiel } from './ablage.ts'
 import { nurLokalAusser } from './fremd.ts'
 import { kampfschritt } from './kampfhilfe.ts'
 import { knopf, lauf, tippe } from './schirmhilfe.ts'
-import { expect, test } from './muster.ts'
+import { expect, test, type Kampfseite } from './muster.ts'
 
 spiel.describe('Ganzer Kampf', () => {
   // eslint-disable-next-line no-empty-pattern
@@ -76,6 +76,57 @@ spiel.describe('Ganzer Kampf', () => {
 /** Vor jeder der ersten `n` Maschinen `je` Bälle */
 const baelle = (n: number, je: number): [string, number][] =>
   Array.from({ length: n * je }, (_, i) => ['gelberBall', i % n])
+
+const VIER = ['toaster', 'drohne', 'toaster', 'drohne']
+
+/** Kein Ball liegt hinter dem Hund, einem anderen Knopf oder neben dem Schirm. Den Hund trifft kein Tipp, darum zählen
+ * seine undurchsichtigen Bildpunkte. */
+const verdeckte = ({ page }: Kampfseite): Promise<string[]> =>
+  page.evaluate(() => {
+    const hund = document.querySelector<HTMLImageElement>('.k-held img.an')!
+    const r = hund.getBoundingClientRect()
+    const flaeche = document.createElement('canvas')
+    flaeche.width = Math.ceil(r.width)
+    flaeche.height = Math.ceil(r.height)
+    const stift = flaeche.getContext('2d')!
+    stift.drawImage(hund, 0, 0, flaeche.width, flaeche.height)
+    const vomHund = (x: number, y: number) => stift.getImageData(x - r.x, y - r.y, 1, 1).data[3]! > 40
+    return [...document.querySelectorAll('.g-baelle > *')].flatMap((e) => {
+      const b = e.getBoundingClientRect()
+      const maschine = e.closest('.gegner')!
+      const schlecht = [0.2, 0.5, 0.8].flatMap((u) =>
+        [0.2, 0.5, 0.8].filter((v) => {
+          const [x, y] = [b.x + b.width * u, b.y + b.height * v]
+          const oben = document.elementFromPoint(x, y)
+          return vomHund(x, y) || (oben?.closest('.gegner') ?? null) !== maschine
+        }),
+      )
+      return schlecht.length
+        ? [`${maschine.getAttribute('aria-label')}: ${schlecht.length} von 9 Punkten`]
+        : []
+    })
+  })
+
+for (const [breite, hoehe] of [
+  [360, 640],
+  [390, 844],
+] as const)
+  test.describe(`${breite}x${hoehe}`, () => {
+    test.use({ viewport: { width: breite, height: hoehe } })
+    for (const gegner of [...[1, 2, 3, 4].map((n) => VIER.slice(0, n)), ['schnitter']])
+      for (const je of [1, 3, 5])
+        test(`${gegner.join(', ')}, je ${je} Bälle: alle zu sehen`, async ({ kampf }) => {
+          await kampf.oeffne({
+            held: 'hera',
+            gegner,
+            hand: ['gelberBall', 'bring', 'wegducken'],
+            baelle: Array.from({ length: gegner.length * je }, (_, i) => ['gelberBall', i % gegner.length]),
+          })
+          await kampf.stimmt()
+          await expect(kampf.page.locator('.g-baelle:not(:empty)')).toHaveCount(gegner.length)
+          expect(await verdeckte(kampf)).toEqual([])
+        })
+  })
 
 test('Bring! mit zehn Bällen läuft flott, danach stimmt alles', async ({ kampf }) => {
   const { page } = kampf
