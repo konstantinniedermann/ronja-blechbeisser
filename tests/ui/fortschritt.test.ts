@@ -159,11 +159,14 @@ describe('Stufen', () => {
     expect(hoechsteStufe(nach(ende({ stufe: 0 })), 'ronja')).toBe(0)
   })
   it('endet bei der Obergrenze; hebt ein Update sie, zählt der alte Sieg', () => {
-    const a = beendeLauf(nach(sieg(4)), sieg(5), JETZT)
+    const a = beendeLauf(nach(sieg(4)), sieg(5), JETZT, 5)
     expect(a.stufe).toBeNull()
-    expect(hoechsteStufe(a.fortschritt, 'ronja')).toBe(5)
-    expect(hoechsteStufe(a.fortschritt, 'ronja', 10)).toBe(6)
-    expect(beendeLauf(nach(sieg(4)), sieg(5), JETZT, 10).stufe).toBe(6)
+    expect(hoechsteStufe(a.fortschritt, 'ronja', 5)).toBe(5)
+    // Seit Etappe 2 gibt es zehn Stufen: Wer Stufe 5 gewonnen hat, darf sofort Stufe 6 wählen.
+    expect(hoechsteStufe(a.fortschritt, 'ronja')).toBe(6)
+    expect(beendeLauf(nach(sieg(4)), sieg(5), JETZT).stufe).toBe(6)
+    const oben = beendeLauf(nach(sieg(9)), sieg(10), JETZT)
+    expect([oben.stufe, hoechsteStufe(oben.fortschritt, 'ronja')]).toEqual([null, 10])
   })
 })
 

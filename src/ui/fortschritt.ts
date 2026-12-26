@@ -8,7 +8,7 @@ import type { HeldId, Lauf, PaketDef } from '../sim/typen.ts'
 /** Nur bei unverträglichen Änderungen erhöhen und in UMWANDLUNGEN den Schritt dazu ergänzen. Neue Felder brauchen das nicht. */
 export const FORTSCHRITT_FASSUNG = 1
 export const LETZTE_LAEUFE = 20
-export const HOECHSTE_STUFE = 5
+export const HOECHSTE_STUFE = 10
 /** So viele Kennungen bleiben, damit ein alter Tab einen Lauf nicht nochmals zählt. */
 const KENNUNGEN = 200
 

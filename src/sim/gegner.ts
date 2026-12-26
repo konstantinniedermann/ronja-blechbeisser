@@ -16,7 +16,7 @@ export const EIGEN_MASCHINE: Record<string, (x: Lage, g: Gegner, n: number) => v
 export function stelleAuf(x: Lage, id: string, versatz = 0): Gegner {
   const { k, l } = x
   const def = maschine(id)
-  const kraft = maschinenKraft(l, ganz(l, 'kampf', ...def.kraft))
+  const kraft = maschinenKraft(l, id, ganz(l, 'kampf', ...def.kraft))
   const g: Gegner = {
     nr: k.naechsteNr++,
     id,

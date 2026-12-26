@@ -110,6 +110,24 @@ describe('Lohn', () => {
     }
   })
 
+  it('ab Stufe 7 ist nach Kämpfen keine Karte schon ausgebaut', () => {
+    for (const [stufe, mitPlus] of [
+      [6, true],
+      [7, false],
+      [10, false],
+    ] as const)
+      for (const art of ['normal', 'hart', 'boss'] as const) {
+        let plus = 0
+        for (let i = 0; i < 100; i++) {
+          const l = lauf(`S${i}`, { stufe })
+          l.akt = 2
+          siege(l, art)
+          plus += posten(l, 'karte')!.wahl.filter((k) => k.plus).length
+        }
+        expect(plus > 0, `${stufe} ${art}`).toBe(mitPlus)
+      }
+  })
+
   it('Leckerli mit 40 %, danach 10 weniger, sonst 10 mehr, nie fremde', () => {
     let kam = 0
     viele(2000, (l) => {
