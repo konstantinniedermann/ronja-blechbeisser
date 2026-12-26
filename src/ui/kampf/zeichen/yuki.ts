@@ -1,10 +1,11 @@
-// Yuki: Wetterwolke mit der Zahl nasser Maschinen. Die Funken zur gewählten Karte zeichnet die Bühne.
+// Yuki: Wetterwolke mit der Zahl nasser Maschinen. Die Funken stehen in yuki-funken.ts.
 import { MASCHINEN } from '../../../daten/index.ts'
 import { begriff } from '../../../daten/kartentext.ts'
 import type { Lauf } from '../../../sim/typen.ts'
 import { symbol } from '../../bild.ts'
 import { ZEICHEN } from '../../texte.ts'
 import { eintrag, zahlschild, type Zeichenbau } from './bau.ts'
+import './yuki.css'
 
 const nasse = (l: Lauf) => (l.kampf?.gegner ?? []).filter((g) => g.kraft > 0 && (g.zustaende.nass ?? 0) > 0)
 
