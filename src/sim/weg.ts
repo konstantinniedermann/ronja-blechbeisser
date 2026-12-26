@@ -116,6 +116,8 @@ function setzeOrte(l: Lauf, knoten: Knoten[]): void {
 
 /** Das gewohnte Gebiet des Akts oder ein offenes neues, alle gleich wahrscheinlich. Ohne Auswahl wird nicht gewürfelt. */
 function waehleGebiet(l: Lauf): void {
+  // Im Endlos hat orte.ts schon aus allen gewählt.
+  if (l.endlos) return
   delete l.gebiet
   const neue = Object.values(GEBIETE).filter((g) => g.akt === l.akt && l.gebiete?.includes(g.id))
   if (neue.length === 0) return

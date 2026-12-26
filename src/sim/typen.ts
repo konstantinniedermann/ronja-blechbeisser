@@ -611,8 +611,11 @@ export interface Lauf {
   /** Fehlt: gewöhnlicher Lauf */
   modus?: 'tag' | 'endlos' | 'eigen' | (string & {})
   schalter?: string[]
-  /** Nummer des Akts nach dem dritten */
+  /** Nummer des Akts nach dem dritten; 0: der dritte ist geschafft, es geht gleich weiter. `akt` sagt dann, aus welchem
+   * Akt das Gebiet stammt; was der Spieler sieht, rechnet aktNummer (punkte.ts). */
   endlos?: number
+  /** Gruppen der besiegten Bosse, ohne die im Endlos. Läufe aus Etappe 1 haben nur `zaehler.bosse`: besiegteBosse (punkte.ts). */
+  bosse?: string[]
   gesehen: { gruppen: string[]; spuren: string[]; relikte: string[] }
   zaehler: {
     karten: number
