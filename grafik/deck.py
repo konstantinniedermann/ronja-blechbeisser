@@ -310,34 +310,37 @@ def vorhanden(ordner, muster="*"):
 BESETZUNG = {
     "garten": ("toaster_0", "waschmaschine_1"), "obst": ("schnitter_0",), "markt": ("geschirrspueler_0", "boiler_1"),
     "gassen": ("kehrmaschine_0",), "berg": ("laufband_0", "presse_0"), "hof": ("werk_p1_0",),
+    "wald": ("laubblaeser_0", "holzspalter_0", "gaius_ruhe"), "lichtung": ("haecksler_0", "hera_ruhe"), "furt": ("hochdruckreiniger_0", "tauchsieder_0", "yuki_ruhe"),
+    "muehle": ("pumpe_0", "ivy_ruhe"), "pass": ("schneekanone_0", "seilwinde_0", "ava_ruhe"), "heimweg": ("toaster_0", "kehrmaschine_0", "tschiggi_ruhe"),
 }
 
 
 def buehnen():
     """Ausschnitt eines Handys (390 x 844), Gegner auf 45 %, Hund auf 60 % der Höhe. Dunkel: der Kartenfächer."""
     b, h = 600, 1300
-    aus = Image.new("RGB", (6 * 400, 867))
-    for i, (ort, gegner) in enumerate(BESETZUNG.items()):
+    aus = Image.new("RGB", (6 * 400, 2 * 867))
+    for i, (ort, figuren) in enumerate(BESETZUNG.items()):
+        *gegner, hund_ = figuren if figuren[-1].endswith("_ruhe") else (*figuren, "ronja_ruhe")
         im = Image.open(ASSETS / "orte" / f"{ort}.webp").convert("RGBA").crop((150, 0, 750, h))
-        for k, name in enumerate([*gegner, "ronja_ruhe"]):
+        for k, name in enumerate([*gegner, hund_]):
             f = Image.open(ASSETS / "figuren" / f"{name}.webp").convert("RGBA")
             f = f.resize((round(f.width * 0.69), round(f.height * 0.69)), Image.LANCZOS)
-            x, y = (160, 0.62) if name == "ronja_ruhe" else ((300 if len(gegner) == 1 else 270 + 200 * k), 0.47)
-            if name.startswith("ronja"):
+            x, y = (160, 0.62) if name == hund_ else ((300 if len(gegner) == 1 else 270 + 200 * k), 0.47)
+            if name == hund_:
                 f = f.resize((round(f.width * 0.85), round(f.height * 0.85)), Image.LANCZOS)
             im.alpha_composite(f, (max(0, x - f.width // 2), round(h * y) - f.height))
         im.alpha_composite(Image.new("RGBA", (b, round(h * 0.28)), (10, 12, 24, 130)), (0, round(h * 0.72)))
-        aus.paste(im.convert("RGB").resize((400, 867), Image.LANCZOS), (i * 400, 0))
+        aus.paste(im.convert("RGB").resize((400, 867), Image.LANCZOS), (i % 6 * 400, i // 6 * 867))
     return aus
 
 
 BLAETTER = {
     "buehnen": lambda: blatt_schreiben(buehnen(), "blatt_buehnen"),
-    "figuren": lambda: blatt_schreiben(raster(vorhanden("figuren", "ronja_*"), (320, 250), 4, "#5d7f4a", 300), "blatt_figuren"),
+    "figuren": lambda: blatt_schreiben(raster([n for x in HUNDE for n in vorhanden("figuren", f"{x}_*")], (200, 150), 11, "#5d7f4a", 190), "blatt_figuren"),
     "maschinen": lambda: blatt_schreiben(raster([n for m in MASCHINEN for n in vorhanden("figuren", f"{m}_*")], (300, 280), 6, "#4a5a63", 300), "blatt_maschinen"),
     "bilder": lambda: blatt_schreiben(raster([f"orte/{n}" for n in ("titel", "akt1", "akt2", "akt3", "ende_sieg", "ende_schlaf")], (400, 600), 3, "#26323c", 390), "blatt_bilder"),
     "symbole": lambda: blatt_schreiben(symbolblatt(), "blatt_symbole"),
-    "karten": lambda: blatt_schreiben(raster(vorhanden("karten"), (230, 230), 6, "#7a5a8c", 210), "blatt_karten"),
+    "karten": lambda: blatt_schreiben(raster(vorhanden("karten"), (170, 170), 15, "#7a5a8c", 160), "blatt_karten"),
 }
 
 
