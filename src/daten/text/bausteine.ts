@@ -274,7 +274,9 @@ function wennSatz(b: Extract<Baustein, { t: 'wenn' }>, u: Umfeld): string {
     const w = (z: Zahl) => marke(schutzWert(u, zahl(u, z)))
     return `${w(nein.wert)} Schutz, in Fahrt ${w(ja.wert)}.`
   }
-  const sonst = b.sonst ? ` Sonst: ${zeilen(b.sonst, u).join(' ')}` : ''
+  // Ein Fundstück ist sicher eines: Der andere Zweig stünde mit falsch verstärkten Zahlen da.
+  const entschieden = b.bed.art === 'fundstueck' && u.faktor !== undefined && !u.echo
+  const sonst = b.sonst && !entschieden ? ` Sonst: ${zeilen(b.sonst, u).join(' ')}` : ''
   return `${bedingungstext(b.bed)}: ${zeilen(b.dann, u).join(' ')}${sonst}`
 }
 
@@ -307,8 +309,21 @@ function fuegeZusammen(teile: Teil[]): string {
   return saetze.join(' ')
 }
 
+/** Derselbe Zustand erst an alle Maschinen, dann an den Helden: «2 Markiert an alle, auch an dich» */
+const auchAnDich = (b: Baustein | undefined, dann: Baustein | undefined): boolean =>
+  b?.t === 'zustand' &&
+  dann?.t === 'zustand' &&
+  b.ziel === 'alle' &&
+  dann.ziel === 'selbst' &&
+  b.z === dann.z &&
+  JSON.stringify(b.wert) === JSON.stringify(dann.wert)
+
 export function zeilen(tu: readonly Baustein[], u: Umfeld): string[] {
-  const alle = tu.flatMap((b, i) => teil(b, u, tu[i - 1]))
+  const alle = tu.flatMap((b, i) => {
+    if (auchAnDich(tu[i - 1], b)) return []
+    const teile = teil(b, u, tu[i - 1])
+    return auchAnDich(b, tu[i + 1]) ? teile.map((t) => ({ ...t, wen: ' an alle, auch an dich' })) : teile
+  })
   const fertig: string[] = []
   for (let i = 0; i < alle.length;) {
     const t = alle[i]

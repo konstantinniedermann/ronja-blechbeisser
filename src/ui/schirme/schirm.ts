@@ -2,12 +2,13 @@
 // Befehl wird neu gebaut. Entschieden wird nur in der Simulation.
 import type { Stueck } from '../../audio/musik.ts'
 import type { Ton } from '../../audio/audio.ts'
+import { GEBIETE } from '../../daten/index.ts'
 import type { Befehl, Ereignis, HeldId, Lauf } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
 import type { Fenster, oeffneFenster } from '../dom.ts'
 import type { Einstellungen, Speicher } from '../speicher.ts'
-import { ALLG } from '../texte.ts'
+import { AKTE, ALLG, GEBIETSTEXT } from '../texte.ts'
 import type { Merker } from './merker.ts'
 
 /** `lauf`: der Schirm, den der offene Lauf verlangt */
@@ -54,8 +55,15 @@ export interface Schirmbau {
 }
 
 // ---------- Bauteile ----------
-export const aktort = (akt: number) => ['garten', 'markt', 'berg'][akt - 1] ?? 'garten'
-export const aktmusik = (akt: number): Stueck => (['garten', 'dorf', 'werk'] as const)[akt - 1] ?? 'garten'
+export const aktort = ({ akt, gebiet }: Pick<Lauf, 'akt' | 'gebiet'>) =>
+  GEBIETE[gebiet ?? '']?.bilder.kampf ?? ['garten', 'markt', 'berg'][akt - 1] ?? 'garten'
+export const akttext = ({ akt, gebiet }: Pick<Lauf, 'akt' | 'gebiet'>) =>
+  GEBIETSTEXT[gebiet ?? ''] ?? AKTE[akt - 1]
+/** Wald und Bach haben ein eigenes Stück, am Pass klingt schon das Werk. */
+export const aktmusik = ({ akt, gebiet }: Pick<Lauf, 'akt' | 'gebiet'>): Stueck =>
+  gebiet === 'wald' || gebiet === 'bach'
+    ? gebiet
+    : ((['garten', 'dorf', 'werk'] as const)[akt - 1] ?? 'garten')
 
 /** Überschrift, die beim Wechsel den Fokus bekommt */
 export const ueberschrift = (text: string, klasse = '') =>

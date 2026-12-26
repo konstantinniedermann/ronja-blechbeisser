@@ -9,7 +9,7 @@ import {
   ZUSTAENDE,
 } from '../../daten/index.ts'
 import type { Gegner, Karte, Lauf, OffeneWahl } from '../../sim/typen.ts'
-import { symbol } from '../bild.ts'
+import { symbol, zustandssymbol } from '../bild.ts'
 import { el, knopf, oeffneFenster, type Fenster, type Kind } from '../dom.ts'
 import {
   absichttext,
@@ -22,7 +22,7 @@ import {
 } from '../../daten/kartentext.ts'
 import { grosseKarte, kartenname, kleineKarte, textzeile, type Kartenwahl } from '../karte.ts'
 import { schwelleVon } from '../../sim/rechnen.ts'
-import { KAMPF } from '../texte.ts'
+import { KAMPF, ORTSREGEL } from '../texte.ts'
 import { eintrag } from './zeichen/bau.ts'
 
 const zu = KAMPF.schliessen
@@ -82,7 +82,7 @@ function zustandsliste(zustaende: Record<string, number>, lauf: Lauf, gegnerNr?:
     return el(
       'div',
       'eintrag',
-      symbol(`zustand_${id}`),
+      symbol(zustandssymbol(id)),
       el(
         'p',
         {},
@@ -147,12 +147,25 @@ export function zeigeHeld(wohin: HTMLElement, lauf: Lauf, eigenes: Kind[]): Fens
   })
 }
 
+/** Züge, bis die Ortsregel wieder wirkt; null, wenn sie nicht wiederkehrt */
+export function ortWirktIn({ gebiet = '', kampf }: Lauf): number | null {
+  const haken = GEBIETE[gebiet]?.haken ?? []
+  const i = haken.findIndex((h) => h.wann === 'zugBeginn' && h.jede)
+  const jede = haken[i]?.jede
+  return jede && kampf ? jede - (kampf.haken[`o:${gebiet}:${i}`] ?? 0) : null
+}
+
 /** Ortsregel des Gebiets */
-export function zeigeOrt(wohin: HTMLElement, id: string): Fenster {
+export function zeigeOrt(wohin: HTMLElement, lauf: Lauf): Fenster {
+  const id = lauf.gebiet ?? ''
+  const zuege = ortWirktIn(lauf)
   return oeffneFenster(wohin, {
-    titel: GEBIETE[id]?.name ?? id,
+    titel: ORTSREGEL.titel(GEBIETE[id]?.name ?? id, GEBIETE[id]?.regel ?? ''),
     zu,
-    inhalt: [el('div', 'eintrag gross', symbol(`gebiet_${id}`), el('p', {}, ...textzeile(gebiettext(id))))],
+    inhalt: [
+      el('div', 'eintrag gross', symbol(`gebiet_${id}`), el('p', {}, ...textzeile(gebiettext(id)))),
+      zuege === null ? null : el('p', 'leise', ORTSREGEL.wieder(zuege)),
+    ],
   })
 }
 

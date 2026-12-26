@@ -17,7 +17,7 @@ import {
   stelle,
   wareGrund,
 } from '../../src/ui/schirme/logik.ts'
-import { AKTE, GESCHEHEN, STAND, WAHL } from '../../src/ui/texte.ts'
+import { AKTE, GEBIETSTEXT, GESCHEHEN, STAND, WAHL } from '../../src/ui/texte.ts'
 import { HOECHSTE_STUFE } from '../../src/ui/fortschritt.ts'
 
 const lauf = (mehr: Partial<Lauf> = {}): Lauf => ({
@@ -186,7 +186,8 @@ it('jedes Bild einer Spur und jeder Maschine liegt da, jede Stufe und jeder Akt 
   expect(WAHL.stufen).toHaveLength(HOECHSTE_STUFE + 1)
   expect(AKTE).toHaveLength(3)
   // Höchstens zwei Sätze je Akt (Spec §3)
-  for (const a of AKTE) expect(a.text.split(/[.!?](?:\s|$)/).filter(Boolean).length).toBeLessThanOrEqual(2)
+  for (const a of [...AKTE, ...Object.values(GEBIETSTEXT)])
+    expect(a.text.split(/[.!?](?:\s|$)/).filter(Boolean).length).toBeLessThanOrEqual(2)
 })
 
 describe('Heilen umsonst', () => {

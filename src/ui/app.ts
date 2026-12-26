@@ -217,7 +217,7 @@ export function starteApp(wurzel: HTMLElement): void {
   function kampfSchirm(l: Lauf): void {
     const boss = GRUPPEN[l.kampf?.gruppe ?? '']?.art === 'boss'
     zeigeHintergrund({ ort: aktortVon(l), dunkel: 'kaum' })
-    ton.musik(boss ? 'boss' : aktmusik(l.akt))
+    ton.musik(boss ? 'boss' : aktmusik(l))
     const einfuehrung = !speicher.fortschritt().einfuehrung
     kampf = zeigeKampf(platz, {
       lauf: l,

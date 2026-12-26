@@ -16,6 +16,9 @@ export interface Muster {
   /** Stellen der Fundstücke auf der Hand */
   fund?: number[]
   gegner?: string[]
+  /** Echte Gruppe statt `gegner`, mit Verstärkung, Versatz und Hintergrund */
+  gruppe?: string
+  gebiet?: string
   art?: Kampfart
   akt?: number
   kraft?: number
@@ -48,6 +51,11 @@ const karteAus = (id: string, nr: number): Karte => ({ nr, id: id.replace('+', '
 
 /** Die Gruppe der Musterseite steht nicht in den Daten. */
 export function tragGruppeEin(m: Muster): void {
+  const echt = GRUPPEN[m.gruppe ?? '']
+  if (echt) {
+    GRUPPEN.muster = { ...echt, id: 'muster' }
+    return
+  }
   GRUPPEN.muster = {
     id: 'muster',
     akt: m.akt ?? 1,
@@ -92,6 +100,7 @@ export function baueLauf(m: Muster): Lauf {
     zaehler: { karten: 0, reihen: 0, harte: 0, bosse: 0, kaempfeImAkt: 0, zuege: 0 },
     ende: null,
   }
+  if (m.gebiet) l.gebiet = m.gebiet
   tragGruppeEin(m)
   starteKampf(l, 'muster', [])
   const k = l.kampf!
