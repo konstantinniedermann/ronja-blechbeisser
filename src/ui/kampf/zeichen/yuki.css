@@ -1,0 +1,28 @@
+/* Funken zwischen den Maschinen (yuki-funken.ts) */
+.k-funken {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Die Funken eines Treffers liegen über den Maschinen, die der Vorschau hinter ihren Tafeln. */
+.k-held ~ .k-funken {
+  z-index: 37;
+}
+.k-funken.an {
+  visibility: visible;
+}
+.k-funken path {
+  fill: none;
+  stroke-linejoin: round;
+}
+.k-funken .rand {
+  stroke: #1c5fb0;
+  stroke-width: 7;
+}
+.k-funken .kern {
+  stroke: #e9f8ff;
+  stroke-width: 2.5;
+}

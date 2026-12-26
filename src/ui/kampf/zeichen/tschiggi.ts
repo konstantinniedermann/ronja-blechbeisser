@@ -6,6 +6,7 @@ import { el } from '../../dom.ts'
 import { kartenname } from '../../karte.ts'
 import { ZEICHEN } from '../../texte.ts'
 import { bildchen, dingreihe, eintrag, type Zeichenbau } from './bau.ts'
+import './tschiggi.css'
 
 export const zeichen: Zeichenbau = () => {
   const zeile = dingreihe()
