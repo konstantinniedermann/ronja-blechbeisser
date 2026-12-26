@@ -490,8 +490,13 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     })
   }
 
-  function huepfe(quelle: 'relikt' | 'zustand', id: string) {
-    const e = quelle === 'relikt' ? kopf.relikt(id) : buehne.tafel.querySelector(`[data-z="${id}"]`)
+  function huepfe(quelle: 'relikt' | 'zustand' | 'ort', id: string) {
+    const e =
+      quelle === 'relikt'
+        ? kopf.relikt(id)
+        : quelle === 'ort'
+          ? schirm.querySelector('[data-ort]')
+          : buehne.tafel.querySelector(`[data-z="${id}"]`)
     if (!e) return
     bewegung.spiele(
       e,
