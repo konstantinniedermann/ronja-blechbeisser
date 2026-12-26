@@ -6,6 +6,7 @@ import { AKT, ZEICHEN } from '../../src/ui/texte.ts'
 import { expect, test } from './ablage.ts'
 import { nurLokalAusser } from './fremd.ts'
 import { gespeichert, kampfschritt, kampfseite, spieleKampf } from './kampfhilfe.ts'
+import { test as muster } from './muster.ts'
 import { fenster, knopf, lauf, tippe } from './schirmhilfe.ts'
 
 // eslint-disable-next-line no-empty-pattern
@@ -82,4 +83,39 @@ for (const [breite, hoehe] of [
       expect(await spieleKampf(page)).toBeGreaterThan(3)
       expect((await lauf(page))!.phase).toBe('lohn')
     })
+  })
+
+const ZEHN = 'anheulen luftAnhalten jaulen solo summen tonleiter katzenjammer arie wiegenlied anheulen'.split(
+  ' ',
+)
+for (const [breite, hoehe] of [
+  [360, 640],
+  [390, 844],
+] as const)
+  muster(`${breite}x${hoehe}: zehn Echos, jede Note zu sehen, alle im Fenster`, async ({ kampf }) => {
+    const { page } = kampf
+    await page.setViewportSize({ width: breite, height: hoehe })
+    await kampf.oeffne({ held: 'ava', hand: ['refrain'], echos: ZEHN, relikte: ['grosseMuschel'] })
+    const zeichen = page.locator('.k-zeichen')
+    const frei = await zeichen.locator('.bildchen').evaluateAll((alle) =>
+      alle.map((e) => {
+        const r = e.getBoundingClientRect()
+        let [sichtbar, punkte] = [0, 0]
+        for (let x = r.x + 1; x < r.right; x += 2)
+          for (let y = r.y + 1; y < r.bottom; y += 2) {
+            punkte++
+            if (e.contains(document.elementFromPoint(x, y))) sichtbar++
+          }
+        return sichtbar / punkte
+      }),
+    )
+    expect(frei).toHaveLength(6)
+    expect(Math.min(...frei)).toBeGreaterThan(0.7)
+    await expect(zeichen.locator('.dingreihe-mehr')).toHaveText('+4')
+    // Auch die Marke am Rand öffnet das Fenster.
+    await zeichen.locator('.dingreihe-mehr').tap()
+    const eintraege = fenster(page).locator('.eintrag:has(.bildchen)')
+    await expect(eintraege).toHaveCount(ZEHN.length)
+    await eintraege.last().scrollIntoViewIfNeeded()
+    await expect(eintraege.last()).toBeInViewport()
   })
