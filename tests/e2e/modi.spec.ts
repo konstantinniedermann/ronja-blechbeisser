@@ -472,7 +472,9 @@ test('Auffangnetz: Ein Lauf, der sich nicht zeichnen lässt, sperrt niemanden au
   // Die Hunde sind schon vorgestellt, sonst liegt ihr Fenster über dem Titel.
   const stand = Object.entries(etappe1('fortschritt')).map(([k, w]) => [
     k,
-    k.endsWith(':fortschritt') ? { ...(w as object), hunde: ['gaius'], bosse: ['bossSchnitter'] } : w,
+    k.endsWith(':fortschritt')
+      ? { ...(w as object), letzte: [], hunde: ['gaius'], bosse: ['bossSchnitter'] }
+      : w,
   ])
   await lege(page, Object.fromEntries(stand))
   await page.goto('./?test')
