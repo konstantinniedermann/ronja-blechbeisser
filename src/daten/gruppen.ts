@@ -1,34 +1,35 @@
 // Wer zusammen auftritt. Leichte Gruppen kommen nur in den ersten drei Kämpfen eines Akts.
 // Das Laufband steht immer rechts: Sein Tempo gilt dann erst ab der nächsten Runde, und man kann darauf antworten.
 import type { GruppeDef } from '../sim/typen.ts'
+import { GEBIETLISTE } from './gebiete.ts'
 import { VERSTAERKT } from './maschinen/bau.ts'
 
-const ORTE: Record<number, [string, string]> = {
-  1: ['garten', 'obst'],
-  2: ['markt', 'gassen'],
-  3: ['berg', 'hof'],
-}
 /** Startstellen im Muster: Gleiche Maschinen handeln versetzt statt im Gleichschritt. */
 const versetzt = (...versatz: number[]): Partial<GruppeDef> => ({ versatz })
 
-const akt = (nr: number) => {
-  const ort = ORTE[nr] ?? ['', '']
+const gebiet = (ort: string) => {
+  const d = GEBIETLISTE.find((g) => g.id === ort)
+  if (!d) throw new Error(`Gebiet «${ort}» gibt es nicht`)
+  const { akt, bilder } = d
+  // Die Gruppen der gewohnten Orte tragen kein Gebiet: So kennt sie auch ein Lauf aus Etappe 1.
+  const hier = d.haken ? { gebiet: ort } : {}
   const mache =
     (art: GruppeDef['art'], mehr: Partial<GruppeDef>) =>
     (id: string, maschinen: string[], staerke?: number, extra?: Partial<GruppeDef>): GruppeDef => ({
       id,
-      akt: nr,
+      akt,
       art,
       maschinen,
+      ...hier,
       ...mehr,
       ...(staerke ? { staerke } : {}),
       ...extra,
     })
   return {
-    leicht: mache('normal', { leicht: true, ort: ort[0] }),
-    normal: mache('normal', { ort: ort[0] }),
-    hart: mache('hart', { ort: ort[0] }),
-    boss: mache('boss', { ort: ort[1] }),
+    leicht: mache('normal', { leicht: true, ort: bilder.kampf }),
+    normal: mache('normal', { ort: bilder.kampf }),
+    hart: mache('hart', { ort: bilder.kampf }),
+    boss: mache('boss', { ort: bilder.boss }),
   }
 }
 /** Bekannte Maschinen aus Akt 1 sind im Dorf kräftiger, in den ersten Kämpfen und neben dem Backofen nur wenig. */
@@ -36,9 +37,12 @@ const IM_DORF = 1.3
 const AM_DORFRAND = 1.1
 /** Grosse Maschinen aus dem Dorf brauchen im Werk weniger Zuschlag. */
 const SCHWER = 1.35
-const eins = akt(1)
-const zwei = akt(2)
-const drei = akt(3)
+const eins = gebiet('garten')
+const zwei = gebiet('dorf')
+const drei = gebiet('werk')
+const wald = gebiet('wald')
+const bach = gebiet('bach')
+const pass = gebiet('pass')
 
 export const GRUPPENLISTE: readonly GruppeDef[] = [
   eins.leicht('zweiToaster', ['toaster', 'toaster']),
@@ -88,4 +92,50 @@ export const GRUPPENLISTE: readonly GruppeDef[] = [
   drei.hart('hartKuehlhaus', ['kuehlschrank'], SCHWER),
   drei.hart('hartNachtmahd', ['maehroboter', 'mikrowelle'], VERSTAERKT),
   drei.boss('bossWerk', ['werk']),
+
+  wald.leicht('einHolzspalter', ['holzspalter']),
+  wald.leicht('laubMitToaster', ['toaster', 'laubblaeser']),
+  wald.leicht('zweiLaubblaeser', ['laubblaeser', 'laubblaeser'], 0.75, versetzt(0, 1)),
+  wald.normal('holzUndLaub', ['holzspalter', 'laubblaeser']),
+  wald.normal('spalterMitToastern', ['toaster', 'toaster', 'holzspalter']),
+  wald.normal('laubMitDrohne', ['laubblaeser', 'drohne']),
+  wald.normal('waldwaesche', ['waschmaschine', 'laubblaeser']),
+  wald.normal('dreiImLaub', ['toaster', 'toaster', 'laubblaeser']),
+  wald.normal('unterholz', ['tumbler', 'holzspalter'], 0.9),
+  wald.hart('hartHolzplatz', ['holzspalter', 'holzspalter'], undefined, versetzt(0, 1)),
+  wald.hart('hartLichtung', ['maehroboter', 'toaster'], 0.9),
+  wald.hart('hartGeblaese', ['laubblaeser', 'laubblaeser', 'drohne'], undefined, versetzt(0, 1, 0)),
+  wald.boss('bossHaecksler', ['haecksler']),
+
+  bach.leicht('einHochdruck', ['hochdruckreiniger']),
+  bach.leicht('siederMitToastern', ['toaster', 'toaster', 'tauchsieder'], 1.1),
+  bach.leicht('siederMitDrohne', ['tauchsieder', 'drohne'], 1.1),
+  bach.normal('waschplatz', ['hochdruckreiniger', 'tauchsieder']),
+  bach.normal('zweiSieder', ['tauchsieder', 'tauchsieder'], undefined, versetzt(0, 1)),
+  bach.normal('bachwaesche', ['waschmaschine', 'tauchsieder'], 1.3),
+  bach.normal('abwasser', ['geschirrspueler', 'tauchsieder']),
+  bach.normal('hochdruckMitToastern', ['toaster', 'toaster', 'hochdruckreiniger'], 1.1),
+  bach.normal('treibholz', ['holzspalter', 'laubblaeser', 'drohne'], 1.2),
+  bach.hart('hartKesselwagen', ['hochdruckreiniger', 'boiler']),
+  bach.hart('hartEisbach', ['kuehlschrank', 'drohne']),
+  bach.hart('hartSiedepunkt', ['tauchsieder', 'tauchsieder', 'tauchsieder'], undefined, versetzt(0, 1, 2)),
+  bach.boss('bossPumpe', ['pumpe']),
+
+  pass.leicht('schneeMitToaster', ['schneekanone', 'toaster'], VERSTAERKT),
+  pass.leicht('windeMitDrohne', ['drohne', 'seilwinde'], VERSTAERKT),
+  pass.leicht('schneeUndLaub', ['laubblaeser', 'schneekanone'], VERSTAERKT),
+  pass.normal('bergstation', ['schneekanone', 'seilwinde'], VERSTAERKT),
+  pass.normal('lastenzug', ['presse', 'seilwinde'], VERSTAERKT),
+  pass.normal('luftpost', ['drohne', 'drohne', 'seilwinde'], VERSTAERKT, versetzt(0, 1, 0)),
+  pass.normal('dauerschnee', ['schneekanone', 'schneekanone'], VERSTAERKT, versetzt(0, 1)),
+  pass.normal('holzfaeller', ['holzspalter', 'holzspalter', 'laubblaeser'], VERSTAERKT, versetzt(0, 1, 0)),
+  pass.normal('schmelzwasser', ['hochdruckreiniger', 'tauchsieder'], SCHWER),
+  pass.hart('hartSteinschlag', ['holzspalter', 'presse'], VERSTAERKT),
+  pass.hart('hartWintersturm', ['maehroboter', 'schneekanone'], VERSTAERKT),
+  pass.hart('hartGipfel', ['kuehlschrank', 'seilwinde'], SCHWER),
+  // Die Ramme beginnt mit Nachdrücken: So fällt Rammen auf die Runde, in der das Markiert des Spähers schon weg ist.
+  pass.boss('bossVorhut', ['vorhutSpaeher', 'vorhutRamme', 'vorhutNachschub'], undefined, {
+    name: 'Vorhut des Werks',
+    ...versetzt(0, 2, 0),
+  }),
 ]

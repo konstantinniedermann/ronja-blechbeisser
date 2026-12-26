@@ -1,6 +1,6 @@
 // Was eine Maschine vorhat, in Worten.
 import { absichtSchaden } from '../../sim/kampf.ts'
-import { maschinenSchaden } from '../../sim/rechnen.ts'
+import { hatZustand, maschinenSchaden } from '../../sim/rechnen.ts'
 import type { Lauf, MaschinenBaustein, Textzeile } from '../../sim/typen.ts'
 import { karte as karteDef, maschine, zustand } from '../index.ts'
 import { mitBegriffen } from './fachwoerter.ts'
@@ -56,6 +56,7 @@ export function absichttext(lauf: Lauf, gegnerNr: number): Textzeile {
   if (!g) return []
   const zug = maschine(g.id).zuege[g.absicht.zug]
   if (!zug) return []
+  if (hatZustand(g, 'eingefroren')) return mitBegriffen(`${zug.name}: fällt aus.`)
   const angriff = zug.tu.find((b) => b.t === 'angriff')
   const kommt = absichtSchaden(lauf, gegnerNr)
   let schaden = ''
@@ -74,9 +75,9 @@ export function absichttext(lauf: Lauf, gegnerNr: number): Textzeile {
     .filter((b) => b.t !== 'zustand' || b.n > 0 || (g.zustaende[b.z] ?? 0) > 0)
     .map((b) => handelt(b, schaden, lauf, g.id))
     .map(([verb, rest], i, alle) => (alle[i - 1]?.[0] === verb ? rest : `${verb} ${rest}`))
-  if (taten.length === 0) {
-    const leer = zug.absicht.includes('pause') ? 'macht Pause' : 'läuft ins Leere'
-    taten.push(zug.absicht.includes('laden') ? 'holt aus' : leer)
-  }
+  const laedt = zug.absicht.includes('laden')
+  // Schutz verrät nicht, dass danach ein Schlag kommt.
+  if (laedt && (taten.length === 0 || zug.absicht.includes('schutz'))) taten.unshift('holt aus')
+  if (taten.length === 0) taten.push(zug.absicht.includes('pause') ? 'macht Pause' : 'läuft ins Leere')
   return mitBegriffen(`${zug.name}: ${reihe(taten)}.`)
 }

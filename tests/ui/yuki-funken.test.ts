@@ -126,9 +126,9 @@ it('Ortsregeln als Text (docs/spec-hunde.md §9), ohne Regel leer', () => {
     text({ wann: 'zugBeginn', jede: 2, tu: [ziehen(z(2)), puste(z(-1))] }),
     text({ wann: 'kampfBeginn', tu: beide('biss', 1) }),
   ]).toEqual([
-    'Jeder 3. Zugbeginn: 2 Markiert an alle. Du bekommst 2 Markiert.',
+    'Jeder 3. Zugbeginn: 2 Markiert an alle, auch an dich.',
     'Jeder 2. Zugbeginn: Ziehe 2 Karten, dazu 1 Puste weniger.',
-    'Kampfbeginn: 1 Biss an alle Maschinen und 1 Biss.',
+    'Kampfbeginn: 1 Biss an alle, auch an dich.',
   ])
   expect(gebiettext('garten')).toEqual([])
   delete GEBIETE.uiOrt
