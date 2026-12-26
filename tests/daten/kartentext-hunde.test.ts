@@ -467,7 +467,11 @@ describe('Im Kampf', () => {
     const id = mit([alsFundstueck([schaden(z(14))], [schaden(z(8))]), gib('biss', z(1)), heilen(z(3))])
     const p = probe({ hand: [id] })
     p.k.hand[0]!.fund = true
-    expect(lies(p, id)).toBe('Als Fundstück: 21 Schaden. Sonst: 12 Schaden. 2 Biss. Heile 5 Kraft.')
+    expect(lies(p, id)).toBe('Als Fundstück: 21 Schaden. 2 Biss. Heile 5 Kraft.')
+    // Was sonst gälte, steht nur da, solange es noch offen ist.
+    delete p.k.hand[0]!.fund
+    expect(lies(p, id)).toBe('Als Fundstück: 14 Schaden. Sonst: 8 Schaden. 1 Biss. Heile 3 Kraft.')
+    p.k.hand[0]!.fund = true
     expect(kurzzahl(p.k.hand[0]!, false, p.l)).toEqual({ art: 'schaden', wert: 21, basis: 14, mal: 1 })
     expect(p.spiele(id).verlust()).toEqual([21])
   })
