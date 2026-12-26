@@ -29,18 +29,12 @@ export interface LaufWahl {
 }
 
 const KNOCHEN_ANFANG = 60
-/** Schalter, die nur beim Anlegen wirken. Einzige Stelle: Steht das Feld dafür in SchalterDef, kommt es von dort. */
-const BEGINN: Record<string, { knochen?: number; relikte?: number; wuerfeldeck?: true }> = {
-  gespartes: { knochen: 300 },
-  wuerfeldeck: { wuerfeldeck: true },
-  dachbodenfund: { relikte: 3 },
-}
 
 export function neuerLauf(o: LaufWahl): Lauf {
   const held = heldDef(o.held)
   const zufall = stroeme(o.seed)
-  const beginn = (o.schalter ?? []).flatMap((id) => BEGINN[id] ?? [])
-  const gewuerfelt = beginn.some((b) => b.wuerfeldeck) ? wuerfeldeck({ ...o, zufall }) : []
+  const beginn = (o.schalter ?? []).flatMap((id) => SCHALTER[id]?.beginn ?? [])
+  const gewuerfelt = beginn.flatMap((b) => (b.deck ? wuerfeldeck({ ...o, zufall }, b.deck) : []))
   const deck: Karte[] = (gewuerfelt.length > 0 ? gewuerfelt : held.deck).map((id, i) => ({
     nr: i + 1,
     id,

@@ -3,6 +3,7 @@ import { KARTEN, LECKERLI, PAKETE, RELIKTE, relikt } from '../daten/index.ts'
 import type {
   Ereignis,
   HeldId,
+  Kartenart,
   Karte,
   KarteDef,
   Lauf,
@@ -10,6 +11,7 @@ import type {
   LohnPosten,
   Regel,
   ReliktDef,
+  SchalterDef,
   Seltenheit,
 } from './typen.ts'
 import { schalterRegel } from './rechnen.ts'
@@ -26,7 +28,6 @@ const LECKERLI_SCHRITT = 10
 const PLUS_JE_AKT = [0, 20, 35]
 const AUSWAHL = 3
 const LETZTER_AKT = 3
-const WUERFELDECK = { karten: 10, jeArt: 3 }
 
 /** Im Endlos bleibt sie wie in Akt 3. */
 const plusChance = (l: Lauf) => PLUS_JE_AKT[l.endlos === undefined ? l.akt - 1 : LETZTER_AKT - 1] ?? 0
@@ -107,21 +108,21 @@ export function ziehLeckerli(l: Lauf, strom: Strom, ohne: string[] = []): Lecker
 export const reliktRegel = (l: Lauf, regel: Regel): number =>
   l.relikte.reduce((summe, r) => summe + (relikt(r.id).regeln?.[regel] ?? 0), schalterRegel(l, regel))
 
-/** Zufällige eigene Karten statt des Startdecks, darunter mindestens drei Angriffe und drei Tricks. Leer: Der Hund hat keine. */
-export function wuerfeldeck(l: Topfwahl & MitZufall): string[] {
+/** Zufällige eigene Karten statt des Startdecks. Leer: Der Hund hat keine. */
+export function wuerfeldeck(
+  l: Topfwahl & MitZufall,
+  { karten, angriffe, tricks }: NonNullable<NonNullable<SchalterDef['beginn']>['deck']>,
+): string[] {
   const eigene = mische(
     l,
     'lohn',
     Object.values(KARTEN).filter((k) => k.held === l.held && k.selten !== 'start' && frei(l, k.id)),
   )
-  const pflicht = (['angriff', 'trick'] as const).flatMap((art) =>
-    eigene.filter((k) => k.art === art).slice(0, WUERFELDECK.jeArt),
-  )
-  const wahl = [...pflicht, ...eigene.filter((k) => !pflicht.includes(k))].slice(0, WUERFELDECK.karten)
+  const vonArt = (art: Kartenart, n: number) => eigene.filter((k) => k.art === art).slice(0, n)
+  const pflicht = [...vonArt('angriff', angriffe), ...vonArt('trick', tricks)]
+  const wahl = [...pflicht, ...eigene.filter((k) => !pflicht.includes(k))].slice(0, karten)
   // Hat ein Hund noch zu wenige, kommen sie mehrmals.
-  return wahl.length === 0
-    ? []
-    : Array.from({ length: WUERFELDECK.karten }, (_, i) => wahl[i % wahl.length]!.id)
+  return wahl.length === 0 ? [] : Array.from({ length: karten }, (_, i) => wahl[i % wahl.length]!.id)
 }
 
 // ---------- Erhalten ----------

@@ -1,6 +1,6 @@
 // Vor dem Lauf: Hund, Stufe und Seriennummer, Eigene Regeln, Tageslauf
 import { HELDEN, PAKETE, relikt, SCHALTER } from '../../daten/index.ts'
-import { relikttext } from '../../daten/kartentext.ts'
+import { relikttext, schaltertext } from '../../daten/kartentext.ts'
 import { TAG_STUFE, tageswahl } from '../../sim/lauf.ts'
 import type { HeldDef, HeldId } from '../../sim/typen.ts'
 import { bild, bildpfad, symbol } from '../bild.ts'
@@ -18,7 +18,7 @@ import {
 import { kleineKarte, textzeile } from '../karte.ts'
 import { EIGEN, HUNDE, MODUS, TAG, WAHL } from '../texte.ts'
 import { kartenFenster, reliktFenster } from './fenster.ts'
-import { datumstext, hundename, schaltererklaerung, startkarten, tagesdatum } from './logik.ts'
+import { datumstext, hundename, startkarten, tagesdatum } from './logik.ts'
 import { marke, menueschirm, type App, type Schirmbau } from './schirm.ts'
 
 const ALLE: readonly HeldId[] = ['ronja', ...HUNDEFOLGE]
@@ -227,7 +227,7 @@ export function heldenwahlSchirm(app: App, eigen = false): Schirmbau {
   const schalter = (id: string, name: string): HTMLElement => {
     const k = knopf(
       [
-        el('span', '', name, el('small', '', schaltererklaerung(id))),
+        el('span', '', name, el('small', '', ...textzeile(schaltertext(id)))),
         el('span', { klasse: 'wippe', attr: { 'aria-hidden': true } }),
       ],
       () => {
@@ -285,7 +285,7 @@ export function tagSchirm(app: App): Schirmbau {
         el(
           'div',
           { klasse: 'zeile', attr: { 'data-regel': id } },
-          el('span', '', SCHALTER[id]?.name ?? id, el('small', '', schaltererklaerung(id))),
+          el('span', '', SCHALTER[id]?.name ?? id, el('small', '', ...textzeile(schaltertext(id)))),
         ),
       ),
     ),

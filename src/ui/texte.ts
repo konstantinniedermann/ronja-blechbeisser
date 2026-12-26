@@ -451,17 +451,6 @@ export const EIGEN = {
   ende: 'Eigene Regeln: Dieser Lauf gibt keine Punkte und schaltet nichts frei.',
   schlafVerbot: 'Der Schalter «Schlaflos» ist an.',
 }
-/** Bis `schaltertext` in den Kartentexten steht. Gelesen nur von `schaltererklaerung` in schirme/logik.ts. */
-export const SCHALTERTEXT: Record<string, string> = {
-  gutGebaut: 'Maschinen haben 25 % mehr Kraft.',
-  schlechterTag: 'Maschinen machen 25 % mehr Schaden.',
-  vollerNapf: '1 Puste mehr je Zug.',
-  langePfoten: '1 Karte mehr je Zug.',
-  schlaflos: 'Am Schlafplatz gibt es kein Schlafen.',
-  gespartes: 'Du beginnst mit 300 Knochen.',
-  wuerfeldeck: 'Dein Startdeck sind 10 zufällige eigene Karten.',
-  dachbodenfund: 'Du beginnst mit 3 zufälligen Relikten.',
-}
 export const ENDLOS = {
   frage: 'Der Sieg ist gebucht. Der Weg geht noch weiter.',
   schluss: 'Schluss',

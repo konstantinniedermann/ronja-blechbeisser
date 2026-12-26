@@ -2,6 +2,7 @@
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { heldDef, karte, KARTEN, MASCHINEN, relikt, SCHALTER, SPUREN } from '../../src/daten/index.ts'
+import { alsText, schaltertext } from '../../src/daten/kartentext.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import type { Folge, Lauf, Moeglichkeit, Ware } from '../../src/sim/typen.ts'
 import {
@@ -13,7 +14,6 @@ import {
   lagen,
   modusname,
   ordne,
-  schaltererklaerung,
   schlafBringt,
   spurGrund,
   spurOrdner,
@@ -213,7 +213,7 @@ describe('Modi', () => {
     expect(datumstext('2027-03-04')).toBe('4.3.2027')
   })
   it('jeder Schalter hat eine Erklärung', () => {
-    for (const id of Object.keys(SCHALTER)) expect(schaltererklaerung(id)).toMatch(/\.$/)
+    for (const id of Object.keys(SCHALTER)) expect(alsText(schaltertext(id))).toMatch(/\.$/)
   })
   it('Namen der Modi', () => {
     expect(modusname({ eigenerSeed: true })).toBeNull()

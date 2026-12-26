@@ -15,7 +15,7 @@ import type {
   Ware,
 } from '../../sim/typen.ts'
 import { bildpfad, kartenbild, ortsbild, symbolpfad } from '../bild.ts'
-import { GESCHEHEN, HUNDENAME, LOHN, MODUS, SCHALTERTEXT, SPUR, STAND } from '../texte.ts'
+import { GESCHEHEN, HUNDENAME, LOHN, MODUS, SPUR, STAND } from '../texte.ts'
 
 export const darf = (l: Lauf, b: Befehl): boolean =>
   erlaubt(l).some((x) => Object.entries(x).every(([k, v]) => (b as Record<string, unknown>)[k] === v))
@@ -54,8 +54,6 @@ export function schlafBringt(l: Lauf): number | null {
 }
 
 export const hundename = (held: HeldId): string => HELDEN[held]?.name ?? HUNDENAME[held]
-/** Einzige Stelle, die Schalter erklärt */
-export const schaltererklaerung = (id: string): string => SCHALTERTEXT[id] ?? ''
 /** Datum auf dem Gerät als JJJJ-MM-TT */
 export const tagesdatum = (d: Date): string =>
   [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
