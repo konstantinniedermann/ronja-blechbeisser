@@ -1,0 +1,50 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Texte > Wortlaut > Karten 1`] = `
+"Anheulen (1): 4 Schaden. / Echo.  +  6 Schaden. / Echo.
+Luft anhalten (1): 4 Schutz. / Echo.  +  6 Schutz. / Echo.
+Refrain (1): 6 Schaden, dazu 2 je wartendes Echo.  +  8 Schaden, dazu 2 je wartendes Echo.
+Vorsingen (0): Die nächste Karte hat Echo.  +  Die nächsten 2 Karten haben Echo.
+Zweite Stimme (1): 6 Schaden. / Ab 2 Echos: Ziehe 1 Karte.  +  9 Schaden. / Ab 2 Echos: Ziehe 1 Karte.
+Summen (0): 2 Schutz. / Echo.  +  4 Schutz. / Echo.
+Chorprobe (1): 5 Schutz, dazu 2 je wartendes Echo.  +  7 Schutz, dazu 2 je wartendes Echo.
+Takt halten (1): 6 Schutz. / Im nächsten Zug 1 Karte mehr.  +  9 Schutz. / Im nächsten Zug 1 Karte mehr.
+Jaulen (1): 4 Schaden an alle. / Echo.  +  6 Schaden an alle. / Echo.
+Tonleiter (1): 3× 2 Schaden. / Echo.  +  3× 3 Schaden. / Echo.
+Solo (2): 12 Schaden. / Echo.  +  16 Schaden. / Echo.
+Katzenjammer (1): 1 Matt an alle. / Echo.  +  2 Matt an alle. / Echo.
+Kläffen (0): 4 Schaden. / Ab 1 Echo: 1 Markiert.  +  6 Schaden. / Ab 1 Echo: 1 Markiert.
+Vorgreifen (0): 3 Schutz. / 1 Echo wirkt sofort.  +  5 Schutz. / 1 Echo wirkt sofort.
+Schallwelle (1): 3 Schaden an alle, dazu 2 je wartendes Echo.  +  4 Schaden an alle, dazu 2 je wartendes Echo.
+Publikum (1): Zugende ab 2 Echos: 4 Schutz.  +  Zugende ab 2 Echos: 6 Schutz.
+Luftholen (0): Ab 3 Echos: 2 Puste. Sonst: Ziehe 1 Karte. / Verbraucht.  +  Ab 3 Echos: 2 Puste. Sonst: Ziehe 2 Karten. / Verbraucht.
+Stimmgabel (1): Echos machen 2 Schaden und Schutz mehr.  +  Echos machen 3 Schaden und Schutz mehr.
+Bergecho (1): Die nächsten 2 Echos wirken mit voller Kraft.  +  Die nächsten 3 Echos wirken mit voller Kraft.
+Ohrwurm (1): Nimm 1 Karte aus der Ablage auf die Hand, dazu 2 Schutz. / Die nächste Karte hat Echo.  +  Nimm 1 Karte aus der Ablage auf die Hand, dazu 5 Schutz. / Die nächste Karte hat Echo.
+Wiegenlied (2): 2 Matt an alle und 4 Erholung. / Echo. Verbraucht.  +  2 Matt an alle und 6 Erholung. / Echo. Verbraucht.
+Dacapo (1, ausgebaut 0): Alle Echos wirken sofort.
+Paukenschlag (2): 8 Schaden. / Alle Echos wirken sofort.  +  12 Schaden. / Alle Echos wirken sofort.
+Hohes C (1): 8 Schaden. / 1 Echo wirkt sofort.  +  11 Schaden. / 1 Echo wirkt sofort.
+Mehrstimmig (1): Jedes Echo: 1 Schaden an alle.  +  Jedes Echo: 2 Schaden an alle.
+Doppelecho (3, ausgebaut 2): Neue Echos hallen 1 Zug länger.
+Grosse Bühne (2, ausgebaut 1): Zugbeginn ab 3 Echos: Ziehe 2 Karten.
+Arie (3): 10 Schaden und 2 Markiert an alle. / Echo.  +  14 Schaden und 2 Markiert an alle. / Echo.
+Selbstbewusst (1): 1 Biss. / Echo. Verbraucht.  +  2 Biss. / Echo. Verbraucht.
+Schlussakkord (2, ausgebaut 1): Alle Echos wirken sofort zweimal. / Verbraucht."
+`;
+
+exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `
+"Grosse Muschel: Erstes Echo je Zug: 3 Schutz.
+Notenheft: Kampfbeginn: Die nächste Karte hat Echo.
+Kopfhörer: Echos machen 1 Schaden und Schutz mehr.
+Metronom: Jedes 6. Echo: 1 Puste.
+Kirchenglocke: Kampfbeginn: Die nächsten 3 Echos wirken mit voller Kraft.
+Schallplatte: Jedes 5. Echo: 1 Biss.
+Vorsingen: Die nächste Karte hat Echo.
+Bergecho: Das nächste Echo wirkt mit voller Kraft.
+Publikum: Zugende ab 2 Echos: 1 Schutz.
+Stimmgabel: Echos machen 1 Schaden und Schutz mehr.
+Mehrstimmig: Jedes Echo: 1 Schaden an alle.
+Doppelecho: Neue Echos hallen 1 Zug länger.
+Grosse Bühne: Zugbeginn ab 3 Echos: Ziehe 2 Karten."
+`;

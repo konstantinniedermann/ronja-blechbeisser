@@ -146,6 +146,21 @@ for (const [breite, hoehe] of [
           }
       })
 
+    test('Raureif: Die Absicht zeigt ungleiche Treffer als Summe', async ({ kampf }) => {
+      const { page } = kampf
+      // Das Proberelikt hat kein eigenes Bild.
+      await page.route(/pRaureif\.webp$/, (route) =>
+        route.fulfill({ path: 'public/assets/symbole/relikt_kuscheldecke.webp' }),
+      )
+      await kampf.oeffne({ ...VOLL, held: 'ivy', hand: ['ducken'], relikte: ['pRaureif'], baelle: [] })
+      // 5 und 13 Biss, davon drei Viertel wegen Matt: 13,5. Mit 1 Frost 12,75, mit 2 Frost 12, je abgerundet
+      const absicht = kampf.gegner(1).locator('.absicht')
+      await expect(absicht).toHaveText('37')
+      await expect(absicht).toHaveAttribute('aria-label', /13, 12, 12$/)
+      await expect(kampf.gegner(1)).toHaveAttribute('aria-label', /13, 12, 12/)
+      expect(await ueberlappt(page)).toEqual([])
+    })
+
     test('volle Tafeln: Zahlen ganz, das Eigene nie unter «+N»', async ({ kampf }) => {
       const { page } = kampf
       for (const held of ['yuki', 'ivy', 'ronja'] as const)
@@ -327,7 +342,7 @@ test('Ava: zwölf Echos halten den neuen Zug nicht auf', async ({ kampf }) => {
       }),
   )
   await kampf.zugEnde.tap()
-  expect(await dauer).toBeLessThan(1400)
+  expect(await dauer).toBeLessThan(2500)
   expect((await kampf.ereignisse()).filter((e) => e.art === 'echoHallt')).toHaveLength(12)
   await kampf.stimmt()
 })

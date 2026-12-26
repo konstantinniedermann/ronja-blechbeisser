@@ -9,7 +9,7 @@ import {
   type Kurzzahl,
 } from '../daten/kartentext.ts'
 import type { Kartenart, KarteDef, Lauf, Seltenheit, Textzeile } from '../sim/typen.ts'
-import { bild, kartenbild, symbol } from './bild.ts'
+import { bild, kartenbild, symbol, zustandssymbol } from './bild.ts'
 import { el, type Kind } from './dom.ts'
 import { KARTE, TRENNUNG } from './texte.ts'
 
@@ -152,7 +152,7 @@ const zeichen = (art: Kartenart) => symbol(`art_${art}`, 'karte-art')
 const seltenheit = (s: Seltenheit) => (s === 'start' ? null : symbol(`selten_${s}`, 'karte-selten'))
 
 function hauptzahl(k: Kurzzahl): HTMLElement {
-  const name = k.art === 'zustand' ? `zustand_${k.z ?? ''}` : ARTSYMBOL[k.art]
+  const name = k.art === 'zustand' ? zustandssymbol(k.z ?? '') : ARTSYMBOL[k.art]
   return el(
     'span',
     'karte-haupt',

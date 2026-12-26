@@ -3,13 +3,15 @@
 // Stille nicht, die AAC an den Anfang setzt und die jeder Browser anders behandelt. Schleife und Lager nach dem eigenen
 // Spiel ronja-td (src/audio/musikdatei.ts, musiklager.ts); die Dateien und Schnitte stammen von dort.
 
-export type Stueck = 'menue' | 'garten' | 'dorf' | 'werk' | 'boss' | 'geschichte'
+export type Stueck = 'menue' | 'garten' | 'wald' | 'dorf' | 'bach' | 'werk' | 'boss' | 'geschichte'
 
 /** Zeiten in s in der Datei: Schleife von `ab` bis `bis`, das Ende blendet `blende` lang in den Vorlauf vor `ab`. */
 export const SCHNITTE: Record<Stueck, { ab: number; bis: number; blende: number; pegel: number }> = {
   menue: { ab: 0.597753, bis: 42.538797, blende: 0.347753, pegel: 0.786 },
   garten: { ab: 0.766207, bis: 42.080311, blende: 0.516207, pegel: 0.795 },
+  wald: { ab: 0.766207, bis: 42.062896, blende: 0.516207, pegel: 0.707 },
   dorf: { ab: 0.766207, bis: 42.271876, blende: 0.516207, pegel: 0.792 },
+  bach: { ab: 0.766207, bis: 42.144166, blende: 0.516207, pegel: 0.793 },
   werk: { ab: 0.55, bis: 43.454671, blende: 0.3, pegel: 0.794 },
   boss: { ab: 0.607244, bis: 43.366791, blende: 0.357244, pegel: 0.999 },
   geschichte: { ab: 0.55, bis: 28.367506, blende: 0.3, pegel: 0.499 },
