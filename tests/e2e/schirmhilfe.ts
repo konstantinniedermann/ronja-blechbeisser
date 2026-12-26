@@ -69,15 +69,22 @@ export async function verliere(page: Page): Promise<void> {
 }
 /**
  * Spielt den eben begonnenen Lauf bis zum Sieg, alles über Tippen; Kämpfe übernimmt `kaempfe`. Lieber dorthin, wo noch
- * niemand war, sonst um Kämpfe herum. Gibt zurück, was vorkam.
+ * niemand war, sonst um Kämpfe herum. Gibt zurück, was vorkam. `bis`: So weit, wenn nicht bis zum Sieg.
  */
-export async function spieleLauf(page: Page, kaempfe: () => Promise<unknown>): Promise<Set<string>> {
+export async function spieleLauf(
+  page: Page,
+  kaempfe: () => Promise<unknown>,
+  bis: (l: Lauf) => boolean = (l) => l.phase === 'sieg',
+): Promise<Set<string>> {
   const besucht = new Set<string>()
   const haupt = page.locator('.fuss [data-weiter]')
   let vomLohn = false
   for (let schritt = 0; schritt < 600; schritt++) {
     const l = (await lauf(page))!
-    if (l.phase === 'sieg') break
+    if (bis(l)) {
+      if (l.phase === 'sieg') await expect(titel(page)).toHaveText(ENDE.sieg)
+      return besucht
+    }
     expect(l.phase).not.toBe('niederlage')
     const vorher = JSON.stringify(l)
     if (l.wahl) {
@@ -134,6 +141,5 @@ export async function spieleLauf(page: Page, kaempfe: () => Promise<unknown>): P
     else await tippe(haupt)
     await expect.poll(async () => JSON.stringify(await lauf(page))).not.toBe(vorher)
   }
-  await expect(titel(page)).toHaveText(ENDE.sieg)
-  return besucht
+  throw new Error('Der Lauf nimmt kein Ende')
 }

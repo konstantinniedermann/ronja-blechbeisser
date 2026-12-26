@@ -3,7 +3,8 @@ import { readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { schreibeServiceWorker } from '../../tools/offline-plugin.ts'
-import { KOPF, MENUE } from '../../src/ui/texte.ts'
+import { HUNDEFOLGE } from '../../src/ui/fortschritt.ts'
+import { AKT, HUNDENAME, KOPF, MENUE, TITEL } from '../../src/ui/texte.ts'
 import { expect, test, type Ablage } from './ablage.ts'
 import { AUCH_LIVE, nurLokalAusser } from './fremd.ts'
 import { gespeichert, kampfschritt } from './kampfhilfe.ts'
@@ -90,6 +91,59 @@ test('nach dem ersten Laden geht alles ohne Netz', async ({ page, ablage, konsol
   await titel(page)
   expect(await hole(page, BILD)).toBeGreaterThan(1000)
   expect(await hole(page, LIED)).toBeGreaterThan(1000)
+})
+
+/** Jedes Bild auf dem Schirm ist wirklich geladen. */
+const alleBilderDa = (page: Page, wo: string) =>
+  expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          [...document.images]
+            .filter((b) => b.src && !(b.complete && b.naturalWidth > 0))
+            .map((b) => b.src.split('/').pop()),
+        ),
+      { message: wo },
+    )
+    .toEqual([])
+
+test('ohne Netz neu gestartet: jeder andere Hund, von der Wahl bis er schläft, mit allen Bildern', async ({
+  page,
+  ablage,
+  konsole,
+}) => {
+  void konsole
+  test.setTimeout(180_000)
+  await page.addInitScript(
+    (f) => localStorage.setItem('ronja-blechbeisser:test:fortschritt', f),
+    JSON.stringify({ v: 1, einfuehrung: true, hunde: HUNDEFOLGE, bosse: [] }),
+  )
+  await page.goto(ablage.url + '?test')
+  await uebernommen(page)
+  await vollstaendig(page, ablage.ordner)
+  await ablage.stoppe()
+  for (const held of HUNDEFOLGE)
+    await test.step(held, async () => {
+      await page.goto('about:blank')
+      await page.goto(ablage.url + '?test')
+      await tippe(knopf(page, TITEL.neu))
+      await tippe(page.locator(`[data-hund=${held}]`))
+      await alleBilderDa(page, `${held}: Hundewahl`)
+      await tippe(page.locator('.fuss .haupt'))
+      await expect(page.locator('.aktbild')).toBeVisible()
+      await alleBilderDa(page, `${held}: Aktbild`)
+      await tippe(knopf(page, AKT.los))
+      await alleBilderDa(page, `${held}: Weg`)
+      await tippe(page.locator('[data-lage=moeglich]').first())
+      await expect(page.locator('.kampf')).toBeVisible()
+      expect((await lauf(page))!.held).toBe(held)
+      await page.waitForTimeout(380)
+      await kampfschritt(page)
+      await alleBilderDa(page, `${held}: Kampf`)
+      await verliere(page)
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(HUNDENAME[held])
+      await alleBilderDa(page, `${held}: Schlussbild`)
+    })
 })
 
 test('der Start wartet nicht auf Bilder und Musik, auch nicht ohne Netz', async ({ page, ablage }) => {
