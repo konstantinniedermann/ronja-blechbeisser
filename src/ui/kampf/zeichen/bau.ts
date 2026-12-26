@@ -1,9 +1,10 @@
 // Das eigene Zeichen eines Hundes: Leiste unter seinem Kraftbalken, Schild rechts neben ihm, Einträge in seinem Fenster.
-// Alles davon ist freiwillig. Texte stehen in texte.ts unter ZEICHEN.
+// Alles davon ist freiwillig. Texte stehen in texte.ts unter ZEICHEN, je Hund ein Block; Aussehen in <hund>.css.
 import type { KarteDef, Lauf, Textzeile } from '../../../sim/typen.ts'
 import { bild, kartenbild, symbol } from '../../bild.ts'
 import { el, schreibe, type Kind } from '../../dom.ts'
 import { textzeile } from '../../karte.ts'
+import './bau.css'
 
 /** Werte des Hundes, die beim Vorführen mitlaufen */
 export interface Laufend {

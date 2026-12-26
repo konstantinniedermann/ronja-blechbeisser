@@ -5,6 +5,7 @@ import { symbol } from '../../bild.ts'
 import { el, schreibe } from '../../dom.ts'
 import { ZEICHEN } from '../../texte.ts'
 import { eintrag, type Zeichenbau } from './bau.ts'
+import './gaius.css'
 
 const STEINE = 10
 export const zeichen: Zeichenbau = () => {

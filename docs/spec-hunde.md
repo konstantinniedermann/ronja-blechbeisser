@@ -573,7 +573,7 @@ Neue Ereignisse für die Oberfläche: `rempelt`, `ballLiegt`, `ballZurueck`, `ku
 | Task | Dateien |
 |---|---|
 | 12 | `src/sim/*`, `kartentext.ts`, `begriffe.ts`, `zustaende.ts`, `laufpruefung.ts`, dazu je Hund eine leere Datei `src/daten/hunde/<hund>.ts` mit `KARTEN`, `RELIKTE`, `ZUSTAENDE`, `LECKERLI`, `PAKETE`, `HELD`, schon in `index.ts` eingehängt. Mengentests lesen ihre Sollzahlen je Hund aus der Testdatei des Hundes |
-| 14a bis 14f | nur `src/daten/hunde/<hund>.ts`, `src/ui/kampf/zeichen/<hund>.ts`, `tests/daten/hunde/<hund>.test.ts` |
+| 14a bis 14f | nur `src/daten/hunde/<hund>.ts`, `src/ui/kampf/zeichen/<hund>.ts` und `<hund>.css`, sein Block unter `ZEICHEN` in `src/ui/texte.ts`, `tests/daten/hunde/<hund>.test.ts`. Dazu Hera `zeichen/hera-baelle.ts` (Bälle bei den Maschinen), Ivy `zeichen/ivy-frost.ts` (Thermometer; der Eisblock steht in `ivy.css`), Yuki `zeichen/yuki-funken.ts` (Funken). Gemeinsames in `zeichen/bau.ts` und `bau.css` bleibt, wie es ist: Wer es anders braucht, überschreibt es in seiner Datei |
 | 15 | `gebiete.ts`, `gruppen.ts`, `maschinen/{wald,bach,pass}.ts`, in `src/sim/` nur `weg.ts` (Gebiet und Gruppe wählen) |
 | 16 | `spuren.ts`, `relikte.ts`, `leckerli.ts`, `karten/andere.ts`, `schalter.ts`, Fortschritt und Schirme, in `src/sim/` nur `lauf.ts`, `lohn.ts`, `orte.ts`, `punkte.ts` und die Stufen und Prozente in `rechnen.ts` |
 
