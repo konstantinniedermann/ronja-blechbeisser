@@ -1,6 +1,6 @@
 """Bilder für das Kartenspiel: Hunde, Maschinen, Orte im Hochformat, Titelbild und App-Symbole.
 
-grafik/blender.sh grafik/deck.py hunde [name ...] [ganz]    Ronja ganz, die anderen nur mit den Posen der Rufkarten (ganz: alle)
+grafik/blender.sh grafik/deck.py hunde [name ...]           alle sieben Hunde: Kampfbilder und Kartenposen
 grafik/blender.sh grafik/deck.py maschinen [name ...]
 grafik/blender.sh grafik/deck.py orte [name ...]
 grafik/blender.sh grafik/deck.py symbole [name ...]
@@ -8,6 +8,7 @@ grafik/blender.sh grafik/deck.py bilder [name ...]         Titelbild, Aktbilder,
 grafik/blender.sh grafik/deck.py icons
 grafik/blender.sh grafik/deck.py alles                     alles neu, samt Kontrollblättern
 grafik/blender.sh grafik/deck.py blatt [name ...]           Kontrollblätter nach docs/referenz/, Bilder in Spielgrösse (doppelte Auflösung)
+hunde, maschinen, orte, bilder und symbole nehmen dazu --fehlende: Was schon in public/assets liegt, bleibt unberührt.
 Die Module daneben stammen aus ronja-td und werden hier nur benutzt.
 """
 import math
@@ -28,8 +29,10 @@ LAGER = WURZEL / "node_modules" / ".cache" / "grafik"
 ASSETS = WURZEL / "public" / "assets"
 HUNDE = ("ronja", "gaius", "hera", "yuki", "ivy", "ava", "tschiggi")
 GROESSE = {"ronja": 1.1, "ivy": 1.06}
+KAMPFGROESSE = {"gaius": 0.9, ("gaius", "pirouette"): 0.81}  # Der Grösste ragt sonst aus dem Rahmen, den sich alle teilen
 ZUBEHOER = {"yuki": ["weste"]}
 KAMPFBREITE, KAMPFHOEHE = 400, 330  # Leinwand im Massstab 1, gerendert wird doppelt
+RAHMEN = (68, 153, 732, 607)  # Ausschnitt aller Kampfbilder, 664 x 454: Darauf rechnet src/ui/kampf/buehne.ts, die Pfoten stehen immer gleich hoch
 ANGRIFF = {"ronja": "schnappen", "gaius": "schnappen", "hera": "wurf", "yuki": "stampfen", "ivy": "schuetteln", "ava": "heulen", "tschiggi": "graben"}
 #            Pose, Phase, Drehung, Kopfdrehung
 KAMPF = {
@@ -48,11 +51,10 @@ KARTEN = {
     "schmusen": ("schmusen", 0.2, -36, 0), "liegen": ("liegen", 0.2, -26, 0), "wache": ("wache", 0.0, -42, -10),
 }
 
-# Etappe 1 braucht von den gerufenen Hunden nur diese Kartenbilder
-RUF = {
-    "hera": ("wurf", "sprung"), "gaius": ("wache", "stampfen"), "yuki": ("stampfen", "bellen"), "ivy": ("schuetteln", "wache"),
-    "tschiggi": ("graben", "sitz"), "ava": ("heulen", "bellen"),
-}
+
+def fehlt(name):
+    """Mit --fehlende wird nur gerendert, was noch nicht da ist: Jeder neue Lauf ändert sonst die Bytes aller Bilder."""
+    return "--fehlende" not in sys.argv or not (ASSETS / f"{name}.webp").exists()
 
 
 def speichern(im, name, qualitaet=80, alpha=80):
@@ -62,7 +64,7 @@ def speichern(im, name, qualitaet=80, alpha=80):
     return ziel
 
 
-def hundebild(pfad, name, pose, phase, drehung, schau, breite=KAMPFBREITE, hoehe=KAMPFHOEHE, masse=2):
+def hundebild(pfad, name, pose, phase, drehung, schau, breite=KAMPFBREITE, hoehe=KAMPFHOEHE, masse=2, mal=1.0):
     ueber = {"schau": schau}
     if pose == "muede" and hund.daten(name)["ohr"]["typ"] != "haenge":
         ueber["ohr"] = (3.2, 3.2)
@@ -72,7 +74,7 @@ def hundebild(pfad, name, pose, phase, drehung, schau, breite=KAMPFBREITE, hoehe
     sc = stil.leer()
     sc.cycles.samples = 24
     ansicht.kamera_figur((breite, hoehe), standlinie=60)
-    hund.kontur_ausrichten(hund.stelle(name, pose, phase, drehung=drehung, groesse=GROESSE.get(name, 1.0), zubehoer=zubehoer, ueber=ueber))
+    hund.kontur_ausrichten(hund.stelle(name, pose, phase, drehung=drehung, groesse=GROESSE.get(name, 1.0) * mal, zubehoer=zubehoer, ueber=ueber))
     stil.rendern(str(pfad), (breite * masse, hoehe * masse))
     return Image.open(pfad).convert("RGBA")
 
@@ -89,31 +91,31 @@ def zusammen_schneiden(bilder, rand=6):
 
 
 def kampfbilder(name):
-    bilder = {}
-    for art, (pose, phase, dreh, schau) in KAMPF.items():
-        bilder[art] = hundebild(LAGER / "hunde" / f"{name}_{art}.png", name, pose or ANGRIFF[name], phase, dreh, schau)
-    if name == "ronja":
-        for i in range(6):
-            bilder[f"dreh{i}"] = hundebild(LAGER / "hunde" / f"{name}_dreh{i}.png", name, "pirouette", i / 6, 0, 0)
-    for art, im in zusammen_schneiden(bilder).items():
-        speichern(im, f"figuren/{name}_{art}")
+    lagen = {art: (pose or ANGRIFF[name], *rest) for art, (pose, *rest) in KAMPF.items()}
+    lagen |= {f"dreh{i}": ("pirouette", i / 6, 0, 0) for i in range(6)}
+    for art, (pose, phase, dreh, schau) in lagen.items():
+        im = hundebild(LAGER / "hunde" / f"{name}_{art}.png", name, pose, phase, dreh, schau, mal=KAMPFGROESSE.get((name, pose), KAMPFGROESSE.get(name, 1.0)))
+        x0, y0, x1, y1 = im.getchannel("A").getbbox()
+        if x0 < RAHMEN[0] or y0 < RAHMEN[1] or x1 > RAHMEN[2] or y1 > RAHMEN[3]:
+            print(f"{name}_{art}: ragt aus dem Rahmen {(x0, y0, x1, y1)}")
+        speichern(im.crop(RAHMEN), f"figuren/{name}_{art}")
 
 
 def hunde(namen):
-    ganz = "ganz" in namen
-    for name in [n for n in namen if n != "ganz"] or HUNDE:
-        voll = ganz or name not in RUF
-        if voll:
+    for name in namen or HUNDE:
+        if fehlt(f"figuren/{name}_dreh5"):
             kampfbilder(name)
-        for art in KARTEN if voll else RUF[name]:
-            pose, phase, dreh, schau = KARTEN[art]
-            im = hundebild(LAGER / "hunde" / f"{name}_k_{art}.png", name, pose, phase, dreh, schau)
-            speichern(im.crop(im.getchannel("A").getbbox()), f"karten/{name}_{art}", 78, 70)
+        for art, (pose, phase, dreh, schau) in KARTEN.items():
+            if fehlt(f"karten/{name}_{art}"):
+                im = hundebild(LAGER / "hunde" / f"{name}_k_{art}.png", name, pose, phase, dreh, schau)
+                speichern(im.crop(im.getchannel("A").getbbox()), f"karten/{name}_{art}", 78, 70)
         print(name, "fertig", flush=True)
 
 
 AKT1 = ("toaster", "waschmaschine", "drohne", "tumbler", "maehroboter", "mikrowelle", "schnitter")
-MASCHINEN = (*AKT1, "geschirrspueler", "boiler", "backofen", "kuehlschrank", "kehrmaschine", "laufband", "presse", "werk")
+# Wald, Bach und Pass
+GEBIETE = ("laubblaeser", "holzspalter", "haecksler", "hochdruckreiniger", "tauchsieder", "pumpe", "schneekanone", "seilwinde")
+MASCHINEN = (*AKT1, "geschirrspueler", "boiler", "backofen", "kuehlschrank", "kehrmaschine", "laufband", "presse", "werk", *GEBIETE)
 
 
 # Alle schauen nach links unten zu Ronja. Der Tumbler ist ein Rad: Erst quer gestellt rollt er dorthin.
@@ -159,6 +161,8 @@ def maschinen(namen):
     import bosse
 
     for name in namen or MASCHINEN:
+        if not fehlt(f"figuren/{name}_ko"):
+            continue
         kw = {"leinwand": 760, "unten": 230} if name in bosse.BAU else {}
         kw["blick"] = BLICK.get(name, -22)
         bilder = {}
@@ -180,6 +184,8 @@ def orte(namen):
     from geschichte import aufnahme, vor_himmel, vignette
 
     for ort in [n for n in namen if n != "--grob"] or O.ORTE:
+        if "--grob" not in namen and not fehlt(f"orte/{ort}"):
+            continue
         bauen, lampen, stimmung, hinten, kamera = {**O.ORTE, **O.BILDER}[ort]
 
         def bau():
@@ -244,7 +250,8 @@ def symbole(namen):
     import deck_symbole as D
 
     for name in namen or D.SYMBOLE:
-        speichern(D.rendern(name, LAGER / "symbole"), f"symbole/{name}", 86, 90)
+        if fehlt(f"symbole/{name}"):
+            speichern(D.rendern(name, LAGER / "symbole"), f"symbole/{name}", 86, 90)
     if not namen:
         for p in (ASSETS / "symbole").glob("*.webp"):
             if p.stem not in D.SYMBOLE:
@@ -338,6 +345,6 @@ def blatt(namen):
 
 
 if __name__ == "__main__":
-    was, *rest = sys.argv[1:]
+    was, *rest = [a for a in sys.argv[1:] if a != "--fehlende"]
     LAGER.mkdir(parents=True, exist_ok=True)
     {"hunde": hunde, "maschinen": maschinen, "orte": orte, "symbole": symbole, "bilder": bilder, "icons": icons, "alles": alles, "blatt": blatt}[was](rest)

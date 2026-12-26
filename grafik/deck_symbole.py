@@ -808,6 +808,10 @@ SYMBOLE = {
     "mauer": F.gaius_kreuz, "handschuh": F.gaius_rempler, "baelle": F.hera_doppelwurf, "nase": F.tschiggi_spuernase, "schaufel": F.tschiggi_schaufel,
     "gewitter": F.yuki_gewitter, "seife": F.yuki_seife, "flocke": flocke, "betaeubt": S.betaeubt, "zahn": zahn,
 }
+# Erst hier: Das Modul nimmt sich seine Teile von oben
+import deck_symbole_hunde  # noqa: E402
+
+SYMBOLE |= deck_symbole_hunde.SYMBOLE
 KIPPEN = {"relikt_werkzeugkasten": 24, "ort_kiste": 24, "kiste_offen": 24}  # räumlich gebaut, von schräg oben gesehen
 FELD, FEIN = 300, 2
 
