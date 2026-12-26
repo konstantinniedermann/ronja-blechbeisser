@@ -1,10 +1,12 @@
 // Yuki: Funken zwischen den Maschinen, die ein Kurzschluss trifft. Aussehen in yuki.css.
 import { karte as karteDef } from '../../../daten/index.ts'
 import { lebende } from '../../../sim/lage.ts'
-import type { Vorschau } from '../../../sim/kampf.ts'
+import { vorschau, type Vorschau } from '../../../sim/kampf.ts'
 import type { Baustein, Karte, Lauf } from '../../../sim/typen.ts'
 import type { Bewegung } from '../bewegung.ts'
 import type { Punkt } from '../hand.ts'
+import { el } from '../../dom.ts'
+import { ZEICHEN } from '../../texte.ts'
 
 const hatKurzschluss = (tu: readonly Baustein[]): boolean =>
   tu.some(
@@ -21,6 +23,42 @@ export function verbundene(l: Lauf, c: Karte, v: Vorschau | null): number[] {
   return lebende(l.kampf)
     .filter((g) => (g.zustaende.nass ?? 0) > 0)
     .map((g) => g.nr)
+}
+
+/** Vor der Wahl des Ziels: was ein Schlag auf jede Maschine an allen zusammen anrichtet, auch am Schutz. Leer bei Karten
+ * ohne Kurzschluss. */
+export function schlaege(l: Lauf, c: Karte): Map<number, number> {
+  if (!l.kampf || !hatKurzschluss(karteDef(c.id, c.plus).tu)) return new Map()
+  return new Map(
+    lebende(l.kampf).map(({ nr }) => [
+      nr,
+      vorschau(l, c.nr, nr).gegner.reduce((summe, g) => summe + g.kraft + g.schutz, 0),
+    ]),
+  )
+}
+
+/** Marke in der Zeile der Zustände. Ohne `summe` verschwindet sie. */
+export function zeigeSchlag(maschine: HTMLElement, zeile: HTMLElement, summe: number | undefined): void {
+  zeile.querySelector('.schlag')?.remove()
+  zeile.classList.toggle('mit-schlag', summe !== undefined)
+  if (summe === undefined) return maschine.removeAttribute('aria-description')
+  zeile.append(
+    el('span', `schlag${summe ? '' : ' nichts'}`, el('i', '', ZEICHEN.yuki.alle), el('b', '', summe)),
+  )
+  maschine.setAttribute('aria-description', ZEICHEN.yuki.schlag(summe))
+}
+
+/** So weit neben und über der Mitte ihrer Absicht laufen die Funken an einer trockenen Maschine vorbei. */
+const BOGEN = { x: 38, y: 21 }
+/** Von der ersten bis zur letzten Getroffenen. Wer dazwischen trocken ist, wird sichtbar umgangen. */
+export function leitung(maschinen: (Punkt & { dran: boolean })[]): Punkt[] {
+  const von = maschinen.findIndex((m) => m.dran)
+  const bis = maschinen.findLastIndex((m) => m.dran)
+  return maschinen
+    .slice(Math.max(0, von), bis + 1)
+    .flatMap(({ x, y, dran }) =>
+      dran ? [{ x, y }] : [-1, 1].map((s) => ({ x: x + s * BOGEN.x, y: y - BOGEN.y })),
+    )
 }
 
 /** Zickzack durch alle Punkte, bei gleichen Punkten immer gleich */
