@@ -270,9 +270,10 @@
   display: block;
   color: var(--text);
 }
+/* Über allen Figuren (--tiefe 1 und 2), auch der Nachbarin */
 .g-tafel {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   inset: 0 1px auto;
   display: grid;
   grid-template: 25px 17px 18px / minmax(0, 1fr);

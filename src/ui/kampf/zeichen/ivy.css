@@ -1,7 +1,7 @@
 /* Thermometer (ivy-frost.ts) und Eisblock bei den Maschinen */
 .thermometer {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: 62px;
   left: 50%;
   display: flex;
@@ -17,7 +17,7 @@
   top: 44px;
 }
 .kalt .g-tafel .zustaende {
-  transform: translateY(17px);
+  transform: translateY(18px);
 }
 .thermometer > img {
   z-index: 1;

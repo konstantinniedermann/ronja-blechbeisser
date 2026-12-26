@@ -1,7 +1,7 @@
 /* Bälle bei den Maschinen (hera-baelle.ts). `--ball` setzt die Bühne: oben auf der Maschine, nie hinter dem Hund. */
 .g-baelle {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: var(--ball);
   left: 50%;
   display: flex;

@@ -4,7 +4,7 @@ import { symbol } from '../../bild.ts'
 import { el } from '../../dom.ts'
 
 /** So viel Höhe nimmt es unter der Tafel ein. */
-export const THERMOMETER_H = 16
+export const THERMOMETER_H = 18
 
 /** Frost, gefüllt bis zur Schwelle; null räumt es weg. */
 export function zeichneThermometer(e: HTMLElement, frost: number | null, schwelle: number): void {
