@@ -341,17 +341,17 @@ Drei Spielweisen: **Kanon** (viele Echos auf einmal warten lassen), **Nachhall**
 | schallwelle | Schallwelle | K | Angriff | 1 | 3 (4) Schaden an alle, dazu 2 je wartendes Echo. |
 | publikum | Publikum | M | Talent | 1 | Zugende ab 2 Echos: 4 (6) Schutz. |
 | luftholen | Luftholen | M | Trick | 0 | Ab 3 Echos: 2 Puste. Sonst: Ziehe 1 (2) Karte. Verbraucht. |
-| stimmgabel | Stimmgabel | M | Talent | 1 | Echos machen 2 (3) Schaden und Schutz mehr. |
+| stimmgabel | Stimmgabel | M | Talent | 1 | Echos machen 1 (2) Schaden und Schutz mehr. |
 | bergecho | Bergecho | M | Trick | 1 | Die nächsten 2 (3) Echos wirken mit voller Kraft. |
 | ohrwurm | Ohrwurm | M | Trick | 1 | Nimm 1 Karte aus der Ablage auf die Hand, dazu 2 (5) Schutz. Die nächste Karte hat Echo. |
-| wiegenlied | Wiegenlied | M | Trick | 2 | 2 Matt an alle, 4 (6) Erholung. Echo. Verbraucht. |
+| wiegenlied | Wiegenlied | M | Trick | 2 | 1 Matt an alle, 4 (6) Erholung. Echo. Verbraucht. |
 | dacapo | Dacapo | M | Trick | 1/0 | Alle Echos wirken sofort. |
 | paukenschlag | Paukenschlag | M | Angriff | 2 | 8 (12) Schaden. Alle Echos wirken sofort. |
 | hohesC | Hohes C | M | Angriff | 1 | 8 (11) Schaden. 1 Echo wirkt sofort. |
 | mehrstimmig | Mehrstimmig | M | Talent | 1 | Jedes Echo: 1 (2) Schaden an alle. |
 | doppelecho | Doppelecho | S | Talent | 3/2 | Neue Echos hallen 1 Zug länger. |
 | grosseBuehne | Grosse Bühne | S | Talent | 2/1 | Zugbeginn ab 3 Echos: Ziehe 2 Karten. |
-| arie | Arie | S | Angriff | 3 | 10 (14) Schaden und 2 Markiert an alle. Echo. |
+| arie | Arie | S | Angriff | 3 | 8 (12) Schaden und 2 Markiert an alle. Echo. |
 | selbstbewusst | Selbstbewusst | S | Trick | 1 | 1 (2) Biss. Echo. Verbraucht. |
 | schlussakkord | Schlussakkord | S | Trick | 2/1 | Alle Echos wirken sofort zweimal. Verbraucht. |
 

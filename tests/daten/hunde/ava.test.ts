@@ -101,10 +101,10 @@ describe('Karten mit Echo', () => {
 
   it('arie: 2 Markiert, das Echo trifft schon Markierte', () => {
     const p = ava({ gegner: ['puppe', 'puppe'], hand: ['arie'] }).spiele('arie')
-    expect([p.verlust(), p.g[0]?.zustaende]).toEqual([[10, 10], { markiert: 2 }])
+    expect([p.verlust(), p.g[0]?.zustaende]).toEqual([[8, 8], { markiert: 2 }])
     for (const g of p.g) g.zustaende = { markiert: 5 }
     p.zugEnde()
-    expect(p.verlust()).toEqual([17, 17])
+    expect(p.verlust()).toEqual([14, 14])
   })
 
   it('wiegenlied und selbstbewusst: verbraucht, hallen aber', () => {
@@ -222,9 +222,9 @@ describe('Talente und Folgen', () => {
   it('stimmgabel: je Treffer und auf Schutz, zweimal gespielt doppelt', () => {
     const p = ava({ hand: ['stimmgabel', 'stimmgabel+', 'tonleiter', 'summen'] })
     p.spiele('stimmgabel').spiele('stimmgabel').spiele('tonleiter').spiele('summen')
-    expect(p.k.zustaende).toEqual({ stimmgabel: 5 })
+    expect(p.k.zustaende).toEqual({ stimmgabel: 3 })
     p.zugEnde()
-    expect([p.verlust(), p.k.schutz]).toEqual([[6 + 3 * 6], 6])
+    expect([p.verlust(), p.k.schutz]).toEqual([[6 + 3 * 4], 4])
   })
 
   it('bergecho zählt je Hallen, auch bei sofortigem', () => {
