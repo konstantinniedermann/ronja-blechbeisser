@@ -7,7 +7,7 @@
 Belege und was niemand geprüft hat: `docs/nachweise.md`.
 
 **Offen**
-- Die Balance der neuen Hunde ist nur grob: Ivy und Tschiggi gewinnen mit dem Suchbot zu oft (`docs/balance.md`).
+- Die Balance der neuen Hunde ist nur grob: Ivy und Tschiggi gewinnen mit dem Suchbot zu oft (`docs/balance.md`). Unschuldsblick und Jagdfieber nimmt er nie.
 - Auf einem echten Telefon spielen und den Ton anhören.
 
 **Nächster Schritt:** spielen, dann nach den Eindrücken nachstellen.

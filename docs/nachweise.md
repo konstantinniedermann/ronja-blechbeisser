@@ -2,7 +2,7 @@
 Hier steht nur, was wirklich gelaufen ist. **Offen** heisst: nicht gezeigt. Ändert sich das Spiel nach dem genannten Stand, ist die Prüfung zu wiederholen.
 
 # Etappe 2
-Zu [spec-hunde.md](spec-hunde.md); die Punkte 1 bis 8 aus [spec.md](spec.md) §13 gelten hier für jeden Hund und jeden Modus. Stand: Zweig `e2-abnahme`, 26. Dezember 2026. Geprüft auf 5a2cba9, dem Spiel nach den Korrekturen aus dem Schlussreview; die Bilder zu Punkt 6 sind älter. Die veröffentlichte Seite zeigt noch Etappe 1.
+Zu [spec-hunde.md](spec-hunde.md); die Punkte 1 bis 8 aus [spec.md](spec.md) §13 gelten hier für jeden Hund und jeden Modus. Stand: 26. Dezember 2026, veröffentlicht als 5c91baf (Markierung `etappe-2`). Das Spiel darin ist dasselbe wie auf 5a2cba9, wo die Punkte 1 bis 3, 7 und 8 lokal geprüft sind; die Bilder zu Punkt 6 sind älter.
 
 | Punkt | Befehl | Ergebnis | Stand |
 |---|---|---|---|
@@ -10,11 +10,11 @@ Zu [spec-hunde.md](spec-hunde.md); die Punkte 1 bis 8 aus [spec.md](spec.md) §1
 | 2 Neu laden im Kampf | `npm run e2e -- abnahme.spec.ts` | Je Hund ein Kampf mit seiner Mechanik auf dem Feld: Schwung, Schutz mit Erholung, drei liegende Bälle, Nass, Frost mit eingefrorener Maschine, wartende Echos, Vergrabenes. Nach dem Neuladen gleicher Zustand und gleiche Anzeige, am Ende dasselbe Resultat wie derselbe Kampf ohne Browser und ohne Neuladen. 14 von 14 grün. | belegt |
 | 3 Alles einmal ausgeführt | `npm test` | 2253 von 2253 grün. Jede Karte in beiden Fassungen, jedes Relikt, Leckerli, jede Handlung jeder Maschine und jede Möglichkeit jeder Spur, diese mit jedem Hund. `tests/sim/bots-alle.test.ts`: 2000 Zufallsläufe über alle Hunde, Gebiete, Stufen 0 bis 10 und Modi, 1 364 105 Befehle, 500 Siege, 1000 Niederlagen, 500 Läufe weit im Endlos, kein Fehler, kein Hänger. Damit auch die hinteren Akte drankommen, haben 1000 dieser Läufe 20 000 Kraft. | belegt |
 | 4 Balance | [balance.md](balance.md) | Grob abgestimmt, die Feinabstimmung ist bewusst abgebrochen. Mehrere Ziele verfehlt, siehe unten. | **nicht erfüllt** |
-| 5 Jede Karte in Siegen und Niederlagen | – | Für die sechs neuen Hunde nicht ausgewertet. Bekannt ist nur: Der Suchbot nahm jede ihrer Karten, die ihm mindestens zehnmal angeboten war, auch einmal. Den Unschuldsblick nahm er mit keinem der sechs. | **offen** |
+| 5 Jede Karte in Siegen und Niederlagen | `node tools/balance.mjs --held <Hund> --neigung bot --laeufe 250 --reihe ABNAHME --frei alles` | 1000 Läufe je neuem Hund auf 5c91baf. Jede eigene Karte jedes Hundes kam in Siegen und Niederlagen vor. Keine Karte mit mindestens 30 Läufen liegt über dem Doppelten der mittleren Siegquote; am höchsten «Fell sträuben» mit Yuki, 81 % bei 44 % im Mittel. **Ausnahme:** Unschuldsblick (984-mal angeboten) und Jagdfieber (364-mal) nahm der Suchbot mit keinem der sechs. Beide wirken laut Tests richtig, sind ihm aber zu schwach. Aufräumen und Vorkosten nahm er so selten, dass bei einzelnen Hunden Sieg oder Niederlage fehlt. | **nicht ganz erfüllt:** zwei neutrale Karten nie genommen |
 | 6 Bildschirmfotos | `node tools/schau.mjs <Ordner>` | 632 Bilder aus Chromium in 360x640, 390x844, 430x932 und 1280x800. Angesehen als verkleinerte Übersicht rund 100 davon: je Hund Wahl, Marktstand, Lohn, Kampf, die drei Aktbilder und das Schlussbild, dazu volle Sammlung, Stufen 6 bis 10 und Endlos. Die übrigen Bilder sind bei dieser Abnahme nicht angesehen, und die Bilder zeigen den Stand vor den Schlusskorrekturen. Zwei Fehler gefunden und behoben, siehe unten. | teilweise belegt |
 | 7 Lesen spielt nie | `npm run e2e -- abnahme.spec.ts` | Je Hund ein Tipp auf jede eigene Karte und mehrmals über die Hand geglitten: kein Befehl. 14 von 14 grün. | belegt |
 | 8 Offline und Spielstände | `npm run e2e -- offline.spec.ts abnahme.spec.ts` | Ohne Netz neu gestartet, mit jedem Hund von der Wahl bis zum Schlussbild, jedes Bild geladen. Drei Läufe aus Etappe 1 (Weg, Lohn, offene Wahl in Akt 3) laden unverändert und gehen weiter, der dritte bis zum Sieg; dafür bekommt der Hund nach dem Vergleich 900 Kraft. Grün in Chromium und WebKit. | lokal belegt |
-| 8 Veröffentlichte Seite | `BLECH_URL=<Adresse> npm run e2e -- laeufe.spec.ts abnahme.spec.ts offline.spec.ts` | Vorbereitet: Was dort laufen kann, trägt `@live`, der Rest wird mit Grund übersprungen. Ausprobiert mit `BLECH_URL` auf den eigenen Prüfserver, drei Tests in Chromium grün. | **offen** bis zur Veröffentlichung |
+| 8 Veröffentlichte Seite | `BLECH_URL=https://konstantinniedermann.github.io/ronja-blechbeisser/ npm run e2e -- start.spec.ts zusammenspiel.spec.ts laeufe.spec.ts abnahme.spec.ts offline.spec.ts` | Auf der echten Seite dieselben zehn Läufe wie in 1, dazu Neuladen, Lesen und Offline-Start: 52 grün in Chromium und WebKit, keiner rot. 60 weitere brauchen den eigenen Server und sind mit Grund übersprungen. ronja-td und ronja-jr sind weiter erreichbar. | belegt auf 5c91baf |
 
 ## Die Läufe zu Punkt 1
 Jeder Schritt ist ein Tipp, jede dritte Karte wird gezogen. Kein Konsolenfehler, keine Antwort ab 400. Der Würfel ist je Lauf fest, darum sind Gebiete und Schritte in beiden Browsern gleich.
@@ -40,13 +40,16 @@ Die Läufe zeigen, dass alles über die Oberfläche geht, **nicht, dass das Spie
 - **Dauerfrost** war nicht durch einen Test gesichert. Jetzt spielt Ivy mit schlankem Frostdeck 24 Kämpfe gegen das Werk: Höchstens 8 Handlungen fallen nacheinander aus. Senkt Frostluft die Schwelle wie früher um 2, wird der Test rot.
 
 ## Übrige Browsertests
-Ganze Browserreihe in Chromium und WebKit vor den Schlusskorrekturen: 668 von 668 grün in 35 Minuten, ohne die Tests dieser Abnahme. Die Wiederholung auf dem Endstand steht noch aus.
+Ganze Browserreihe in Chromium und WebKit vor den Schlusskorrekturen: 668 von 668 grün in 35 Minuten, ohne die Tests dieser Abnahme.
+
+Wiederholt auf dem veröffentlichten Stand 5c91baf, mit den Tests dieser Abnahme: **733 von 734 grün, einer rot.** Rot war «Namen in der Stapelliste» bei 390 Breite in WebKit. Der Name «Überschwemmung» füllt seine Zeile genau, und der Test mass, während das Fenster noch aufging und skaliert war. In Ruhe passt der Name. Der Test wartet jetzt das Ende der Bewegung ab: 120 von 120 grün. Am Spiel ist nichts geändert. Die ganze Reihe ist danach nicht noch einmal gelaufen.
 
 ## Balance, Abweichungen
-Alle Zahlen aus [balance.md](balance.md), hier nicht nachgemessen. Suchbot auf Stufe 0 mit allen Freischaltungen, 75 Läufe je Hund, in den neuen Gebieten 60. Unterschiede unter etwa 15 Punkten sind Zufall.
+Zahlen aus [balance.md](balance.md). Suchbot auf Stufe 0 mit allen Freischaltungen, 75 Läufe je Hund, in den neuen Gebieten 60. Unterschiede unter etwa 15 Punkten sind Zufall.
 - **Ivy und Tschiggi gewinnen zu oft:** 67 und 72 % in den gewohnten Gebieten, angestrebt höchstens 50 %. Gaius (56 %) und Ava (50.7 %) liegen knapp darüber. In den neuen Gebieten liegt nur Ivy darüber (58 %).
 - **Akt 1 schafft der Suchbot in 89 bis 100 %** der Läufe. Mit Hera und Gaius ist er für die umsichtige Spielerin schwerer als mit Ronja (49 und 56 gegen 83 %).
 - **Stufe 7 ist nicht messbar schwerer als Stufe 6.** Die Stufen 5 bis 10 sind nur mit Ronja gemessen.
+- **Nachgemessen mit 1000 Läufen je Hund** (Punkt 5), Siege des Suchbots: Hera 40, Yuki 44, Ava 46, Gaius 54, Ivy 61, Tschiggi 72 %. Spec §13 verlangt 12 bis 40 %; Hera liegt mit 40.2 % an der Grenze, alle anderen darüber.
 - Tageslauf, Endlos und Eigene Regeln sind nicht auf Balance gemessen.
 
 ## Was niemand geprüft hat

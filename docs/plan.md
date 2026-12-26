@@ -183,4 +183,4 @@ Weiterarbeit auf einem Zweig `etappe-2`, damit `main` die veröffentlichte Fassu
 - [x] Alle Hunde, Orte und Stufen nach Spec §13; Suchbot kennt jede Mechanik
 
 ### Task 18: Nachweise und Veröffentlichung
-- [ ] Spec §13 Etappe 2 belegen, `merge-reviewer`, nach `main` zusammenführen, veröffentlichen, live prüfen, Markierung `etappe-2`, Doku und Stand nachführen
+- [x] Spec §13 Etappe 2 belegen, `merge-reviewer`, nach `main` zusammenführen, veröffentlichen, live prüfen, Markierung `etappe-2`, Doku und Stand nachführen
