@@ -1060,6 +1060,8 @@ test.describe('Schnelles Tippen (Review Focus 2)', () => {
     if ((await kampf.beendet()) === 0) {
       const zu = page.locator('.vorhang .kreuz')
       if (await zu.count()) await zu.first().click()
+      // Eine gewählte Karte zeigt ihre Vorschau auf den Balken statt des Standes.
+      await page.keyboard.press('Escape')
       await kampf.stimmt()
     }
   })
