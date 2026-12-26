@@ -110,9 +110,10 @@ for (const [breite, hoehe] of [
       expect(a.x + a.width).toBeLessThanOrEqual(b.x)
       const puste = (await kampf.page.locator('.k-puste').boundingBox())!
       expect(a.y + a.height).toBeLessThanOrEqual(puste.y + 1)
+      const vorher = (await kampf.kampf()).schutz
       await kampf.gegner(1).locator('.balken').tap()
       await kampf.stimmt()
-      expect((await kampf.kampf()).schutz).toBe(8)
+      expect((await kampf.kampf()).schutz).toBe(vorher + 8)
     })
 
     test('Gewitterfront braucht kein Ziel: Jede Maschine zeigt ihren Verlust, keine Marke', async ({
@@ -128,6 +129,15 @@ for (const [breite, hoehe] of [
       await expect(kampf.gegner(2).locator('.balken-text')).toHaveText(`${g[2]!.kraft}/${g[2]!.maxKraft}`)
     })
   })
+
+test('Das Fenster der Wolke unterscheidet zwei nasse Toaster', async ({ kampf }) => {
+  await kampf.oeffne({ held: 'yuki', hand: ['funkenschlag'], gegner: DREI, maschinen: nass(3, 0, 2) })
+  await kampf.page.locator('.k-zeichen').tap()
+  const fenster = kampf.page.getByRole('dialog')
+  await expect(fenster).toContainText('Toaster links: 3 Nass')
+  await expect(fenster).toContainText('Toaster rechts: 2 Nass')
+  await expect(fenster).toContainText(ZEICHEN.yuki.marke)
+})
 
 /** Erst nass machen, dann Kurzschluss auf die nasseste, dann alles Übrige */
 function naechste(l: Lauf): { stelle: number; ziel: number | undefined } | null {
