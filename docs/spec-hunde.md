@@ -397,7 +397,7 @@ Drei Spielweisen: **Vorrat** (Grosses vergraben und warten), **Wühler** (dauern
 | id | Karte | | Art | Kosten | Wirkung |
 |---|---|---|---|---|---|
 | schaufelhieb | Schaufelhieb | Start | Angriff | 1 | 6 (8) Schaden. Als Fundstück: 1 Markiert. |
-| erdwall | Erdwall | Start | Trick | 1 | 5 (8) Schutz. Als Fundstück: Ziehe 1 Karte. |
+| erdwall | Erdwall | Start | Trick | 1 | 6 (9) Schutz. Als Fundstück: Ziehe 1 Karte. |
 | einbuddeln | Einbuddeln | Start | Trick | 0 | Vergrabe 1 Karte. Ausgebaut dazu: 3 Schutz. |
 | ausbuddeln | Ausbuddeln | Start | Trick | 1/0 | Buddle alle Karten aus. |
 | erdhaufen | Erdhaufen | K | Trick | 1 | 6 (9) Schutz. Vergrabe 1 Karte. |
@@ -420,12 +420,12 @@ Drei Spielweisen: **Vorrat** (Grosses vergraben und warten), **Wühler** (dauern
 | umgraben | Umgraben | M | Trick | 1/0 | Buddle alle Karten aus. Vergrabe 1 Karte. |
 | treuerStock | Treuer Stock | M | Angriff | 1 | 3× 3 (4) Schaden. Vergräbt sich. |
 | rostigeFalle | Rostige Falle | M | Trick | 1 | 1 (2) Markiert an alle. Vergräbt sich. |
-| rohdiamant | Rohdiamant | M | Angriff | 2 | 9 (12) Schaden. Als Fundstück: 1 Biss. Vergräbt sich. |
-| dinoknochen | Dinoknochen | S | Angriff | 4 | 36 (44) Schaden. |
-| allesVerstecken | Alles verstecken | S | Trick | 2 | 12 (16) Schutz. Vergrabe alle Handkarten. Verbraucht. |
+| rohdiamant | Rohdiamant | M | Angriff | 2 | 7 (10) Schaden. Als Fundstück: 1 Biss. Vergräbt sich. |
+| dinoknochen | Dinoknochen | S | Angriff | 4 | 30 (38) Schaden. |
+| allesVerstecken | Alles verstecken | S | Trick | 2 | 9 (13) Schutz. Vergrabe alle Handkarten. Verbraucht. |
 | erdarbeiten | Erdarbeiten | S | Talent | 2/1 | Taucht je Zug die erste Karte auf: 1 Puste. |
 | zeitkapsel | Zeitkapsel | S | Talent | 2/1 | Vergrabenes taucht 1 Zug früher auf. |
-| familienerbstueck | Familienerbstück | S | Angriff | 1 | Als Fundstück: 14 (18) Schaden. Sonst: 8 (10) Schaden. Vergräbt sich. |
+| familienerbstueck | Familienerbstück | S | Angriff | 1 | Als Fundstück: 12 (16) Schaden. Sonst: 8 (10) Schaden. Vergräbt sich. |
 
 | Spielweise | Karten |
 |---|---|
@@ -433,7 +433,7 @@ Drei Spielweisen: **Vorrat** (Grosses vergraben und warten), **Wühler** (dauern
 | Wühler | Loch buddeln · Nachgraben · Dreckspritzer · Spürnase · Tiefer graben · Stollen · Schatzkarte · Umgraben · Erdarbeiten |
 | Alte Bekannte | Dreck werfen · Alter Stiefel · Blechnapf · Treuer Stock · Rostige Falle · Rohdiamant · Zeitkapsel · Familienerbstück |
 
-- «Familienerbstück» macht als Fundstück 14 × 1.5 = 21 Schaden. Auf der Karte steht dann 21, in der Sammlung 14 mit dem Begriff Fundstück.
+- «Familienerbstück» macht als Fundstück 12 × 1.5 = 18 Schaden. Auf der Karte steht dann 18, in der Sammlung 12 mit dem Begriff Fundstück.
 - «Rohdiamant»: Aus 1 Biss werden als Fundstück durch den Faktor 2.
 - «Dinoknochen» kostet 4 und ist ohne Hilfe unspielbar. Das ist der Witz daran.
 - «Zeitkapsel» gilt nur für Karten, die danach vergraben werden, und wirkt einmal, auch wenn zwei liegen: früher als nach 1 Zug taucht nichts auf.

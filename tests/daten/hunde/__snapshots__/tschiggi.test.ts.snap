@@ -2,7 +2,7 @@
 
 exports[`Texte > Wortlaut > Karten 1`] = `
 "Schaufelhieb (1): 6 Schaden. / Als Fundstück: 1 Markiert.  +  8 Schaden. / Als Fundstück: 1 Markiert.
-Erdwall (1): 5 Schutz. / Als Fundstück: Ziehe 1 Karte.  +  8 Schutz. / Als Fundstück: Ziehe 1 Karte.
+Erdwall (1): 6 Schutz. / Als Fundstück: Ziehe 1 Karte.  +  9 Schutz. / Als Fundstück: Ziehe 1 Karte.
 Einbuddeln (0): Vergrabe 1 Karte.  +  Vergrabe 1 Karte, dazu 3 Schutz.
 Ausbuddeln (1, ausgebaut 0): Buddle alle Karten aus.
 Erdhaufen (1): 6 Schutz. Vergrabe 1 Karte.  +  9 Schutz. Vergrabe 1 Karte.
@@ -25,12 +25,12 @@ Schatzkarte (0): Ziehe 1 Karte. Buddle 1 Karte aus. / Verbraucht.  +  Ziehe 2 Ka
 Umgraben (1, ausgebaut 0): Buddle alle Karten aus. Vergrabe 1 Karte.
 Treuer Stock (1): 3× 3 Schaden. / Vergräbt sich.  +  3× 4 Schaden. / Vergräbt sich.
 Rostige Falle (1): 1 Markiert an alle. / Vergräbt sich.  +  2 Markiert an alle. / Vergräbt sich.
-Rohdiamant (2): 9 Schaden. / Als Fundstück: 1 Biss. / Vergräbt sich.  +  12 Schaden. / Als Fundstück: 1 Biss. / Vergräbt sich.
-Dinoknochen (4): 36 Schaden.  +  44 Schaden.
-Alles verstecken (2): 12 Schutz. Vergrabe alle Handkarten. / Verbraucht.  +  16 Schutz. Vergrabe alle Handkarten. / Verbraucht.
+Rohdiamant (2): 7 Schaden. / Als Fundstück: 1 Biss. / Vergräbt sich.  +  10 Schaden. / Als Fundstück: 1 Biss. / Vergräbt sich.
+Dinoknochen (4): 30 Schaden.  +  38 Schaden.
+Alles verstecken (2): 9 Schutz. Vergrabe alle Handkarten. / Verbraucht.  +  13 Schutz. Vergrabe alle Handkarten. / Verbraucht.
 Erdarbeiten (2, ausgebaut 1): Taucht je Zug die erste Karte auf: 1 Puste.
 Zeitkapsel (2, ausgebaut 1): Vergrabenes taucht 1 Zug früher auf.
-Familienerbstück (1): Als Fundstück: 14 Schaden. Sonst: 8 Schaden. / Vergräbt sich.  +  Als Fundstück: 18 Schaden. Sonst: 10 Schaden. / Vergräbt sich."
+Familienerbstück (1): Als Fundstück: 12 Schaden. Sonst: 8 Schaden. / Vergräbt sich.  +  Als Fundstück: 16 Schaden. Sonst: 10 Schaden. / Vergräbt sich."
 `;
 
 exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `
