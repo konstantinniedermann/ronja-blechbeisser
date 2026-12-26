@@ -32,7 +32,10 @@ function imKampf(l: Lauf, art: Spielerin): Befehl {
   const k = l.kampf!
   const befehle = erlaubt(l)
   if (k.wahl) return befehle[0]!
-  const droht = [...absichten(l).values()].reduce((s, a) => s + (a ? a.schaden * a.mal : 0), 0)
+  const droht = [...absichten(l).values()].reduce(
+    (s, a) => s + (a ? (a.treffer?.reduce((n, t) => n + t, 0) ?? a.schaden * a.mal) : 0),
+    0,
+  )
   const offen = droht - k.schutz
 
   const umsichtig = art === 'umsichtig'
