@@ -11,7 +11,7 @@ Zu [spec.md](spec.md) §13. Hier steht nur, was wirklich gelaufen ist. **Belegt 
 | 6 Bildschirmfotos aller Schirme | `node tools/schau.mjs <Ordner>` | 64 Ansichten in 4 Grössen, 256 Bilder aus Chromium, alle angesehen: 360x640 und 390x844 als verkleinerte Übersicht, 430x932 und 1280x800 grösser, ein Teil davon verkleinert. Nichts abgeschnitten. Lesekarte und zehn Handkarten prüfen die Browsertests. | belegt auf b72ede1, Bilder nur aus Chromium |
 | 7 Lesen spielt nie | `npm run e2e` | `kampf.spec.ts` und `zusammenspiel.spec.ts` ganz grün, Chromium und WebKit | belegt auf b72ede1 |
 | 8 Offline, Installation, Update | `npm run e2e` | `offline.spec.ts` grün, Chromium und WebKit: Start ohne Netz, Einrichten des Zwischenspeichers. Nach dem Wechsel auf eine neue Fassung ist derselbe Lauf mitten im Kampf mit gleichem Zustand offen und geht weiter; Einstellungen und Fortschritt sind noch da. Die neue Fassung im Test hat andere Dateien, aber dieselben Spielregeln. Auf keinen Startbildschirm gelegt. | lokal belegt auf 4b6e571 |
-| 8 Veröffentlichte Seite | | Noch nicht veröffentlicht | **offen** |
+| 8 Veröffentlichte Seite | `BLECH_URL=https://konstantinniedermann.github.io/ronja-blechbeisser/`, Browsertests mit einer Kopie von `zusammenspiel.spec.ts` ohne die Sperre für fremde Seiten | Derselbe ganze Lauf wie in 1 bis zum Sieg und Neuladen mitten im Kampf: grün in Chromium und WebKit. Ohne Netz neu geladen: Der Lauf geht weiter, alle 229 Dateien gesichert (nur Chromium geprüft). ronja-td und ronja-jr unverändert. | belegt auf af7bfb6 |
 | Volle Abnahme | Inhalt von `make abnahme`, aufgeteilt | siehe unten | belegt auf b72ede1 |
 
 ## Volle Abnahme
