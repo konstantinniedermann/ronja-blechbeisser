@@ -9,7 +9,7 @@ import {
   ZUSTAENDE,
 } from '../../daten/index.ts'
 import type { Gegner, Karte, Lauf, OffeneWahl } from '../../sim/typen.ts'
-import { symbol } from '../bild.ts'
+import { symbol, zustandssymbol } from '../bild.ts'
 import { el, knopf, oeffneFenster, type Fenster, type Kind } from '../dom.ts'
 import {
   absichttext,
@@ -82,7 +82,7 @@ function zustandsliste(zustaende: Record<string, number>, lauf: Lauf, gegnerNr?:
     return el(
       'div',
       'eintrag',
-      symbol(`zustand_${id}`),
+      symbol(zustandssymbol(id)),
       el(
         'p',
         {},

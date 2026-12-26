@@ -274,7 +274,9 @@ function wennSatz(b: Extract<Baustein, { t: 'wenn' }>, u: Umfeld): string {
     const w = (z: Zahl) => marke(schutzWert(u, zahl(u, z)))
     return `${w(nein.wert)} Schutz, in Fahrt ${w(ja.wert)}.`
   }
-  const sonst = b.sonst ? ` Sonst: ${zeilen(b.sonst, u).join(' ')}` : ''
+  // Ein Fundstück ist sicher eines: Der andere Zweig stünde mit falsch verstärkten Zahlen da.
+  const entschieden = b.bed.art === 'fundstueck' && u.faktor !== undefined && !u.echo
+  const sonst = b.sonst && !entschieden ? ` Sonst: ${zeilen(b.sonst, u).join(' ')}` : ''
   return `${bedingungstext(b.bed)}: ${zeilen(b.dann, u).join(' ')}${sonst}`
 }
 

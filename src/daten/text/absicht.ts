@@ -1,6 +1,6 @@
 // Was eine Maschine vorhat, in Worten.
 import { absichtSchaden } from '../../sim/kampf.ts'
-import { maschinenSchaden } from '../../sim/rechnen.ts'
+import { hatZustand, maschinenSchaden } from '../../sim/rechnen.ts'
 import type { Lauf, MaschinenBaustein, Textzeile } from '../../sim/typen.ts'
 import { karte as karteDef, maschine, zustand } from '../index.ts'
 import { mitBegriffen } from './fachwoerter.ts'
@@ -56,6 +56,7 @@ export function absichttext(lauf: Lauf, gegnerNr: number): Textzeile {
   if (!g) return []
   const zug = maschine(g.id).zuege[g.absicht.zug]
   if (!zug) return []
+  if (hatZustand(g, 'eingefroren')) return mitBegriffen(`${zug.name}: fällt aus.`)
   const angriff = zug.tu.find((b) => b.t === 'angriff')
   const kommt = absichtSchaden(lauf, gegnerNr)
   let schaden = ''

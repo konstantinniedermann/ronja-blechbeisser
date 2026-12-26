@@ -13,6 +13,7 @@ import {
   symbol,
   symbolpfad,
   tausche,
+  zustandssymbol,
   type Heldenbild,
 } from '../bild.ts'
 import { el, schreibe, setzeStil } from '../dom.ts'
@@ -311,7 +312,14 @@ export function erstelleBuehne(
   function zeichneAbsicht(a: Ansicht, g: Gegner, schaden: AbsichtSchaden | null) {
     const zug = MASCHINEN[g.id]?.zuege[g.absicht.zug]
     const arten = (zug?.absicht ?? []).slice(0, 2)
-    const zahl = schaden ? (schaden.mal > 1 ? `${schaden.mal}×${schaden.schaden}` : `${schaden.schaden}`) : ''
+    // Ungleiche Treffer stehen als Summe da, die Reihe hätte neben drei anderen Maschinen nicht Platz.
+    const einzeln = schaden?.treffer
+    const zahl = !schaden
+      ? ''
+      : einzeln
+        ? String(einzeln.reduce((a, b) => a + b, 0))
+        : `${schaden.mal > 1 ? `${schaden.mal}×` : ''}${schaden.schaden}`
+    const sagt = einzeln ? einzeln.join(', ') : zahl
     a.absicht.replaceChildren(
       ...arten.map((art) => symbol(`absicht_${art}`)),
       ...(zahl ? [el('b', '', zahl)] : []),
@@ -319,7 +327,7 @@ export function erstelleBuehne(
     a.absicht.classList.toggle('angriff', Boolean(schaden))
     a.absicht.classList.remove('vorbei')
     a.absicht.hidden = arten.length === 0
-    a.absicht.setAttribute('aria-label', zug ? `${KAMPF.hatVor}: ${zug.name}${zahl ? ` ${zahl}` : ''}` : '')
+    a.absicht.setAttribute('aria-label', zug ? `${KAMPF.hatVor}: ${zug.name}${sagt ? ` ${sagt}` : ''}` : '')
   }
 
   function stelleHeld(b: Heldenbild) {
@@ -596,7 +604,7 @@ export function erstelleBuehne(
       case 'zustand':
         rechne(e.wer, (s) => (s.zustaende = { ...s.zustaende, [e.z]: e.jetzt }))
         if (e.n <= 0) return 0
-        schwebe(e.wer, 'zust', symbol(`zustand_${e.z}`), `+${e.n}`)
+        schwebe(e.wer, 'zust', symbol(zustandssymbol(e.z)), `+${e.n}`)
         return 140
       case 'abgewehrt':
         schwebe(e.wer, 'wort', symbol('zustand_blech'), KAMPF.abgewehrt)

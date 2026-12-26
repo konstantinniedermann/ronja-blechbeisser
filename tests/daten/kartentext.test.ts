@@ -266,6 +266,21 @@ describe('Zahlen', () => {
     expect(alsText(absichttext(l.l, l.g0.nr))).toBe('Tempo erhöhen: läuft ins Leere.')
   })
 
+  it('absichttext: Bei Eingefrorenen fällt jede Handlung aus, welcher Art auch immer', () => {
+    const arten = new Set<string>()
+    for (const m of gemeinsame(MASCHINEN))
+      for (const zug of Object.values(m.zuege)) {
+        const p = probe({ gegner: [m.id] })
+        p.g0.absicht = { zug: zug.id }
+        p.g0.zustaende.eingefroren = 1
+        expect(alsText(absichttext(p.l, p.g0.nr))).toBe(`${zug.name}: fällt aus.`)
+        for (const a of zug.absicht) arten.add(a)
+      }
+    expect([...arten].sort()).toEqual(
+      ['angriff', 'laden', 'pause', 'ruf', 'schrott', 'schutz', 'schwaechen', 'staerken'].sort(),
+    )
+  })
+
   it('absichttext nennt den gerechneten Schaden, auch bei verstärkten Gruppen', () => {
     GRUPPEN.stark = { id: 'stark', akt: 3, art: 'normal', maschinen: ['waschmaschine'], staerke: 1.6 }
     try {

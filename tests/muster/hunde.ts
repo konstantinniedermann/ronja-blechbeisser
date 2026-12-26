@@ -10,7 +10,7 @@ import {
   vergraben,
   z,
 } from '../../src/daten/bausteine.ts'
-import { HELDEN, KARTEN } from '../../src/daten/index.ts'
+import { HELDEN, KARTEN, RELIKTE } from '../../src/daten/index.ts'
 import type { Baustein, HeldId, KarteDef } from '../../src/sim/typen.ts'
 
 function karte(id: string, name: string, held: HeldId, tu: Baustein[], mehr: Partial<KarteDef> = {}): void {
@@ -30,6 +30,11 @@ karte('pFrost', 'Probefrost', 'ivy', [gib('frost', z(3), 'eins')], { art: 'trick
 karte('pEcho', 'Proberuf', 'ava', [schaden(z(6)), schutz(z(3))], { echo: true, kosten: 0 })
 karte('pGraben', 'Probeloch', 'tschiggi', [vergraben(z(1))], { art: 'trick', kosten: 0 })
 karte('pTief', 'Probehieb', 'tschiggi', [schaden(z(8))], { vergraebtSich: true })
+
+RELIKTE.pRaureif = {
+  ...{ id: 'pRaureif', name: 'Probereif', stufe: 'klein' },
+  haken: [{ wann: 'getroffen', tu: [gib('frost', z(1), 'eins')] }],
+}
 
 for (const [id, name] of Object.entries({
   gaius: 'Gaius',
