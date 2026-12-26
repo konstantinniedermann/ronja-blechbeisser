@@ -1,6 +1,6 @@
 // Gaius: Steinsockel statt Schwungleiste. Bis zur Linie hält der Schutz (Standfest), darüber liegt er lose.
 import { begriff } from '../../../daten/kartentext.ts'
-import { standfest, wuchtJetzt } from '../../../sim/rechnen.ts'
+import { regel, standfest, wuchtJetzt } from '../../../sim/rechnen.ts'
 import { symbol } from '../../bild.ts'
 import { el, schreibe } from '../../dom.ts'
 import { ZEICHEN } from '../../texte.ts'
@@ -43,8 +43,16 @@ export const zeichen: Zeichenbau = () => {
       schreibe(mehr, lose ? `+${lose}` : '')
     },
     fenster: (l) => [
-      eintrag(symbol('schutz'), ZEICHEN.gaius.standfest(standfest(l)), ZEICHEN.gaius.haelt(standfest(l))),
-      eintrag(symbol('wucht'), ZEICHEN.gaius.wucht(wuchtJetzt(l).wucht), begriff('rempeln').text),
+      eintrag(
+        symbol('schutz'),
+        ZEICHEN.gaius.standfest(standfest(l)),
+        regel(l, 'behaeltSchutz') > 0 ? ZEICHEN.gaius.haeltAlles : ZEICHEN.gaius.haelt(standfest(l)),
+      ),
+      eintrag(
+        symbol('wucht'),
+        ZEICHEN.gaius.wucht(wuchtJetzt(l).wucht),
+        regel(l, 'remplerGratis') > 0 ? ZEICHEN.gaius.gratis : begriff('rempeln').text,
+      ),
     ],
   }
 }

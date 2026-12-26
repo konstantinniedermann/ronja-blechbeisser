@@ -508,7 +508,10 @@ export const ZEICHEN = {
     sagt: (haelt: number, wucht: number) => `Standfest bis ${haelt} Schutz. Ein Rempler hätte ${wucht} Wucht`,
     standfest: (n: number) => `Standfest ${n}`,
     haelt: (n: number) => `Bis zu ${n} Schutz bleiben stehen. Was darüber liegt, ist im nächsten Zug weg.`,
+    haeltAlles: 'Im nächsten Zug bleibt aller Schutz stehen, egal wie viel es ist.',
     wucht: (n: number) => `${n} Wucht hätte ein Rempler jetzt`,
+    gratis:
+      'Bis Zugende gilt: Die Hälfte deines Schutzes zählt als Wucht und bleibt trotzdem stehen. Jede Karte mit Rempeln ist ein Rempler.',
   },
   hera: {
     sagt: (n: number) => (n ? mehrzahl(n, 'Ball liegt', 'Bälle liegen') : 'Kein Ball liegt'),

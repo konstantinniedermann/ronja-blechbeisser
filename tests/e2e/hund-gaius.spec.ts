@@ -90,6 +90,38 @@ test('Schwerpunkt und Sandsack heben die Linie, das Fenster erklärt sie', async
   await expect(f).toContainText('11 Wucht')
 })
 
+test('Kuscheldecke, Unbeirrbar und zwei Denkmäler: Das Fenster sagt, was jetzt gilt, alle Bilder sind da', async ({
+  kampf,
+}) => {
+  const { page } = kampf
+  const f = page.getByRole('dialog')
+  const bleibt = 'Im nächsten Zug bleibt aller Schutz stehen'
+  const verfaellt = 'Was darüber liegt, ist im nächsten Zug weg'
+  const gratis = 'zählt als Wucht und bleibt trotzdem stehen'
+  const bezahlt = 'Die Hälfte deines Schutzes geht weg'
+
+  await kampf.oeffne({ ...LAGE, schutz: 24, zustaende: { denkmal: 1, denkmalPlus: 1 } })
+  await expect(page.locator('.k-tafel .zustand img')).toHaveCount(2)
+  await page.locator('.k-tafel').tap()
+  await expect(f).toContainText(verfaellt)
+  await expect(f).toContainText(bezahlt)
+  await expect(f.locator('.eintrag img')).toHaveCount(4)
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('img.fehlt')).toHaveCount(0)
+
+  await kampf.oeffne({ ...LAGE, schutz: 24, zustaende: { decke: 1 } })
+  await page.locator('.k-tafel').tap()
+  await expect(f).toContainText(bleibt)
+  await expect(f).not.toContainText(verfaellt)
+  await expect(f).toContainText(bezahlt)
+
+  await kampf.oeffne({ ...LAGE, schutz: 24, zustaende: { unbeirrbar: 1 } })
+  await page.locator('.k-tafel').tap()
+  await expect(f).toContainText(verfaellt)
+  await expect(f).toContainText(gratis)
+  await expect(f).not.toContainText(bezahlt)
+})
+
 test('ein ganzer Kampf: Schutz legen, neu laden, rempeln, bis zum Sieg', async ({ page }) => {
   test.skip(...nurLokal)
   test.setTimeout(120_000)
