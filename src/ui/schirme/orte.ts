@@ -8,6 +8,7 @@ import { el, knopf, type Kind } from '../dom.ts'
 import { kleineKarte, textzeile } from '../karte.ts'
 import { ALLG, EIGEN, fuerHund, KISTE, LOHN, RAST, SPUR, STAND, trenne } from '../texte.ts'
 import { frage, kartenFenster, leckerliFenster, reliktFenster } from './fenster.ts'
+import { hinweisTafel } from './hinweise.ts'
 import { kopf } from './kopf.ts'
 import {
   darf,
@@ -159,6 +160,11 @@ export function lohnSchirm(app: App): Schirmbau {
       titel: boss ? LOHN.boss : LOHN.titel,
       text: boss ? fuerHund(LOHN.bossText, hundename(l.held)) : LOHN.text,
       klasse: 'lohn',
+      hinweis: hinweisTafel(
+        app,
+        'lohn',
+        ...(posten.some((p) => p?.art === 'relikt' || p?.art === 'reliktWahl') ? ['relikt' as const] : []),
+      ),
       inhalt: [el('div', 'liste', ...posten.map(teil))],
       fuss: [
         knopf(
@@ -245,6 +251,7 @@ export function standSchirm(app: App): Schirmbau {
       titel: STAND.titel,
       text: STAND.text,
       klasse: 'standschirm',
+      hinweis: hinweisTafel(app, 'stand'),
       inhalt: [
         abteilung('karte', STAND.karten),
         abteilung('relikt', STAND.relikte),
@@ -292,6 +299,7 @@ export function rastSchirm(app: App): Schirmbau {
       titel: RAST.titel,
       text: getan ? (geuebt ? RAST.geuebt : RAST.geschlafen) : RAST.text,
       klasse: 'mittig rastschirm',
+      hinweis: getan ? null : hinweisTafel(app, 'rast'),
       inhalt: [
         bild(bildpfad('karten', `${l.held}_${getan && !geuebt ? 'schmusen' : 'liegen'}`), 'ortsbild'),
         ergebnis(app),
@@ -347,6 +355,7 @@ export function kisteSchirm(app: App): Schirmbau {
       titel: KISTE.titel,
       text: id ? KISTE.text : KISTE.leer,
       klasse: 'mittig',
+      hinweis: hinweisTafel(app, 'relikt'),
       inhalt: [
         symbol(id ? 'ort_kiste' : 'kiste_offen', 'ortsbild'),
         id
@@ -431,6 +440,7 @@ export function spurSchirm(app: App): Schirmbau {
       titel: d.name,
       text: offen ? d.text : s.ergebnis!,
       klasse: 'spurschirm',
+      hinweis: offen ? hinweisTafel(app, 'spur') : null,
       inhalt: [
         zeigt ? bild(zeigt, 'ortsbild') : null,
         offen ? el('div', 'liste', ...d.wahl.map(moeglich)) : ergebnis(app),

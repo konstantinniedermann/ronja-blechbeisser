@@ -39,6 +39,8 @@ export interface Muster {
   schnell?: boolean
   wenigerBewegung?: 'system' | 'an' | 'aus'
   hinweise?: boolean
+  /** Erklärungen bei Bedarf: alle oder nur diese */
+  tipps?: true | string[]
 }
 
 const START = [

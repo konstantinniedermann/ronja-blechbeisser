@@ -316,3 +316,60 @@
 .erzaehlt .knopf {
   margin-top: var(--r2);
 }
+
+/* Drei Stationen bis zum Werk */
+.ziel {
+  display: grid;
+  gap: var(--r2);
+  padding: var(--r2) 0 0;
+  border-top: 2px solid rgb(255 255 255 / 0.14);
+}
+.stationen {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stationen li {
+  position: relative;
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  justify-items: center;
+  color: var(--text-leise);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+.stationen b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--umriss);
+  border-radius: 50%;
+  background: var(--nacht-tief);
+}
+/* Strich zur vorigen Station */
+.stationen li + li::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  right: calc(50% + 20px);
+  left: calc(-50% + 16px);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--nacht-tief);
+}
+.stationen .geschafft b,
+.stationen .geschafft + li::before {
+  background: var(--besser);
+  color: var(--tinte);
+}
+.stationen .jetzt {
+  color: var(--licht);
+}
+.stationen .jetzt b {
+  background: var(--licht);
+  color: var(--tinte);
+}

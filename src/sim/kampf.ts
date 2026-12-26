@@ -280,6 +280,27 @@ export interface AbsichtSchaden {
   treffer?: number[]
 }
 
+/** Zugende samt Gegnerzug auf einer Kopie, ohne Zufall und ohne Folgen */
+function rechneZugende(l: Lauf, e: Ereignis[] | null): NonNullable<Lage['voraus']> {
+  const voraus: NonNullable<Lage['voraus']> = new Map()
+  const x: Lage = { ...neueLage(kopiereKampf(l), e), vorschau: true, voraus }
+  x.k.wahl = null
+  x.k.rest = []
+  raeumeAuf(x)
+  if (!x.ende) gegnerzug(x)
+  return voraus
+}
+
+/** So viel Kraft verliert der Held, wenn der Zug jetzt endet: was am Schutz vorbeikommt, auch durch Karten auf der Hand.
+ * Ist es mindestens seine ganze Kraft, schläft er ein. Was vom Zufall abhängt, zählt nicht mit. */
+export function kommtDurch(l: Lauf): number {
+  if (!l.kampf) return 0
+  const e: Ereignis[] = []
+  rechneZugende(l, e)
+  const summe = e.reduce((s, x) => s + (x.art === 'schaden' && x.wer === 'held' ? x.kraft : 0), 0)
+  return Math.min(l.kraft, summe)
+}
+
 /** Schaden je Treffer für jede stehende Maschine, null ohne Angriff: was geschähe, wenn der Zug jetzt endete. Dafür läuft
  * das Zugende samt Gegnerzug auf einer Kopie ab, also zählt auch, was Maschinen weiter links vorher tun. Was von
  * verdeckten Karten oder vom Zufall abhängt, bleibt offen. Wer alle Zahlen braucht, ruft das hier einmal auf statt absichtSchaden je Maschine. */
@@ -294,15 +315,7 @@ export function absichten(l: Lauf): Map<number, AbsichtSchaden | null> {
       : maschine(g.id).zuege[g.absicht.zug]?.tu.find((b) => b.t === 'angriff'),
   }))
   let voraus: Lage['voraus'] = null
-  if (angriffe.some((a) => a.b)) {
-    const neu = kopiereKampf(l)
-    voraus = new Map()
-    const x: Lage = { ...neueLage(neu, null), vorschau: true, voraus }
-    x.k.wahl = null
-    x.k.rest = []
-    raeumeAuf(x)
-    if (!x.ende) gegnerzug(x)
-  }
+  if (angriffe.some((a) => a.b)) voraus = rechneZugende(l, null)
   for (const { g, b } of angriffe) {
     if (!b) {
       ergebnis.set(g.nr, null)

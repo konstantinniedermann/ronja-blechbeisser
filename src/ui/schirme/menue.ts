@@ -2,9 +2,11 @@
 import { el, knopf } from '../dom.ts'
 import { SCHALTER } from '../../daten/index.ts'
 import type { Lauf } from '../../sim/typen.ts'
-import { ENDLOS, fuerHund, MENUE, TAG } from '../texte.ts'
+import { symbol } from '../bild.ts'
+import { ENDLOS, fuerHund, HILFE, MENUE, TAG } from '../texte.ts'
 import { schalterliste } from './einstellungen.ts'
 import { frage } from './fenster.ts'
+import { hilfeFenster } from './hinweise.ts'
 import { datumstext, hundename, modusname } from './logik.ts'
 import type { App } from './schirm.ts'
 
@@ -35,6 +37,7 @@ export function menueFenster(app: App): void {
         'div',
         'scroll stapel',
         el('p', 'leise', MENUE.gespeichert),
+        knopf([symbol('ort_spur'), HILFE.knopf], () => hilfeFenster(app)),
         schalterliste(app),
         regeln(l),
         el('p', 'leise seedzeile', `${MENUE.stufe(l.stufe)}, ${MENUE.seed} `, el('b', 'seed', l.seed)),

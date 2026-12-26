@@ -188,7 +188,13 @@ Die Zeichen stehen für Symbole aus `public/assets/symbole/`.
 - Fachwörter im Text sind unterstrichen, ein Tipp erklärt sie. Gegner antippen: Zustände, Absicht im Klartext.
 - Hand bis 10 Karten: ab 6 enger, die gewählte schiebt die anderen zur Seite. Tippflächen mindestens 44 CSS-Pixel.
 - Computer: Spielfeld in der Mitte, höchstens 520 breit; Maus, Tasten 1 bis 0, E für Zugende, Escape. Handy quer: Hinweis zum Drehen. Prüfgrössen 360 × 640, 390 × 844, 430 × 932, 1280 × 800.
-- **Einführung:** erster Kampf mit fünf Hinweisen (lesen, spielen, Absicht, Schutz, Zug beenden), je höchstens zehn Wörter, überspringbar.
+- **Fenster:** Die Seite steht fest und rollt nie. Nur lange Listen rollen, in ihrem Rahmen.
+- **Kleine Karten** zeigen bis zu drei Wirkungen als Symbol mit Zahl, automatisch aus den Bausteinen. Gestrichelt: nur unter einer Bedingung. Ein Plus: Es gibt noch mehr.
+- **Ziel wählen:** Fehlt einer gewählten Karte oder einem Leckerli das Ziel, tragen die Maschinen Zielmarken, und ein Satz sagt, was zu tippen ist, bis es geschieht.
+- **Was das Zugende kostet:** Über «Zug beenden» steht die Kraft, die verloren geht. Schutz der gewählten Karte ist abgezogen. Rot und pochend: Der Hund schliefe ein. Was vom Zufall abhängt, zählt nicht mit.
+- **Einführung:** im ersten Kampf sieben Schritte (Ziel, Absicht, lesen, spielen, Puste, Schutz, Zug beenden), je höchstens zwölf Wörter, überspringbar.
+- **Hinweise:** Danach wird jede Mechanik und jeder Ort einmal erklärt, sobald sie vorkommen, im Kampf höchstens eine je Runde. Ein Schalter in Einstellungen und Pause stellt alles ab, auch die Einführung. «So wird gespielt» ist die Hilfe zum Nachschlagen und bleibt immer da.
+- **Ziel des Spiels:** Der Auftakt zeigt die drei Stationen bis zum Werk, der Weg den Boss des Akts, Titel und Schlussbild den nächsten Hund oder das nächste Paket.
 - **Figuren:** Bilder sind vorgerendert, Atmen, Ausfall, Rückstoss, Wackeln und Zerfall macht CSS oder die Web Animations API. Ein Angriff dauert höchstens 450 ms, Schnellmodus halbiert alles. `prefers-reduced-motion` schaltet Wackeln und Blitze ab.
 - **Kartenbilder:** Hund in passender Pose vor farbigem Grund, dazu ein Symbol. Rahmenfarbe je Art, Zeichen je Seltenheit, nie nur Farbe.
 - **Machbarkeit belegt:** `docs/referenz/buehne.webp`, entstanden mit `grafik/deck.py`. Zu beheben: Der Weg im Garten endet vorne mit einer harten Kante.

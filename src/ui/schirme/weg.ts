@@ -6,6 +6,7 @@ import { bild, bildpfad, maschinenbild, symbol } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
 import { AKTE, ENDLOS, fuerHund, ORTSREGEL, WEG } from '../texte.ts'
 import { ortsregelFenster } from './fenster.ts'
+import { hinweisTafel } from './hinweise.ts'
 import { kopf } from './kopf.ts'
 import { gegangen, hundename, lagen, stelle, type Lage } from './logik.ts'
 import { aktmusik, aktort, akttext, ueberschrift, type App, type Schirmbau } from './schirm.ts'
@@ -128,6 +129,27 @@ function ortsschild(app: App): HTMLElement | null {
   })
 }
 
+/** Das Ziel des Akts, immer im Blick: Der Boss oben am Weg liegt beim Beginn weit ausserhalb. */
+function zielleiste(app: App): HTMLElement | null {
+  const l = app.lauf()
+  const k = l.weg.knoten.find((x) => x.art === 'boss')
+  if (!k) return null
+  const boss = bossVon(l)
+  return knopf(
+    [
+      bild(maschinenbild({ id: boss.id, phase: 0 }, '0')),
+      el(
+        'span',
+        '',
+        WEG.ziel(ortsname(l, k)),
+        el('small', '', l.endlos ? ENDLOS.zielText : l.akt === AKTE.length ? WEG.zielLetzter : WEG.zielText),
+      ),
+    ],
+    () => erklaere(app, k, 'fern'),
+    { klasse: 'blank zielleiste', attr: { 'data-f': 'ziel' } },
+  )
+}
+
 export function wegSchirm(app: App): Schirmbau {
   const l = app.lauf()
   const lage = lagen(l, gegangen(l, app.merker.hole(l).spalten))
@@ -158,6 +180,8 @@ export function wegSchirm(app: App): Schirmbau {
     'schirm laufschirm wegschirm',
     kopf(app),
     ueberschrift(WEG.titel(aktNummer(l), akttext(l)?.name ?? ''), 'nur-vorlesen'),
+    zielleiste(app),
+    hinweisTafel(app, 'weg'),
     el(
       'div',
       { klasse: 'scroll wegplatz', attr: { 'data-scroll': `weg-${l.akt}`, 'data-ziel': '.moeglich' } },

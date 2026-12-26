@@ -106,9 +106,9 @@ test('Einführung: im ersten Kampf, auch nach dem Neuladen, danach nie mehr', as
   void konsole
   const hinweis = page.locator('.k-hinweis')
   await an(page, 'kampf')
-  await expect(hinweis).toContainText(KAMPF.hinweise.lesen)
+  await expect(hinweis).toContainText(KAMPF.hinweise.ziel)
   await page.reload()
-  await expect(hinweis).toContainText(KAMPF.hinweise.lesen)
+  await expect(hinweis).toContainText(KAMPF.hinweise.ziel)
   await tippe(knopf(page, KAMPF.hinweisWeg))
   await expect(hinweis).toHaveCount(0)
   await page.reload()

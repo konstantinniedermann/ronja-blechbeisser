@@ -32,16 +32,19 @@ export interface Einstellungen {
   musik: boolean
   klaenge: boolean
   schnell: boolean
+  /** Einführung und Erklärungen für Neulinge */
+  hinweise: boolean
   wenigerBewegung: 'system' | 'an' | 'aus'
 }
 function liesEinstellungen(x: unknown): { wert: Einstellungen; neuer: boolean } | null {
   if (!istObjekt(x)) return null
-  const { musik, klaenge, schnell, wenigerBewegung: w } = x
+  const { musik, klaenge, schnell, hinweise, wenigerBewegung: w } = x
   const wert: Einstellungen = {
     ...x,
     musik: musik !== false,
     klaenge: klaenge !== false,
     schnell: schnell === true,
+    hinweise: hinweise !== false,
     wenigerBewegung: w === 'an' || w === 'aus' ? w : 'system',
   }
   return { wert, neuer: false }

@@ -306,6 +306,22 @@ const ANSICHTEN = {
   akt1: { zeige: (page) => lauf(page).then(() => ruhe(page)) },
   akt2: { zeige: (page) => lauf(page, { akt: 2 }).then(() => ruhe(page)) },
   akt3: { zeige: (page) => lauf(page, { akt: 3 }).then(() => ruhe(page)) },
+  hilfe: {
+    async zeige(page) {
+      await page.getByRole('button', { name: 'Einstellungen' }).click()
+      await page.getByRole('button', { name: 'So wird gespielt' }).click()
+      await ruhe(page)
+    },
+  },
+  'hilfe-karten': {
+    async zeige(page) {
+      await ANSICHTEN.hilfe.zeige(page)
+      await page
+        .locator('.hilfe h3')
+        .nth(2)
+        .evaluate((e) => e.scrollIntoView())
+    },
+  },
   weg: { zeige: (page) => lauf(page).then(() => weiter(page)) },
   'weg-mitte': { zeige: unterwegs(1, 5) },
   'weg-akt2': { zeige: unterwegs(2, 3) },
@@ -592,6 +608,46 @@ const KAEMPFE = {
     (page) => page.locator('.gegner').click(),
   ],
   hinweis: [{ hand: FUENF, gegner: ['toaster', 'toaster'], hinweise: true }],
+  ...Object.fromEntries(
+    [2, 3, 4, 5, 6, 7].map((n) => [
+      `hinweis${n}`,
+      [
+        { hand: FUENF, gegner: ['toaster'], hinweise: true },
+        async (page) => {
+          for (let i = 1; i < n; i++) await page.locator('.k-hinweis .knopf:not(.leise)').click()
+        },
+      ],
+    ]),
+  ),
+  'hinweis-karte': [{ hand: FUENF, gegner: ['waschmaschine'], hinweise: true }, taste('1')],
+  ...Object.fromEntries(
+    ['droht', 'mehrere', 'schwung', 'pirouette', 'bedingt', 'zustand', 'leckerli', 'stapel'].map((t) => [
+      `tipp-${t}`,
+      [
+        {
+          ...{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], schwung: 4, leckerli: ['wurstzipfel'] },
+          ...{ zug: [], ablage: ZEHN, maschinen: [{ zustaende: { matt: 2 } }], tipps: [t] },
+        },
+      ],
+    ]),
+  ),
+  toedlich: [{ hand: FUENF, gegner: ['waschmaschine', 'waschmaschine'], kraft: 6, schutz: 0 }],
+  'ziel-leckerli': [
+    { hand: FUENF, gegner: VIER.gegner, leckerli: ['klette'] },
+    async (page) => {
+      await page.locator('.fach.voll').first().click()
+      await page.getByRole('button', { name: 'Essen', exact: true }).click()
+    },
+  ],
+  sieg: [
+    { hand: ['schnapper'], gegner: ['toaster'], maschinen: [{ kraft: 3 }] },
+    async (page) => {
+      await page.keyboard.press('1')
+      await page.keyboard.press('1')
+      await page.waitForTimeout(520)
+    },
+    true,
+  ],
   gaius: [{ held: 'gaius', hand: ['pRempler', 'ducken'], gegner: ['waschmaschine'], schutz: 16 }],
   hera: [{ held: 'hera', ...BAELLE }],
   'hera-fenster': [{ held: 'hera', ...BAELLE }, (page) => page.locator('.k-zeichen').click()],

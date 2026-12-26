@@ -4,9 +4,9 @@ import { aktNummer } from '../../sim/punkte.ts'
 import type { Lauf } from '../../sim/typen.ts'
 import { bild, bildpfad, symbol } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
-import { HUNDEFOLGE, neueHundeGezeigt, tagGespielt } from '../fortschritt.ts'
+import { HUNDEFOLGE, leiste, naechsterHund, neueHundeGezeigt, tagGespielt } from '../fortschritt.ts'
 import { homescreenTipp } from '../homescreen.ts'
-import { ALLG, ENDLOS, HUNDE, MODUS, TAG, TITEL } from '../texte.ts'
+import { ALLG, ENDE, ENDLOS, HUNDE, MODUS, TAG, TITEL } from '../texte.ts'
 import { frage } from './fenster.ts'
 import { hundename, tagesdatum } from './logik.ts'
 import type { Ansicht, App, Schirmbau } from './schirm.ts'
@@ -52,6 +52,24 @@ function stelleVor(app: App): void {
   })
 }
 
+/** Worum es geht, und was als Nächstes dazukommt */
+function aussicht(app: App): HTMLElement {
+  const f = app.speicher.fortschritt()
+  const hund = naechsterHund(f)
+  const paket = leiste(f)
+  const text = hund
+    ? HUNDE.titelBald(hundename(hund.held), hund.laeufe)
+    : paket
+      ? `${ENDE.naechstes(paket.paket.name)}, ${ENDE.noch(Math.max(0, paket.bis - paket.stand))}`
+      : null
+  return el(
+    'div',
+    'aussicht',
+    hund ? bild(bildpfad('karten', `${hund.held}_wache`), 'umrissbild') : symbol('stern'),
+    el('p', '', TITEL.ziel, text ? el('small', '', text) : null),
+  )
+}
+
 export function titelSchirm(app: App): Schirmbau {
   const l = app.offen()
   const heute = tagGespielt(app.speicher.fortschritt(), tagesdatum(new Date()))
@@ -71,6 +89,7 @@ export function titelSchirm(app: App): Schirmbau {
         'div',
         'titel-unten',
         homescreenTipp(),
+        aussicht(app),
         l
           ? knopf(
               el('span', '', TITEL.weiter, el('small', '', TITEL.stand(aktNummer(l), l.kraft, l.maxKraft))),

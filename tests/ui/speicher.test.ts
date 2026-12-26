@@ -665,7 +665,13 @@ describe('Fortschritt und Einstellungen', () => {
 
   it('Einstellungen: Vorgaben, einzeln änderbar, falsche Werte einzeln ersetzt, Unbekanntes bleibt', () => {
     const s = g.tab()
-    const vorgabe = { musik: true, klaenge: true, schnell: false, wenigerBewegung: 'system' }
+    const vorgabe = {
+      musik: true,
+      klaenge: true,
+      schnell: false,
+      hinweise: true,
+      wenigerBewegung: 'system',
+    }
     expect(s.einstellungen()).toEqual(vorgabe)
     g.daten.set(
       SCHLUESSEL.einstellungen,
@@ -678,6 +684,7 @@ describe('Fortschritt und Einstellungen', () => {
       musik: false,
       klaenge: false,
       schnell: true,
+      hinweise: true,
       wenigerBewegung: 'an',
       sprache: 'de',
     })

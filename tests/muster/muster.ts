@@ -17,6 +17,9 @@ export interface Musterfenster {
   ereignisse: Ereignis[]
   beendet: number
   hinweiseErledigt: number
+  /** Erklärte Neuigkeiten; `tippsAn` schaltet sie samt Einführung ab. */
+  tipps: string[]
+  tippsAn: boolean
   /** Dasselbe Objekt wie im Kampf: Änderungen gelten mitten drin. */
   einstellungen: { schnell: boolean; wenigerBewegung: 'system' | 'an' | 'aus' }
   schliesse(): void
@@ -42,6 +45,8 @@ const muster: Musterfenster = {
   ereignisse: [],
   beendet: 0,
   hinweiseErledigt: 0,
+  tipps: [],
+  tippsAn: true,
   einstellungen: { schnell: m.schnell ?? false, wenigerBewegung: m.wenigerBewegung ?? 'system' },
   schliesse: () => schirm.schliesse(),
   zeige(neu) {
@@ -74,6 +79,16 @@ const baue = () =>
     },
     einstellungen: muster.einstellungen,
     ...(m.hinweise ? { hinweise: { erledigt: () => muster.hinweiseErledigt++ } } : {}),
+    ...(m.tipps
+      ? {
+          tipps: {
+            an: () => muster.tippsAn,
+            offen: (id) => (m.tipps === true || m.tipps!.includes(id)) && !muster.tipps.includes(id),
+            gesehen: (id) => void muster.tipps.push(id),
+            aus: () => (muster.tippsAn = false),
+          },
+        }
+      : {}),
     menue: () => {},
     beendet: () => {
       muster.beendet++

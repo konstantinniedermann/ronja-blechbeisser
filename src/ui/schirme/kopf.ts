@@ -41,7 +41,7 @@ export function kopfzeile(o: Kopfwahl): HTMLElement {
       'kopf-oben',
       marke('kraft', `${l.kraft}/${l.maxKraft}`, KOPF.kraft(l.kraft, l.maxKraft)),
       marke('knochen', l.knochen, `${l.knochen} Knochen`),
-      el('span', 'kopf-akt', KOPF.akt(aktNummer(l))),
+      el('span', 'kopf-akt', l.endlos ? KOPF.akt(aktNummer(l)) : KOPF.aktVon(l.akt)),
       knopf([symbol('deck'), String(l.deck.length)], o.deck, {
         klasse: 'blank kopf-knopf',
         sagt: KOPF.deck(l.deck.length),

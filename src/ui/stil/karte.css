@@ -202,7 +202,7 @@ button.karte {
 /* Von oben nach unten: das Wichtigste zuerst. Der linke Rand bleibt im Fächer immer sichtbar. */
 .karte-wirkungen {
   position: absolute;
-  left: calc(var(--breite) * -0.02);
+  left: calc(var(--breite) * 0.03);
   bottom: calc(var(--breite) * 0.335);
   display: grid;
   gap: calc(var(--breite) * 0.012);

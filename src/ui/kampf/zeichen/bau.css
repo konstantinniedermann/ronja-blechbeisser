@@ -16,7 +16,8 @@
 .k-zeichen {
   position: absolute;
   right: 8px;
-  bottom: calc(100% - var(--zeile) + 6px);
+  /* Darunter steht, was das Zugende kostet (.k-droht). */
+  bottom: calc(100% - var(--zeile) + 34px);
   z-index: 4;
   display: grid;
   place-items: center;

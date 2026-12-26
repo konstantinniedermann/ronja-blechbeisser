@@ -524,14 +524,25 @@ test.describe('Spielen', () => {
     await kampf.tippe(0)
     await kampf.tippe(0)
     expect(await kampf.befehle()).toEqual([])
-    await expect(kampf.page.locator('.k-meldung')).toHaveText(KAMPF.zielNoetig)
+    const satz = kampf.page.locator('.k-leitsatz')
+    await expect(satz).toHaveText(KAMPF.zielNoetig)
+    // Er bleibt stehen, und jede Maschine trägt eine Zielmarke, beides frei von der Lesekarte und den Absichten.
+    await kampf.page.waitForTimeout(1700)
+    await expect(satz).toBeVisible()
+    await expect(kampf.page.locator('.zielmarke:visible')).toHaveCount(2)
+    const lese = (await kampf.lesekarte.boundingBox())!
+    const s = (await satz.boundingBox())!
+    expect(s.y + s.height).toBeLessThan(lese.y)
+    for (const i of [0, 1])
+      expect((await kampf.gegner(i).locator('.absicht').boundingBox())!.y).toBeGreaterThan(s.y + s.height - 1)
     // Die Lesekarte ist noch offen, die Tafel über der Maschine bleibt trotzdem antippbar.
     const p = await kampf.mitte(kampf.gegner(1).locator('.absicht'))
     await kampf.page.touchscreen.tap(p.x, p.y)
     const [, zweite] = await kampf.maschinen()
     expect(await kampf.befehle()).toMatchObject([{ art: 'spiele', ziel: zweite!.nr }])
     // Die Aufforderung ist erfüllt und verschwindet sofort.
-    expect(await kampf.page.locator('.k-meldung').isVisible()).toBe(false)
+    expect(await satz.isVisible()).toBe(false)
+    await expect(kampf.page.locator('.zielmarke:visible')).toHaveCount(0)
     await kampf.stimmt()
   })
 
@@ -1217,22 +1228,38 @@ test.describe('Tastatur und Vorlesen', () => {
 })
 
 test.describe('Einführung', () => {
-  test('fünf Hinweise, je höchstens zehn Wörter', async ({ kampf }) => {
-    const texte = Object.values(KAMPF.hinweise)
-    expect(texte).toHaveLength(5)
-    for (const t of texte) expect(t.split(/\s+/).length).toBeLessThanOrEqual(10)
+  test('führt Schritt für Schritt, je höchstens zwölf Wörter', async ({ kampf }) => {
+    const alle = Object.keys(KAMPF.hinweise) as (keyof typeof KAMPF.hinweise)[]
+    expect(alle).toEqual(['ziel', 'absicht', 'lesen', 'spielen', 'puste', 'schutz', 'zugEnde'])
+    for (const t of Object.values(KAMPF.hinweise)) expect(t.split(/\s+/).length, t).toBeLessThanOrEqual(12)
+    for (const t of Object.values(KAMPF.tipps)) expect(t.split(/\s+/).length, t).toBeLessThanOrEqual(20)
     await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'], hinweise: true })
     const hinweis = kampf.page.locator('.k-hinweis')
-    await expect(hinweis).toContainText(KAMPF.hinweise.lesen)
-    await kampf.tippe(0)
-    await expect(hinweis).toContainText(KAMPF.hinweise.spielen)
-    await kampf.tippe(0)
-    let nr = 3
-    for (const h of ['absicht', 'schutz', 'zugEnde'] as const) {
+    const weiter = hinweis.getByRole('button', { name: KAMPF.hinweisWeiter })
+    for (const [i, h] of alle.entries()) {
       await expect(hinweis).toContainText(KAMPF.hinweise[h])
-      await expect(hinweis.locator('small')).toHaveText(`${nr++}/5`)
-      if (h !== 'zugEnde') await hinweis.getByRole('button', { name: KAMPF.hinweisWeiter }).click()
+      await expect(hinweis.locator('small')).toHaveText(`${i + 1}/${alle.length}`)
+      if (h === 'lesen' || h === 'spielen') await kampf.tippe(0)
+      else if (h !== 'zugEnde') await weiter.click()
+      // Solange die Karte offen ist, steht der nächste Schritt über den Maschinen und verdeckt sie nicht.
+      if (h === 'lesen') {
+        await expect(kampf.lesekarte).toBeVisible()
+        await expect(hinweis).toBeHidden()
+        await expect(kampf.page.locator('.k-leitsatz')).toHaveText(KAMPF.hinweise.spielen)
+      }
+      if (h === 'lesen') {
+        // Schritt 4 geschieht auf der offenen Karte.
+        await kampf.tippe(0)
+        await kampf.ruhe()
+        break
+      }
     }
+    for (const h of ['puste', 'schutz'] as const) {
+      await expect(hinweis).toContainText(KAMPF.hinweise[h])
+      await weiter.click()
+    }
+    await expect(hinweis).toContainText(KAMPF.hinweise.zugEnde)
+    await expect(kampf.zugEnde).toHaveClass(/gemeint/)
     await kampf.zugEnde.click()
     await expect(hinweis).toHaveCount(0)
     expect(await kampf.hinweiseErledigt()).toBe(1)
@@ -1241,27 +1268,25 @@ test.describe('Einführung', () => {
   test('jeder Hinweis behält seine Nummer, auch wenn ein späterer schon erledigt ist', async ({ kampf }) => {
     await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'], hinweise: true })
     const nummer = kampf.page.locator('.k-hinweis small')
-    await expect(nummer).toHaveText('1/5')
+    await expect(nummer).toHaveText('1/7')
     await kampf.zugEnde.click()
     await kampf.ruhe()
-    await expect(kampf.page.locator('.k-hinweis')).toContainText(KAMPF.hinweise.lesen)
-    await expect(nummer).toHaveText('1/5')
+    await expect(kampf.page.locator('.k-hinweis')).toContainText(KAMPF.hinweise.ziel)
+    await expect(nummer).toHaveText('1/7')
   })
 
   test('verdeckt weder die offene Karte noch die Ziele', async ({ kampf }) => {
     await kampf.page.setViewportSize({ width: 360, height: 640 })
     await kampf.oeffne({ hand: FUENF, gegner: ['toaster', 'waschmaschine'], hinweise: true })
     const hinweis = kampf.page.locator('.k-hinweis')
-    await kampf.page.getByRole('button', { name: KAMPF.hinweisWeiter }).click()
-    await kampf.page.getByRole('button', { name: KAMPF.hinweisWeiter }).click()
-    await expect(hinweis).toContainText(KAMPF.hinweise.absicht)
+    await expect(hinweis).toContainText(KAMPF.hinweise.ziel)
     await kampf.tippe(0)
     await expect(kampf.lesekarte).toBeVisible()
     await expect(hinweis).toBeHidden()
     const p = await kampf.mitte(kampf.gegner(1).locator('.balken'))
     await kampf.page.touchscreen.tap(p.x, p.y)
     expect((await kampf.befehle()).map((b) => b.art)).toEqual(['spiele'])
-    await expect(hinweis).toContainText(KAMPF.hinweise.absicht)
+    await expect(hinweis).toContainText(KAMPF.hinweise.ziel)
     await expect(hinweis).toBeVisible()
   })
 
@@ -1613,4 +1638,62 @@ test.describe('Masse und Bewegung', () => {
       expect(alle.length).toBeGreaterThan(3)
     })
   }
+})
+
+test.describe('Erklärungen bei Bedarf', () => {
+  test('eine je Runde, das Dringendste zuerst, jede nur einmal', async ({ kampf }) => {
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine', 'waschmaschine'], kraft: 72, tipps: true })
+    const tipp = kampf.page.locator('.k-hinweis')
+    await expect(tipp).toContainText(KAMPF.tipps.droht)
+    await tipp.getByRole('button', { name: KAMPF.tippVerstanden }).click()
+    await expect(tipp).toHaveCount(0)
+    await kampf.zugEnde.click()
+    await kampf.ruhe()
+    await expect(tipp).toContainText(KAMPF.tipps.mehrere)
+    // Wer weiterspielt, statt zu bestätigen, hat sie auch gesehen.
+    await kampf.zugEnde.click()
+    await kampf.ruhe()
+    expect(await kampf.page.evaluate(() => window.muster.tipps.slice(0, 2))).toEqual(['droht', 'mehrere'])
+    expect(await kampf.befehle()).toHaveLength(2)
+  })
+
+  test('«Keine Hinweise» schaltet alles ab, auch die Einführung', async ({ kampf }) => {
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'], tipps: true })
+    await kampf.page.getByRole('button', { name: KAMPF.tippAus }).click()
+    await expect(kampf.page.locator('.k-hinweis')).toHaveCount(0)
+    expect(await kampf.page.evaluate(() => window.muster.tippsAn)).toBe(false)
+    await kampf.zugEnde.click()
+    await kampf.ruhe()
+    await expect(kampf.page.locator('.k-hinweis')).toHaveCount(0)
+  })
+
+  test('andere Hunde stellen zuerst ihre Eigenheit vor', async ({ kampf }) => {
+    await kampf.oeffne({ held: 'gaius', gegner: ['waschmaschine'], tipps: true })
+    await expect(kampf.page.locator('[data-tipp=hund-gaius]')).toContainText('Rempler')
+  })
+})
+
+test.describe('Was das Zugende kostet', () => {
+  test('die Zahl über «Zug beenden» ist genau der Verlust', async ({ kampf }) => {
+    for (const schutz of [0, 5, 60]) {
+      await kampf.page.evaluate(() => sessionStorage.clear()).catch(() => {})
+      await kampf.oeffne({ hand: ['oelfleck'], gegner: ['waschmaschine', 'toaster'], kraft: 60, schutz })
+      const droht = kampf.page.locator('.k-droht')
+      const n = (await droht.isVisible()) ? Number((await droht.innerText()).replace('−', '')) : 0
+      await kampf.zugEnde.click()
+      await kampf.ruhe()
+      expect(60 - (await kampf.page.evaluate(() => window.muster.lauf.kraft)), `Schutz ${schutz}`).toBe(n)
+      if (schutz === 0) expect(n).toBeGreaterThan(0)
+    }
+  })
+
+  test('eine gewählte Schutzkarte macht sie kleiner, tödlich warnt sie', async ({ kampf }) => {
+    await kampf.oeffne({ hand: ['ducken'], gegner: ['waschmaschine'], kraft: 6, schutz: 0 })
+    const droht = kampf.page.locator('.k-droht')
+    await expect(droht).toHaveClass(/toedlich/)
+    await kampf.oeffne({ hand: ['ducken'], gegner: ['waschmaschine'], kraft: 60, schutz: 0 })
+    const vorher = Number((await droht.innerText()).replace('−', ''))
+    await kampf.tippe(0)
+    await expect(droht).toHaveText(`−${vorher - 5}`)
+  })
 })

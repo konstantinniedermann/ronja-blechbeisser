@@ -155,7 +155,8 @@ export function erstelleBuehne(
     const absicht = el('span', 'absicht')
     const balken = erstelleBalken()
     const zeile = el('span', 'zustaende')
-    const tafelE = el('span', 'g-tafel', absicht, balken.e, zeile)
+    const marke = el('span', { klasse: 'zielmarke', attr: { 'aria-hidden': true } })
+    const tafelE = el('span', 'g-tafel', absicht, balken.e, zeile, marke)
     const ballreihe = el('span', 'g-baelle')
     const thermometer = el('span', { klasse: 'thermometer', attr: { 'data-z': 'frost' } })
     const e = el(
@@ -382,6 +383,52 @@ export function erstelleBuehne(
       art: 'blitz',
     })
   }
+  /** Kurzer Stern an der Stelle des Treffers */
+  function schlageEin(wer: Wer, gross: number) {
+    if (bewegung.ruhig()) return
+    const p = mitte(wer)
+    const e = el('span', 'einschlag')
+    schweben.append(e)
+    const bei = (s: number, grad: number) => ({
+      transform: `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) rotate(${grad}deg) scale(${s})`,
+    })
+    bewegung.spiele(
+      e,
+      [
+        { ...bei(gross * 0.3, -20), opacity: 1 },
+        { ...bei(gross, 8), opacity: 1, offset: 0.35 },
+        { ...bei(gross * 1.25, 16), opacity: 0 },
+      ],
+      260,
+      { danach: () => e.remove() },
+    )
+  }
+  /** Schrauben und Blech fliegen weg. */
+  function streue(p: Punkt, anzahl: number, weite: number) {
+    if (bewegung.ruhig()) return
+    for (let i = 0; i < anzahl; i++) {
+      const e = el('span', `splitter s${i % 3}`)
+      schweben.append(e)
+      const w = (i / anzahl) * 2 * Math.PI + 0.4
+      const f = weite * (0.7 + 0.3 * ((i * 7) % 5) * 0.4)
+      const bei = (x: number, y: number, grad: number) =>
+        `translate(${p.x + x}px, ${p.y + y}px) translate(-50%, -50%) rotate(${grad}deg)`
+      bewegung.spiele(
+        e,
+        [
+          { transform: bei(0, 0, 0), opacity: 1 },
+          {
+            transform: bei(Math.cos(w) * f, Math.sin(w) * f * 0.7 - weite * 0.4, 260),
+            opacity: 1,
+            offset: 0.55,
+          },
+          { transform: bei(Math.cos(w) * f * 1.25, Math.sin(w) * f * 0.7 + weite * 0.5, 420), opacity: 0 },
+        ],
+        620,
+        { kurve: 'ease-out', danach: () => e.remove() },
+      )
+    }
+  }
   function springe(ziel: Wer) {
     const von = mitte('held')
     const nach = mitte(ziel)
@@ -566,6 +613,7 @@ export function erstelleBuehne(
               },
             )
             blitze(heldStand)
+            schlageEin('held', Math.min(1.4, 0.7 + e.kraft / 25))
             if (e.kraft >= 15) wackle(wohin, 7)
           } else wackle(heldStand, 3)
           return 200
@@ -582,6 +630,8 @@ export function erstelleBuehne(
             240,
           )
           blitze(a.stand)
+          schlageEin(e.wer, Math.min(1.5, 0.7 + e.kraft / 25))
+          if (e.kraft >= 15) wackle(wohin, 4)
         } else if (a) wackle(a.stand, 3)
         return dreht || (imSprung && letztesZiel !== e.wer) ? 70 : 110
       }
@@ -653,6 +703,7 @@ export function erstelleBuehne(
           300,
           { kurve: 'ease-in' },
         )
+        streue(mitte(e.nr), 8, Math.max(50, a.b * 0.45))
         return 240
       }
       case 'eingesaugt':
@@ -741,6 +792,18 @@ export function erstelleBuehne(
       richte()
     },
     pose: stelleHeld,
+    /** Nach dem letzten Schlag: Der Hund hüpft, und es regnet Schrauben. */
+    feiere() {
+      const m = o.masse()
+      stelleHeld('ruhe')
+      bewegung.spiele(
+        heldStand,
+        [0, -18, 0, -11, 0].map((y) => ({ transform: `translateY(${y}px)` })),
+        640,
+        { art: 'wackeln' },
+      )
+      streue({ x: m.b / 2, y: m.boden * 0.7 }, 14, m.b * 0.42)
+    },
     /** Kommender Verlust je Maschine und eigener Zuwachs an Schutz; null räumt alles weg. */
     zeigeVorschau(v: { gegner: Map<number, Verlust>; schutz: number[] } | null) {
       for (const a of ansichten) a.balken.vorschau((a.kraft > 0 && v?.gegner.get(a.nr)) || null)

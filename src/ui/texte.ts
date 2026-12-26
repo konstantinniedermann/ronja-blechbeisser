@@ -4,6 +4,7 @@ import type { HeldId } from '../sim/typen.ts'
 export const TITEL = {
   name: 'Ronja',
   untertitel: 'Blechbeisser',
+  ziel: 'Das Werk am Pass baut Maschinen mit Beinen. Geh hin und stell es ab.',
   weiter: 'Weiterspielen',
   neu: 'Neuer Lauf',
   stand: (akt: number, kraft: number, max: number) => `Akt ${akt}, ${kraft} von ${max} Kraft`,
@@ -70,6 +71,7 @@ export const KOPF = {
   kraft: (n: number, max: number) => `Kraft ${n} von ${max}`,
   akt: (n: number) =>
     `Akt ${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n - 1] ?? n}`,
+  aktVon: (n: number) => `Akt ${n}/3`,
   deck: (n: number) => `Dein Deck ansehen, ${mehrzahl(n, 'Karte', 'Karten')}`,
   menue: 'Menü',
   relikte: 'Relikte',
@@ -176,7 +178,13 @@ export const ORTSREGEL = {
   /** Züge, bis eine wiederkehrende Regel das nächste Mal wirkt */
   wieder: (n: number) => (n === 1 ? 'Wirkt wieder im nächsten Zug.' : `Wirkt wieder in ${n} Zügen.`),
 }
-export const AKT = { nummer: (n: number) => `Akt ${n}`, los: 'Weitergehen' }
+export const AKT = {
+  nummer: (n: number) => `Akt ${n}`,
+  von: (n: number) => `Akt ${n} von 3`,
+  ziel: 'Dein Ziel: durch Garten und Dorf bis ins Werk, und es abstellen. Am Ende jedes Akts wartet ein Boss.',
+  zielSpaeter: 'Dein Ziel: das Werk abstellen.',
+  los: 'Weitergehen',
+}
 
 // ---------- Weg ----------
 export const WEG = {
@@ -201,6 +209,9 @@ export const WEG = {
   },
   /** Nach dem letzten Akt gibt es nichts mehr zu heilen. */
   bossLetzter: 'Am Ende des Wegs. Danach ist Ruhe.',
+  ziel: (boss: string) => `Ziel: ${boss}`,
+  zielText: 'Oben am Weg. Dahinter beginnt der nächste Akt.',
+  zielLetzter: 'Oben am Weg. Danach steht das Werk still.',
   legende: 'Was ist was?',
   sagt: (ort: string, reihe: number) => `Reihe ${reihe}: ${ort}`,
   moeglich: 'erreichbar',
@@ -399,10 +410,12 @@ export const EINSTELLUNGEN = {
   klaenge: 'Geräusche',
   schnell: 'Schnellmodus',
   schnellText: 'Alles läuft doppelt so schnell.',
+  hinweise: 'Hinweise',
+  hinweiseText: 'Erklärt Neues, sobald es vorkommt.',
   bewegung: 'Weniger Bewegung',
   bewegungText: 'Kein Wackeln, keine Blitze.',
   bewegungArt: { system: 'Wie das Gerät', an: 'An', aus: 'Aus' },
-  einfuehrung: 'Einführung nochmals zeigen',
+  einfuehrung: 'Hinweise von vorn beginnen',
   einfuehrungDann: 'Kommt beim nächsten Kampf.',
   loeschen: 'Fortschritt löschen',
   frage: 'Fortschritt löschen?',
@@ -411,6 +424,63 @@ export const EINSTELLUNGEN = {
   frageNein: 'Behalten',
   geloescht: 'Gelöscht. Hier kennt dich kein Hund mehr.',
   fassung: (bau: string) => `Fassung ${bau.slice(0, 7)}`,
+}
+
+// ---------- Hinweise und Hilfe ----------
+/** Tafel beim ersten Besuch eines Schirms */
+export const SCHIRMTIPPS = {
+  weg: 'Geh von unten nach oben. Tippe einen leuchtenden Ort an. Kämpfe bringen Karten, harte Kämpfe auch Relikte, am Schlafplatz heilst du.',
+  lohn: 'Nimm eine Karte, die zu deinen passt, sie bleibt für diesen Lauf im Deck. Du darfst auch keine nehmen: Ein kleines Deck zieht seine guten Karten öfter.',
+  relikt:
+    'Ein Relikt wirkt von selbst, den ganzen Lauf lang. Es steht oben in der Leiste, antippen erklärt es.',
+  rast: 'Wenig Kraft? Dann schlafen. Sonst lohnt sich Üben: Die ausgebaute Karte bleibt den ganzen Lauf besser.',
+  stand:
+    'Knochen gelten nur in diesem Lauf, also gib sie aus. Eine schwache Startkarte loszuwerden ist oft so gut wie eine neue.',
+  spur: 'Lies zuerst, was unter jeder Möglichkeit steht: Das Kleingedruckte hält sich genau daran.',
+  ende: 'Verlieren gehört dazu. Deine Punkte öffnen neue Karten und Relikte, neue Hunde kommen dazu, und der nächste Weg sieht anders aus.',
+}
+export const HILFE = {
+  titel: 'Hilfe',
+  knopf: 'So wird gespielt',
+  ziel: 'Worum es geht',
+  zielText: [
+    'Das alte Werk am Pass baut Maschinen mit Beinen. Dein Hund geht durch drei Akte hinauf und stellt es ab. Am Ende jedes Akts wartet ein Boss.',
+    'Ist die Kraft auf 0, ist der Lauf vorbei. Der nächste beginnt mit einem neuen Deck, aber was du freigeschaltet hast, bleibt.',
+  ],
+  zug: 'Ein Zug',
+  zugText: [
+    'Du ziehst Karten und spielst sie, solange die Puste reicht. Dann beendest du den Zug, und die Maschinen tun, was über ihnen steht.',
+    'Tippe eine Karte an, um sie zu lesen, und nochmals, um sie zu spielen. Stehen mehrere Maschinen da, tippst du stattdessen die an, die du treffen willst. Hochziehen geht auch.',
+    'Die rote Zahl über «Zug beenden» ist die Kraft, die du dabei verlierst.',
+  ],
+  stapel: 'Links ziehst du, rechts legst du ab. Ist links nichts mehr da, wird die Ablage neu gemischt.',
+  karten: 'Symbole auf den Karten',
+  kartenText:
+    'Oben links stehen die Kosten in Puste. Darunter das Wichtigste, was die Karte tut. Gestrichelt: nur unter einer Bedingung. «alle»: trifft jede Maschine. «je»: so viel für jede Einheit. Ein Plus: Es kommt noch etwas dazu.',
+  symbole: [
+    ['nachziehen', 'Ziehen', 'So viele Karten kommen auf die Hand.'],
+    ['ablage', 'Abwerfen', 'So viele Karten legst du von der Hand weg.'],
+    ['deck', 'Neue Karte', 'Diese Karte kommt für den Kampf dazu.'],
+  ] as const,
+  absichten: 'Was Maschinen vorhaben',
+  absichtListe: [
+    ['angriff', 'Greift an. Die Zahl ist der Schaden, 2× heisst zweimal.'],
+    ['schutz', 'Schützt sich.'],
+    ['staerken', 'Wird stärker.'],
+    ['schwaechen', 'Schwächt dich.'],
+    ['schrott', 'Wirft dir Schrott ins Deck.'],
+    ['ruf', 'Ruft Verstärkung.'],
+    ['laden', 'Lädt auf. Der nächste Schlag wird gross.'],
+    ['pause', 'Tut nichts.'],
+  ] as const,
+  zustaende: 'Zustände',
+  zustaendeText: 'Hängen an Hunden und Maschinen. Antippen zeigt, was sie gerade bewirken.',
+  hunde: 'Eigenheiten der Hunde',
+  danach: 'Zwischen den Läufen',
+  danachText: [
+    'Jeder Lauf bringt Punkte, sie öffnen Pakete mit neuen Karten und Relikten. Besiegte Bosse bringen neue Hunde und Gebiete.',
+    'Nach einem Sieg öffnet sich mit diesem Hund die nächste Stufe. Sie ist schwerer.',
+  ],
 }
 
 export const KARTE = {
@@ -446,6 +516,11 @@ export const HUNDE = {
   neu: (name: string) => `Neu dabei: ${name}`,
   neuText: 'Steht ab jetzt beim neuen Lauf zur Wahl.',
   neue: (n: number) => (n === 1 ? 'Ein neuer Hund' : 'Neue Hunde'),
+  bald: (name: string) => `Als Nächstes kommt ${name}`,
+  baldText: (n: number) =>
+    `Besiege einen neuen Boss, dann ist der Hund sofort dabei. Sonst nach ${n === 1 ? 'dem nächsten beendeten Lauf' : `${n} beendeten Läufen`}.`,
+  titelBald: (name: string, n: number) =>
+    `Nächster Hund: ${name}, nach einem neuen Boss oder ${n === 1 ? 'dem nächsten Lauf' : `${n} Läufen`}`,
   neueText: (namen: string[]) =>
     `${namen.length === 1 ? namen[0] : `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}`} ${
       namen.length === 1 ? 'hat' : 'haben'
@@ -493,6 +568,7 @@ export const ENDLOS = {
     pass: 'Oben am Pass schneit es weiter. Das Werk hat Nachschub bestellt.',
   } as Record<string, string>,
   boss: 'Am Ende des Akts. Danach hat Ronja wieder volle Kraft, und es geht weiter hinauf.',
+  zielText: 'Oben am Weg. Danach geht es weiter hinauf.',
   reihen: (n: number) => `${mehrzahl(n, 'Reihe', 'Reihen')} über den Sieg hinaus`,
   rekord: (name: string) => `So weit kamst du mit ${name} noch nie.`,
   bisher: (n: number, name: string) => `Rekord mit ${name}: ${mehrzahl(n, 'Reihe', 'Reihen')}`,
@@ -573,7 +649,9 @@ export const KAMPF = {
   schliessen: 'Schliessen',
   zuWenigPuste: 'Zu wenig Puste',
   unspielbar: 'Nicht spielbar',
-  zielNoetig: 'Tippe eine Maschine an',
+  zielNoetig: 'Tippe die Maschine an, die du treffen willst',
+  droht: (n: number, toedlich: boolean) =>
+    `Beendest du jetzt den Zug, verlierst du ${n} Kraft${toedlich ? ', und das ist alles, was da ist' : ''}`,
   handVoll: 'Die Hand ist voll',
   zugObergrenze: 'Nach 60 Karten in einem Zug muss Ronja verschnaufen',
   abgewehrt: 'abgewehrt',
@@ -606,14 +684,32 @@ export const KAMPF = {
   wahlLesen: 'Tippe eine Karte an.',
   kampfAnsehen: 'Kampf ansehen',
   zurAuswahl: 'Zurück zur Auswahl',
-  /** Einführung: je höchstens zehn Wörter */
+  /** Einführung im ersten Kampf, in dieser Reihenfolge; je höchstens zwölf Wörter */
   hinweise: {
+    ziel: 'Bring die Kraft der Maschine auf 0, bevor Ronja keine mehr hat.',
+    absicht: 'Das hat die Maschine vor. Die Zahl ist Schaden.',
     lesen: 'Tippe eine Karte an, um sie zu lesen.',
     spielen: 'Nochmals tippen oder hochziehen spielt sie.',
-    absicht: 'Das hat die Maschine vor. Die Zahl ist Schaden.',
-    schutz: 'Schutz fängt Schaden ab, meist nur eine Runde.',
-    zugEnde: 'Nichts mehr spielbar? Dann beende den Zug.',
+    puste: 'Karten kosten Puste. Du bekommst sie jeden Zug neu.',
+    schutz: 'Schutz fängt Schaden ab, meist nur bis zum nächsten Zug.',
+    zugEnde: 'Nichts mehr spielbar? Beende den Zug, dann sind die Maschinen dran.',
   },
+  /** Erklärungen, sobald etwas zum ersten Mal vorkommt; je höchstens zwanzig Wörter */
+  tipps: {
+    droht: 'So viel Kraft verlierst du, wenn du den Zug jetzt beendest. Schutz macht die Zahl kleiner.',
+    mehrere: 'Mehrere Maschinen: Tippe zuerst die Karte an, dann die Maschine, die du treffen willst.',
+    schwung:
+      'Das ist dein Schwung, jede Karte gibt 1. Ab 5 ist Ronja in Fahrt, dann können manche Karten mehr.',
+    pirouette: 'Eine Pirouette verbraucht den ganzen Schwung. Je mehr du hast, desto stärker wird sie.',
+    bedingt:
+      'Gestrichelte Symbole auf Karten gelten nur unter einer Bedingung. Welche, steht auf der grossen Karte.',
+    zustand: 'Kleine Symbole sind Zustände. Tippe die Maschine an, dann steht da, was sie bewirken.',
+    schrott: 'Schrott nimmt nur Platz weg und ist nach dem Kampf fort. Ein Fluch bleibt.',
+    leckerli: 'Ein Leckerli kostet keine Puste und wirkt einmal. Iss es, wenn es eng wird.',
+    stapel: 'Der Nachziehstapel links ist leer. Beim nächsten Ziehen wird die Ablage rechts neu gemischt.',
+  },
+  tippVerstanden: 'Verstanden',
+  tippAus: 'Keine Hinweise',
   hinweisWeiter: 'Weiter',
   hinweisWeg: 'Überspringen',
 }

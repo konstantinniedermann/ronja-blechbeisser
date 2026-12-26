@@ -11,7 +11,14 @@ import { ablageFuer } from './ablage.ts'
 import { bilderDa, ladeGemach, ortsbild, tausche } from './bild.ts'
 import { beobachteVerborgene, el, knopf, oeffneFenster, type Fenster } from './dom.ts'
 import { haltFensterFest } from './festesfenster.ts'
-import { einfuehrungGesehen, freieInhalte, offeneGebiete, tagGespielt, tagSeed } from './fortschritt.ts'
+import {
+  einfuehrungGesehen,
+  freieInhalte,
+  hinweisGesehen,
+  offeneGebiete,
+  tagGespielt,
+  tagSeed,
+} from './fortschritt.ts'
 import { hoereAufInstallation } from './homescreen.ts'
 import { zeigeKampf, type Kampfschirm } from './kampf/ablauf.ts'
 import type { Kampfeinstellungen } from './kampf/bewegung.ts'
@@ -238,6 +245,12 @@ export function starteApp(wurzel: HTMLElement): void {
       ...(einfuehrung
         ? { hinweise: { erledigt: () => void speicher.aendereFortschritt(einfuehrungGesehen) } }
         : {}),
+      tipps: {
+        an: () => speicher.einstellungen().hinweise,
+        offen: (id) => !speicher.fortschritt().hinweise.includes(id),
+        gesehen: (id) => void speicher.aendereFortschritt((f) => hinweisGesehen(f, id)),
+        aus: () => app.setze({ hinweise: false }),
+      },
       menue: () => menueFenster(app),
       absturz: zeigeAbsturz,
       beendet: () => {

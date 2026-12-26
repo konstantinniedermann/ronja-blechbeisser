@@ -386,9 +386,31 @@
   visibility: visible;
   filter: brightness(0.62) saturate(0.7);
 }
-.waehlbar .gegner:not(.aus) .absicht {
-  outline: 2px solid var(--licht);
-  outline-offset: 1px;
+.waehlbar .gegner:not(.aus) .g-tafel::before {
+  content: '';
+  position: absolute;
+  inset: -4px -1px -3px;
+  z-index: -1;
+  border: 2.5px solid var(--licht);
+  border-radius: 13px;
+  background: rgb(247 183 66 / 0.2);
+  animation: pochen 700ms ease-in-out infinite alternate;
+}
+/* Zielscheibe an der Ecke der Tafel: Die Lesekarte deckt sie nie zu. */
+.zielmarke {
+  position: absolute;
+  top: -11px;
+  right: -3px;
+  display: none;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--umriss);
+  border-radius: 50%;
+  background: radial-gradient(circle, #c9432f 0 3px, #fff 3.5px 6px, #c9432f 6.5px 9px, #fff 9.5px);
+  box-shadow: 0 1px 4px rgb(5 8 18 / 0.7);
+}
+.waehlbar .gegner:not(.aus) .zielmarke {
+  display: block;
 }
 .gegner.ziel:not(.aus) .g-figur {
   filter: drop-shadow(0 0 3px var(--licht-hell)) drop-shadow(0 0 10px var(--licht));
@@ -787,6 +809,123 @@
   width: max-content;
 }
 
+/* Der Sieg darf gross sein. */
+.k-meldung.sieg,
+.k-meldung.gross {
+  top: 38%;
+  padding: 12px 24px;
+  border-width: 3px;
+  border-radius: 16px;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+.k-meldung.sieg {
+  background: linear-gradient(var(--licht-hell), var(--licht));
+  box-shadow: 0 0 44px 12px rgb(247 183 66 / 0.55);
+}
+.kampf:not(.ruhig) .k-meldung.sieg {
+  animation: siegen calc(420ms * var(--tempo)) cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes siegen {
+  from {
+    transform: translateX(-50%) scale(0.4);
+  }
+}
+/* Direkt über den Maschinen, wohin man als Nächstes tippt. Verdeckt so lange die Relikte, nie eine Absicht. */
+.k-leitsatz {
+  position: absolute;
+  bottom: calc(100% - var(--kopfkante) + 10px);
+  left: 50%;
+  z-index: 37;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  padding: 6px 13px 7px;
+  border: 2px solid var(--umriss);
+  border-radius: 14px;
+  background: var(--licht);
+  box-shadow: var(--schatten);
+  color: var(--tinte);
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* Über «Zug beenden», neben der Lesekarte wie .schutz-plus */
+.k-droht {
+  position: absolute;
+  top: calc(var(--zeile) - 29px);
+  right: 5px;
+  z-index: 36;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px 3px 4px;
+  border: 1.5px solid #ff7a5c;
+  border-radius: 8px;
+  background: #4a1420;
+  color: #ffd9d2;
+  font-size: 0.95rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+.k-droht img {
+  width: 17px;
+  height: 17px;
+}
+.k-droht.toedlich {
+  background: #b3201a;
+  color: #fff;
+  animation: pochen 500ms ease-in-out infinite alternate;
+}
+.einschlag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 92px;
+  height: 92px;
+  background: radial-gradient(circle, #fff 0 22%, #ffe08a 40%, #ff9d5c 70%);
+  clip-path: polygon(
+    50% 0,
+    60% 32%,
+    92% 14%,
+    72% 44%,
+    100% 58%,
+    68% 62%,
+    78% 96%,
+    50% 74%,
+    22% 96%,
+    32% 62%,
+    0 58%,
+    28% 44%,
+    8% 14%,
+    40% 32%
+  );
+}
+.splitter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--umriss);
+  border-radius: 3px;
+  background: #a9b4cf;
+}
+.splitter.s1 {
+  width: 18px;
+  height: 8px;
+  background: var(--licht);
+}
+.splitter.s2 {
+  border-radius: 50%;
+  background: #d5dcee;
+}
+
 /* ---------- Fenster im Kampf ---------- */
 .kampf .fenster {
   max-height: 86%;
@@ -883,7 +1022,8 @@
   font-weight: 800;
 }
 /* Eine offene Karte und ihre Ziele gehen vor; danach ist der Hinweis wieder da. */
-.kampf:has(.k-lese:not([hidden])) .k-hinweis:not([data-hinweis='spielen']) {
+.kampf:has(.k-lese:not([hidden])) .k-hinweis,
+.kampf:has(.waehlbar) .k-hinweis {
   display: none;
 }
 .k-hinweis::after {
@@ -919,6 +1059,13 @@
   color: var(--tinte);
 }
 
+/* Worauf ein Hinweis zeigt */
+.gemeint {
+  border-radius: 12px;
+  outline: 3px solid var(--licht);
+  outline-offset: 3px;
+}
+
 /* ---------- Bewegung ---------- */
 .kampf:not(.ruhig) .atmet {
   animation: atmen 2.6s ease-in-out infinite;
@@ -930,6 +1077,8 @@
   animation: wechsel 1.3s steps(1) -0.65s infinite;
 }
 .kampf.ruhig .verlust,
+.kampf.ruhig .g-tafel::before,
+.kampf.ruhig .k-droht,
 .kampf.ruhig .haupt::before {
   animation: none;
 }

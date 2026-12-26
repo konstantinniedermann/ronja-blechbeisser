@@ -1,7 +1,7 @@
 // Der angezeigte Schaden gilt für den ganzen Gegnerzug: Was Maschinen weiter links vorher tun, zählt mit.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { KARTEN, MASCHINEN, RELIKTE } from '../../src/daten/index.ts'
-import { absichtSchaden, absichten } from '../../src/sim/kampf.ts'
+import { absichtSchaden, absichten, kommtDurch } from '../../src/sim/kampf.ts'
 import type { ReliktDef } from '../../src/sim/typen.ts'
 import { type Aufbau, type Probe, probe } from './hilfe-kampf.ts'
 import { frist } from '../../tools/grenzen.ts'
@@ -12,8 +12,10 @@ const angezeigt = (p: Probe) => p.g.map((g) => absichtSchaden(p.l, g.nr)?.schade
 function pruefeRunde(p: Probe, was: string): void {
   const vorher = structuredClone(p.l)
   const gezeigt = new Map(p.g.map((g) => [g.nr, absichtSchaden(p.l, g.nr)]))
+  const durch = kommtDurch(p.l)
   expect(p.l).toEqual(vorher)
   p.zugEnde()
+  expect(vorher.kraft - p.l.kraft, `${was}, Kraftverlust`).toBe(durch)
   const treffer = new Map<number, number[]>()
   p.e.forEach((e, i) => {
     if (e.art !== 'angriff' || e.wer === 'held') return
@@ -263,5 +265,16 @@ describe('Einsaugen und offene Wahl', () => {
     const abgeworfen = p.k.wahl!.nrn[0]!
     expect(p.tu({ art: 'waehle', nrn: [abgeworfen] })).toBe(true)
     expect(p.k.ablage.map((c) => c.nr)).toContain(abgeworfen)
+  })
+})
+
+describe('Was durchkommt', () => {
+  it('Schutz zählt, Karten auf der Hand zählen, mehr als die ganze Kraft geht nicht', () => {
+    const ohne = kommtDurch(probe({ gegner: ['hammer'], kraft: 50 }).l)
+    expect(ohne).toBe(10)
+    expect(kommtDurch(probe({ gegner: ['hammer'], kraft: 50, schutz: 4 }).l)).toBe(6)
+    expect(kommtDurch(probe({ gegner: ['hammer'], kraft: 50, schutz: 40 }).l)).toBe(0)
+    expect(kommtDurch(probe({ gegner: ['hammer'], kraft: 3 }).l)).toBe(3)
+    expect(kommtDurch(probe({ gegner: ['hammer'], kraft: 50, hand: ['oelfleck'] }).l)).toBe(12)
   })
 })

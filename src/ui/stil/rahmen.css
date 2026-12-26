@@ -516,6 +516,70 @@ button.zeile:active:not(:disabled) {
   flex-wrap: wrap;
 }
 
+/* ---------- Hinweise ---------- */
+.schirmtipp {
+  flex: none;
+  padding: 10px 8px 6px 14px;
+  border: 3px solid var(--umriss);
+  border-radius: 14px;
+  background: var(--licht);
+  box-shadow: var(--schatten);
+  color: var(--tinte);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.28;
+}
+.schirmtipp > div {
+  display: flex;
+  justify-content: space-between;
+}
+.schirmtipp .knopf {
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: 0.88rem;
+}
+.schirmtipp .knopf.leise {
+  padding-inline: 0;
+  color: var(--tinte);
+}
+.wegschirm > .schirmtipp {
+  margin: var(--r2);
+}
+.hilfe h3 {
+  margin-top: var(--r2);
+  color: var(--licht-hell);
+  font-size: 1.1rem;
+}
+.hilfe p {
+  line-height: 1.35;
+}
+/* Ziel des Akts über der Wegkarte */
+.zielleiste {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 2px 12px;
+  border-bottom: 2px solid var(--umriss);
+  background: linear-gradient(90deg, #6d2a22, #3a1d2c);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.zielleiste img {
+  width: 46px;
+  height: 42px;
+  object-fit: contain;
+  /* Maschinenbilder haben viel Rand. */
+  scale: 1.35;
+}
+.zielleiste small {
+  display: block;
+  color: var(--text-leise);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
 /* ---------- Meldung, Querformat ---------- */
 .meldung {
   position: absolute;

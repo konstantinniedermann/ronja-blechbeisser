@@ -5,7 +5,7 @@ import '../stil/kampf.css'
 import type { Ton } from '../../audio/audio.ts'
 import { lageAus } from '../../audio/ausEreignis.ts'
 import { heldDef, karte as karteDef, leckerli } from '../../daten/index.ts'
-import { brauchtZiel, erlaubtKampf, kostenVon, vorschau } from '../../sim/kampf.ts'
+import { brauchtZiel, erlaubtKampf, kommtDurch, kostenVon, vorschau } from '../../sim/kampf.ts'
 import type { Befehl, Ereignis, Karte, Lauf } from '../../sim/typen.ts'
 import { wirktAufEins } from '../../sim/wirkung.ts'
 import { symbol } from '../bild.ts'
@@ -13,7 +13,15 @@ import { beobachteVerborgene, el, knopf, schliesseFenster, schreibe, type Fenste
 import { fuerHund, KAMPF } from '../texte.ts'
 import { erstelleBewegung, type Kampfeinstellungen } from './bewegung.ts'
 import { erstelleBuehne } from './buehne.ts'
-import { beginneEinfuehrung, type Einfuehrung } from './einfuehrung.ts'
+import {
+  beginneEinfuehrung,
+  type Einfuehrung,
+  type Hinweis,
+  type Kampftipp,
+  type Stelle,
+  type Tippblase,
+  zeigeTipp,
+} from './einfuehrung.ts'
 import { zeigeGegner, zeigeHeld, zeigeKarten, zeigeLeckerli, zeigeWahl } from './fenster.ts'
 import { erstelleHand, type Punkt } from './hand.ts'
 import { erstelleKopfzeile } from './kopfzeile.ts'
@@ -33,6 +41,8 @@ export interface Kampfangaben {
   ton?: Pick<Ton, 'spiele' | 'ereignis'>
   /** Einführung zeigen; `erledigt` kommt nach dem letzten Hinweis oder beim Überspringen. */
   hinweise?: { erledigt(): void }
+  /** Einzelne Erklärungen, jede nur einmal. `an` darf sich während des Kampfs ändern und gilt auch für die Einführung. */
+  tipps?: { an(): boolean; offen(id: string): boolean; gesehen(id: string): void; aus(): void }
   /** Knopf oben rechts; ohne ihn fehlt der Knopf. */
   menue?(): void
   /** Sieg oder Niederlage ist zu Ende gezeigt. Kommt genau einmal. */
@@ -83,6 +93,11 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   let baelleVorher = new Set<number>()
   let wahlFenster: Fenster | null = null
   let einfuehrung: Einfuehrung | null = null
+  let tipp: Tippblase | null = null
+  /** Runde der letzten Erklärung: Mehr als eine je Runde liest niemand. */
+  let tippRunde = 0
+  /** Kraft, die mit dem jetzigen Schutz verloren geht, wenn der Zug endet */
+  let durch = 0
 
   const bewegung = erstelleBewegung(() => o.einstellungen)
   const schirm = el('section', { klasse: 'kampf', sagt: KAMPF.kampf, attr: { 'data-spielt': 'nein' } })
@@ -122,9 +137,18 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     return { name, e, zahl }
   })
   const meldung = el('p', { klasse: 'k-meldung', attr: { role: 'status', hidden: true } })
+  /** Was als Nächstes zu tun ist, solange eine Karte oder ein Leckerli darauf wartet */
+  const leitsatz = el('p', { klasse: 'k-leitsatz', attr: { role: 'status', hidden: true } })
+  const drohtZahl = el('span', '')
+  const droht = el(
+    'span',
+    { klasse: 'k-droht', attr: { role: 'img', hidden: true } },
+    symbol('kraft'),
+    drohtZahl,
+  )
   const ansage = el('p', { klasse: 'nur-vorlesen', attr: { 'aria-live': 'polite' } })
 
-  schirm.append(rand, kopf.e, puste, zugKnopf)
+  schirm.append(rand, kopf.e, puste, zugKnopf, droht)
   const hand = erstelleHand(schirm, {
     bewegung,
     masse: () => masse,
@@ -176,7 +200,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   lese.platz.addEventListener('click', () => {
     if (aufLese && dran() && hand.gewaehlt !== null) tippNochmals(hand.gewaehlt)
   })
-  schirm.append(meldung, ansage)
+  schirm.append(leitsatz, meldung, ansage)
 
   // ---------- Hilfen ----------
   const mitteVon = (e: Element): Punkt => {
@@ -207,8 +231,9 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     o.ton?.spiele('knopfNein')
   }
   let meldeUhr = 0
-  function melde(text: string) {
+  function melde(text: string, art = '') {
     meldung.textContent = text
+    meldung.className = `k-meldung ${art}`.trim()
     meldung.hidden = false
     clearTimeout(meldeUhr)
     meldeUhr = window.setTimeout(() => (meldung.hidden = true), 1500)
@@ -227,6 +252,20 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     ziel = null
   }
 
+  /** Braucht das Gewählte ein Ziel, stehen Marken über den Maschinen und der Satz bleibt da, bis es eines hat. */
+  function zeigeLeitsatz(c: Karte | null) {
+    const geht = c !== null && !warumNicht(c.nr)
+    const zielen = lebende().length > 1 && (leckerliPlatz !== null || (geht && brauchtZiel(c)))
+    buehne.zeigeZiele(zielen, c ? (ziel ?? (brauchtZiel(c) ? einzige() : null)) : null)
+    const satz = zielen
+      ? KAMPF.zielNoetig
+      : geht && einfuehrung && ['lesen', 'spielen'].includes(einfuehrung.jetzt() ?? '')
+        ? KAMPF.hinweise.spielen
+        : ''
+    schreibe(leitsatz, satz)
+    leitsatz.hidden = !satz || schirm.classList.contains('zieht')
+  }
+
   /** Lesekarte, Vorschau und Ziele zur gewählten Karte. `nurZiel`: beim Ziehen zählt nur die Maschine unter dem Finger. */
   function zeigeAuswahl(nurZiel = false) {
     const c = dran() ? handkarte(hand.gewaehlt) : null
@@ -234,7 +273,8 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       lese.verstecke()
       buehne.zeigeVorschau(null)
       buehne.verbinde([])
-      buehne.zeigeZiele(leckerliPlatz !== null, null)
+      zeigeLeitsatz(null)
+      zeigeDroht()
       return
     }
     const aufEins = brauchtZiel(c)
@@ -242,9 +282,10 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     if (!schirm.classList.contains('zieht')) {
       lese.zeige({ karte: c, lauf, ziel: gezielt ?? einzige(), kosten: kostenVon(lauf, c) })
     }
-    buehne.zeigeZiele(aufEins && lebende().length > 1, gezielt)
+    zeigeLeitsatz(c)
     if (kostenVon(lauf, c) === null) {
       buehne.verbinde([])
+      zeigeDroht()
       return buehne.zeigeVorschau(null)
     }
     const gegner = new Map<number, Verlust>()
@@ -269,6 +310,17 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       buehne.verbinde(verbundene(lauf, c, v))
     }
     buehne.zeigeVorschau({ gegner, schutz })
+    zeigeDroht(Math.min(...schutz))
+  }
+
+  /** Über «Zug beenden»: was er kostet. `dazu`: Schutz, den die gewählte Karte noch brächte. */
+  function zeigeDroht(dazu = 0) {
+    const n = Math.max(0, durch - (Number.isFinite(dazu) ? dazu : 0))
+    const toedlich = n > 0 && n >= lauf.kraft
+    droht.hidden = n === 0 || !dran()
+    droht.classList.toggle('toedlich', toedlich)
+    schreibe(drohtZahl, `−${n}`)
+    droht.setAttribute('aria-label', KAMPF.droht(n, toedlich))
   }
 
   function tippNochmals(nr: number) {
@@ -277,7 +329,13 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     const nein = warumNicht(nr)
     if (nein) return lehneAb(nr, nein)
     if (brauchtZiel(c) && ziel === null && einzige() === null) {
-      melde(KAMPF.zielNoetig)
+      // Der Satz steht schon da: Er und die Marken melden sich nochmals.
+      o.ton?.spiele('knopfNein')
+      bewegung.spiele(
+        leitsatz,
+        [1, 1.06, 1].map((s) => ({ transform: `translateX(-50%) scale(${s})` })),
+        260,
+      )
       return
     }
     spiele(nr, ziel)
@@ -316,6 +374,8 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   function beendeZug() {
     if (!dran() || performance.now() < zugFrei) return
     einfuehrung?.getan('zugEnde')
+    // Wer weiterspielt, hat die Erklärung gesehen.
+    schliesseTipp(true)
     fuehre({ art: 'zugEnde' })
   }
 
@@ -334,7 +394,8 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     raeumeZiehen()
     leckerliPlatz = null
     lese.verstecke()
-    // «Tippe eine Maschine an» ist damit erledigt.
+    // «Tippe die Maschine an …» ist damit erledigt.
+    leitsatz.hidden = true
     meldung.hidden = true
     buehne.zeigeVorschau(null)
     buehne.verbinde([])
@@ -411,7 +472,11 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       else if (e.art === 'aufgestanden') melde(KAMPF.aufgestanden)
       else if (e.art === 'kampfEnde') {
         kopf.zeichne()
-        melde(e.sieg ? KAMPF.gewonnen : fuerHund(KAMPF.verloren, heldDef(lauf.held).name))
+        melde(
+          e.sieg ? KAMPF.gewonnen : fuerHund(KAMPF.verloren, heldDef(lauf.held).name),
+          e.sieg ? 'sieg' : 'gross',
+        )
+        if (e.sieg) buehne.feiere()
         if (!e.sieg) buehne.pose('muede')
         ms = e.sieg ? 700 : 1300
       }
@@ -434,6 +499,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     kopf.zeichne()
     schreibe(ansage, KAMPF.runde(lauf.kampf?.runde ?? 0, lauf.kraft, lauf.kampf?.schutz ?? 0))
     einfuehrung?.verstecke(false)
+    tipp?.verstecke(false)
   }
 
   function merkeSpiel(was: typeof spielt) {
@@ -459,6 +525,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       // Wer den ersten Kampf gewonnen hat, braucht die übrigen Hinweise nicht mehr.
       if (einfuehrung && lauf.phase !== 'niederlage') o.hinweise?.erledigt()
       einfuehrung?.schliesse()
+      schliesseTipp(true)
       o.beendet()
       return
     }
@@ -472,6 +539,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     zeigeAuswahl()
     oeffneWahl()
     einfuehrung?.richte()
+    erklaereNeues()
   }
 
   function oeffneWahl() {
@@ -512,11 +580,15 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     zugKnopf.classList.toggle('haupt', bereit)
     zugKnopf.disabled = k.wahl !== null
     zugKnopf.setAttribute('aria-label', bereit ? KAMPF.zugEndeBereit : KAMPF.zugEndeSagt)
+    durch = k.wahl ? 0 : kommtDurch(lauf)
+    zeigeDroht()
   }
   function sperreFuss() {
     zugKnopf.classList.remove('haupt')
     zugKnopf.disabled = true
+    droht.hidden = true
     einfuehrung?.verstecke(true)
+    tipp?.verstecke(true)
   }
 
   function tippLeckerli(id: string, platz: number) {
@@ -526,7 +598,6 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       iss() {
         if (wirktAufEins(leckerli(id).tu) && einzige() === null) {
           leckerliPlatz = platz
-          melde(KAMPF.zielNoetig)
           return zeigeAuswahl()
         }
         fuehre({ art: 'leckerli', platz })
@@ -706,6 +777,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       '--seite': masse.seite,
       '--hand': masse.hand,
       '--boden': masse.boden,
+      '--kopfkante': masse.kopf,
     })) {
       schirm.style.setProperty(k, `${v}px`)
     }
@@ -714,6 +786,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     buehne.richte()
     hand.ordne()
     einfuehrung?.richte()
+    tipp?.richte()
   }
   const beobachter = new ResizeObserver(richte)
 
@@ -721,6 +794,11 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   function stelleEin() {
     schirm.classList.toggle('ruhig', bewegung.ruhig())
     schirm.style.setProperty('--tempo', String(bewegung.tempo()))
+    if (o.tipps && !o.tipps.an()) {
+      einfuehrung?.schliesse()
+      einfuehrung = null
+      schliesseTipp()
+    }
   }
   // Das Einstellungsobjekt meldet sich nicht. Umgestellt wird es aber immer von einer Eingabe: danach nachsehen.
   const umgestellt = () => window.setTimeout(() => !zu && stelleEin())
@@ -728,18 +806,93 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   const system = matchMedia('(prefers-reduced-motion: reduce)')
   system.addEventListener('change', stelleEin)
 
-  function stelle(h: Parameters<Parameters<typeof beginneEinfuehrung>[1]['stelle']>[0]) {
-    // So schmal wie die Lesekarte: Puste und «Zug beenden» bleiben frei.
-    const handOben = { x: masse.b / 2, y: masse.hand - 14, darueber: true, breite: masse.lese.b }
-    if (h === 'lesen') return handOben
-    // Auf dem Bild der Lesekarte, ihr Text bleibt lesbar.
-    if (h === 'spielen')
-      return { x: masse.b / 2, y: masse.lese.y + 38, darueber: false, breite: masse.lese.b }
-    if (h === 'zugEnde') return { x: masse.b - masse.seite / 2 - 4, y: masse.zeile, darueber: true }
-    if (h === 'schutz') return { x: masse.b / 2, y: masse.zeile, darueber: true }
-    const g = lebende()[0]
-    const e = g ? buehne.element(g.nr)?.querySelector('.absicht') : null
-    return e ? { x: mitteVon(e).x, y: mitteVon(e).y + 40, darueber: false } : handOben
+  // ---------- Hinweise ----------
+  /** So schmal wie die Lesekarte: Puste und «Zug beenden» bleiben frei. */
+  const ueberDerHand = (): Stelle => ({
+    x: masse.b / 2,
+    y: masse.hand - 14,
+    darueber: true,
+    breite: masse.lese.b,
+  })
+  const unter = (e: Element | null | undefined, abstand = 0): Stelle | null => {
+    if (!e) return null
+    const [a, b] = [e.getBoundingClientRect(), schirm.getBoundingClientRect()]
+    return {
+      x: a.left - b.left + a.width / 2,
+      y: a.bottom - b.top + abstand,
+      darueber: false,
+      zeigt: [e],
+    }
+  }
+  const ueberDerZeile = (e: Element, x: number): Stelle => ({
+    x,
+    y: masse.zeile,
+    darueber: true,
+    zeigt: [e],
+  })
+  const anMaschine = (was: string, nr = lebende()[0]?.nr): Stelle =>
+    unter(nr === undefined ? null : buehne.element(nr)?.querySelector(was), 2) ?? ueberDerHand()
+  const zugknopfStelle = (e: Element) => ueberDerZeile(e, masse.b - masse.seite / 2 - 4)
+
+  function stelle(h: Hinweis): Stelle {
+    if (h === 'ziel') return anMaschine('.balken')
+    if (h === 'absicht') return anMaschine('.absicht')
+    if (h === 'puste') return ueberDerZeile(puste, masse.seite / 2 + 4)
+    if (h === 'schutz') return ueberDerZeile(buehne.tafel, masse.b / 2)
+    if (h === 'zugEnde') return zugknopfStelle(zugKnopf)
+    return ueberDerHand()
+  }
+
+  /** Erklärt höchstens eine Sache, die gerade zum ersten Mal vorkommt, das Dringendste zuerst. */
+  function erklaereNeues() {
+    const k = lauf.kampf
+    if (!o.tipps?.an() || !k || einfuehrung || tipp || !dran() || k.runde === tippRunde) return
+    const { tipps } = o
+    const aufHand = k.hand.map((c) => karteDef(c.id, c.plus))
+    const mitZustand = lebende().find((g) => Object.values(g.zustaende).some((n) => n > 0))
+    const schrottKarte = hand.flaeche.querySelector('.art-schrott, .art-fluch')
+    const da: [Kampftipp, boolean, () => Stelle][] = [
+      ['droht', !droht.hidden, () => ({ ...zugknopfStelle(droht), y: masse.zeile - 28 })],
+      ['mehrere', lebende().length > 1, () => anMaschine('.balken')],
+      ['schwung', lauf.held === 'ronja' && k.schwung >= 2, () => ueberDerZeile(buehne.tafel, masse.b / 2)],
+      [
+        'pirouette',
+        lauf.held === 'ronja' && k.schwung >= 3 && aufHand.some((d) => d.tu.some((b) => b.t === 'entladen')),
+        ueberDerHand,
+      ],
+      ['bedingt', hand.flaeche.querySelector('.bedingt') !== null, ueberDerHand],
+      ['zustand', mitZustand !== undefined, () => anMaschine('.zustaende', mitZustand?.nr)],
+      ['schrott', schrottKarte !== null, ueberDerHand],
+      [
+        'leckerli',
+        lauf.leckerli.some(Boolean),
+        () => unter(schirm.querySelector('.fach.voll'), 2) ?? ueberDerHand(),
+      ],
+      ['stapel', k.zug.length === 0 && k.ablage.length > 0, ueberDerHand],
+    ]
+    const hund = `hund-${lauf.held}`
+    if (lauf.held !== 'ronja' && tipps.offen(hund))
+      return erklaere(hund, heldDef(lauf.held).mechanik, () => ueberDerZeile(buehne.tafel, masse.b / 2))
+    const neu = da.find(([id, gilt]) => gilt && tipps.offen(id))
+    if (neu) erklaere(neu[0], fuerHund(KAMPF.tipps[neu[0]], heldDef(lauf.held).name), neu[2])
+  }
+  function erklaere(id: string, text: string, wo: () => Stelle) {
+    tippRunde = lauf.kampf?.runde ?? 0
+    tipp = zeigeTipp(schirm, {
+      id,
+      text,
+      stelle: wo,
+      verstanden: () => schliesseTipp(true),
+      aus: () => {
+        schliesseTipp()
+        o.tipps?.aus()
+      },
+    })
+  }
+  function schliesseTipp(gesehen = false) {
+    if (tipp && gesehen) o.tipps?.gesehen(tipp.id)
+    tipp?.schliesse()
+    tipp = null
   }
 
   wurzel.append(schirm)
@@ -751,16 +904,19 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   zeichneFuss((lauf.kampf?.gespieltImKampf ?? 1) === 0)
   kopf.zeichne()
   void buehne.laden(lauf).then(() => !zu && buehne.richte())
-  if (o.hinweise && lauf.kampf) {
+  if (o.hinweise && lauf.kampf && (o.tipps?.an() ?? true)) {
     einfuehrung = beginneEinfuehrung(schirm, {
       stelle,
+      text: (h) => fuerHund(KAMPF.hinweise[h], heldDef(lauf.held).name),
       erledigt: () => {
         einfuehrung = null
+        tippRunde = lauf.kampf?.runde ?? 0
         o.hinweise?.erledigt()
       },
     })
   }
   if (lauf.kampf?.wahl) oeffneWahl()
+  erklaereNeues()
 
   return {
     schliesse() {

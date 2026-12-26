@@ -42,3 +42,13 @@ Die Regeln der Hunde, Orte und Modi sind in `docs/spec-hunde.md` §19 begründet
 - Akt- und Schlafbilder gibt es je Hund. Unter «Ava schläft ein» soll nicht Ronja liegen.
 - Wer nach einem Absturz den Lauf verwirft, behält Punkte, Bosse und neue Hunde.
 - Sechs neue Maschinen und der Wald haben eigene Bilder statt der Ersatzbilder aus der ersten Fassung der Spec.
+
+## Nach dem ersten Anspielen
+Regeln und Spielwerte sind gleich geblieben, darum gibt es keine neuen Balance-Läufe.
+
+- Hinweise kommen, wenn etwas zum ersten Mal vorkommt, statt alle am Anfang. Eine lange Einführung liest niemand.
+- Auf den Schirmen gilt ein Hinweis als gelesen, sobald er dasteht. Er sperrt nichts; wer weitergeht, sieht ihn nicht nochmals.
+- Wer schon gespielt hat, bekommt die Einführung nicht nochmals, die neuen Hinweise aber schon.
+- Bei offener Lesekarte verschwindet die Hinweisblase. Was dann zu tun ist, steht über den Maschinen.
+- Der Satz zur Zielwahl verdeckt so lange die Relikte, aber nie eine Absicht.
+- Die Vorschau am Zugende rechnet mit derselben Regel wie der Gegnerzug, auf einer Kopie. Eine zweite Rechnung würde irgendwann abweichen.

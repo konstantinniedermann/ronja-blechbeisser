@@ -1,11 +1,36 @@
 // Bild und höchstens zwei Sätze zu Beginn eines Akts. Ein Tipp irgendwohin geht weiter.
 import { gebietVon } from '../../sim/orte.ts'
 import { aktNummer } from '../../sim/punkte.ts'
+import type { Lauf } from '../../sim/typen.ts'
 import { hundeort } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
-import { AKT, ENDLOS, fuerHund } from '../texte.ts'
+import { AKT, AKTE, ENDLOS, fuerHund } from '../texte.ts'
 import { hundename } from './logik.ts'
 import { aktmusik, aktort, akttext, ueberschrift, type App, type Schirmbau } from './schirm.ts'
+
+/** Drei Stationen bis zum Werk: wo man steht, und worum es überhaupt geht */
+function wegZumWerk(l: Lauf): HTMLElement {
+  return el(
+    'div',
+    'ziel',
+    el('p', '', l.akt === 1 ? AKT.ziel : AKT.zielSpaeter),
+    el(
+      'ol',
+      { klasse: 'stationen' },
+      ...AKTE.map((a, i) => {
+        const nr = i + 1
+        const lage = nr < l.akt ? 'geschafft' : nr === l.akt ? 'jetzt' : 'kommt'
+        const name = nr === l.akt ? (akttext(l)?.name ?? a.name) : a.name
+        return el(
+          'li',
+          { klasse: lage, attr: nr === l.akt ? { 'aria-current': 'step' } : {} },
+          el('b', '', nr),
+          name,
+        )
+      }),
+    ),
+  )
+}
 
 export function aktSchirm(app: App): Schirmbau {
   const l = app.lauf()
@@ -20,9 +45,10 @@ export function aktSchirm(app: App): Schirmbau {
     el(
       'div',
       'tafel erzaehlt',
-      el('p', 'leise', AKT.nummer(aktNummer(l))),
+      el('p', 'leise', l.endlos ? AKT.nummer(aktNummer(l)) : AKT.von(l.akt)),
       ueberschrift(akt?.name ?? ''),
       el('p', '', l.endlos ? (ENDLOS.akt[gebietVon(l)] ?? '') : fuerHund(akt?.text ?? '', hundename(l.held))),
+      l.endlos ? null : wegZumWerk(l),
       knopf(AKT.los, weiter, { klasse: 'knopf haupt' }),
     ),
   )

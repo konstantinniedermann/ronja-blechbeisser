@@ -117,7 +117,7 @@ export const marke = (name: string, text: Kind, sagt?: string, klasse = '') =>
 /** Schirm an einem Ort des Laufs: Kopfzeile, Titel und Satz, scrollender Inhalt, Knöpfe unten */
 export function laufschirm(
   oben: HTMLElement,
-  o: { titel: string; text?: string; klasse?: string; inhalt: Kind[]; fuss: Kind[] },
+  o: { titel: string; text?: string; klasse?: string; hinweis?: Kind; inhalt: Kind[]; fuss: Kind[] },
 ): HTMLElement {
   return el(
     'main',
@@ -127,6 +127,7 @@ export function laufschirm(
       'div',
       { klasse: 'scroll ortsinhalt', attr: { 'data-scroll': 'ort' } },
       el('div', 'ortskopf', ueberschrift(o.titel), o.text ? el('p', '', o.text) : null),
+      o.hinweis,
       ...o.inhalt,
     ),
     el('footer', 'fuss', ...o.fuss),

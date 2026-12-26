@@ -60,6 +60,8 @@ export interface Fortschritt {
   /** Geöffnete Pakete */
   pakete: string[]
   einfuehrung: boolean
+  /** Kennungen der gezeigten Hinweise */
+  hinweise: string[]
   gesehen: Gesehen
   /** Der neuste zuerst */
   letzte: LaufEintrag[]
@@ -83,6 +85,7 @@ export const leererFortschritt = (): Fortschritt => ({
   punkte: 0,
   pakete: [],
   einfuehrung: false,
+  hinweise: [],
   gesehen: { karten: [], relikte: [], maschinen: [] },
   letzte: [],
   gezaehlt: [],
@@ -101,6 +104,12 @@ export const heldStand = (f: Fortschritt, held: HeldId): HeldStand =>
 /** Höchste wählbare Stufe: eine über der höchsten gewonnenen */
 export function hoechsteStufe(f: Fortschritt, held: HeldId, obergrenze = HOECHSTE_STUFE): number {
   return Math.min(obergrenze, (heldStand(f, held).gewonnen ?? -1) + 1)
+}
+
+/** Wer als Nächstes dazukommt und nach wie vielen beendeten Läufen spätestens; null: Alle sind da. */
+export function naechsterHund(f: Fortschritt): { held: HeldId; laeufe: number } | null {
+  const held = HUNDEFOLGE.find((h) => !f.hunde.includes(h))
+  return held ? { held, laeufe: Math.max(1, LAEUFE_JE_HUND - f.laeufeSeitHund) } : null
 }
 
 export const istOffen = (f: Fortschritt, held: HeldId): boolean => held === 'ronja' || f.hunde.includes(held)
@@ -163,6 +172,13 @@ export function zeigbareLaeufe(f: Fortschritt): LaufEintrag[] {
 // ---------- Änderungen ----------
 export const einfuehrungGesehen = (f: Fortschritt): Fortschritt =>
   f.einfuehrung ? f : { ...f, einfuehrung: true }
+
+export const hinweisGesehen = (f: Fortschritt, id: string): Fortschritt =>
+  f.hinweise.includes(id) ? f : { ...f, hinweise: [...f.hinweise, id] }
+
+/** Einführung und alle Hinweise beginnen von vorn. */
+export const hinweiseVonVorn = (f: Fortschritt): Fortschritt =>
+  f.einfuehrung || f.hinweise.length > 0 ? { ...f, einfuehrung: false, hinweise: [] } : f
 
 export const neueHundeGezeigt = (f: Fortschritt, gezeigt: readonly string[]): Fortschritt =>
   f.neueHunde.some((h) => gezeigt.includes(h))
@@ -452,6 +468,7 @@ export function liesFortschritt(
     punkte: anzahl(roh.punkte),
     pakete: texte(roh.pakete),
     einfuehrung: nimm(roh.einfuehrung, istJaNein, false),
+    hinweise: texte(roh.hinweise),
     gesehen: {
       ...gesehen,
       karten: texte(gesehen.karten),

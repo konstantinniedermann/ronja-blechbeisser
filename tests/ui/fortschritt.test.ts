@@ -5,6 +5,10 @@ import {
   allesOffen,
   beendeLauf,
   einfuehrungGesehen,
+  hinweiseVonVorn,
+  HUNDEFOLGE,
+  hinweisGesehen,
+  naechsterHund,
   freieInhalte,
   heldStand,
   hoechsteStufe,
@@ -333,4 +337,24 @@ it('die Liste zeigt nur, was diese Fassung kennt', () => {
   expect(gezeigt[0]).toMatchObject({ ende: null, relikte: ['startR'] })
   expect(gezeigt[0]!.deck).toHaveLength(10)
   expect(gezeigt[1]).toMatchObject({ ende: 'mixer' })
+})
+
+describe('Hinweise und Aussicht', () => {
+  it('jeder Hinweis steht einmal da und lässt sich von vorn beginnen', () => {
+    const f = hinweisGesehen(leererFortschritt(), 'weg')
+    expect(f.hinweise).toEqual(['weg'])
+    expect(hinweisGesehen(f, 'weg')).toBe(f)
+    expect(hinweiseVonVorn(einfuehrungGesehen(f))).toMatchObject({ einfuehrung: false, hinweise: [] })
+    expect(liesFortschritt({ v: 1, einfuehrung: true })).toMatchObject({
+      wert: { hinweise: [] },
+      gerettet: false,
+    })
+  })
+
+  it('nennt den nächsten Hund und wann er spätestens kommt', () => {
+    const f = leererFortschritt()
+    expect(naechsterHund(f)).toEqual({ held: 'gaius', laeufe: 2 })
+    expect(naechsterHund({ ...f, hunde: ['gaius'], laeufeSeitHund: 1 })).toEqual({ held: 'hera', laeufe: 1 })
+    expect(naechsterHund({ ...f, hunde: [...HUNDEFOLGE] })).toBeNull()
+  })
 })

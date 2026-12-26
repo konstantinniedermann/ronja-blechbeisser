@@ -10,6 +10,7 @@ import {
   heldStand,
   HUNDEFOLGE,
   leiste,
+  naechsterHund,
   neueHundeGezeigt,
   type Fortschritt,
 } from '../fortschritt.ts'
@@ -17,6 +18,7 @@ import { kleineKarte } from '../karte.ts'
 import { EIGEN, ENDE, ENDLOS, fuerHund, HUNDE, TAG, trenne } from '../texte.ts'
 import { deckFenster } from './deck.ts'
 import { kartenFenster, reliktFenster } from './fenster.ts'
+import { hinweisTafel } from './hinweise.ts'
 import { hundename } from './logik.ts'
 import type { Schluss } from './merker.ts'
 import { ueberschrift, type App, type Schirmbau } from './schirm.ts'
@@ -204,6 +206,7 @@ export function endeSchirm(app: App): Schirmbau {
         ]
 
   const hunde = endlos || leer ? null : neueHunde(schluss)
+  const kommt = endlos || leer ? null : naechsterHund(f)
   const wer = l.ende === null ? undefined : MASCHINEN[l.ende]
   const text = sieg
     ? ENDE.siegText
@@ -245,6 +248,20 @@ export function endeSchirm(app: App): Schirmbau {
           el('p', '', fuerHund(text, name)),
           darfHinauf(l) ? el('p', '', ENDLOS.frage) : null,
         ),
+        sieg || endlos ? null : hinweisTafel(app, 'ende'),
+        kommt
+          ? el(
+              'div',
+              { klasse: 'fortgang bald', attr: { 'data-bald': kommt.held } },
+              bild(bildpfad('karten', `${kommt.held}_wache`)),
+              el(
+                'div',
+                '',
+                el('p', '', HUNDE.bald(hundename(kommt.held))),
+                el('p', 'leise', HUNDE.baldText(kommt.laeufe)),
+              ),
+            )
+          : null,
         ...fortgang,
         el(
           'section',

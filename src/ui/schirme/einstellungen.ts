@@ -1,12 +1,13 @@
 import { symbol } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
-import { leererFortschritt } from '../fortschritt.ts'
+import { hinweiseVonVorn, leererFortschritt } from '../fortschritt.ts'
 import type { Einstellungen } from '../speicher.ts'
-import { EINSTELLUNGEN } from '../texte.ts'
+import { EINSTELLUNGEN, HILFE } from '../texte.ts'
 import { frage } from './fenster.ts'
+import { hilfeFenster } from './hinweise.ts'
 import { menueschirm, type App, type Schirmbau } from './schirm.ts'
 
-type Schaltbar = 'musik' | 'klaenge' | 'schnell'
+type Schaltbar = 'musik' | 'klaenge' | 'schnell' | 'hinweise'
 
 function schalter(app: App, was: Schaltbar, text: string, dazu?: string): HTMLElement {
   const k = knopf(
@@ -60,12 +61,15 @@ export const schalterliste = (app: App): HTMLElement =>
     schalter(app, 'musik', EINSTELLUNGEN.musik),
     schalter(app, 'klaenge', EINSTELLUNGEN.klaenge),
     schalter(app, 'schnell', EINSTELLUNGEN.schnell, EINSTELLUNGEN.schnellText),
+    schalter(app, 'hinweise', EINSTELLUNGEN.hinweise, EINSTELLUNGEN.hinweiseText),
     bewegungswahl(app),
   )
 
 export function einstellungenSchirm(app: App): Schirmbau {
-  const einfuehrung = knopf([symbol('ort_spur'), EINSTELLUNGEN.einfuehrung], () => {
-    app.speicher.aendereFortschritt((f) => (f.einfuehrung ? { ...f, einfuehrung: false } : f))
+  const einfuehrung = knopf([symbol('nase'), EINSTELLUNGEN.einfuehrung], () => {
+    app.speicher.aendereFortschritt(hinweiseVonVorn)
+    app.setze({ hinweise: true })
+    app.zeichne()
     app.melde(EINSTELLUNGEN.einfuehrungDann)
   })
   const loeschen = knopf(EINSTELLUNGEN.loeschen, () =>
@@ -89,6 +93,7 @@ export function einstellungenSchirm(app: App): Schirmbau {
       app,
       EINSTELLUNGEN.titel,
       schalterliste(app),
+      knopf([symbol('ort_spur'), HILFE.knopf], () => hilfeFenster(app)),
       einfuehrung,
       loeschen,
       el('p', 'leise mitte', EINSTELLUNGEN.fassung(__BAU__)),

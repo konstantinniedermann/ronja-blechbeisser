@@ -71,10 +71,9 @@ export interface Handwerk {
   }
 }
 
-/** Was links über die Karte hinausragt (karte.css). Nicht jede Karte hat beides. */
+/** Was links über die Karte hinausragt (karte.css) */
 export interface Ueberstand {
   kosten: boolean
-  zahl: boolean
 }
 
 /** Liegt der Punkt auf der gedrehten Karte? `hoehe` und `breite`: Spielraum an den Kanten. */
@@ -98,9 +97,7 @@ export function aufKarte(
   const tief = dx * Math.sin(w) + dy * Math.cos(w) + kh
   if (quer >= -breite && quer <= kb + breite && tief >= -hoehe && tief <= kh + hoehe) return true
   // Die runde Kostenmarke: Mitte 0.12, Halbmesser 0.17 Kartenbreiten. Mehr als sie selbst gehört der Nachbarin.
-  if (ragt.kosten && Math.hypot(quer - kb * 0.12, tief - kb * 0.12) <= kb * 0.17 + breite) return true
-  const ueberNamen = (kh - tief) / kb
-  return ragt.zahl && quer < 0 && quer >= -kb * 0.02 - breite && ueberNamen > 0.37 && ueberNamen < 0.6
+  return ragt.kosten && Math.hypot(quer - kb * 0.12, tief - kb * 0.12) <= kb * 0.17 + breite
 }
 
 const lage = (p: Platz, gross = 1) => `translate(${p.x}px, ${p.y}px) rotate(${p.grad}deg) scale(${gross})`
@@ -263,7 +260,6 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
         karte.classList.toggle('gesperrt', kosten === null || kosten > (lauf.kampf?.puste ?? 0))
         const ragt = {
           kosten: karte.querySelector('.karte-kosten') !== null,
-          zahl: karte.querySelector('.karte-haupt') !== null,
         }
         const da = alt.get(c.nr)
         if (da) {
