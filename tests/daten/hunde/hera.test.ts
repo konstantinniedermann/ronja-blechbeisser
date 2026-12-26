@@ -304,6 +304,21 @@ describe('Bälle liegen lassen', () => {
     expect(ende('siebzehnBaelle+')).toEqual([[], [9, 9]])
   })
 
+  it('ohne Ball oder mit leerer Hand trifft das Zugende niemanden, auch nicht mit 0', () => {
+    for (const name of [
+      'ballbesitz',
+      'siebzehnBaelle',
+      'siebzehnBaelle+',
+      'hamsterbacken',
+      'hamsterbacken+',
+    ]) {
+      const p = hera({ gegner: ZWEI, hand: [name] })
+        .spiele(name.replace('+', ''))
+        .zugEnde()
+      expect([name, p.finde('schaden').filter((e) => e.wer !== 'held')]).toEqual([name, []])
+    }
+  })
+
   it('zwei gleiche Talente wirken doppelt, normal und ausgebaut nebeneinander', () => {
     const p = hera({ hand: ['siebzehnBaelle', 'siebzehnBaelle', 'siebzehnBaelle+'], liegt: gelb(3) })
     p.spiele('siebzehnBaelle').spiele('siebzehnBaelle').spiele('siebzehnBaelle')
