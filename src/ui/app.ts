@@ -7,7 +7,7 @@ import { gibAuf, neuerLauf, tu } from '../sim/lauf.ts'
 import type { Befehl, Ereignis, Lauf } from '../sim/typen.ts'
 import { neuerSeed } from '../sim/zufall.ts'
 import { ablageFuer } from './ablage.ts'
-import { bilderDa, ladeVor, ortsbild, tausche } from './bild.ts'
+import { bilderDa, ladeGemach, ortsbild, tausche } from './bild.ts'
 import { el, knopf, oeffneFenster, type Fenster } from './dom.ts'
 import { einfuehrungGesehen, freieInhalte } from './fortschritt.ts'
 import { hoereAufInstallation } from './homescreen.ts'
@@ -300,7 +300,7 @@ export function starteApp(wurzel: HTMLElement): void {
       schluessel = neu
       letzterWechsel = performance.now()
       zeige(s, false)
-      window.setTimeout(() => void ladeVor(voraus(ansicht, lauf)), 200)
+      window.setTimeout(() => ladeGemach(voraus(ansicht, lauf)), 200)
     })
   }
 

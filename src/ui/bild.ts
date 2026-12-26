@@ -85,3 +85,28 @@ export function ladeVor(pfade: Iterable<string>): Promise<HTMLImageElement[]> {
     }),
   )
 }
+
+/** So viele Bilder holt `ladeGemach` zugleich. Der Browser hat je Server sechs Verbindungen; die übrigen bleiben frei. */
+const GEMACH = 2
+let warteliste: string[] = []
+let unterwegs = 0
+/**
+ * Lädt für später, ohne dem Schirm und dem Service Worker die Verbindungen wegzunehmen. Beginnt erst, wenn die Seite
+ * selbst geladen ist: Vorher hielte es ihr `load` auf, und damit den Service Worker. Eine neue Liste ersetzt die alte.
+ */
+export function ladeGemach(pfade: Iterable<string>): void {
+  warteliste = [...new Set(pfade)]
+  if (document.readyState === 'complete') hole()
+  else addEventListener('load', hole, { once: true })
+}
+function hole(): void {
+  while (unterwegs < GEMACH) {
+    const pfad = warteliste.shift()
+    if (pfad === undefined) return
+    unterwegs++
+    void ladeVor([pfad]).then(() => {
+      unterwegs--
+      hole()
+    })
+  }
+}

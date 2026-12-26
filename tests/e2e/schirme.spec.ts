@@ -398,7 +398,8 @@ test('voller Speicher: ein Hinweis, dann Ruhe, und es geht weiter', async ({ pag
   })
   await page.goto('./?test')
   await page.evaluate(() => void window.__blech!.neu({ seed: 'VOLL1' }))
-  const status = page.getByRole('status')
+  // Auch die Einführung im Kampf hat die Rolle «status»; gemeint ist die Meldung der App.
+  const status = page.locator('.meldung')
   await expect(status).toBeVisible()
   await status.tap()
   await expect(status).toBeHidden()
