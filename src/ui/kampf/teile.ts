@@ -3,6 +3,7 @@ import { ZUSTAENDE } from '../../daten/index.ts'
 import { symbol } from '../bild.ts'
 import { el, schreibe } from '../dom.ts'
 import { KAMPF } from '../texte.ts'
+import { THERMOMETER, thermometer } from './zeichen/ivy-frost.ts'
 
 export interface Verlust {
   kraft: number
@@ -82,33 +83,6 @@ export function erstelleSchwungleiste() {
     },
   }
 }
-
-/** Bälle, die vor einer Maschine liegen. Ab dem vierten steht die Zahl da. */
-export function zeichneBaelle(e: HTMLElement, n: number): void {
-  if (e.dataset.n === String(n)) return
-  e.dataset.n = String(n)
-  e.replaceChildren(
-    ...Array.from({ length: n > 3 ? 1 : n }, () => symbol('ball')),
-    ...(n > 3 ? [el('b', '', n)] : []),
-  )
-}
-
-/** Frost einer Maschine, gefüllt bis zur Schwelle. So breit wie zwei Zustände. */
-function thermometer(frost: number, schwelle: number): HTMLElement {
-  return el(
-    'span',
-    { klasse: 'thermometer', attr: { 'data-z': 'frost' } },
-    symbol('zustand_frost', '', ZUSTAENDE.frost?.name ?? ''),
-    el(
-      'span',
-      'thermometer-rohr',
-      el('i', { stil: { transform: `translateX(${Math.min(1, frost / schwelle) * 100 - 100}%)` } }),
-      el('b', '', `${frost}/${schwelle}`),
-    ),
-  )
-}
-/** Marken, deren Platz das Thermometer braucht */
-const THERMOMETER = 2
 
 /** Zustände als Symbole mit Höhe. Was nicht Platz hat, zählt die letzte Marke zusammen. An Maschinen steht Frost zuerst,
  * als Thermometer. */
