@@ -192,7 +192,7 @@ Die Zeichen stehen für Symbole aus `public/assets/symbole/`.
 - **Figuren:** Bilder sind vorgerendert, Atmen, Ausfall, Rückstoss, Wackeln und Zerfall macht CSS oder die Web Animations API. Ein Angriff dauert höchstens 450 ms, Schnellmodus halbiert alles. `prefers-reduced-motion` schaltet Wackeln und Blitze ab.
 - **Kartenbilder:** Hund in passender Pose vor farbigem Grund, dazu ein Symbol. Rahmenfarbe je Art, Zeichen je Seltenheit, nie nur Farbe.
 - **Machbarkeit belegt:** `docs/referenz/buehne.webp`, entstanden mit `grafik/deck.py`. Zu beheben: Der Weg im Garten endet vorne mit einer harten Kante.
-- **Ton:** Musik aus ronja-td (vom Auftraggeber mit Suno erzeugt): Menü, Garten, Dorf, Werk, Boss. Geräusche erzeugt der Browser. Beides einzeln abschaltbar.
+- **Ton:** Musik aus ronja-td (vom Auftraggeber mit Suno erzeugt): Menü, Geschichte, Garten, Wald, Dorf, Bach, Werk, Boss. Geräusche erzeugt der Browser. Beides einzeln abschaltbar.
 
 ## 10. Fortschritt
 - **Zwischenstand:** nach jedem Befehl gespeichert, auch mitten im Kampf. Zufall steckt im gespeicherten Zustand: Neu laden ändert keine Karte und kein Resultat. Ein Stand aus einer unverträglichen Fassung wird mit einem Satz verworfen, nie mit Absturz.
