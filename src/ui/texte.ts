@@ -561,5 +561,7 @@ export const ZEICHEN = {
     sagt: (n: number) => (n ? mehrzahl(n, 'Karte vergraben', 'Karten vergraben') : 'Nichts vergraben'),
     leer: 'Was hier liegt, taucht nach ein paar Zügen gratis und stärker wieder auf.',
     in: (n: number) => (n === 1 ? 'im nächsten Zug' : `in ${n} Zügen`),
+    /** Hängt für die Vorlesehilfe an `sagt`. */
+    naechste: (n: number) => `, ${n === 1 ? 'im nächsten Zug' : `in ${n} Zügen`} taucht etwas auf`,
   },
 }
