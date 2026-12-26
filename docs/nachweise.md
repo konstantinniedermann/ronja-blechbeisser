@@ -40,10 +40,7 @@ Die Läufe zeigen, dass alles über die Oberfläche geht, **nicht, dass das Spie
 - **Dauerfrost** war nicht durch einen Test gesichert. Jetzt spielt Ivy mit schlankem Frostdeck 24 Kämpfe gegen das Werk: Höchstens 8 Handlungen fallen nacheinander aus. Senkt Frostluft die Schwelle wie früher um 2, wird der Test rot.
 
 ## Übrige Browsertests
-Alle übrigen Dateien samt `abnahme` und `offline` auf dc56b89, Chromium und WebKit: 632 von 642 grün. **Zehn rot**, fünf Tests in beiden Browsern, alle zum Platz auf den Karten; daran wird auf einem anderen Zweig gearbeitet:
-- «Namen in der Hand» bei 360, 390 und 430 Breite: über der Zeitgrenze von 45 s. Ob dort ein Name nicht passt, ist damit offen.
-- Der Text von Ohrwurm und Ohrwurm+ ist bei 360x640 4 px zu hoch.
-- «Überschwemmung» ist auf dem Namensschild im Deck bei 360 Breite etwas zu breit.
+Auf dc56b89 waren 632 von 642 grün. Die zehn roten, fünf Tests in beiden Browsern, betrafen den Platz auf den Karten. Nach dem Merge der Korrektur dazu liefen `kampf`, `schirme`, `schirme-haerte`, `hunde` und `abnahme` nochmals: 456 von 456 grün, Chromium und WebKit.
 
 ## Balance, Abweichungen
 Alle Zahlen aus [balance.md](balance.md), hier nicht nachgemessen. Suchbot auf Stufe 0 mit allen Freischaltungen, 75 Läufe je Hund, in den neuen Gebieten 60. Unterschiede unter etwa 15 Punkten sind Zufall.
