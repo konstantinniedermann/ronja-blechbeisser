@@ -163,6 +163,8 @@ export const GEBIETSTEXT: Record<string, { name: string; text: string }> = {
 export const ORTSREGEL = {
   titel: (ort: string, regel: string) => `${ort}: ${regel}`,
   art: 'Ortsregel, gilt hier in jedem Kampf',
+  /** Züge, bis eine wiederkehrende Regel das nächste Mal wirkt */
+  wieder: (n: number) => (n === 1 ? 'Wirkt wieder im nächsten Zug.' : `Wirkt wieder in ${n} Zügen.`),
 }
 export const AKT = { nummer: (n: number) => `Akt ${n}`, los: 'Weitergehen' }
 

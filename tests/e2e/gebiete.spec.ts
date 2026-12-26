@@ -60,9 +60,14 @@ for (const [breite, hoehe] of [
         const imKampf = page.locator(`.k-relikte [data-ort=${g.id}]`)
         await expect(imKampf).toBeInViewport()
         await page.waitForTimeout(400)
+        // Im ersten Zug: Dickicht wirkt im 3., die Strömung im 2., der Gegenwind kommt nicht wieder.
+        const zuege = { wald: 2, bach: 1 }[g.id]
+        await expect(imKampf.locator('b')).toHaveText(zuege ? [String(zuege)] : [])
         await imKampf.tap()
         await expect(fenster(page)).toContainText(name)
         await expect(fenster(page)).toContainText(regel)
+        if (zuege) await expect(fenster(page)).toContainText(ORTSREGEL.wieder(zuege))
+        else await expect(fenster(page)).not.toContainText('Wirkt wieder')
       })
   })
 
@@ -70,13 +75,16 @@ test('Dickicht wirkt sichtbar: Im dritten Zug sind alle markiert', async ({ page
   await oeffne(page, { ...imGebiet('wald'), kraft: 500, maxKraft: 500 })
   await tippe(page.locator('[data-lage=moeglich]').first())
   const s = kampfseite(page)
+  const schild = page.locator('.k-relikte [data-ort=wald] b')
   for (let zug = 1; zug < 3; zug++) {
     await expect(page.locator('.kampf')).toHaveAttribute('data-spielt', 'nein', { timeout: 15_000 })
+    await expect(schild).toHaveText(String(3 - zug))
     await page.waitForTimeout(460)
     await s.zugEnde.tap()
     await expect.poll(async () => (await lauf(page))!.kampf!.runde).toBe(zug + 1)
   }
   await expect(page.locator('.kampf')).toHaveAttribute('data-spielt', 'nein', { timeout: 15_000 })
+  await expect(schild).toHaveText('3')
   const markiert = '.zustaende img[src*=zustand_markiert]'
   await expect(page.locator(`.k-tafel ${markiert}`)).toHaveCount(1)
   await expect(page.locator(`.gegner ${markiert}`)).toHaveCount(await page.locator('.gegner').count())

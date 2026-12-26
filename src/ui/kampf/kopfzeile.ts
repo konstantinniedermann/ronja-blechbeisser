@@ -4,7 +4,7 @@ import type { Lauf } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, schreibe, verborgene } from '../dom.ts'
 import { KAMPF, ORTSREGEL } from '../texte.ts'
-import { zeigeKarten, zeigeOrt, zeigeRelikt } from './fenster.ts'
+import { ortWirktIn, zeigeKarten, zeigeOrt, zeigeRelikt } from './fenster.ts'
 
 export function erstelleKopfzeile(
   schirm: HTMLElement,
@@ -60,7 +60,8 @@ export function erstelleKopfzeile(
       schreibe(knochen, lauf.knochen)
       schreibe(deckzahl, lauf.deck.length)
       deck.setAttribute('aria-label', KAMPF.deckOeffnen(lauf.deck.length))
-      const stand = JSON.stringify([lauf.relikte, lauf.leckerli])
+      const zuege = ortWirktIn(lauf)
+      const stand = JSON.stringify([lauf.relikte, lauf.leckerli, zuege])
       if (stand === gezeichnet) return
       gezeichnet = stand
       const gebiet = GEBIETE[lauf.gebiet ?? '']
@@ -68,11 +69,18 @@ export function erstelleKopfzeile(
         // Ein Ort mit eigener Regel steht als Schild zuvorderst.
         ...(gebiet?.haken
           ? [
-              knopf(symbol(`gebiet_${gebiet.id}`), () => zeigeOrt(schirm, gebiet.id), {
-                klasse: 'blank tippbar',
-                sagt: ORTSREGEL.titel(gebiet.name, gebiet.regel ?? ''),
-                attr: { 'data-ort': gebiet.id },
-              }),
+              knopf(
+                [symbol(`gebiet_${gebiet.id}`), zuege === null ? null : el('b', '', zuege)],
+                () => zeigeOrt(schirm, o.lauf()),
+                {
+                  klasse: 'blank tippbar',
+                  sagt: [
+                    ORTSREGEL.titel(gebiet.name, gebiet.regel ?? ''),
+                    ...(zuege === null ? [] : [ORTSREGEL.wieder(zuege)]),
+                  ].join('. '),
+                  attr: { 'data-ort': gebiet.id },
+                },
+              ),
             ]
           : []),
         ...lauf.relikte.map((r) =>
