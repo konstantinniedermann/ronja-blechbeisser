@@ -5,12 +5,13 @@ import type { Page } from '@playwright/test'
 import { schreibeServiceWorker } from '../../tools/offline-plugin.ts'
 import { KOPF, MENUE } from '../../src/ui/texte.ts'
 import { expect, test, type Ablage } from './ablage.ts'
-import { nurLokal } from './fremd.ts'
+import { AUCH_LIVE, nurLokalAusser } from './fremd.ts'
 import { gespeichert, kampfschritt } from './kampfhilfe.ts'
 import { an, fenster, knopf, lauf, tippe, verliere } from './schirmhilfe.ts'
 
 test.use({ serviceWorkers: 'allow' })
-test.skip(...nurLokal)
+// eslint-disable-next-line no-empty-pattern
+test.beforeEach(({}, info) => test.skip(...nurLokalAusser(info)))
 
 const PRAEFIX = 'ronja-blechbeisser-offline-'
 const FRIST = { timeout: 30_000 }
@@ -22,11 +23,11 @@ interface Stand {
   kern: [string, string][]
   rest: [string, string][]
 }
-const standIn = async (ordner: string): Promise<Stand> =>
-  JSON.parse(/^const STAND = (.*)$/m.exec(await readFile(join(ordner, 'sw.js'), 'utf8'))![1]!)
+const liesStand = (sw: string): Stand => JSON.parse(/^const STAND = (.*)$/m.exec(sw)![1]!)
+const standIn = async (ordner: string) => liesStand(await readFile(join(ordner, 'sw.js'), 'utf8'))
 /** Pfade im Cache der Fassung, die gerade in `ordner` liegt */
-async function gesichert(page: Page, ordner: string): Promise<string[]> {
-  const { version } = await standIn(ordner)
+const gesichert = async (page: Page, ordner: string) => imCache(page, await standIn(ordner))
+async function imCache(page: Page, { version }: Stand): Promise<string[]> {
   return page.evaluate(async (name) => {
     if (!(await caches.has(name))) return []
     const basis = new URL('./', location.href).href
@@ -35,10 +36,10 @@ async function gesichert(page: Page, ordner: string): Promise<string[]> {
       .sort()
   }, PRAEFIX + version)
 }
-async function vollstaendig(page: Page, ordner: string) {
-  const { kern, rest } = await standIn(ordner)
-  const alle = [...kern, ...rest].map(([p]) => p).sort()
-  await expect.poll(() => gesichert(page, ordner), FRIST).toEqual(alle)
+const vollstaendig = async (page: Page, ordner: string) => allesDa(page, await standIn(ordner))
+async function allesDa(page: Page, stand: Stand, frist = FRIST) {
+  const alle = [...stand.kern, ...stand.rest].map(([p]) => p).sort()
+  await expect.poll(() => imCache(page, stand), frist).toEqual(alle)
 }
 const uebernommen = (page: Page) =>
   page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, FRIST)
@@ -269,3 +270,26 @@ test('eine verlorene Datei wird geholt und wieder gesichert', async ({ page, abl
   await ablage.stoppe()
   expect(await hole(page, BILD)).toBe(laenge)
 })
+
+// Ohne den Server aus ablage.ts, damit es auch gegen die veröffentlichte Seite geht. `setOffline` taugt nur in Chromium.
+test(
+  'die ausgelieferte Seite: alles gesichert, und in Chromium geht der Kampf ohne Netz weiter',
+  AUCH_LIVE,
+  async ({ page, context, browserName, konsole }) => {
+    void konsole
+    test.setTimeout(120_000)
+    await an(page, 'kampf')
+    await kampfschritt(page)
+    const vorher = await lauf(page)
+    await uebernommen(page)
+    await allesDa(page, liesStand(await (await page.request.get('sw.js')).text()), { timeout: 60_000 })
+    if (browserName !== 'chromium') return
+    await context.setOffline(true)
+    await page.reload()
+    await expect(page.locator('.kampf')).toBeVisible()
+    expect(await lauf(page)).toEqual(vorher)
+    expect(await hole(page, BILD)).toBeGreaterThan(1000)
+    expect(await hole(page, LIED)).toBeGreaterThan(1000)
+    await kampfschritt(page)
+  },
+)
