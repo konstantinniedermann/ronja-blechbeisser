@@ -4,7 +4,7 @@ grafik/blender.sh grafik/deck.py hunde [name ...]           alle sieben Hunde: K
 grafik/blender.sh grafik/deck.py maschinen [name ...]
 grafik/blender.sh grafik/deck.py orte [name ...]
 grafik/blender.sh grafik/deck.py symbole [name ...]
-grafik/blender.sh grafik/deck.py bilder [name ...]         Titelbild, Aktbilder, Schlussbilder (--grob: Probe ins Zwischenlager)
+grafik/blender.sh grafik/deck.py bilder [name ...]         Titelbild, Aktbilder, Schlussbilder, dazu akt1_gaius usw. für die anderen Hunde (--grob: Probe ins Zwischenlager)
 grafik/blender.sh grafik/deck.py icons
 grafik/blender.sh grafik/deck.py alles                     alles neu, samt Kontrollblättern
 grafik/blender.sh grafik/deck.py blatt [name ...]           Kontrollblätter nach docs/referenz/, Bilder in Spielgrösse (doppelte Auflösung)
