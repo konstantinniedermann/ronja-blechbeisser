@@ -2,9 +2,11 @@
 import { karte, SPUREN } from '../../src/daten/index.ts'
 import { alsText, moeglichkeitstext } from '../../src/daten/kartentext.ts'
 import type { Page } from '@playwright/test'
-import { DECKWAHL, SPUR } from '../../src/ui/texte.ts'
+import type { HeldId } from '../../src/sim/typen.ts'
+import { DECKWAHL, KAMPF, SPUR } from '../../src/ui/texte.ts'
 import { expect, test } from './ablage.ts'
 import { nurLokal } from './fremd.ts'
+import { kampfschritt } from './kampfhilfe.ts'
 import { an, anSpur, fenster, lauf, tippe, titel } from './schirmhilfe.ts'
 
 test.skip(...nurLokal)
@@ -119,4 +121,70 @@ test('eine Chance geht gut oder schief, und beides führt weiter', async ({ page
     await expect(page.locator('.wegschirm')).toBeVisible()
   }
   expect([...gesehen].sort()).toEqual([d.danach, d.danachSonst!].sort())
+})
+
+/** Kampf dieses Hundes gegen zwei Maschinen, mit diesem Leckerli und dieser Hand */
+async function kampfMit(page: Page, held: HeldId, leckerli: string, hand: string[]): Promise<void> {
+  await page.goto('./?test')
+  await page.evaluate((h) => window.__blech!.neu({ seed: 'ORTE1', held: h }), held)
+  await tippe(page.locator('.aktbild .knopf'))
+  await tippe(page.locator('[data-lage=moeglich]').first())
+  await expect(page.locator('.kampf')).toBeVisible()
+  await page.evaluate(
+    ([id, karten]) => {
+      const b = window.__blech!
+      const l = b.lauf()!
+      l.leckerli = [id, null, null]
+      l.kampf!.puste = 5
+      l.kampf!.hand = karten.map((k) => ({ nr: l.kampf!.naechsteNr++, id: k, plus: false }))
+      // Zwei trockene Maschinen, ohne das Startrelikt, das selbst Nass oder Schutz gibt
+      l.relikte = []
+      const [g] = l.kampf!.gegner
+      const neu = () => ({ ...g!, nr: l.kampf!.naechsteNr++, kraft: 60, maxKraft: 60, zustaende: {} })
+      l.kampf!.gegner = [neu(), neu()]
+      b.setze(l)
+    },
+    [leckerli, hand] as const,
+  )
+  await expect(page.locator('.kampf')).toHaveAttribute('data-spielt', 'nein')
+  // Der Schirm ist neu: So lange gilt ein Tipp an derselben Stelle noch als Doppeltipp.
+  await page.waitForTimeout(380)
+}
+/** Öffnet das Leckerli, liest seinen Satz und isst es. */
+async function iss(page: Page, id: string, satz: string): Promise<void> {
+  await tippe(page.locator('.fach.voll'))
+  const f = fenster(page)
+  await expect(f).toContainText(satz)
+  await expect
+    .poll(() =>
+      f
+        .locator('.eintrag img')
+        .first()
+        .evaluate((b) => (b as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0)
+  await expect(f.locator('.eintrag img').first()).toHaveAttribute('src', new RegExp(`leckerli_${id}`))
+  await tippe(f.getByRole('button', { name: KAMPF.essen, exact: true }))
+  await expect(page.locator('.fach.voll')).toHaveCount(0)
+  await expect(page.locator('.kampf')).toHaveAttribute('data-spielt', 'nein')
+}
+
+test('Badesalz macht alle Maschinen nass', async ({ page, konsole }) => {
+  void konsole
+  await kampfMit(page, 'yuki', 'badesalz', ['funkenschlag'])
+  await iss(page, 'badesalz', '4 Nass an alle.')
+  const da = (await lauf(page))!.kampf!.gegner
+  expect(da.map((g) => g.zustaende.nass)).toEqual([4, 4])
+  await expect(page.locator('.zustand[data-z=nass]')).toHaveText(['4', '4'])
+})
+
+test('Hustenbonbon lässt alle wartenden Echos sofort wirken', async ({ page, konsole }) => {
+  void konsole
+  await kampfMit(page, 'ava', 'hustenbonbon', ['luftAnhalten', 'summen'])
+  for (let i = 0; i < 2; i++) await kampfschritt(page)
+  const vorher = (await lauf(page))!.kampf!
+  expect(vorher.echos).toHaveLength(2)
+  await iss(page, 'hustenbonbon', 'Alle Echos wirken sofort.')
+  const nachher = (await lauf(page))!.kampf!
+  expect([nachher.echos ?? [], nachher.schutz]).toEqual([[], vorher.schutz + 2 + 1])
 })

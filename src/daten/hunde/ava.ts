@@ -199,7 +199,10 @@ export const ZUSTAENDE: readonly ZustandDef[] = [
     haken: [{ wann: 'zugBeginn', tu: [ab('echos', 3, [ziehen(je('stapel', 2))])] }],
   }),
 ]
-export const LECKERLI: readonly LeckerliDef[] = []
+export const LECKERLI: readonly LeckerliDef[] = [
+  { id: 'hustenbonbon', name: 'Hustenbonbon', held: 'ava', selten: 'mittel', tu: [hallen()] },
+]
+
 export const PAKETE: readonly PaketDef[] = [
   {
     id: 'grosserAuftritt',
