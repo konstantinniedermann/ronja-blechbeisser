@@ -548,7 +548,8 @@ export const ZEICHEN = {
       'Hast du eine Karte mit Kurzschluss gewählt, steht die Wolke an jeder Maschine: So viel Schaden macht ein Schlag dort an allen zusammen.',
   },
   ivy: {
-    stand: (maschine: string, frost: number, schwelle: number) => `${maschine}: ${frost} von ${schwelle}`,
+    stand: (maschine: string, frost: number, schwelle: number, eis: boolean) =>
+      `${maschine}: ${frost} von ${schwelle}${eis ? ', eingefroren' : ''}`,
   },
   ava: {
     sagt: (n: number) => (n ? mehrzahl(n, 'Echo wartet', 'Echos warten') : 'Kein Echo wartet'),
