@@ -56,7 +56,7 @@ export const INSTALLIEREN = {
 
 /** Trennstellen für lange Namen auf schmalen Schildern. Der Browser trennt Deutsch nicht überall gleich. */
 const HINTEN =
-  /(?<=\p{L}{4})(?=(?:tenes|jagd|schnapper|beisser|rennen|dreher|dreh|königin|wölfin|schlaf|tanz|schluss|wind|kissen|zucker|jacke|kasten|spüler|flasche|beutel|kranz|maschine|pfeife|decke|kreisel|anlage|schrank|kugel|zange|roboter|welle|zipfel|knochen|buch|sack|foto|erbse|ente|keks|ofen)$)/u
+  /(?<=\p{L}{4})(?=(?:tenes|jagd|schnapper|beisser|rennen|dreher|dreh|königin|wölfin|schlaf|tanz|schluss|wind|kissen|zucker|jacke|kasten|spüler|flasche|beutel|kranz|maschine|pfeife|decke|kreisel|anlage|schrank|kugel|zange|roboter|welle|zipfel|knochen|buch|sack|foto|erbse|ente|keks|ofen|sprung|blick|seite|spiel|rucksack|marken|mantel|kiste|strahler|wachs)$)/u
 export const trenne = (name: string) =>
   name
     .split(' ')
@@ -121,6 +121,11 @@ export const WAHL = {
     'Bosse machen 10 % mehr Schaden.',
     'Schlafen heilt 15 % statt 50 %.',
     'Du beginnst mit dem Fluch «Schlechtes Gewissen».',
+    'Maschinen in harten Kämpfen haben 15 % mehr Kraft.',
+    'Karten nach Kämpfen sind nie schon ausgebaut.',
+    'Bosse haben 8 % mehr Kraft.',
+    'Du beginnst mit einem zweiten Fluch: «Verfilzt».',
+    'Alle Maschinen, auch Bosse, machen nochmals 10 % mehr Schaden.',
   ],
   dazu: 'Dazu alles von den Stufen darunter.',
   naechste: (n: number) => `Gewinnst du auf dieser Stufe, öffnet sich Stufe ${n}.`,

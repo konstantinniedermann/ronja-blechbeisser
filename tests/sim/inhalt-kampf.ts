@@ -47,7 +47,7 @@ const trick = (id: string, kosten: number, tu: Baustein[], mehr?: Mehr) =>
 export const KARTENLISTE: KarteDef[] = [
   trick('ewig', 0, [einfach('ziehen', z(1)), einfach('puste', z(1))]),
   trick('ausbau', 0, [{ t: 'waehlen', aus: 'hand', anzahl: z(1), tat: 'ausbauen' }]),
-  trick('aufraeumen', 0, [
+  trick('ausmisten', 0, [
     { t: 'waehlen', aus: 'hand', anzahl: z(2), tat: 'verbrauchen' },
     { t: 'wenn', bed: { art: 'inFahrt' }, dann: [schutz(z(1))], sonst: [schutz(z(3))] },
     einfach('ziehen', z(1)),

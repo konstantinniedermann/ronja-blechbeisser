@@ -205,6 +205,14 @@ const TALENTE: ZustandDef[] = [
     regeln: { schutzBleibt: 8 },
     fest: true,
   },
+  {
+    // Neutrale Karte, für alle Hunde
+    id: 'jagdfieber',
+    name: 'Jagdfieber',
+    art: 'talent',
+    abbau: 'nie',
+    haken: [{ wann: 'gegnerBesiegt', tu: [{ t: 'zustand', z: 'biss', wert: JE_STAPEL, ziel: 'selbst' }] }],
+  },
 ]
 
 const MASCHINEN: ZustandDef[] = [

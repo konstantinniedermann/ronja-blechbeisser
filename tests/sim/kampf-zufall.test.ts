@@ -70,7 +70,7 @@ it(
         relikte: [...new Set(zieh(relikte, ganz(w, 'weg', 0, 5)))],
         leckerli: zieh(Object.keys(LECKERLI), 2),
         art: ganz(w, 'weg', 0, 1) ? 'normal' : 'boss',
-        stufe: ganz(w, 'weg', 0, 5),
+        stufe: ganz(w, 'weg', 0, 10),
       })
       for (const g of p.g) g.kraft = Math.ceil(g.kraft / ganz(w, 'weg', 1, 8))
       const soll = new Set(alleKarten(p.l).map((c) => c.nr))

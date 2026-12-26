@@ -10,6 +10,7 @@ import { stroeme } from './zufall.ts'
 /** Bei unverträglichen Änderungen am Zustand erhöhen: Ältere Zwischenstände werden dann verworfen. */
 export const FASSUNG = 1
 export const KRAFTFLUCH = 'schlechtesGewissen'
+const ZWEITER_FLUCH = 'verfilzt'
 
 /** Steht in `Lauf.ende` statt einer Maschine, wenn der Spieler aufgegeben hat. */
 export const AUFGEGEBEN = 'aufgegeben'
@@ -25,7 +26,9 @@ export interface LaufWahl {
 export function neuerLauf(o: LaufWahl): Lauf {
   const held = heldDef(o.held)
   const deck: Karte[] = held.deck.map((id, i) => ({ nr: i + 1, id, plus: false }))
-  if (o.stufe >= 5) deck.push({ nr: deck.length + 1, id: KRAFTFLUCH, plus: false })
+  const fluch = (id: string) => deck.push({ nr: deck.length + 1, id, plus: false })
+  if (o.stufe >= 5) fluch(KRAFTFLUCH)
+  if (o.stufe >= 9) fluch(ZWEITER_FLUCH)
   const l: Lauf = {
     v: FASSUNG,
     seed: o.seed,

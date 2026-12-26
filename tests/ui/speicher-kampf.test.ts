@@ -97,7 +97,7 @@ it('ganze Läufe über Weg, Lohn, Orte und Spuren mit den echten Inhalten', { ti
   const w = { zufall: stroeme('WEGE') }
   const gesehen = new Set<string>()
   const spuren = new Set<string>()
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     const ende = spiele(
       // Zäh genug für alle drei Akte
       { ...neuerLauf({ seed: `W${i}`, held: 'ronja', stufe: 0, frei: [] }), kraft: 20_000, maxKraft: 20_000 },
