@@ -144,7 +144,7 @@ describe('Tricks', () => {
     ['einrollen', 12, 16],
     ['unterDieDecke', 8, 11],
     ['sturkopf', 7, 10],
-    ['deckenburg', 5, 8],
+    ['deckenburg', 6, 9],
     ['rueckwaertsdreh', 15, 18],
     ['kurzAntaeuschen', 5, 8],
     ['rufGaius', 14, 19],

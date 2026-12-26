@@ -200,7 +200,7 @@ export const RONJA: readonly KarteDef[] = [
     [schaden({ ...je('schutz', 1, 0, 2), n: 2, plus: 2 }, 'alle')],
     ['wurf', 'zustand_decke'],
   ),
-  mittel.trick('deckenburg', 'Deckenburg', 2, [schutz(z(5, 3)), gib('decke', z(2))], ['schmusen', 'mauer']),
+  mittel.trick('deckenburg', 'Deckenburg', 2, [schutz(z(6, 3)), gib('decke', z(2))], ['schmusen', 'mauer']),
   mittel.talent(
     'zottelfell',
     'Zottelfell',

@@ -90,7 +90,7 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Kurz antäuschen M | Trick | 1 | 5 (8) Schutz. Nächste Pirouette behält die Hälfte des Schwungs |
 | Überschlag M | Angriff | 1 | 11 (14) Schaden. In Fahrt: 2 Puste, Verbraucht |
 | Deckenwurf M | Angriff | 1 | 2 (4) Schaden und dazu dein halber Schutz, an alle |
-| Deckenburg M | Trick | 2 | 5 (8) Schutz, 2 Kuscheldecke |
+| Deckenburg M | Trick | 2 | 6 (9) Schutz, 2 Kuscheldecke |
 | Zottelfell M | Talent | 1 | 1 (2) Struppig, 1 Kuscheldecke |
 | Ruf: Hera M | Angriff | 1 | 3× 4 (6) Schaden an zufällige Gegner, 2 Schwung, Verbraucht |
 | Ruf: Gaius M | Trick | 2 | 14 (19) Schutz, 1 Kuscheldecke, Verbraucht |
@@ -133,7 +133,7 @@ Etappe 1: Startrelikt, 12 kleine, 8 mittlere, 5 seltene, 5 vom Boss. Jedes hat e
 | Trinknapf | nach jedem Kampf 4 Kraft |
 | Discokugel | Kampfbeginn: 5 Schwung |
 | Trillerpfeife | jede 3. Pirouette im Kampf gibt 1 Puste |
-| Flickendecke | bleibt am Zugende Schutz übrig: nächster Zug 1 Karte mehr |
+| Flickendecke | bei jedem 2. Zugende, an dem du Schutz hast: nächster Zug 1 Karte mehr |
 | Megafon | Ruf-Karten kosten 1 weniger |
 | Werkzeugkasten (Boss) | +1 Puste, Kampfbeginn 2 Ölflecke im Nachziehstapel |
 | Batterie (Boss) | +1 Puste, Kampfbeginn 1 Kurzschluss im Nachziehstapel |

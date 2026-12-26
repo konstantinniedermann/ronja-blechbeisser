@@ -16,10 +16,10 @@ node tools/balance.mjs --neigung bot --laeufe 375 --reihe N1 --frei alles     # 
 node tools/balance.mjs --neigung bot --laeufe 375 --reihe N1 --stufe 1 --kurz # eine Stufe
 ```
 
-`--laeufe` gilt je Neigung, jede hat eigene Seeds. `make balance` meldet jedes verfehlte Ziel als Verstoss, auch die offenen von unten.
+`--laeufe` gilt je Neigung, jede hat eigene Seeds. `make balance` prüft auf Stufe 0: Akt 1 der Spielerinnen, Sieg der Umsichtigen (ohne Freischaltungen) und des Suchbots, Spielweisen, Lauflänge, den Anteil jedes Bosses an den Niederlagen und die Karten. Es meldet **nicht**: das Ziel aus Spec §13.4 für den Suchbot in Akt 1, dass Stufe 1 und 3 kaum schwerer sind, und wie schwer Akt 2 für die Spielerinnen ist.
 
 ## Stufe 0
-Gemessen in der letzten Abstimmrunde (Reihe `PB`) mit genau diesen Zahlen: Suchbot 1200, Spielerinnen je 6000 Läufe. Es ist keine unabhängige Schlussmessung. Fehlerangaben: 95 %.
+Gemessen in der letzten Abstimmrunde (Reihe `PB`) mit diesen Zahlen, ausser dass Deckenburg danach von 5 (8) auf 6 (9) Schutz stieg, ohne neue Messung: Suchbot 1200, Spielerinnen je 6000 Läufe. Es ist keine unabhängige Schlussmessung. Fehlerangaben: 95 %.
 
 | | Ziel | ohne Freischaltungen | mit allen |
 |---|---|---|---|
