@@ -5,6 +5,7 @@ import { spieleZuEnde, zuEnde } from '../../src/sim/bots/spiele.ts'
 import { spielerin } from '../../src/sim/bots/spielerin.ts'
 import { zufallsbot } from '../../src/sim/bots/zufallsbot.ts'
 import { neuerLauf } from '../../src/sim/lauf.ts'
+import { anders } from './hilfe-bots.ts'
 import { type Aufbau, probe } from './hilfe-kampf.ts'
 
 const alleFrei = PAKETE.flatMap((p) => [...p.karten, ...p.relikte])
@@ -24,6 +25,11 @@ describe('Einfache Spielerin', () => {
     const hand = ['schnapper', 'ducken']
     expect(wahl('einfach', { gegner: ['hammer'], hand })).toBe('ducken')
     expect(wahl('einfach', { gegner: ['hammer'], hand, schutz: 7 })).toBe('schnapper auf 0')
+  })
+  it('zählt als Schutz nur, was jetzt wirklich schützt', () => {
+    const o = { gegner: ['hammer'], hand: ['rempler', 'schuetteln'] }
+    expect(wahl('einfach', { ...o, schwung: 2 })).toBe('rempler auf 0')
+    expect(wahl('einfach', { ...o, schwung: 5 })).toBe('schuetteln')
   })
   it('spielt Kostenloses zuerst, Pirouetten erst in Fahrt und beendet sonst den Zug', () => {
     expect(wahl('einfach', { hand: ['schnapper', 'anlauf'] })).toBe('anlauf')
@@ -50,6 +56,24 @@ describe('Umsichtige Spielerin', () => {
     expect(wahl('umsichtig', o)).toBe('leckerli')
   })
 })
+
+it('beide kennen nur, was man sieht: Anderer Stapel und anderer Zufall ändern keinen Entscheid', () => {
+  let imKampf = 0
+  let unterwegs = 0
+  for (let i = 0; i < 8; i++) {
+    const art = i % 2 ? 'einfach' : 'umsichtig'
+    spieleZuEnde(neu(`SICHT${i}`, i % 6, i % 4 > 1 ? alleFrei : []), spielerin(art, `${i}`), {
+      sieh(l, wahl) {
+        for (let v = 0; v < 2; v++)
+          expect(spielerin(art, `${i}`).waehle(anders(l, v)), `Lauf ${i}, ${l.phase}`).toEqual(wahl)
+        if (l.kampf) imKampf++
+        else unterwegs++
+      },
+    })
+  }
+  expect(imKampf).toBeGreaterThan(300)
+  expect(unterwegs).toBeGreaterThan(100)
+}, 60_000)
 
 it('beide spielen auf jeder Stufe zu Ende, gleich bei gleichem Seed und weiter als der Zufall', () => {
   const reihen = { einfach: 0, umsichtig: 0, zufall: 0 }

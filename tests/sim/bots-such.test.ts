@@ -9,17 +9,10 @@ import { zufallsbot } from '../../src/sim/bots/zufallsbot.ts'
 import { starteKampf } from '../../src/sim/kampf.ts'
 import { neuerLauf } from '../../src/sim/lauf.ts'
 import type { Kampf, Lauf } from '../../src/sim/typen.ts'
-import { mische, stroeme } from '../../src/sim/zufall.ts'
+import { anders } from './hilfe-bots.ts'
 
 const alleFrei = PAKETE.flatMap((p) => [...p.karten, ...p.relikte])
 const neu = (seed: string, stufe = 0, frei: string[] = []) => neuerLauf({ seed, held: 'ronja', stufe, frei })
-
-/** Sieht genau gleich aus, aber der Nachziehstapel liegt anders und jeder künftige Wurf fällt anders. */
-function anders(l: Lauf, n: number): Lauf {
-  const w = { zufall: stroeme(`ANDERS${n}`) }
-  const kampf = l.kampf && { ...l.kampf, zug: mische(w, 'kampf', l.kampf.zug) }
-  return { ...l, seed: `ANDERS${n}`, zufall: w.zufall, kampf }
-}
 
 function kampf(hand: string[], mehr: Partial<Kampf> = {}, gruppe = 'eineWaschmaschine'): Lauf {
   const l = neu('KAMPF')

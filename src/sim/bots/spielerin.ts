@@ -13,12 +13,13 @@ import { unterwegs } from './unterwegs.ts'
  * 'umsichtig': schaltet zudem aus, was eine Karte schafft, und isst Leckerli beim Boss und ab halber Kraft. */
 export type Spielerin = 'einfach' | 'umsichtig'
 
-const gibtSchutz = (tu: readonly Baustein[]): boolean =>
+/** Ob irgendwo auf der Karte Schutz steht. Ob er jetzt auch kommt, sagt erst die Vorschau. */
+const nenntSchutz = (tu: readonly Baustein[]): boolean =>
   tu.some(
     (b) =>
       b.t === 'schutz' ||
-      (b.t === 'entladen' && gibtSchutz(b.tu)) ||
-      (b.t === 'wenn' && (gibtSchutz(b.dann) || gibtSchutz(b.sonst ?? []))),
+      (b.t === 'entladen' && nenntSchutz(b.tu)) ||
+      (b.t === 'wenn' && (nenntSchutz(b.dann) || nenntSchutz(b.sonst ?? []))),
   )
 
 interface Moeglich {
@@ -56,10 +57,11 @@ function imKampf(l: Lauf, art: Spielerin): Befehl {
 
   const schwach = [...steht].sort((a, b) => a.kraft + a.schutz - b.kraft - b.schutz)[0]!
   const dreht = (x: Moeglich) => istPirouette(x.d)
+  const deckt = (x: Moeglich) => nenntSchutz(x.d.tu) && vorschau(l, x.c.nr, schwach.nr).schutz > 0
   const regeln: ((x: Moeglich) => boolean)[] = [
     (x) => x.kosten === 0 && !dreht(x),
     (x) => x.d.art === 'talent',
-    (x) => offen >= 4 && gibtSchutz(x.d.tu) && (!dreht(x) || k.schwung >= 4),
+    (x) => offen >= 4 && (!dreht(x) || k.schwung >= 4) && deckt(x),
     (x) => k.schwung >= 5 && dreht(x) && x.d.art === 'angriff',
     (x) => x.d.art === 'angriff' && !dreht(x),
     (x) => !dreht(x) || k.schwung >= 3,
