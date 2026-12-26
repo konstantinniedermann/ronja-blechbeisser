@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { heldDef, karte, relikt } from '../../../src/daten/index.ts'
+import { heldDef, KARTEN, karte, relikt } from '../../../src/daten/index.ts'
 import {
   alsText,
   kartentext,
@@ -23,7 +23,7 @@ import { pruefeLauf } from '../../../src/ui/laufpruefung.ts'
 import { TRENNUNG } from '../../../src/ui/texte.ts'
 import { frist } from '../../../tools/grenzen.ts'
 import { type Hundeprobe, probe } from '../../sim/hunde/hilfe.ts'
-import { bausteineVon, HUNDE, type Hundename, umbruch } from '../herkunft.ts'
+import { bausteineVon, gemeinsame, HUNDE, type Hundename, umbruch } from '../herkunft.ts'
 import {
   gratisAusloeser,
   gratisNachschub,
@@ -273,6 +273,31 @@ export function pruefeHund(hund: Hundename, soll: Soll): void {
                   const n = kartenJeZug(oft(4, pool[a]!, pool[b]!, pool[c]!), true, o, sammeln)
                   if (Math.max(...n) >= NOTBREMSE)
                     schlimm.push(`${pool[a]}, ${pool[b]}, ${pool[c]}: ${n.join(' ')}`)
+                }
+          expect(schlimm).toEqual([])
+        },
+      )
+
+      // Neutrale Karten kann jeder Hund finden. Unter halber Kraft geben manche Puste statt Karten.
+      it.each([72, 20])(
+        'mit neutralen Karten und %i Kraft: Kein Zug erreicht die Notbremse',
+        { timeout: frist(90_000) },
+        (kraft) => {
+          const neutral = gemeinsame(KARTEN)
+            .filter((k) => k.held === 'neutral' && k.nurHeld === undefined)
+            .map((k) => `${k.id}+`)
+            .filter(treibt)
+          expect(neutral).toContain('letzteReserve+')
+          const alle = [...pool, ...neutral]
+          const schlimm: string[] = []
+          for (let a = 0; a < alle.length; a++)
+            for (let b = a; b < alle.length; b++)
+              for (let c = Math.max(b, pool.length); c < alle.length; c++)
+                for (const sammeln of [false, true]) {
+                  const deck = oft(4, alle[a]!, alle[b]!, alle[c]!)
+                  const n = kartenJeZug(deck, true, { ...o, kraft }, sammeln)
+                  if (Math.max(...n) >= NOTBREMSE)
+                    schlimm.push(`${alle[a]}, ${alle[b]}, ${alle[c]}: ${n.join(' ')}`)
                 }
           expect(schlimm).toEqual([])
         },

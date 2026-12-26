@@ -289,7 +289,9 @@ describe('Das Fenster nennt, was beim Hallen geschieht', () => {
   /** Summen je Art: aus dem Text und aus den Ereignissen */
   const ausText = (text: string) => {
     const n: Record<string, number> = {}
-    for (const [, mal, wert, was] of text.matchAll(/(?:(\d+)× )?(\d+) (Dickes Blech|\p{Lu}\p{L}+)/gu))
+    // 30 von 72 Kraft und noch nichts gespielt: Bei den neutralen Karten mit «Sonst» gilt der erste Zweig.
+    const gilt = text.replace(/ Sonst: [^.]*\./gu, '')
+    for (const [, mal, wert, was] of gilt.matchAll(/(?:(\d+)× )?(\d+) (Dickes Blech|\p{Lu}\p{L}+)/gu))
       n[was!] = (n[was!] ?? 0) + Number(mal ?? 1) * Number(wert)
     return n
   }
