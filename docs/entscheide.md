@@ -23,3 +23,4 @@ Je Zeile ein Entscheid während der Umsetzung. Grundsätzliches steht in `docs/a
 - Akt 1 wird an Spielerinnen ohne Vorausrechnen gemessen, nicht am Suchbot: Die umsichtige soll ihn in 65 bis 85 % der Läufe schaffen, die einfache in mindestens 55 %. Der Suchbot spielt besser als ein Mensch und darf in Akt 1 über den 85 % aus Spec §13.4 liegen. «Akt 1 ist gut zu schaffen» (Spec §1) geht vor. Für Sieg, Spielweisen und Lauflänge gilt der Suchbot weiter.
 - Stufe 1 bringt ausser mehr harten Kämpfen auch etwas mehr Schaden aller Maschinen ausser Bossen. Harten Kämpfen kann man ausweichen, und sie geben Relikte.
 - Auf Stufe 4 heilt Schlafen 15 statt 25 %. Mit 25 % war sie nicht messbar schwerer als Stufe 3.
+- Zwei Tipps im Abstand weniger Pixel gelten als Doppeltipp, auch wenn dazwischen eine Kartenkante liegt. Gespielt wird die zuerst gewählte Karte.
