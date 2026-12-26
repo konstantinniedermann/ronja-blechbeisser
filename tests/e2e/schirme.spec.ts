@@ -212,6 +212,34 @@ test('doppeltes Tippen kauft, nimmt und geht nur einmal', async ({ page, konsole
   expect(await lauf(page)).toMatchObject({ phase: 'weg', reihe: 1 })
 })
 
+test('Lohn liegen lassen: Rückfrage nur, solange noch gar nichts genommen ist', async ({ page, konsole }) => {
+  void konsole
+  const haupt = page.locator('.fuss [data-weiter]')
+  for (const art of ['kampf', 'boss'] as const) {
+    await an(page, art)
+    await gewinne(page)
+    const vorher = (await lauf(page))!
+    expect(vorher.phase).toBe('lohn')
+    await expect(haupt).toHaveText(LOHN.allesLiegen)
+    await tippe(haupt)
+    await expect(page.getByRole('dialog', { name: LOHN.frage })).toBeVisible()
+    await tippe(fenster(page).getByRole('button', { name: LOHN.frageNein }))
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(await lauf(page)).toEqual(vorher)
+    await tippe(haupt)
+    await tippe(fenster(page).getByRole('button', { name: LOHN.frageJa }))
+    await expect.poll(async () => (await lauf(page))!.lohn).toBeNull()
+  }
+  // Einmal zugegriffen: Der Rest bleibt ohne Rückfrage liegen.
+  await an(page, 'kampf')
+  await gewinne(page)
+  await tippe(page.locator('[data-f=posten-0]'))
+  await expect(haupt).toHaveText(LOHN.liegen)
+  await tippe(haupt)
+  await expect(page.locator('.wegschirm')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
 test('Weg: alle Orte gross genug, ferne erklären sich, Legende, Deck und Relikt lassen sich lesen', async ({
   page,
   konsole,

@@ -223,6 +223,7 @@ test('Ton: Geräusche im Kampf, eigene Musik für Boss und Akt, Schalter', async
   await spieleKampf(page)
   await expect(titel(page)).toBeVisible()
   await tippe(page.locator('.fuss [data-weiter]'))
+  await tippe(fenster(page).getByRole('button', { name: LOHN.frageJa }))
   await expect(page.locator('.aktbild')).toBeVisible()
   await expect.poll(stuecke).toContain('dorf')
 
@@ -425,11 +426,11 @@ test('nach dem Sieg wirkt auch die Tastatur erst nach der Sperre, ein ruhiger Ti
       }),
   )
   await expect(titel(page)).toHaveText(LOHN.titel)
-  expect((await lauf(page))!.phase).toBe('lohn')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.waitForTimeout(1000)
   const r = (await page.locator('main .fuss [data-weiter]').boundingBox())!
   await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2)
-  expect((await lauf(page))!.phase).toBe('weg')
+  await expect(page.getByRole('dialog', { name: LOHN.frage })).toBeVisible()
 })
 
 test('fehlende Bilder: Ronja ohne kaputtes Symbol, der Menüknopf bleibt erkennbar', async ({ page }) => {

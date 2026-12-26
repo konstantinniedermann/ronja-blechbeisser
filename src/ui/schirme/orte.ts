@@ -7,7 +7,7 @@ import { bild, bildpfad, symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
 import { kleineKarte, textzeile } from '../karte.ts'
 import { ALLG, KISTE, LOHN, RAST, SPUR, STAND, trenne } from '../texte.ts'
-import { kartenFenster, leckerliFenster, reliktFenster } from './fenster.ts'
+import { frage, kartenFenster, leckerliFenster, reliktFenster } from './fenster.ts'
 import { kopf } from './kopf.ts'
 import {
   darf,
@@ -128,6 +128,8 @@ export function lohnSchirm(app: App): Schirmbau {
     )
   }
   const leer = posten.every((p) => p === null)
+  const unberuehrt = posten.length > 0 && posten.every((p) => p !== null)
+  const weiter = () => app.tu({ art: 'weiter' })
   return ort(
     app,
     laufschirm(kopf(app), {
@@ -136,10 +138,21 @@ export function lohnSchirm(app: App): Schirmbau {
       klasse: 'lohn',
       inhalt: [el('div', 'liste', ...posten.map(teil))],
       fuss: [
-        knopf(leer ? LOHN.weiter : LOHN.liegen, () => app.tu({ art: 'weiter' }), {
-          klasse: leer ? 'knopf haupt' : 'knopf',
-          attr: { 'data-weiter': true },
-        }),
+        knopf(
+          leer ? LOHN.weiter : unberuehrt ? LOHN.allesLiegen : LOHN.liegen,
+          () => {
+            if (!unberuehrt) return weiter()
+            // Der Lohn ist danach unwiderruflich weg.
+            frage(app, {
+              titel: LOHN.frage,
+              text: LOHN.frageText,
+              ja: LOHN.frageJa,
+              nein: LOHN.frageNein,
+              tu: weiter,
+            })
+          },
+          { klasse: leer ? 'knopf haupt' : 'knopf', attr: { 'data-weiter': true } },
+        ),
       ],
     }),
   )

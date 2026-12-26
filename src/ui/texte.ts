@@ -194,6 +194,11 @@ export const LOHN = {
   keinPlatz: 'Kein Platz. Iss oder wirf zuerst ein Leckerli weg.',
   weiter: 'Weiter',
   liegen: 'Rest liegen lassen',
+  allesLiegen: 'Alles liegen lassen',
+  frage: 'Alles liegen lassen?',
+  frageText: 'Du hast noch nichts eingesteckt. Zurück kommst du hier nicht mehr.',
+  frageJa: 'Liegen lassen',
+  frageNein: 'Nochmals hinsehen',
 }
 
 // ---------- Marktstand ----------
@@ -457,7 +462,7 @@ export const KAMPF = {
   unspielbar: 'Nicht spielbar',
   zielNoetig: 'Tippe eine Maschine an',
   handVoll: 'Die Hand ist voll',
-  zugObergrenze: 'Ronja braucht eine Verschnaufpause',
+  zugObergrenze: 'Nach 60 Karten in einem Zug muss Ronja verschnaufen',
   abgewehrt: 'abgewehrt',
   abgebrochen: 'unterbrochen',
   geplatzt: 'geplatzt',
