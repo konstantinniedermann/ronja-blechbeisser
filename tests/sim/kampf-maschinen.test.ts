@@ -325,6 +325,42 @@ describe('Akt 2', () => {
     expect(p.k.hand.map((c) => c.nr)).toEqual(expect.arrayContaining(weg))
   })
 
+  it('Klapperkiste holt beim Mischen Eingesaugtes zurück: Die Hand bleibt bei 10, keine Karte geht verloren', () => {
+    const p = probe({
+      gegner: ['kehrmaschine'],
+      relikte: ['klapperkiste'],
+      hand: ['schwanzjagd', ...Array<string>(9).fill('ducken')],
+      ablage: ['schnapper', 'schnapper', 'schnapper'],
+      puste: 3,
+    })
+    const [a, b] = p.k.ablage.splice(0, 2)
+    p.k.ablage.push({ nr: p.k.naechsteNr++, id: 'schnapper', plus: false })
+    Object.assign(p.g0, { schutz: 0, eingesaugt: { karten: [a!, b!], rest: 3 } })
+    const alle = () => [p.k.hand, p.k.zug, p.k.ablage, p.k.verbraucht].flat().length
+    const vorher = alle() + 2
+    p.spiele('schwanzjagd', p.g0)
+    expect(p.finde('gemischt')).toHaveLength(1)
+    expect(p.finde('karteZurueck')).toHaveLength(2)
+    expect(p.k.hand).toHaveLength(10)
+    expect(p.finde('handVoll')).toHaveLength(1)
+    expect(alle()).toBe(vorher)
+  })
+
+  it('beendet die Klapperkiste beim Mischen den Kampf, wird nicht weitergezogen', () => {
+    const p = probe({
+      gegner: ['puppe'],
+      relikte: ['klapperkiste'],
+      hand: ['schnueffeln'],
+      ablage: ['ducken', 'ducken', 'ducken'],
+      puste: 3,
+    })
+    Object.assign(p.g0, { kraft: 4, schutz: 0 })
+    p.spiele('schnueffeln')
+    expect(p.finde('gemischt')).toHaveLength(1)
+    expect(p.finde('gezogen')).toEqual([])
+    expect(p.l.phase).toBe('lohn')
+  })
+
   it('Kehrmaschine: Fällt sie aus, kommen die Karten zurück, bei voller Hand in die Ablage', () => {
     const p = probe({ gegner: ['kehrmaschine', 'puppe'], deck: Array<string>(12).fill('ducken') }).zugEnde()
     while (p.k.hand.length < 9) p.k.hand.push({ nr: p.k.naechsteNr++, id: 'ducken', plus: false })

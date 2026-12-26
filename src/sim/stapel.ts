@@ -19,17 +19,21 @@ export function nimmAus(stapel: Karte[], nr: number): Karte | null {
 export function ziehe(x: Lage, n: number): void {
   if (x.voraus) return
   const { k } = x
+  const voll = () => {
+    if (k.hand.length < HAND_HOECHSTENS) return false
+    melde(x, { art: 'handVoll' })
+    return true
+  }
   for (let i = 0; i < n && !x.ende; i++) {
-    if (k.hand.length >= HAND_HOECHSTENS) {
-      melde(x, { art: 'handVoll' })
-      return
-    }
+    if (voll()) return
     if (k.zug.length === 0) {
       if (k.ablage.length === 0) return
       k.zug = mische(x.l, 'kampf', k.ablage)
       k.ablage = []
       melde(x, { art: 'gemischt' })
       loeseAus(x, 'gemischt')
+      // Das kann den Kampf beenden oder Eingesaugtes auf die Hand zurückbringen.
+      if (x.ende || voll()) return
     }
     const c = k.zug.pop()
     if (!c) return
