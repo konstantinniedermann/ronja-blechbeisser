@@ -544,8 +544,8 @@ export const ZEICHEN = {
     sagt: (n: number) => (n ? mehrzahl(n, 'nasse Maschine', 'nasse Maschinen') : 'Alles trocken'),
     nass: (maschine: string, n: number) => `${maschine}: ${n} Nass`,
     schlag: (n: number) => `Ein Schlag hier macht zusammen ${n} Schaden`,
-    marke:
-      'Hast du eine Karte mit Kurzschluss gewählt, steht die Wolke an jeder Maschine: So viel Schaden macht ein Schlag dort an allen zusammen.',
+    alle: 'alle',
+    marke: 'Blaue Zahl: So viel Schaden nehmen alle zusammen, wenn du diese Maschine triffst.',
   },
   ivy: {
     stand: (maschine: string, frost: number, schwelle: number, eis: boolean) =>
