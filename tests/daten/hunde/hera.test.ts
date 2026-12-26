@@ -1,5 +1,8 @@
 // Hera: Sollzahlen und Proben (docs/spec-hunde.md §3). Was für alle Hunde gilt, prüft pruefung.ts.
 import { describe, expect, it } from 'vitest'
+import { KARTEN } from '../../../src/daten/index.ts'
+import { alsText, kartentext, rueckwegtext } from '../../../src/daten/kartentext.ts'
+import { istBall } from '../../../src/sim/kartenart.ts'
 import { kostenVon, vorschau } from '../../../src/sim/kampf.ts'
 import { type Hundeprobe, probe } from '../../sim/hunde/hilfe.ts'
 import type { Aufbau } from '../../sim/hilfe-kampf.ts'
@@ -128,6 +131,55 @@ describe('Bälle mit eigenem Rückweg', () => {
       ],
     }).spiele('bring')
     expect([p.verlust(), p.k.zustaende]).toEqual([[5 + 4], { biss: 1 }])
+  })
+})
+
+describe('Der Text des Rückwegs nennt, was er tut', () => {
+  const baelle = Object.values(KARTEN).filter((d) => d.held === 'hera' && istBall(d))
+  const faelle = baelle.flatMap(({ id }) =>
+    [id, `${id}+`].flatMap((name) =>
+      [false, true].flatMap((tennisball) =>
+        ['vor', 'nach'].map((wann) => [name, tennisball ? 'mit' : 'ohne', wann] as const),
+      ),
+    ),
+  )
+  it('alle Bälle sind dabei', () => expect(baelle.length).toBeGreaterThanOrEqual(9))
+
+  it.each(faelle)('%s, %s Tennisball, geworfen %s dem ersten Angriff', (name, tennisball, wann) => {
+    const id = name.replace('+', '')
+    const p = hera({
+      gegner: ZWEI,
+      hand: ['schnapper', name, 'bring'],
+      relikte: tennisball === 'mit' ? ['tennisball'] : [],
+    })
+    if (wann === 'nach') p.spiele('schnapper', p.g[1])
+    const ball = p.k.hand.find((c) => c.id === id)!
+    const rueckweg = (l?: typeof p.l) =>
+      kartentext(ball, ball.plus, l, p.g0.nr)
+        .map(alsText)
+        .find((t) => t.startsWith('Rückweg: '))
+    const aufDerHand = rueckweg(p.l)
+    p.spiele(id, p.g0)
+    const liegend = alsText(rueckwegtext(ball, p.l, p.g0.nr))
+    // Nur der Leuchtball ändert mit dem Wurf selbst, was sein Rückweg macht: Er markiert das Ziel.
+    expect(aufDerHand).toBe(id === 'leuchtball' ? rueckweg() : liegend)
+
+    const vorher = { verlust: p.verlust(), schutz: p.k.schutz, matt: p.g0.zustaende.matt ?? 0 }
+    p.spiele('bring')
+    const zahl = (muster: RegExp) => Number(muster.exec(liegend)?.[1] ?? 0)
+    const schaden = zahl(/(\d+) Schaden/) * (zahl(/(\d+)× /) || 1)
+    expect({
+      verlust: p.verlust().map((n, i) => n - vorher.verlust[i]!),
+      schutz: p.k.schutz - vorher.schutz,
+      matt: (p.g0.zustaende.matt ?? 0) - vorher.matt,
+      biss: p.k.zustaende.biss ?? 0,
+    }).toEqual({
+      verlust: [schaden, liegend.includes('an alle') ? schaden : 0],
+      schutz: zahl(/(\d+) Schutz/),
+      matt: zahl(/(\d+) Matt/),
+      biss: zahl(/(\d+) Biss/),
+    })
+    expect(liegend).toMatch(/\d/)
   })
 })
 
