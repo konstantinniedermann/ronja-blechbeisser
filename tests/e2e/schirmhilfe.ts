@@ -10,6 +10,8 @@ export const fenster = (page: Page) => page.getByRole('dialog').last()
 
 /** Tippt wie ein Mensch: nicht schneller, als der Schutz gegen Doppeltipps erlaubt. */
 export async function tippe(ziel: Locator): Promise<void> {
+  // Die Pause zählt ab dem Erscheinen: Kommt der Schirm spät, träfe der Tipp sonst in die Sperre gegen Doppeltipps.
+  await ziel.waitFor()
   await ziel.page().waitForTimeout(380)
   await ziel.tap()
 }
