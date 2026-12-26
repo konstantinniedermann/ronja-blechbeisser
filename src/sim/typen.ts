@@ -45,6 +45,8 @@ export interface Zahl {
   mal?: number
   malPlus?: number
   teiler?: number
+  /** Im Haken eines Zustands: das Ergebnis mal seine Höhe. So wirkt ein zweites gleiches Talent nochmals. */
+  jeStapel?: true
 }
 export type Ziel = 'eins' | 'alle' | 'zufall' | 'selbst'
 export type Bedingung =

@@ -21,6 +21,8 @@ export const jeZ = (
   malPlus = 0,
   teiler = 1,
 ): Zahl => ({ ...je(zaehler, mal, malPlus, teiler), z: zustand })
+/** Im Haken eines Talents: zwei gleiche wirken doppelt */
+export const jeStapel = (wert: Zahl): Zahl => ({ ...wert, jeStapel: true })
 export const schaden = (wert: Zahl, ziel: Ziel = 'eins', mal?: Zahl): Baustein =>
   mal ? { t: 'schaden', wert, ziel, mal } : { t: 'schaden', wert, ziel }
 export const schutz = (wert: Zahl): Baustein => ({ t: 'schutz', wert })

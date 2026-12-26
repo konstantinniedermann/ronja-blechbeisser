@@ -1,10 +1,12 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { gebiettext, alsText } from '../../src/daten/kartentext.ts'
 import { gib, kurzschluss, puste, schaden, wenn, z, ziehen } from '../../src/daten/bausteine.ts'
 import { GEBIETE } from '../../src/daten/index.ts'
-import type { Haken } from '../../src/sim/typen.ts'
+import type { Ereignis, Haken } from '../../src/sim/typen.ts'
 import { vorschau } from '../../src/sim/kampf.ts'
-import { blitzpfad, verbundene } from '../../src/ui/kampf/funken.ts'
+import type { Bewegung } from '../../src/ui/kampf/bewegung.ts'
+import { zeigeHundeereignis, type Werkzeug } from '../../src/ui/kampf/hundeereignisse.ts'
+import { blitzpfad, erstelleFunken, verbundene } from '../../src/ui/kampf/zeichen/yuki-funken.ts'
 import { karte, probe } from '../sim/hunde/hilfe.ts'
 
 karte('uiFunke', [wenn({ art: 'keinSchutz' }, [kurzschluss(z(2))])])
@@ -33,6 +35,56 @@ it('der Blitz geht durch alle Punkte', () => {
   expect(d).toContain('L110 20L')
   expect(d).toMatch(/L200 50$/)
   expect(blitzpfad([])).toBe('')
+})
+
+it('jede Bühne räumt ihre eigenen Funken weg, das letzte Zucken räumt auf', () => {
+  /** Gerade so viel Browser, wie die Funken brauchen */
+  const element = () => {
+    const klassen = new Set<string>()
+    return {
+      setAttribute() {},
+      append() {},
+      addEventListener() {},
+      classList: { toggle: (k: string, an: boolean) => (an ? klassen.add(k) : klassen.delete(k)) },
+      an: () => klassen.has('an'),
+    }
+  }
+  let svg = element()
+  const createElementNS = (_ns: string, name: string) => {
+    const e = element()
+    if (name === 'svg') svg = e
+    return e
+  }
+  vi.stubGlobal('document', { createElementNS, createElement: element })
+  vi.stubGlobal('Image', function () {
+    return element()
+  })
+  try {
+    const baue = () => {
+      const enden: (() => void)[] = []
+      const bewegung = {
+        spiele: (_e: Element, _b: unknown, _ms: number, o: { danach(): void }) => void enden.push(o.danach),
+      } as unknown as Bewegung
+      const funken = erstelleFunken(element() as unknown as HTMLElement)
+      const w = {
+        ...{ bewegung, funken, mitte: () => ({ x: 0, y: 0 }), schwebe() {} },
+        schweben: element(),
+      } as unknown as Werkzeug<never>
+      const zucke = () =>
+        zeigeHundeereignis({ art: 'kurzschluss', ziel: 1, getroffen: [1, 2], nass: 2 } as Ereignis, false, w)
+      return { enden, zucke, an: svg.an }
+    }
+    const [a, b] = [baue(), baue()]
+    a.zucke()
+    a.zucke()
+    b.zucke()
+    a.enden[0]!()
+    expect(a.an()).toBe(true)
+    a.enden[1]!()
+    expect([a.an(), b.an()]).toEqual([false, true])
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
 
 it('Ortsregeln als Text (docs/spec-hunde.md §9), ohne Regel leer', () => {
