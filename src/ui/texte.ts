@@ -409,7 +409,7 @@ export const TRENNUNG: Record<string, string> = Object.fromEntries(
     'schnee|ball schnee|gestöber schnee|pflug schnüf|feln schulter|stoss schüt|teln schwanz|jagd ' +
     'schwer|punkt seifen|blase selbst|bewusst sitz|streik spiel|stunde stachel|walze stimm|gabel ' +
     'stolper|falle strand|ball täu|schen trocken|schütteln über|gewicht über|schäumen über|schlag ' +
-    'über|schwemmung über|spannung unbe|irrbar unschulds|blick unter|wolle ver|stecken voll|treffer ' +
+    'überschwem|mung über|spannung unbe|irrbar unschulds|blick unter|wolle ver|stecken voll|treffer ' +
     'vorbei|rennen vor|greifen wackel|kontakt waden|beisser warm|gespielt wasser|fall wetter|leuchten ' +
     'wiegen|lied winter|ruhe winter|schlaf winter|speck wirbel|wind zeit|kapsel zottel|fell '
   )
