@@ -51,7 +51,7 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 | imWegStehen | Im Weg stehen | K | Trick | 1 | 7 (9) Schutz, 1 Markiert. |
 | anlehnen | Anlehnen | K | Angriff | 1 | 8 (11) Schaden. Ab 10 Schutz: 1 Matt. |
 | nachlegen | Nachlegen | K | Trick | 1 | 7 (9) Schutz. Ab 15 Schutz: Ziehe 1 Karte. |
-| sitzstreik | Sitzstreik | K | Trick | 2 | 13 (17) Schutz, 1 Matt an alle. |
+| sitzstreik | Sitzstreik | K | Trick | 2 | 11 (15) Schutz, 1 Matt an alle. |
 | winterspeck | Winterspeck | K | Trick | 1 | 5 (7) Schutz, 3 (4) Erholung. Verbraucht. |
 | querLiegen | Quer liegen | K | Trick | 1 | 5 (7) Schutz, 1 Struppig. |
 | grollen | Grollen | K | Trick | 0 | 2 (3) Struppig. Verbraucht. |
@@ -61,14 +61,14 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 | uebergewicht | Übergewicht | M | Talent | 1 | Jeder Rempler hat 3 (4) Wucht mehr. |
 | schwerpunkt | Schwerpunkt | M | Talent | 1 | Standfest hält 6 (9) Schutz mehr. |
 | massiv | Massiv | M | Trick | 1 | Ab 20 Schutz: 2 Puste, ziehe 1 (2) Karte. Sonst: 8 (10) Schutz. Verbraucht. |
-| winterschlaf | Winterschlaf | M | Trick | 2 | 16 (21) Schutz. Im nächsten Zug 2 Karten mehr. Verbraucht. |
+| winterschlaf | Winterschlaf | M | Trick | 2 | 13 (17) Schutz. Im nächsten Zug 2 Karten mehr. Verbraucht. |
 | igelfell | Igelfell | M | Talent | 2/1 | Zugende ab 15 Schutz: 1 Struppig. |
-| nachtragend | Nachtragend | M | Talent | 1 | Bei jedem Treffer gegen dich: 2 (3) Schutz. |
+| nachtragend | Nachtragend | M | Talent | 1 | Bei jedem Treffer gegen dich: 1 (2) Schutz. |
 | stachelwalze | Stachelwalze | M | Angriff | 2 | 3 (4) Schaden je Struppig an alle. |
 | festbeissen | Festbeissen | M | Angriff | 2 | 9 (12) Schaden, 2 Struppig. |
-| erdrutsch | Erdrutsch | S | Angriff | 3 | Rempeln: 10 (14) Schaden an alle, dazu 3 je Wucht. |
+| erdrutsch | Erdrutsch | S | Angriff | 3 | Rempeln: 8 (12) Schaden an alle, dazu 2 je Wucht. |
 | unbeirrbar | Unbeirrbar | S | Trick | 1/0 | Bis Zugende kosten Rempler keinen Schutz. Verbraucht. |
-| denkmal | Denkmal | S | Talent | 2 | Zugende: 1 Schaden je 3 (2) Schutz an alle. |
+| denkmal | Denkmal | S | Talent | 2 | Zugende: 1 Schaden je 4 (3) Schutz an alle. |
 | machtwort | Machtwort | S | Trick | 1 | 1 Matt an alle je 10 (8) Schutz. Verbraucht. |
 | mieseLaune | Miese Laune | S | Talent | 2/1 | Beim ersten Treffer je Zug: 1 Biss. |
 
@@ -84,7 +84,7 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 
 | id | Relikt | Stufe | Wirkung |
 |---|---|---|---|
-| breitesHalsband | Breites Halsband | Start | Jeder 2. Rempler: 4 Schutz. |
+| breitesHalsband | Breites Halsband | Start | Jeder 2. Rempler: 3 Schutz. |
 | tuerstopper | Türstopper | klein | Jeder Rempler hat 2 Wucht mehr. |
 | sandsack | Sandsack | mittel | Standfest hält 5 Schutz mehr. |
 | igelkissen | Igelkissen | mittel | Beim ersten Treffer je Zug: 3 Schaden an alle. |
@@ -472,7 +472,7 @@ Alles in diesem Abschnitt baut **Task 12**, samt Kartentext, Fachwörtern, Prüf
 ### Neue Zähler und Bedingungen
 `Zahl` bekommt zwei freiwillige Felder:
 - `z` (Zustand) für die drei letzten Zähler.
-- `jeStapel: true` im Haken eines Zustands: Das fertige Ergebnis, nach dem Abrunden, gilt mal die Höhe dieses Zustands. So wirkt ein zweites gleiches Talent nochmals. Der Zustandstext zeigt die fertige Zahl: Zwei Denkmäler heissen «Zugende: 2 Schaden je 3 Schutz an alle». Gilt für Denkmal, Ballbesitz, Hamsterbacken und Siebzehn Bälle samt ihren `…Plus`, ebenso für Überschäumen. In `bausteine.ts` heisst der Helfer `jeStapel(je(…))`.
+- `jeStapel: true` im Haken eines Zustands: Das fertige Ergebnis, nach dem Abrunden, gilt mal die Höhe dieses Zustands. So wirkt ein zweites gleiches Talent nochmals. Der Zustandstext zeigt die fertige Zahl: Zwei Denkmäler heissen «Zugende: 2 Schaden je 4 Schutz an alle». Gilt für Denkmal, Ballbesitz, Hamsterbacken und Siebzehn Bälle samt ihren `…Plus`, ebenso für Überschäumen. In `bausteine.ts` heisst der Helfer `jeStapel(je(…))`.
 
 | Zähler | zählt | Text |
 |---|---|---|

@@ -114,7 +114,7 @@ export const KARTEN: readonly KarteDef[] = [
     'sitzstreik',
     'Sitzstreik',
     2,
-    [schutz(z(13, 4)), gib('matt', z(1), 'alle')],
+    [schutz(z(11, 4)), gib('matt', z(1), 'alle')],
     ['sitz', 'zustand_matt'],
   ),
   klein.trick(
@@ -181,7 +181,7 @@ export const KARTEN: readonly KarteDef[] = [
     'winterschlaf',
     'Winterschlaf',
     2,
-    [schutz(z(16, 5)), gib('nachschub', z(2))],
+    [schutz(z(13, 4)), gib('nachschub', z(2))],
     ['liegen', 'nachziehen'],
     WEG,
   ),
@@ -192,7 +192,7 @@ export const KARTEN: readonly KarteDef[] = [
     'nachtragend',
     'Nachtragend',
     1,
-    [gib('nachtragend', z(2, 1))],
+    [gib('nachtragend', z(1, 1))],
     ['wache', 'zustand_nachtragend'],
   ),
   mittel.angriff(
@@ -214,7 +214,7 @@ export const KARTEN: readonly KarteDef[] = [
     'erdrutsch',
     'Erdrutsch',
     3,
-    [rempeln(schaden(dazu(z(10, 4), je('wucht', 3)), 'alle'))],
+    [rempeln(schaden(dazu(z(8, 4), je('wucht', 2)), 'alle'))],
     ['graben', 'stampfer'],
   ),
   selten.trick('unbeirrbar', 'Unbeirrbar', 1, [gib('unbeirrbar', z(1))], ['lauf', 'zustand_unbeirrbar'], {
@@ -244,7 +244,7 @@ const relikt = (stufe: ReliktDef['stufe'], id: string, name: string, was: Wirkun
 
 export const RELIKTE: readonly ReliktDef[] = [
   relikt('start', 'breitesHalsband', 'Breites Halsband', {
-    haken: [{ wann: 'rempler', jede: 2, tu: [schutz(z(4))] }],
+    haken: [{ wann: 'rempler', jede: 2, tu: [schutz(z(3))] }],
   }),
   relikt('klein', 'tuerstopper', 'Türstopper', { regeln: { wuchtPlus: 2 } }),
   relikt('mittel', 'sandsack', 'Sandsack', { regeln: { standfestPlus: 5 } }),
@@ -290,8 +290,8 @@ export const ZUSTAENDE: readonly ZustandDef[] = [
   }),
   talent('nachtragend', 'Nachtragend', { haken: [{ wann: 'getroffen', tu: [schutz(JE_STAPEL)] }] }),
   bisZugende('unbeirrbar', 'Unbeirrbar', { remplerGratis: 1 }),
-  denkmal('denkmal', 3),
-  denkmal('denkmalPlus', 2),
+  denkmal('denkmal', 4),
+  denkmal('denkmalPlus', 3),
   talent('mieseLaune', 'Miese Laune', {
     haken: [{ wann: 'getroffen', jeZugEinmal: true, tu: [gib('biss', JE_STAPEL)] }],
   }),
