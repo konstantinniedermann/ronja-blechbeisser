@@ -13,10 +13,10 @@ export interface Lage {
   /** Zwischen «Zug beenden» und dem nächsten eigenen Zug: Eine Wahl wird ausgelost statt gefragt. */
   automatisch: boolean
   gegnerzug: boolean
-  /** Vorausrechnung des Gegnerzugs (kampf.ts, absichten): sammelt den ersten Treffer jeder Maschine. Der Held schläft
+  /** Vorausrechnung des Gegnerzugs (kampf.ts, absichten): sammelt die Treffer jeder Maschine. Der Held schläft
    * dabei nicht ein, damit auch Maschinen weiter rechts ihre Zahl bekommen. Gezogen, gemischt und gewürfelt wird nie:
    * Die Anzeige hängt nur an dem, was man sieht. */
-  voraus: Map<number, { zug: string; schaden: number }> | null
+  voraus: Map<number, { zug: string; treffer: number[] }> | null
   /** Ausgelöste Haken in diesem Befehl und wie tief sie gerade verschachtelt sind */
   haken: number
   tiefe: number

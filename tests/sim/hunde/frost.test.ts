@@ -1,6 +1,7 @@
 // Ivy: Frost, Schwelle, Einfrieren (docs/spec-hunde.md §5)
 import { describe, expect, it } from 'vitest'
 import { gib, z } from '../../../src/daten/bausteine.ts'
+import { absichttext, alsText } from '../../../src/daten/kartentext.ts'
 import { absichten } from '../../../src/sim/kampf.ts'
 import { schwelleVon } from '../../../src/sim/rechnen.ts'
 import { karte, probe } from './hilfe.ts'
@@ -94,6 +95,20 @@ describe('Einfrieren', () => {
     p.zugEnde()
     expect([p.l.kraft, p.g0.zustaende]).toEqual([72 - 1 - 0 - 5 - 4, { eingefroren: 1, frost: 2 }])
     expect(p.zugEnde().l.kraft).toBe(62)
+  })
+
+  it('die Absicht nennt jeden Treffer einzeln, wenn Frost dazwischenkommt', () => {
+    const p = probe({ held: 'ivy', gegner: ['viermal'], relikte: ['raureifP'] })
+    const { nr } = p.g0
+    expect(absichten(p.l).get(nr)).toEqual({ schaden: 5, mal: 4, treffer: [5, 4, 3, 2] })
+    expect(alsText(absichttext(p.l, nr))).toBe('kratzen: macht 5, 4, 3 und 2 Schaden.')
+    expect(p.zugEnde().l.kraft).toBe(72 - 14)
+    // Friert sie dabei ein, ist der Frost weg, und die übrigen Treffer sitzen wieder.
+    p.g0.zustaende = { frost: 4 }
+    expect(absichten(p.l).get(nr)?.treffer).toEqual([1, 0, 5, 4])
+    // Gleiche Treffer brauchen keine Liste.
+    p.l.relikte = []
+    expect(absichten(p.l).get(nr)).toEqual({ schaden: 1, mal: 4 })
   })
 
   it('Phasenwechsel: Sie bleibt eingefroren und lässt die erste Handlung des neuen Musters aus', () => {
