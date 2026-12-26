@@ -22,7 +22,7 @@ import {
 } from '../../daten/kartentext.ts'
 import { grosseKarte, kartenname, kleineKarte, textzeile, type Kartenwahl } from '../karte.ts'
 import { schwelleVon } from '../../sim/rechnen.ts'
-import { KAMPF } from '../texte.ts'
+import { KAMPF, ORTSREGEL } from '../texte.ts'
 import { eintrag } from './zeichen/bau.ts'
 
 const zu = KAMPF.schliessen
@@ -150,7 +150,7 @@ export function zeigeHeld(wohin: HTMLElement, lauf: Lauf, eigenes: Kind[]): Fens
 /** Ortsregel des Gebiets */
 export function zeigeOrt(wohin: HTMLElement, id: string): Fenster {
   return oeffneFenster(wohin, {
-    titel: GEBIETE[id]?.name ?? id,
+    titel: ORTSREGEL.titel(GEBIETE[id]?.name ?? id, GEBIETE[id]?.regel ?? ''),
     zu,
     inhalt: [el('div', 'eintrag gross', symbol(`gebiet_${id}`), el('p', {}, ...textzeile(gebiettext(id))))],
   })

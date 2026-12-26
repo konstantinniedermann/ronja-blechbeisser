@@ -145,11 +145,30 @@ export const AKTE = [
     text: 'Oben laufen alle Öfen, und das Tor steht offen. Ronja hat auch noch nicht gegessen.',
   },
 ]
+/** Name und Text des Aktbilds in den Gebieten mit Ortsregel, sonst gilt AKTE */
+export const GEBIETSTEXT: Record<string, { name: string; text: string }> = {
+  wald: {
+    name: 'Der Wald',
+    text: 'Im alten Werk am Pass brennt wieder Licht. Im Wald räumt jemand auf, und zwar alles.',
+  },
+  bach: {
+    name: 'Der Bach',
+    text: 'Unten bei der Mühle läuft Wasser, wo keines laufen sollte. Trocken bleibt hier niemand.',
+  },
+  pass: {
+    name: 'Der Pass',
+    text: 'Oben liegt Schnee, und nicht einmal der ist echt. Das Werk schickt seine Leute voraus.',
+  },
+}
+export const ORTSREGEL = {
+  titel: (ort: string, regel: string) => `${ort}: ${regel}`,
+  art: 'Ortsregel, gilt hier in jedem Kampf',
+}
 export const AKT = { nummer: (n: number) => `Akt ${n}`, los: 'Weitergehen' }
 
 // ---------- Weg ----------
 export const WEG = {
-  titel: (akt: number) => `Akt ${akt}: ${AKTE[akt - 1]?.name ?? ''}`,
+  titel: (akt: number, name: string) => `Akt ${akt}: ${name}`,
   ort: {
     kampf: 'Kampf',
     hart: 'Harter Kampf',

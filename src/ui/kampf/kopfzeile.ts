@@ -3,7 +3,7 @@ import { GEBIETE, leckerli, RELIKTE } from '../../daten/index.ts'
 import type { Lauf } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, schreibe, verborgene } from '../dom.ts'
-import { KAMPF } from '../texte.ts'
+import { KAMPF, ORTSREGEL } from '../texte.ts'
 import { zeigeKarten, zeigeOrt, zeigeRelikt } from './fenster.ts'
 
 export function erstelleKopfzeile(
@@ -70,7 +70,7 @@ export function erstelleKopfzeile(
           ? [
               knopf(symbol(`gebiet_${gebiet.id}`), () => zeigeOrt(schirm, gebiet.id), {
                 klasse: 'blank tippbar',
-                sagt: gebiet.name,
+                sagt: ORTSREGEL.titel(gebiet.name, gebiet.regel ?? ''),
                 attr: { 'data-ort': gebiet.id },
               }),
             ]

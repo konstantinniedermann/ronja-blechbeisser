@@ -24,7 +24,7 @@ import {
 import { aktmusik, aktort, laufschirm, marke, type App, type Schirmbau } from './schirm.ts'
 
 const ort = (app: App, e: HTMLElement): Schirmbau => ({
-  ort: aktort(app.lauf().akt),
+  ort: aktort(app.lauf()),
   dunkel: 'stark',
   musik: aktmusik(app.lauf().akt),
   e,
