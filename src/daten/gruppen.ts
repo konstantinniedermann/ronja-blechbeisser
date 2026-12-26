@@ -31,8 +31,9 @@ const akt = (nr: number) => {
     boss: mache('boss', { ort: ort[1] }),
   }
 }
-/** Bekannte Maschinen aus Akt 1 sind im Dorf kräftiger. */
-const IM_DORF = 1.35
+/** Bekannte Maschinen aus Akt 1 sind im Dorf kräftiger, in den ersten Kämpfen und neben dem Backofen nur wenig. */
+const IM_DORF = 1.25
+const AM_DORFRAND = 1.1
 /** Grosse Maschinen aus dem Dorf brauchen im Werk weniger Zuschlag. */
 const SCHWER = 1.55
 const eins = akt(1)
@@ -57,15 +58,15 @@ export const GRUPPENLISTE: readonly GruppeDef[] = [
   eins.boss('bossSchnitter', ['schnitter']),
 
   zwei.leicht('einGeschirrspueler', ['geschirrspueler']),
-  zwei.leicht('boilerMitToaster', ['boiler', 'toaster'], IM_DORF),
+  zwei.leicht('boilerMitToaster', ['boiler', 'toaster'], AM_DORFRAND),
   zwei.leicht('einBackofen', ['backofen']),
-  zwei.leicht('drohnenMitToaster', ['toaster', 'drohne', 'drohne'], IM_DORF, versetzt(0, 0, 1)),
+  zwei.leicht('drohnenMitToaster', ['toaster', 'drohne', 'drohne'], AM_DORFRAND, versetzt(0, 0, 1)),
   zwei.normal('abwasch', ['geschirrspueler', 'toaster', 'toaster'], IM_DORF),
   zwei.normal('zweiBoiler', ['boiler', 'boiler'], undefined, versetzt(0, 1)),
-  zwei.normal('backstube', ['toaster', 'toaster', 'backofen'], IM_DORF),
+  zwei.normal('backstube', ['toaster', 'toaster', 'backofen'], AM_DORFRAND),
   zwei.normal('drohnenMitMikrowelle', ['mikrowelle', 'drohne', 'drohne'], IM_DORF, versetzt(0, 0, 1)),
   zwei.normal('waschkueche', ['waschmaschine', 'geschirrspueler'], IM_DORF),
-  zwei.normal('kueche', ['backofen', 'drohne'], IM_DORF),
+  zwei.normal('kueche', ['backofen', 'drohne'], AM_DORFRAND),
   zwei.normal('trockenraum', ['tumbler', 'boiler'], IM_DORF),
   zwei.hart('hartKuehlschrank', ['kuehlschrank']),
   zwei.hart('hartHerdplatte', ['mikrowelle', 'geschirrspueler'], IM_DORF),

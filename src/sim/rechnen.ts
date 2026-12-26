@@ -115,7 +115,7 @@ export function schutzGerechnet(l: Lauf | null, grund: number): number {
 /** Kraft einer Maschine nach Verstärkung und Stufe */
 export function maschinenKraft(l: Lauf, grund: number): number {
   const staerke = GRUPPEN[l.kampf?.gruppe ?? '']?.staerke ?? 1
-  return Math.round(grund * staerke * (l.stufe >= 2 ? 1.08 : 1))
+  return Math.round(grund * staerke * (l.stufe >= 2 ? 1.06 : 1))
 }
 
 /** Grundschaden einer Maschine nach Verstärkung und Stufe, vor Biss. Was ein Boss ruft, zählt nicht als Boss. */

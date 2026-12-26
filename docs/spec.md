@@ -155,7 +155,7 @@ Feste oder leicht zufällige Muster, die man lernen kann, nie dreimal dieselbe H
 | 2 | Geschirrspüler | 88 | beginnt mit 20 Schutz, der nicht verfällt; wirft Schrauben ins Deck |
 | 2 | Boiler | 92 | 18 Schaden; platzt beim k.o.: 14 Schaden, wenn er unter Druck steht (sichtbar angezeigt) |
 | 2 | Backofen | 100 | legt Ölflecke, danach 9 Schaden je Ölfleck im Kampf |
-| 2 | dazu Maschinen aus Akt 1 | ×1.35 | in gemischten Gruppen; die Mikrowelle gibt anderen 8 Schutz |
+| 2 | dazu Maschinen aus Akt 1 | ×1.1 bis ×1.25 | in gemischten Gruppen; die Mikrowelle gibt anderen 8 Schutz |
 | 2 hart | Kühlschrank | 172 | Eisfach: erste Karte jedes Zugs kostet +1; wirft 2 Toaster aus |
 | 2 Boss | Die Kehrmaschine | 370 | saugt jede 3. Runde 2 Handkarten ein, sie kommen zurück, wenn sie 25 Schaden nimmt; ruft Toaster |
 | 3 | verstärkte Fassungen und neue Gruppen | ×2.1 | dazu Laufband (110, beschleunigt andere) und Presse (160, droht zwei Runden, dann 44); Kühlschrank und Küche ×1.55 |
@@ -163,7 +163,7 @@ Feste oder leicht zufällige Muster, die man lernen kann, nie dreimal dieselbe H
 | 3 Boss | Das Werk | 442 | Phase 1 Schild (24 Schutz je Runde), Phase 2 wirft Maschinen aus, Phase 3 ohne Schutz, steigender Biss |
 
 Laufband und Presse sind neue Modelle; bis sie stehen, kommen in Akt 3 nur verstärkte Fassungen vor.
-**Stufen (Etappe 1: 0 bis 5, Etappe 2: bis 10):** Jede gewonnene Stufe öffnet die nächste. 1 mehr harte Kämpfe und alle Maschinen ausser den Bossen +8 % Schaden, 2 Gegner +8 % Kraft, 3 Bosse +12 % Schaden, 4 Schlafen heilt 15 %, 5 Start mit einem Fluch; 6 bis 10 legt Etappe 2 fest.
+**Stufen (Etappe 1: 0 bis 5, Etappe 2: bis 10):** Jede gewonnene Stufe öffnet die nächste. 1 mehr harte Kämpfe und alle Maschinen ausser den Bossen +8 % Schaden, 2 Gegner +6 % Kraft, 3 Bosse +12 % Schaden, 4 Schlafen heilt 15 %, 5 Start mit einem Fluch; 6 bis 10 legt Etappe 2 fest.
 
 ## 9. Bedienung und Bild
 ```

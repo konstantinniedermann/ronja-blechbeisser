@@ -117,14 +117,14 @@ describe('Angezeigter Schaden gleich wirklicher Schaden', () => {
     const p = probe({ gruppe: 'verstaerkt' })
     expect([p.g0.maxKraft, pruefe(p)]).toEqual([160, 13])
     const q = probe({ gruppe: 'verstaerkt', stufe: 3 })
-    expect([q.g0.maxKraft, pruefe(q)]).toEqual([173, 14])
+    expect([q.g0.maxKraft, pruefe(q)]).toEqual([170, 14])
     const boss = (stufe: number) => {
       const b = probe({ gruppe: 'bossSchnitter', stufe }).zugEnde().zugEnde()
       return [b.g0.maxKraft, absichtSchaden(b.l, b.g0.nr)]
     }
     expect(boss(0)).toEqual([165, { schaden: 21, mal: 1 }])
-    expect(boss(2)).toEqual([178, { schaden: 21, mal: 1 }])
-    expect(boss(3)).toEqual([178, { schaden: 23, mal: 1 }])
+    expect(boss(2)).toEqual([175, { schaden: 21, mal: 1 }])
+    expect(boss(3)).toEqual([175, { schaden: 23, mal: 1 }])
   })
 
   it('null, wenn die Absicht kein Angriff ist oder die Maschine fehlt', () => {

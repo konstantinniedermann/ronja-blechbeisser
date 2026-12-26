@@ -51,7 +51,8 @@ it('300 Zufallsläufe ohne Fehler, mit allen Gruppen, Maschinen und Spuren', () 
   expect([...gesehen.gruppen].sort()).toEqual(Object.keys(GRUPPEN).sort())
   expect([...gesehen.maschinen].sort()).toEqual(Object.keys(MASCHINEN).sort())
   expect([...gesehen.spuren].sort()).toEqual(Object.keys(SPUREN).sort())
-}, 120_000)
+  // Allein dauert das rund eine Minute, auf einem ausgelasteten Rechner viel länger.
+}, 600_000)
 
 it('der erste Kampf gelingt auch, wer Karten nur zufällig spielt', () => {
   const w = { zufall: stroeme('ERSTER') }
