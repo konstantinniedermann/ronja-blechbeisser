@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium, webkit } from '@playwright/test'
 import { build, preview } from 'vite'
+import * as DATEN from '../src/daten/index.ts'
 
 const GROESSEN = [
   [360, 640],
@@ -18,7 +19,7 @@ const GROESSEN = [
 /** Neuer Lauf mit festem Seed auf dem Weg, ohne Aktbild. `teil` überschreibt Felder. */
 const lauf = (page, teil = {}) =>
   page.evaluate((mehr) => {
-    const l = window.__blech.neu({ seed: 'SCHAU7', stufe: mehr.stufe })
+    const l = window.__blech.neu({ seed: 'SCHAU7', stufe: mehr.stufe, held: mehr.held })
     if (Object.keys(mehr).length) window.__blech.setze({ ...l, ...mehr })
   }, teil)
 const weiter = async (page) => {
@@ -70,6 +71,12 @@ const spur = (id, teil) => async (page) => {
     [id, teil],
   )
   await ruhe(page)
+}
+const HUNDE = ['ronja', 'gaius', 'hera', 'yuki', 'ivy', 'ava', 'tschiggi']
+const ALLES = {
+  karten: Object.keys(DATEN.KARTEN),
+  relikte: Object.keys(DATEN.RELIKTE),
+  maschinen: Object.keys(DATEN.MASCHINEN),
 }
 const BOSSE = ['bossSchnitter', 'bossKehrmaschine', 'bossWerk']
 /** Weg in diesem Akt, einige Reihen weit gegangen */
@@ -210,7 +217,7 @@ const ANSICHTEN = {
   },
   'ende-frei-einer': { zeige: ende(false, { bosse: ['bossSchnitter'], gebiete: [] }) },
   ...Object.fromEntries(
-    ['ronja', 'gaius', 'hera', 'yuki', 'ivy', 'ava', 'tschiggi'].flatMap((held) => [
+    HUNDE.flatMap((held) => [
       ...[1, 2, 3].map((akt) => [
         `hund-akt${akt}-${held}`,
         { zeige: (page) => lauf(page, { held, akt }).then(() => ruhe(page)) },
@@ -218,22 +225,75 @@ const ANSICHTEN = {
       [`hund-schlaf-${held}`, { zeige: ende(false, { held, eigenerSeed: true }) }],
     ]),
   ),
-  'neu-stufe10': {
-    vorher: (page) =>
-      stand(page, {
-        helden: { ronja: { laeufe: 30, siege: 20, beste: 900, gewonnen: 9 } },
-        hunde: [],
-        bosse: [],
-      }),
-    async zeige(page) {
-      await tippe(page, '.titel-unten > .knopf')
-      for (let i = 0; i < 10; i++) {
-        const mehr = page.getByRole('button', { name: 'Eine Stufe höher' })
-        if (await mehr.isEnabled()) await mehr.click()
-      }
-      await ruhe(page)
-    },
-  },
+  ...Object.fromEntries(
+    HUNDE.flatMap((held) => [
+      [
+        `neu-${held}`,
+        {
+          vorher: (page) => stand(page, { helden: SIEGER, hunde: HUNDE.slice(1), bosse: BOSSE }),
+          async zeige(page) {
+            await tippe(page, '.titel-unten > .knopf')
+            await tippe(page, `[data-hund=${held}]`)
+          },
+        },
+      ],
+      [`stand-${held}`, { zeige: (page) => an(page, 'stand', { held, knochen: 400 }) }],
+      [
+        `lohn-${held}`,
+        {
+          async zeige(page) {
+            await an(page, 'kampf', { held })
+            await page.evaluate(() => window.__blech.gewinne())
+            await ruhe(page)
+          },
+        },
+      ],
+      [
+        `spiel-kampf-${held}`,
+        {
+          vorher: (page) => stand(page, { einfuehrung: true, hunde: [], bosse: [] }),
+          zeige: (page) => an(page, 'kampf', { held }).then(() => page.waitForTimeout(900)),
+        },
+      ],
+    ]),
+  ),
+  ...Object.fromEntries(
+    [6, 7, 8, 9, 10].map((stufe) => [
+      `neu-stufe${stufe}`,
+      {
+        vorher: (page) =>
+          stand(page, {
+            helden: { ronja: { laeufe: 30, siege: 20, beste: 900, gewonnen: 9 } },
+            hunde: [],
+            bosse: [],
+          }),
+        async zeige(page) {
+          await tippe(page, '.titel-unten > .knopf')
+          for (let i = 0; i < stufe; i++)
+            await page.getByRole('button', { name: 'Eine Stufe höher' }).click({ delay: 20 })
+          await page.locator('.stufenwahl').scrollIntoViewIfNeeded()
+          await nachUnten(page)
+        },
+      },
+    ]),
+  ),
+  ...Object.fromEntries(
+    ['karten', 'relikte', 'maschinen'].flatMap((reiter) =>
+      [false, true].map((unten) => [
+        `sammlung-alle-${reiter}${unten ? '-unten' : ''}`,
+        {
+          vorher: (page) =>
+            stand(page, { helden: SIEGER, hunde: HUNDE.slice(1), bosse: BOSSE, gesehen: ALLES }),
+          async zeige(page) {
+            await page.getByRole('button', { name: 'Sammlung' }).click()
+            await ruhe(page)
+            await tippe(page, `[data-reiter=${reiter}]`)
+            if (unten) await nachUnten(page)
+          },
+        },
+      ]),
+    ),
+  ),
   'ende-endlos': { zeige: ende(false, { modus: 'endlos', endlos: 3 }) },
   'endlos-akt': { zeige: (page) => lauf(page, { modus: 'endlos', endlos: 2 }).then(() => ruhe(page)) },
   'endlos-menue': {
