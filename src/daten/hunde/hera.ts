@@ -42,7 +42,7 @@ const zurueck = (...rueckweg: Baustein[]): Mehr => ({ rueckweg })
 export const KARTEN: readonly KarteDef[] = [
   start.angriff(
     'gelberBall',
-    'Gelber Ball',
+    'Alter Ball',
     1,
     [schaden(z(6, 2))],
     ['wurf', 'ball'],

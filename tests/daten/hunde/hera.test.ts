@@ -1,6 +1,6 @@
 // Hera: Sollzahlen und Proben (docs/spec-hunde.md §3). Was für alle Hunde gilt, prüft pruefung.ts.
 import { describe, expect, it } from 'vitest'
-import { KARTEN } from '../../../src/daten/index.ts'
+import { karte, KARTEN } from '../../../src/daten/index.ts'
 import { alsText, kartentext, rueckwegtext } from '../../../src/daten/kartentext.ts'
 import { istBall } from '../../../src/sim/kartenart.ts'
 import { kostenVon, vorschau } from '../../../src/sim/kampf.ts'
@@ -379,4 +379,8 @@ it('zehn Bälle auf einmal: Die Vorschau stimmt, jeder Rückweg trifft', () => {
     [24, 16],
   ])
   expect(p.ids('hand')).toHaveLength(10)
+})
+
+it('der Ball des Startdecks heisst, wie er aussieht: Im Bild ist er rot und weiss', () => {
+  expect(karte('gelberBall').name).toBe('Alter Ball')
 })

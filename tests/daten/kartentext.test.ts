@@ -151,6 +151,10 @@ describe('Teile', () => {
     expect(mitBegriffen('Matt und Matt', 'matt')).toEqual([{ art: 'text', text: 'Matt und Matt' }])
   })
 
+  it('Schutz verfällt nicht bei jedem Hund ganz', () => {
+    expect(begriff('schutz').text).toMatch(/Verfällt .*, bei Gaius nicht ganz\.$/)
+  })
+
   it('jeder Begriff kommt mit Name und höchstens drei kurzen Sätzen', () => {
     for (const b of Object.values(BEGRIFFE)) {
       expect(b.name.length).toBeGreaterThan(1)
