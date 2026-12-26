@@ -23,7 +23,7 @@ Die Schritte von `make abnahme` liefen einzeln und teils nebeneinander, nicht al
 
 **Danach auf 4b6e571** (Prüfgrenzen am CI, Symbol für Android im Webmanifest, Test zum Update; Regeln, Karten und Schirme unverändert): `offline.spec.ts` und `start.spec.ts` 22 von 22 grün in Chromium und WebKit, Lint, Bau und Prüfung für GitHub Pages in Ordnung. Unit-Tests wie am CI (`CI=1 BLECH_STRENG=1 npm test`): 893 von 893 grün. Mit den lokalen Grenzen (`npm test`) waren bei stark belegtem Rechner zuerst 4, dann 1 Test an Zeitgrenze oder Mindesttempo rot; auf dem ruhigen Rechner 893 von 893 grün in 30 s, Grenzen unverändert. Die übrigen Browsertests sind nicht wiederholt.
 
-**Nach der Veröffentlichung auf ed618b6** (Namen in den Stapellisten grösser, kein Fokusrahmen um Fenstertitel, Tests für die veröffentlichte Seite): Unit-Tests 893 von 893 grün, Lint, Bau und Prüfung für GitHub Pages in Ordnung. Browsertests in Chromium und WebKit alle grün: `kampf` 188, `zusammenspiel`, `offline` und `schirme-haerte` 92, `schirme` und `start` 50. Gegen die veröffentlichte Seite 12 grün, 42 mit Grund übersprungen. `klaenge` und `zufall` sind nicht wiederholt. Veröffentlicht ist dieser Stand noch nicht.
+**Nach der Veröffentlichung auf ed618b6** (Namen in den Stapellisten grösser, kein Fokusrahmen um Fenstertitel, Tests für die veröffentlichte Seite): Unit-Tests 893 von 893 grün, Lint, Bau und Prüfung für GitHub Pages in Ordnung. Browsertests in Chromium und WebKit alle grün: `kampf` 188, `zusammenspiel`, `offline` und `schirme-haerte` 92, `schirme` und `start` 50. Gegen die veröffentlichte Seite 12 grün, 42 mit Grund übersprungen. `klaenge` und `zufall` sind nicht wiederholt.
 
 ## Punkt 4 im Einzelnen
 Stufe 0, Suchbot, neue Seeds (Reihe `ABNAHME`):
