@@ -117,7 +117,7 @@ export const GRUPPENLISTE: readonly GruppeDef[] = [
   bach.normal('hochdruckMitToastern', ['toaster', 'toaster', 'hochdruckreiniger'], 1.1),
   bach.normal('treibholz', ['holzspalter', 'laubblaeser', 'drohne'], 1.2),
   bach.hart('hartKesselwagen', ['hochdruckreiniger', 'boiler']),
-  bach.hart('hartEisbach', ['kuehlschrank', 'drohne']),
+  bach.hart('hartEisbach', ['kuehlschrank', 'drohne'], 0.7),
   bach.hart('hartSiedepunkt', ['tauchsieder', 'tauchsieder', 'tauchsieder'], undefined, versetzt(0, 1, 2)),
   bach.boss('bossPumpe', ['pumpe']),
 

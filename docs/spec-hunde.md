@@ -611,7 +611,7 @@ Kraft und Schaden wie in Spec §8, vor Verstärkung der Gruppe. Bei Schneekanone
 | schneekanone | Schneekanone | 112 | Einschneien: 2 Matt, 10 Schaden · Pulverschnee: 4× 6 Schaden · Lawine: 30 Schaden | Zuerst zuschlagen, solange du nicht Matt bist |
 | seilwinde | Seilwinde | 120 | Straffen: 14 Schutz für die anderen · Einholen: 18 Schaden · Überlast: 12 Schaden, 2 Biss für die anderen | Die Helferin oder die Schläger zuerst? |
 | haecksler | Der Häcksler (Boss) | 170 | siehe unten | Hält deine Deckung immer mehr kleine Treffer aus? |
-| pumpe | Die Pumpe (Boss) | 380 | siehe unten | Schaffst du 40 Schaden, bevor sie überläuft? |
+| pumpe | Die Pumpe (Boss) | 270 | siehe unten | Schaffst du 40 Schaden, bevor sie überläuft? |
 | vorhutSpaeher | Späher (Boss) | 95 | Anpeilen: 2 Markiert · Sturzflug: 13 Schaden · Ausweichen | Wer fällt zuerst? |
 | vorhutRamme | Ramme (Boss) | 190 | Anlauf nehmen: holt aus, 10 Schutz · Rammen: 32 Schaden · Nachdrücken: 14 Schaden | |
 | vorhutNachschub | Nachschub (Boss) | 150 | Tempo: 1 Schnell für die anderen · Versorgen: 10 Schutz für die anderen · Ausladen: 12 Schaden, 1 Schraube in die Ablage | |
@@ -622,7 +622,7 @@ Kraft und Schaden wie in Spec §8, vor Verstärkung der Gruppe. Bei Schneekanone
 - Tipp: «Häckselt jede Runde schneller, bis er verstopft. Dann ist er offen.»
 
 **Die Pumpe** (Bach). `abbruchAb: 40`, wie bei der Mikrowelle.
-- Muster 1: Ansaugen (Angriff, Stärken: 10 Schaden, 2 Biss) → Kolben (Angriff: 2× 9) → Druck (Laden, Schutz: 12 Schutz) → Überlauf (Angriff: 30), dann von vorne.
+- Muster 1: Ansaugen (Angriff, Stärken: 10 Schaden, 2 Biss) → Kolben (Angriff: 2× 8) → Druck (Laden, Schutz: 12 Schutz) → Überlauf (Angriff: 22), dann von vorne.
 - 40 Schaden in einem Zug brechen ab, sie beginnt wieder beim Ansaugen. Der Biss bleibt: Wer immer abbricht, bekommt eine stärkere Pumpe.
 - Bei halber Kraft: Rohrbruch (Angriff, Schwächen: 12 Schaden, 1 Zerzaust) → Doppelkolben (Angriff: 4× 5) → Druck → Überlauf, dann von vorne.
 - Tipp: «Baut Druck auf und läuft dann über. 40 Schaden in einem Zug, und sie fängt von vorne an.»
@@ -639,7 +639,7 @@ Stärke in Klammern, ohne Angabe 1. Versatz heisst: Gleiche Maschinen beginnen a
 | Gebiet | leicht (3) | normal (6) | hart (3) | Boss |
 |---|---|---|---|---|
 | Wald | einHolzspalter: Holzspalter · laubMitToaster: Toaster, Laubbläser · zweiLaubblaeser: 2 Laubbläser (0.75, Versatz) | holzUndLaub: Holzspalter, Laubbläser · spalterMitToastern: 2 Toaster, Holzspalter · laubMitDrohne: Laubbläser, Drohne · waldwaesche: Waschmaschine, Laubbläser · dreiImLaub: 2 Toaster, Laubbläser · unterholz: Tumbler, Holzspalter (0.9) | hartHolzplatz: 2 Holzspalter (Versatz) · hartLichtung: Mähroboter, Toaster (0.9) · hartGeblaese: 2 Laubbläser, Drohne (Versatz) | bossHaecksler |
-| Bach | einHochdruck: Hochdruckreiniger · siederMitToastern: 2 Toaster, Tauchsieder (1.1) · siederMitDrohne: Tauchsieder, Drohne (1.1) | waschplatz: Hochdruckreiniger, Tauchsieder · zweiSieder: 2 Tauchsieder (Versatz) · bachwaesche: Waschmaschine, Tauchsieder (1.3) · abwasser: Geschirrspüler, Tauchsieder · hochdruckMitToastern: 2 Toaster, Hochdruckreiniger (1.1) · treibholz: Holzspalter, Laubbläser, Drohne (1.2) | hartKesselwagen: Hochdruckreiniger, Boiler · hartEisbach: Kühlschrank, Drohne · hartSiedepunkt: 3 Tauchsieder (Versatz) | bossPumpe |
+| Bach | einHochdruck: Hochdruckreiniger · siederMitToastern: 2 Toaster, Tauchsieder (1.1) · siederMitDrohne: Tauchsieder, Drohne (1.1) | waschplatz: Hochdruckreiniger, Tauchsieder · zweiSieder: 2 Tauchsieder (Versatz) · bachwaesche: Waschmaschine, Tauchsieder (1.3) · abwasser: Geschirrspüler, Tauchsieder · hochdruckMitToastern: 2 Toaster, Hochdruckreiniger (1.1) · treibholz: Holzspalter, Laubbläser, Drohne (1.2) | hartKesselwagen: Hochdruckreiniger, Boiler · hartEisbach: Kühlschrank, Drohne (0.7) · hartSiedepunkt: 3 Tauchsieder (Versatz) | bossPumpe |
 | Pass | schneeMitToaster: Schneekanone, Toaster (1.6) · windeMitDrohne: Drohne, Seilwinde (1.6) · schneeUndLaub: Laubbläser, Schneekanone (1.6) | bergstation: Schneekanone, Seilwinde (1.6) · lastenzug: Presse, Seilwinde (1.6) · luftpost: 2 Drohnen, Seilwinde (1.6, Versatz) · dauerschnee: 2 Schneekanonen (1.6, Versatz) · holzfaeller: 2 Holzspalter, Laubbläser (1.6, Versatz) · schmelzwasser: Hochdruckreiniger, Tauchsieder (1.35) | hartSteinschlag: Holzspalter, Presse (1.6) · hartWintersturm: Mähroboter, Schneekanone (1.6) · hartGipfel: Kühlschrank, Seilwinde (1.35) | bossVorhut |
 
 - Stärke unter 1 senkt nur die Kraft, nicht den Schaden. Das kann `maschinenSchaden` schon.
