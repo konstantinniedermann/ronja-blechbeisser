@@ -51,6 +51,8 @@ export function verbraucheEcho(x: Lage, nr: number, mal: number): void {
 
 export function hall(x: Lage, id: string, plus: boolean, ziel: number | null): void {
   const wo = gueltigesZiel(x.k, ziel)
+  // Jedes Echo ist eine eigene Karte (Tarnung).
+  for (const g of x.k.gegner) delete g.schadenJeKarte
   const faktor = verbraucheRegel(x, 'echoVoll') ? FAKTOR_ECHO_VOLL : FAKTOR_ECHO
   const tu = hallendes(karteDef(id, plus))
   fuehre(x, auftrag(tu, { plus, ziel: wo, karte: true, echo: true, faktor }))

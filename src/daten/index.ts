@@ -72,6 +72,7 @@ export const zustand = hol(ZUSTAENDE, 'Zustand')
 export const maschine = hol(MASCHINEN, 'Maschine')
 export const gruppe = hol(GRUPPEN, 'Gruppe')
 export const spur = hol(SPUREN, 'Spur')
+export const schalter = hol(SCHALTER, 'Schalter')
 export const heldDef = hol(HELDEN, 'Held')
 
 /** Ausgebaute Fassungen, je Eintrag einmal gebaut. Darum Einträge in KARTEN ersetzen, nie an Ort ändern. */

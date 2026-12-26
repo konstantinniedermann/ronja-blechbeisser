@@ -25,9 +25,11 @@ import { frist } from '../../../tools/grenzen.ts'
 import { type Hundeprobe, probe } from '../../sim/hunde/hilfe.ts'
 import { bausteineVon, HUNDE, type Hundename, umbruch } from '../herkunft.ts'
 import {
+  gratisAusloeser,
   gratisNachschub,
   hakenBegrenzt,
   kartenJeZug,
+  NOTBREMSE,
   oft,
   pusteKommtWieder,
   treibt,
@@ -229,16 +231,18 @@ export function pruefeHund(hund: Hundename, soll: Soll): void {
     it('Bauregeln', () => {
       expect(formen.filter(gratisNachschub)).toEqual([])
       expect(formen.filter(pusteKommtWieder)).toEqual([])
+      expect(formen.filter(gratisAusloeser)).toEqual([])
       for (const d of [...relikte, ...zustaende])
         for (const h of d.haken ?? []) expect(hakenBegrenzt(h), d.id).toBe(true)
     })
 
-    if (formen.length > 0)
+    if (formen.length > 0) {
+      const pool = formen.filter(treibt)
+      const o = { held: hund, relikte: relikte.map((r) => r.id) }
       it(
         'je zwei Karten: höchstens einmal mehr als 25 Karten in einem Zug',
         { timeout: frist(60_000) },
         () => {
-          const pool = formen.filter(treibt)
           // Wer Karten zurückholt, sucht sich dazu die billigsten.
           const dazu = formen.filter(
             (name) => (karte(name.replace('+', ''), name.endsWith('+')).kosten ?? 9) <= 1,
@@ -246,12 +250,34 @@ export function pruefeHund(hund: Hundename, soll: Soll): void {
           const schlimm: string[] = []
           for (const a of pool)
             for (const b of dazu) {
-              const n = kartenJeZug(oft(5, a, b), true, { held: hund, relikte: relikte.map((r) => r.id) })
+              const n = kartenJeZug(oft(5, a, b), true, o)
               if (n.filter((x) => x > 25).length > 1) schlimm.push(`${a}, ${b}: ${n.join(' ')}`)
             }
           expect(schlimm).toEqual([])
         },
       )
+
+      // Zurückholen verlängert einen Zug auch ohne Schleife (5 Flummis und 5 Bring!+ ergeben 30 Karten), darum zählt hier
+      // nur die Notbremse.
+      it(
+        'je drei Karten, die nichts kosten oder treiben: Kein Zug erreicht die Notbremse',
+        {
+          timeout: frist(90_000),
+        },
+        () => {
+          const schlimm: string[] = []
+          for (let a = 0; a < pool.length; a++)
+            for (let b = a; b < pool.length; b++)
+              for (let c = b; c < pool.length; c++)
+                for (const sammeln of [false, true]) {
+                  const n = kartenJeZug(oft(4, pool[a]!, pool[b]!, pool[c]!), true, o, sammeln)
+                  if (Math.max(...n) >= NOTBREMSE)
+                    schlimm.push(`${pool[a]}, ${pool[b]}, ${pool[c]}: ${n.join(' ')}`)
+                }
+          expect(schlimm).toEqual([])
+        },
+      )
+    }
   })
 }
 
