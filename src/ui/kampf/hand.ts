@@ -6,7 +6,7 @@ import { kleineKarte } from '../karte.ts'
 import { KAMPF } from '../texte.ts'
 import type { Bewegung } from './bewegung.ts'
 import type { Masse } from './masse.ts'
-import { verfolgeFinger, type Fingerziele } from './ziehen.ts'
+import { verfolgeFinger, type Fingerziele, type Fremd } from './ziehen.ts'
 
 export interface Punkt {
   x: number
@@ -142,28 +142,37 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
    * träfe ein Tipp auf die Nachbarin die eben gewählte. Diese gilt nur an ihrer eigenen Stelle, auf ihrem angehobenen
    * oberen Rand oder gleich neben dem ersten Tipp. `nochmals`: Er ist der zweite Tipp auf die gewählte.
    */
-  function trifft(x: number, y: number, erster: Punkt | null): { nr: number; nochmals: boolean } | null {
+  function trifft(
+    x: number,
+    y: number,
+    erster: Punkt | null,
+    fremd: Fremd | null,
+  ): { nr: number; nochmals: boolean } | null {
     if (!h.bereit()) return null
     const m = h.masse()
     const plaetze = ruhe()
-    const i = plaetze.findLastIndex((p) => aufKarte(p, x, y, m))
+    const rand = fremd === null ? 8 : fremd === 'leere' ? 2 : 0
+    // Der eine Pixel zur Seite: WebKit schneidet die Stelle des Fingers auf ganze Pixel ab.
+    const seite = fremd === 'knopf' ? 0 : 1
+    const i = plaetze.findLastIndex((p) => aufKarte(p, x, y, m, rand, seite))
     const nr = huellen[i]?.nr ?? null
     const oben = gewaehlt === null ? undefined : wo.get(gewaehlt)
     if (gewaehlt !== null && oben) {
       const schritt = plaetze.length > 1 ? (plaetze[1] as Platz).x - (plaetze[0] as Platz).x : m.kb
       const weg = erster ? Math.hypot(x - erster.x, y - erster.y) : Infinity
       const nah = weg <= Math.min(NAH, schritt * 0.25)
-      const nochmals = aufKarte(oben, x, y, m, 2, 5)
+      const nochmals = aufKarte(oben, x, y, m, Math.min(rand, 2), rand ? 5 : 0)
         ? nr === gewaehlt || nah || y < m.hand - 5
         : // Die gewählte ist unter dem Finger weggestiegen. Weiter weg vom ersten Tipp gilt das nicht: Dort kommt
           // unter ihr die linke Nachbarin hervor, und wer die antippt, meint nicht die gewählte.
-          (nr === gewaehlt && weg <= NAH) || (nah && aufKarte(plaetze[stelle(gewaehlt)] as Platz, x, y, m))
+          (nr === gewaehlt && weg <= NAH) ||
+          (nah && aufKarte(plaetze[stelle(gewaehlt)] as Platz, x, y, m, rand, seite))
       if (nochmals) return { nr: gewaehlt, nochmals }
     }
     return nr === null ? null : { nr, nochmals: false }
   }
 
-  const fallenLassen = verfolgeFinger(flaeche, {
+  const finger = verfolgeFinger(flaeche, {
     trifft,
     streift(x) {
       const plaetze = ruhe()
@@ -197,7 +206,7 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
 
   return {
     flaeche,
-    fallenLassen,
+    ...finger,
     /** Reihenfolge der Kartennummern, wie sie daliegen */
     nummern: () => huellen.map((k) => k.nr),
     get gewaehlt() {

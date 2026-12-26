@@ -52,6 +52,8 @@ const LANGSAM = new Set<Ereignis['art']>(
     ' ',
   ) as Ereignis['art'][],
 )
+/** Liegt über den Handkarten und behält seine Berührungen. */
+const UEBER_DER_HAND = '.k-lese, .vorhang, .k-hinweis, .k-zurueck'
 const UMSTELLUNG = ['click', 'change', 'input'] as const
 
 export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
@@ -518,19 +520,27 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       e.preventDefault()
       e.stopPropagation()
       springeVor()
+    } else if (!aufHand && e.target instanceof Element && !e.target.closest(UEBER_DER_HAND)) {
+      // Chromium gibt einen Finger gern dem nächsten Knopf, auch wenn er auf der Karte daneben liegt. Und unter der
+      // gewählten Karte liegt an ihrer alten Unterkante nichts mehr. Darum entscheidet hier der Ort, nicht das Ziel.
+      aufHand = hand.uebernimm(e, e.target.closest('button') ? 'knopf' : 'leere')
+      if (aufHand) merkeZeiger()
     }
   }
   const geklickt = (e: MouseEvent) => {
     // Die gespielte Karte ist beim Klick schon weg: Er träfe sonst den Stapel darunter.
-    const daneben = aufHand && e.target instanceof Node && !hand.flaeche.contains(e.target)
+    // Nur der eine Klick zum Finger: Hilfsmittel klicken ohne ihn.
+    const vomFinger = aufHand && performance.now() - zeigerZeit < 700
+    const daneben = vomFinger && e.target instanceof Node && !hand.flaeche.contains(e.target)
+    aufHand = false
     if (!(schluckt || daneben) || e.detail === 0) return
     schluckt = false
     e.preventDefault()
-    e.stopPropagation()
+    e.stopImmediatePropagation()
   }
   /** Tipp ins Leere: Auswahl aufheben oder vorspulen */
   const insLeere = (e: MouseEvent) => {
-    if (aufHand || !(e.target instanceof Element)) return
+    if (!(e.target instanceof Element)) return
     if (e.target.closest('button, .k-hand, .k-lese, .vorhang, .k-hinweis')) return
     if (hand.gewaehlt !== null || leckerliPlatz !== null) waehle(null)
     else if (spielt) springeVor()
@@ -576,7 +586,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   schirm.addEventListener('click', insLeere)
   schirm.addEventListener('pointerover', ueber)
   hand.flaeche.addEventListener('pointerdown', merkeZeiger)
-  hand.flaeche.addEventListener('pointerup', merkeZeiger)
+  schirm.addEventListener('pointerup', () => aufHand && merkeZeiger())
   hand.flaeche.addEventListener('click', klickAufKarte)
   schirm.addEventListener('contextmenu', (e) => e.preventDefault())
   const tastenWeg = horcheAufTasten(schirm, {

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { extname, join, normalize } from 'node:path'
-import { expect, test as basis, type Locator, type Page } from '@playwright/test'
+import { expect, test as basis, type CDPSession, type Locator, type Page } from '@playwright/test'
 import type { Befehl, Ereignis, Gegner, Kampf } from '../../src/sim/typen.ts'
 import type { Muster } from '../muster/lauf.ts'
 import type { Musterfenster } from '../muster/muster.ts'
@@ -76,8 +76,21 @@ export class Kampfseite {
     expect(p.x, `Handkarte ${stelle} ist nirgends zu sehen`).toBeGreaterThan(-1)
     return p
   }
+  /** Tipp mit der Breite eines echten Fingers: Chromium sucht sich dann selbst ein Ziel in der Nähe. */
+  async finger(x: number, y: number): Promise<void> {
+    if (this.page.context().browser()?.browserType().name() !== 'chromium')
+      return this.page.touchscreen.tap(x, y)
+    this.cdp ??= this.page.context().newCDPSession(this.page)
+    const cdp = await this.cdp
+    const punkt = { x, y, id: 1, radiusX: 12, radiusY: 12 }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [punkt] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  private cdp?: Promise<CDPSession>
   /** Sichtbare Punkte aller Handkarten in einer Höhe über ihrer Unterkante (unter 1: Anteil der Kartenhöhe) */
-  aufHoehe(hoehe: number): Promise<{ links: Punkt; mitte: Punkt; rechts: Punkt; nr: number }[]> {
+  aufHoehe(
+    hoehe: number,
+  ): Promise<{ links: Punkt; mitte: Punkt; rechts: Punkt; alle: Punkt[]; nr: number }[]> {
     return this.page.locator('.k-hand .karte').evaluateAll((karten, hoehe) => {
       return karten.map((karte) => {
         const huelle = karte.closest<HTMLElement>('.k-huelle')!
@@ -96,6 +109,7 @@ export class Kampfseite {
           links: frei[3]!,
           mitte: frei[Math.floor(frei.length / 2)]!,
           rechts: frei.at(-4)!,
+          alle: frei,
           nr: Number((karte as HTMLElement).dataset.nr),
         }
       })

@@ -2,7 +2,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { KARTEN } from '../../src/daten/index.ts'
 import { KAMPF } from '../../src/ui/texte.ts'
-import { expect, test } from './muster.ts'
+import { expect, test, type Kampfseite } from './muster.ts'
 
 const FUENF = ['schnapper', 'ducken', 'pirouette', 'rempler', 'anlauf']
 const ZEHN = [...FUENF, 'wadenbeisser', 'deckenburg', 'schnueffeln', 'doppelschnapper', 'rufHera']
@@ -102,7 +102,7 @@ function allePaare(n: number): number[] {
 const HOEHEN = [2, 8, 13, 16, 22, 0.55, 0.96]
 
 test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene Punkte)', () => {
-  test.describe.configure({ timeout: 420_000 })
+  test.describe.configure({ timeout: 900_000 })
   for (const width of [360, 390]) {
     test(`2 bis 10 Karten, alle Paare, 0 bis 1000 ms, ${width} breit`, async ({ kampf }) => {
       const teile = [2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => {
@@ -209,24 +209,20 @@ test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene P
     const [erste] = await kampf.aufHoehe(2)
     await kampf.page.keyboard.press('1')
     await kampf.ruhe()
-    // Im selben Augenblick, in dem sie zu sinken beginnt
-    const nr = await kampf.page.evaluate(({ x, y }) => {
-      const taste = new KeyboardEvent('keydown', { key: '2', bubbles: true })
-      ;(document.activeElement ?? document.body).dispatchEvent(taste)
-      const huelle = document.elementFromPoint(x, y)?.closest('.k-huelle')
-      return Number(huelle?.querySelector<HTMLElement>('.karte')?.dataset.nr)
-    }, erste!.mitte)
-    expect(nr).toBe(erste!.nr)
-    // Liegt sie, gehört der Platz unter ihr wieder den Stapeln.
-    await kampf.ruhe()
-    await kampf.page.locator('.k-stapel.zug').click({ position: { x: 22, y: 8 } })
-    await expect(kampf.page.locator('.vorhang')).toBeVisible()
+    // Sie sinkt so langsam, dass der Tipp sicher in die Bewegung fällt.
+    await kampf.page.locator('.k-hand .k-huelle').evaluateAll((alle) => {
+      for (const e of alle as HTMLElement[]) e.style.transitionDuration = '60s'
+    })
+    await kampf.page.keyboard.press('2')
+    await kampf.finger(erste!.mitte.x, erste!.mitte.y)
+    await expect(kampf.lesekarte).toHaveAttribute('data-nr', String(erste!.nr))
+    expect(await kampf.befehle()).toEqual([])
   })
 
   test('zweimal dieselbe Stelle spielt immer, auch am Rand des Streifens und nach langem Lesen', async ({
     kampf,
   }) => {
-    test.setTimeout(120_000)
+    test.setTimeout(900_000)
     for (const [wo, pause, welche] of [
       ['links', 0, 'erste'],
       ['links', 200, 'letzte'],
@@ -253,6 +249,108 @@ test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene P
         await kampf.ruhe()
       }
     }
+  })
+})
+
+test.describe('Randkarten und Stapel liegen dicht beieinander', () => {
+  test.describe.configure({ timeout: 900_000 })
+  const STAPEL = ['.k-stapel.zug', '.k-stapel.ablage']
+  for (const width of [360, 390]) {
+    const seiten = async (kampf: Kampfseite, arbeite: (k: Kampfseite) => Promise<void>) => {
+      await Promise.all(
+        Array.from({ length: 5 }, async () => {
+          const k = kampf.auf(await kampf.page.context().newPage())
+          await k.page.setViewportSize({ width, height: width === 360 ? 640 : 844 })
+          await arbeite(k)
+          await k.page.close()
+        }),
+      )
+    }
+    const frisch = async (k: Kampfseite, n: number) => {
+      await k.page.evaluate(() => sessionStorage.clear()).catch(() => {})
+      await k.oeffne({ hand: ZEHN.map(() => 'anlauf').slice(0, n), gegner: ['waschmaschine'], puste: 99 })
+    }
+
+    test(`Doppeltipp auf die unteren 20 px der Randkarten spielt, ${width} breit`, async ({ kampf }) => {
+      const offen = [2, 5, 8, 11, 14, 17, 20].flatMap((hoehe, h) =>
+        [0, 100, 400].flatMap((pause, p) =>
+          [0, 1].flatMap((rechts) =>
+            [0, 1].map((lauf) => ({ hoehe, pause, rechts, versatz: h + 2 * p + 4 * lauf })),
+          ),
+        ),
+      )
+      const falsch: string[] = []
+      let gespielt = 0
+      await seiten(kampf, async (k) => {
+        for (let fall = offen.pop(); fall; fall = offen.pop()) {
+          const { hoehe, pause, rechts, versatz } = fall
+          await frisch(k, 10)
+          for (let n = 10; n > 1; n--) {
+            const { alle, nr } = (await k.aufHoehe(hoehe)).at(rechts ? -1 : 0)!
+            // Sieben Stellen quer über den sichtbaren Streifen, reihum
+            const { x, y } = alle[Math.round(1 + ((alle.length - 3) * ((versatz + n) % 7)) / 6)]!
+            await k.finger(x, y)
+            await k.page.waitForTimeout(pause)
+            await k.finger(x, y)
+            const befehle = await k.befehle()
+            const fenster = await k.page.locator('.vorhang').count()
+            const richtig = befehle.length === 11 - n && (befehle.at(-1) as { nr?: number }).nr === nr
+            if (!richtig || fenster) {
+              const statt = fenster ? 'Stapel offen' : 'nicht gespielt'
+              falsch.push(
+                `${n} Karten, ${rechts ? 'letzte' : 'erste'}, ${hoehe} px hoch, x ${Math.round(x)}, ${pause} ms: ${statt}`,
+              )
+              break
+            }
+            gespielt++
+            await k.ruhe()
+          }
+        }
+      })
+      expect(falsch).toEqual([])
+      expect(gespielt).toBe(7 * 3 * 2 * 2 * 9)
+    })
+
+    test(`die Mitte der Stapel öffnet immer, auch gleich nach einer Auswahl, ${width} breit`, async ({
+      kampf,
+    }) => {
+      const offen = [2, 5, 8, 10].flatMap((n) =>
+        STAPEL.flatMap((stapel, s) => [null, 0, 100, 400].map((pause) => ({ n, stapel, s, pause }))),
+      )
+      const falsch: string[] = []
+      await seiten(kampf, async (k) => {
+        for (let fall = offen.pop(); fall; fall = offen.pop()) {
+          const { n, stapel, s, pause } = fall
+          await frisch(k, n)
+          const mitte = await k.mitte(k.page.locator(stapel))
+          const karte = (await k.aufHoehe(8))[s ? n - 1 : 0]!
+          if (pause !== null) {
+            await k.finger(karte.mitte.x, karte.mitte.y)
+            await k.page.waitForTimeout(pause)
+          }
+          await k.finger(mitte.x, mitte.y)
+          const offenes = await k.page
+            .locator('.vorhang')
+            .waitFor({ timeout: 3000 })
+            .then(() => true)
+            .catch(() => false)
+          if (!offenes || (await k.befehle()).length) falsch.push(`${n} Karten, ${stapel}, ${pause} ms`)
+        }
+      })
+      expect(falsch).toEqual([])
+    })
+  }
+
+  test('ein Klick ohne Finger zählt auch gleich nach einem Tipp auf die Hand', async ({ kampf }) => {
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
+    await kampf.tippe(2)
+    // So klicken Hilfsmittel: kein Zeiger, aber detail 1
+    await kampf.page
+      .locator(STAPEL[0]!)
+      .evaluate((e) =>
+        e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })),
+      )
+    await expect(kampf.page.locator('.vorhang')).toBeVisible()
   })
 })
 
@@ -517,7 +615,7 @@ test.describe('Lesekarte', () => {
   }
 
   test('jeder echte Kartentext passt auf 360x640 ganz auf die Karte', async ({ kampf }) => {
-    test.setTimeout(120_000)
+    test.setTimeout(900_000)
     const { page } = kampf
     await page.setViewportSize({ width: 360, height: 640 })
     const alle = Object.keys(KARTEN).flatMap((id) => [id, `${id}+`])

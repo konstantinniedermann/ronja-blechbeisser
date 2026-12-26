@@ -1,11 +1,13 @@
 // Fingerführung auf der Hand. Lesen und Spielen sind getrennt: Ein Tipp oder Gleiten wählt nur. Gespielt wird mit einem
 // zweiten, ruhigen Tipp auf die schon gewählte Karte oder durch Hochziehen aus der Handzone.
 export interface Fingerziele {
-  /** Karte, der ein Tipp hier gilt. `erster`: Stelle des letzten Tipps; `nochmals`: Er gilt der schon gewählten Karte. */
+  /** Karte, der ein Tipp hier gilt. `erster`: Stelle des letzten Tipps; `nochmals`: Er gilt der schon gewählten Karte.
+   * `fremd`: Der Browser hat ihn einem anderen Element gegeben. */
   trifft(
     x: number,
     y: number,
     erster: { x: number; y: number } | null,
+    fremd: Fremd | null,
   ): { nr: number; nochmals: boolean } | null
   /** Karte beim Gleiten: feste Streifen, damit nichts flackert */
   streift(x: number): number | null
@@ -21,12 +23,15 @@ export interface Fingerziele {
   abgebrochen(): void
 }
 
+/** Knopf: Dann zählt nur die Karte selbst. Leere: Knapp daneben gilt auch. */
+export type Fremd = 'knopf' | 'leere'
+
 /** Ab so vielen Pixeln gilt eine Berührung als Bewegung. */
 const RUHE = 10
 /** So weit über den Karten beginnt das Ziehen. */
 const SCHWELLE = 22
 
-export function verfolgeFinger(flaeche: HTMLElement, z: Fingerziele): () => void {
+export function verfolgeFinger(flaeche: HTMLElement, z: Fingerziele) {
   let finger: {
     id: number
     x: number
@@ -47,17 +52,18 @@ export function verfolgeFinger(flaeche: HTMLElement, z: Fingerziele): () => void
   }
   const inHand = (y: number) => y > z.grenze() - SCHWELLE
 
-  const runter = (e: PointerEvent) => {
-    if (finger || e.button !== 0) return
+  const runter = (e: PointerEvent, fremd: Fremd | null = null): boolean => {
+    if (finger || e.button !== 0) return false
     const { x, y } = ort(e)
-    const da = z.trifft(x, y, erster)
-    if (!da) return
+    const da = z.trifft(x, y, erster, fremd)
+    if (!da) return false
     const { nr, nochmals } = da
     e.preventDefault()
     flaeche.setPointerCapture(e.pointerId)
     erster = { x, y }
     finger = { id: e.pointerId, x, y, nr, nochmals, bewegt: false, zieht: false, gesperrt: false }
     if (z.gewaehlt() !== nr) z.waehle(nr)
+    return true
   }
   const bewegt = (e: PointerEvent) => {
     if (finger?.id !== e.pointerId) return
@@ -99,16 +105,22 @@ export function verfolgeFinger(flaeche: HTMLElement, z: Fingerziele): () => void
     if (zieht) z.abgebrochen()
   }
 
-  flaeche.addEventListener('pointerdown', runter)
-  flaeche.addEventListener('pointermove', bewegt)
-  flaeche.addEventListener('pointerup', hoch)
-  flaeche.addEventListener('pointercancel', verloren)
+  flaeche.addEventListener('pointerdown', (e) => void runter(e))
+  // Bei übernommenen Berührungen meldet WebKit alles Weitere am ursprünglichen Element, trotz setPointerCapture.
+  const schirm = flaeche.parentElement!
+  schirm.addEventListener('pointermove', bewegt)
+  schirm.addEventListener('pointerup', hoch)
+  schirm.addEventListener('pointercancel', verloren)
   flaeche.addEventListener('lostpointercapture', verloren)
-  /** Lässt die laufende Berührung fallen, etwa wenn die Hand gesperrt wird. */
-  return () => {
-    const zog = finger?.zieht
-    finger = null
-    if (zog) z.abgebrochen()
+  return {
+    /** Übernimmt eine Berührung, die der Browser einem anderen Element gegeben hat, wenn sie einer Karte gilt. */
+    uebernimm: (e: PointerEvent, fremd: Fremd) => runter(e, fremd),
+    /** Lässt die laufende Berührung fallen, etwa wenn die Hand gesperrt wird. */
+    fallenLassen() {
+      const zog = finger?.zieht
+      finger = null
+      if (zog) z.abgebrochen()
+    },
   }
 }
 

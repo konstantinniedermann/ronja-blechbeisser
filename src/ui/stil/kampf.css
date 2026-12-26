@@ -24,6 +24,7 @@
 /* Oben und unten dunkler, damit Schrift und Karten stehen */
 .k-dunkel {
   position: absolute;
+  touch-action: none;
   inset: 0;
   z-index: -1;
   background:
@@ -615,19 +616,6 @@
   pointer-events: auto;
   touch-action: none;
 }
-/* Angehoben nimmt sie auch knapp daneben und an ihrer alten Unterkante (HUB in hand.ts) Tipps an; wem sie gelten, entscheidet hand.ts. */
-.k-hand .k-huelle::before {
-  content: '';
-  position: absolute;
-  inset: 0 -6px -18px;
-  visibility: hidden;
-  /* Erst weg, wenn die Karte wieder unten liegt */
-  transition: visibility 0s calc(150ms * var(--tempo));
-}
-.k-hand .k-huelle.oben::before {
-  visibility: visible;
-  transition: none;
-}
 .k-huelle.folgt {
   transition: none;
 }
@@ -658,6 +646,8 @@
   place-items: center;
   width: 44px;
   height: 44px;
+  /* Hier kann auch ein Zug an einer Randkarte beginnen. */
+  touch-action: none;
 }
 .k-stapel img {
   width: 34px;
