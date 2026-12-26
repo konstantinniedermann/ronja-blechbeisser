@@ -272,9 +272,10 @@
 }
 .g-tafel {
   position: absolute;
+  z-index: 2;
   inset: 0 1px auto;
   display: grid;
-  grid-template-rows: 25px 17px 18px;
+  grid-template: 25px 17px 18px / minmax(0, 1fr);
   gap: 1px;
   justify-items: center;
   height: 62px;
@@ -282,6 +283,29 @@
 .g-tafel .balken {
   width: 100%;
   max-width: 132px;
+}
+/* Vier Maschinen auf einem schmalen Schirm */
+.eng .balken-schutz {
+  left: -1px;
+  width: 24px;
+  height: 24px;
+}
+.eng .mit-schutz .balken-text {
+  padding-left: 20px;
+}
+.eng .absicht {
+  gap: 2px;
+  padding: 0 5px 0 2px;
+}
+.eng .absicht img {
+  width: 19px;
+  height: 19px;
+}
+.eng .absicht img + img {
+  margin-left: -8px;
+}
+.eng .absicht b {
+  font-size: 0.9rem;
 }
 .absicht {
   display: flex;
@@ -313,6 +337,7 @@
 }
 .g-figur {
   position: absolute;
+  z-index: var(--tiefe);
   bottom: 6px;
   left: 50%;
   width: var(--fb);

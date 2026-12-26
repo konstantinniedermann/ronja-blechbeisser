@@ -1,7 +1,23 @@
 /* Thermometer (ivy-frost.ts) und Eisblock bei den Maschinen */
 .thermometer {
-  display: inline-flex;
+  position: absolute;
+  z-index: 2;
+  top: 62px;
+  left: 50%;
+  display: flex;
   align-items: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.thermometer:empty {
+  display: none;
+}
+/* Bei Ivy steht es über den Zuständen: Die Lesekarte verdeckt höchstens die untere Zeile. */
+.kalt .thermometer {
+  top: 44px;
+}
+.kalt .g-tafel .zustaende {
+  transform: translateY(17px);
 }
 .thermometer > img {
   z-index: 1;
@@ -12,9 +28,10 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 38px;
+  min-width: 38px;
   height: 15px;
   margin-left: -6px;
+  padding: 0 6px 0 8px;
   border: 1.5px solid var(--umriss);
   border-radius: 0 8px 8px 0;
   background: #14273f;
@@ -27,7 +44,6 @@
 }
 .thermometer-rohr b {
   position: relative;
-  padding-left: 3px;
   color: #fff;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
