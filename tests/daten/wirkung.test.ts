@@ -123,7 +123,9 @@ describe('Karten', () => {
           expect(schutz, wo).toBe(sollSchutz)
           if (kurz?.art === 'schutz') expect(kurz.wert, wo).toBe(sollSchutz)
 
-          expect(gezogen, wo).toBe(Number(/ziehe (\d+) Karte[^(]*(?:\(jetzt (\d+)\))?/i.exec(text)?.slice(1).findLast(Boolean) ?? 0))
+          expect(gezogen, wo).toBe(
+            Number(/ziehe (\d+) Karte[^(]*(?:\(jetzt (\d+)\))?/i.exec(text)?.slice(1).findLast(Boolean) ?? 0),
+          )
           expect(summe(p.finde('heilen').map((e) => e.n)), wo).toBe(zahlVor(text, 'Kraft'))
           const puste = summe(p.finde('puste').map((e) => Math.max(0, e.n)))
           expect(puste, wo).toBe(talent ? 0 : zahlVor(text, 'Puste\\.'))

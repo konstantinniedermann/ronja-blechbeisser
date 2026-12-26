@@ -315,7 +315,8 @@ describe('Maschinen', () => {
 
   it('Laufband und Presse nur verstärkt, mit den Zahlen aus der Spec', () => {
     for (const g of gruppen)
-      if (g.maschinen.some((id) => ['laufband', 'presse'].includes(id))) expect(g.staerke, g.id).toBe(VERSTAERKT)
+      if (g.maschinen.some((id) => ['laufband', 'presse'].includes(id)))
+        expect(g.staerke, g.id).toBe(VERSTAERKT)
     const l = neuerLauf({ seed: 'WERK', held: 'ronja', stufe: 0, frei: [] })
     starteKampf(l, 'presswerk', [])
     const g = l.kampf!.gegner

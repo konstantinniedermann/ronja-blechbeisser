@@ -46,9 +46,7 @@ describe('Reihenfolge beim Spielen', () => {
 
   it('Verbrauchte Karten lösen ihre Haken ganz am Schluss aus', () => {
     const p = probe({ hand: ['anknurren'], zustaende: { leitwoelfin: 5 } }).spiele('anknurren')
-    expect(p.arten()).toEqual([
-      ...['gespielt', 'zustand', 'schwung', 'verbraucht', 'ausgeloest', 'schwung'],
-    ])
+    expect(p.arten()).toEqual([...['gespielt', 'zustand', 'schwung', 'verbraucht', 'ausgeloest', 'schwung']])
     expect(p.k.schwung).toBe(6)
   })
 })

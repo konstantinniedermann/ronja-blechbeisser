@@ -70,37 +70,37 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Ducken (Start) | Trick | 1 | 5 (8) Schutz |
 | Pirouette (Start) | Angriff | 1 | Entladen: 2 (3) Schaden je Schwung an alle |
 | Anlauf (Start) | Trick | 0 | 2 (3) Schwung |
-| Doppelschnapper K | Angriff | 1 | 2× 5 (6) Schaden |
+| Doppelschnapper K | Angriff | 1 | 2× 4 (5) Schaden. In Fahrt: 3× |
 | Rempler K | Angriff | 2 | 13 (17) Schaden, 1 (2) Markiert |
 | Pfotenhieb K | Angriff | 0 | 4 (6) Schaden |
 | Wadenbeisser K | Angriff | 1 | 6 (8) Schaden, 1 (2) Matt |
 | Aus vollem Lauf K | Angriff | 1 | 8 (11) Schaden. In Fahrt: 1 Karte ziehen |
 | Im Vorbeirennen K | Angriff | 1 | 4 (6) Schaden, 3 (5) Schutz, 3 Schwung |
-| Schütteln K | Angriff | 1 | 7 (10) Schaden an alle |
+| Schütteln K | Angriff | 1 | 6 (9) Schaden an alle. In Fahrt: 4 (5) Schutz |
 | Zerren K | Angriff | 1 | 8 (11) Schaden, Schutz des Ziels zuerst entfernen |
 | Haken schlagen K | Trick | 1 | 7 (10) Schutz. In Fahrt: 3 mehr |
-| Schnüffeln K | Trick | 1 | 3 (4) Karten ziehen, 1 abwerfen |
+| Schnüffeln K | Trick | 1 | 1 Karte abwerfen, 2 Schwung, 2 (3) Karten ziehen |
 | Schwanzjagd K | Trick | 0 | 1 Karte ziehen, 3 (4) Schwung, Verbraucht |
 | Einrollen K | Trick | 2 | 12 (16) Schutz, nächster Zug +1 Puste |
-| Unter die Decke K | Trick | 1 | 5 (8) Schutz, 1 Kuscheldecke |
+| Unter die Decke K | Trick | 1 | Mit Schutz: 4 (6) Schutz, 1 Kuscheldecke. Sonst: 8 (11) Schutz |
 | Anknurren K | Trick | 0 | 1 (2) Matt, Verbraucht |
 | Rückwärtsdreh M | Trick | 1 | Entladen: 5 (6) Schutz je Schwung |
-| Freudentanz M | Trick | 1 | Entladen: 1 Karte ziehen je 2 Schwung (ausgebaut: 1 mehr) |
+| Freudentanz M | Trick | 1 | Entladen: 1 Karte ziehen je 2 Schwung (ausgebaut: 1 mehr), 4 Schutz |
 | Wirbelwind M | Angriff | 2 | Entladen: je Schwung 6 (7) Schaden an zufälligen Gegner |
-| Kurz antäuschen M | Trick | 1 | 4 (7) Schutz. Nächste Pirouette behält die Hälfte des Schwungs |
-| Überschlag M | Angriff | 1 | 9 (12) Schaden. In Fahrt: 2 Puste, Verbraucht |
+| Kurz antäuschen M | Trick | 1 | 6 (9) Schutz. Nächste Pirouette behält die Hälfte des Schwungs |
+| Überschlag M | Angriff | 1 | 11 (14) Schaden. In Fahrt: 2 Puste, Verbraucht |
 | Deckenwurf M | Angriff | 1 | 2 (4) Schaden und dazu dein halber Schutz, an alle |
 | Deckenburg M | Trick | 2 | 7 (10) Schutz, 2 Kuscheldecke |
 | Zottelfell M | Talent | 1 | 2 (3) Struppig, 1 Kuscheldecke |
-| Ruf: Hera M | Angriff | 1 | 3× 4 (6) Schaden an zufällige Gegner, Verbraucht |
-| Ruf: Gaius M | Trick | 2 | 16 (21) Schutz, Verbraucht |
-| Ruf: Yuki M | Angriff | 1 | 5 (8) Schaden, 2 Markiert an alle, Verbraucht |
+| Ruf: Hera M | Angriff | 1 | 3× 4 (6) Schaden an zufällige Gegner, 2 Schwung, Verbraucht |
+| Ruf: Gaius M | Trick | 2 | 14 (19) Schutz, 1 Kuscheldecke, Verbraucht |
+| Ruf: Yuki M | Angriff | 1 | 6 (9) Schaden an alle. In Fahrt: 2 Markiert an alle, Verbraucht |
 | Ruf: Ivy M | Trick | 1 | 3 (4) Matt an alle, Verbraucht |
 | Ruf: Tschiggi M | Trick | 1/0 | 1 Karte aus der Ablage auf die Hand, sie kostet 0, Verbraucht |
 | Ruf: Ava S | Trick | 1 | Die nächste Karte wirkt (ausgebaut: die nächsten 2 Karten wirken) zweimal, Verbraucht |
-| Leitwölfin S | Talent | 1 | Je verbrauchte Karte 3 (5) Schutz und 1 Schwung |
-| Dauerdreher S | Talent | 2/1 | Pirouetten setzen Schwung auf 3 statt 0 |
-| Nicht zu bremsen S | Talent | 2/1 | In Fahrt zu Zugbeginn: +1 Puste |
+| Leitwölfin S | Talent | 1 | Je verbrauchte Karte 2 (3) Schwung |
+| Dauerdreher S | Talent | 1/0 | Pirouetten setzen Schwung auf 3 statt 0 |
+| Nicht zu bremsen S | Talent | 2/1 | In Fahrt zu Zugbeginn: +1 Puste, 4 Schutz |
 | Zugluft M | Talent | 1 | Je 4 (3) gespielte Karten: 3 Schaden an alle |
 | Kuschelkönigin S | Talent | 2 | Zugende: 2 (3) Schutz. Bis zu 8 Schutz verfallen nie |
 | Letzte Runde S | Angriff | 3 | Entladen: 8 (10) Schaden je Schwung an ein Ziel, Verbraucht |
@@ -116,7 +116,7 @@ Drei Akte zu 9 Reihen plus Boss, 4 bis 5 Spalten, verzweigte Wege ohne Kreuzunge
 | Kampf | Reihe 1 immer. 10 bis 20 Knochen, 1 von 3 Karten, manchmal Leckerli |
 | Harter Kampf | ab Reihe 4, 25 bis 35 Knochen, Relikt, 1 von 3 Karten |
 | Schlafplatz | Reihe 9 immer, sonst ab Reihe 4. **Schlafen** (30 % Kraft) oder **Üben** (Karte ausbauen) |
-| Marktstand | 5 eigene Karten, 1 neutrale, 3 Relikte, 3 Leckerli, Karte entfernen (75, danach +25) |
+| Marktstand | 5 eigene Karten, 1 neutrale (30 % billiger), 3 Relikte, 3 Leckerli, Karte entfernen (75, danach +25) |
 | Fundkiste | Reihe 5 immer: 1 Relikt |
 | Spur (Fragezeichen) | Ereignis; seltener Kampf, Stand oder Kiste |
 
@@ -145,25 +145,25 @@ Feste oder leicht zufällige Muster, die man lernen kann, nie dreimal dieselbe H
 
 | Akt | Art | Kraft | Verhalten |
 |---|---|---|---|
-| 1 | Toaster (2 bis 4) | 15–19 | 10 Schaden; Aufheizen: +2 Biss |
-| 1 | Waschmaschine | 52–56 | Schleudern 3× 5; Einweichen: 8 Schutz, 2 Zerzaust |
-| 1 | Drohne | 35–39 | 14 Schaden; Anpeilen: 2 Markiert; Ausweichen: halber Schaden im nächsten Zug |
-| 1 | Tumbler | 48–52 | wird jede Runde schneller: 8, 13, 18, 23, dann Pause |
-| 1 hart | Mähroboter | 106 | getarnt: nimmt je Karte höchstens 9 Schaden, bis er angreift (25) |
-| 1 hart | Mikrowelle | 112 | zählt 3 Runden herunter, dann 44; ab 45 Schaden in einem Zug bricht sie ab |
-| 1 Boss | Der Schnitter | 180 | Muster Anlassen (14 Schutz, +2 Biss), Mähen 3× 5, Sprint 22; bei halber Kraft neues, schnelleres Muster |
-| 2 | Geschirrspüler | 80 | beginnt mit 20 Schutz, der nicht verfällt; wirft Schrauben ins Deck |
-| 2 | Boiler | 86 | 17 Schaden; platzt beim k.o.: 14 Schaden, wenn er unter Druck steht (sichtbar angezeigt) |
-| 2 | Backofen | 96 | legt Ölflecke, danach 9 Schaden je Ölfleck im Kampf |
-| 2 | dazu Drohnen mit Mikrowelle | | Mikrowelle gibt anderen 8 Schutz |
-| 2 hart | Kühlschrank | 160 | Eisfach: erste Karte jedes Zugs kostet +1; wirft 2 Toaster aus |
-| 2 Boss | Die Kehrmaschine | 350 | saugt jede 3. Runde 2 Handkarten ein, sie kommen zurück, wenn sie 25 Schaden nimmt; ruft Toaster |
-| 3 | verstärkte Fassungen und neue Gruppen | ×1.6 | dazu Laufband (beschleunigt andere) und Presse (droht zwei Runden, dann 40) |
+| 1 | Toaster (2 bis 4) | 13–17 | 8 Schaden; Aufheizen: +2 Biss |
+| 1 | Waschmaschine | 46–50 | Schleudern 3× 5; Einweichen: 8 Schutz, 2 Zerzaust |
+| 1 | Drohne | 30–34 | 11 Schaden; Anpeilen: 2 Markiert; Ausweichen: halber Schaden im nächsten Zug |
+| 1 | Tumbler | 42–46 | wird jede Runde schneller: 6, 10, 14, 18, dann Pause |
+| 1 hart | Mähroboter | 94 | getarnt: nimmt je Karte höchstens 9 Schaden, bis er angreift (21) |
+| 1 hart | Mikrowelle | 92 | zählt 3 Runden herunter, dann 36; ab 28 Schaden in einem Zug bricht sie ab |
+| 1 Boss | Der Schnitter | 165 | Muster Anlassen (12 Schutz, +2 Biss), Mähen 3× 4, Sprint 19; bei halber Kraft neues, schnelleres Muster |
+| 2 | Geschirrspüler | 88 | beginnt mit 20 Schutz, der nicht verfällt; wirft Schrauben ins Deck |
+| 2 | Boiler | 92 | 18 Schaden; platzt beim k.o.: 14 Schaden, wenn er unter Druck steht (sichtbar angezeigt) |
+| 2 | Backofen | 100 | legt Ölflecke, danach 9 Schaden je Ölfleck im Kampf |
+| 2 | dazu Maschinen aus Akt 1 | ×1.35 | in gemischten Gruppen; die Mikrowelle gibt anderen 8 Schutz |
+| 2 hart | Kühlschrank | 172 | Eisfach: erste Karte jedes Zugs kostet +1; wirft 2 Toaster aus |
+| 2 Boss | Die Kehrmaschine | 370 | saugt jede 3. Runde 2 Handkarten ein, sie kommen zurück, wenn sie 25 Schaden nimmt; ruft Toaster |
+| 3 | verstärkte Fassungen und neue Gruppen | ×2.1 | dazu Laufband (110, beschleunigt andere) und Presse (160, droht zwei Runden, dann 44); Kühlschrank und Küche ×1.55 |
 | 3 hart | Doppelschicht (Backofen und Boiler) | 2× 130 | stirbt einer, bekommt der andere 5 Biss |
-| 3 Boss | Das Werk | 380 | Phase 1 Schild (24 Schutz je Runde), Phase 2 wirft Maschinen aus, Phase 3 ohne Schutz, steigender Biss |
+| 3 Boss | Das Werk | 442 | Phase 1 Schild (24 Schutz je Runde), Phase 2 wirft Maschinen aus, Phase 3 ohne Schutz, steigender Biss |
 
 Laufband und Presse sind neue Modelle; bis sie stehen, kommen in Akt 3 nur verstärkte Fassungen vor.
-**Stufen (Etappe 1: 0 bis 5, Etappe 2: bis 10):** Jede gewonnene Stufe öffnet die nächste. 1 mehr harte Kämpfe, 2 Gegner +8 % Kraft, 3 Bosse +12 % Schaden, 4 Schlafen heilt 25 %, 5 Start mit einem Fluch; 6 bis 10 legt Etappe 2 fest.
+**Stufen (Etappe 1: 0 bis 5, Etappe 2: bis 10):** Jede gewonnene Stufe öffnet die nächste. 1 mehr harte Kämpfe und alle Maschinen ausser den Bossen +8 % Schaden, 2 Gegner +8 % Kraft, 3 Bosse +12 % Schaden, 4 Schlafen heilt 15 %, 5 Start mit einem Fluch; 6 bis 10 legt Etappe 2 fest.
 
 ## 9. Bedienung und Bild
 ```
@@ -232,7 +232,7 @@ Entscheid und Alternativen: `docs/adr/0001-techstack.md`.
 1. Ein ganzer Lauf vom Titel bis zum Sieg gelingt im Browser (Chromium und WebKit), gesteuert über die Oberfläche.
 2. Neu laden mitten im Kampf führt zum gleichen Zustand; derselbe Seed mit denselben Befehlen gibt dasselbe Resultat.
 3. Jede Karte, jedes Relikt, jedes Leckerli und jede Gegnerhandlung ist in Tests mindestens einmal ausgeführt; 2000 Zufallsläufe ohne Fehler oder Endlosschleife.
-4. Balance mit dem Suchbot, 500 Läufe auf Stufe 0: Akt 1 geschafft 65 bis 85 %, Sieg 15 bis 35 %. Keine Spielweise gewinnt mehr als doppelt so oft wie die schwächste. Median eines Laufs 180 bis 320 gespielte Karten.
+4. Balance mit dem Suchbot, 500 Läufe auf Stufe 0: Sieg 15 bis 35 %. Akt 1 messen zwei Spielerinnen ohne Vorausrechnen: Die umsichtige schafft ihn in 65 bis 85 %, die einfache in mindestens 55 % der Läufe. Keine Spielweise gewinnt mehr als doppelt so oft wie die schwächste. Median eines Laufs 180 bis 320 gespielte Karten.
 5. Jede Karte wurde vom Bot in Siegen und Niederlagen genommen; Ausreisser (Siegquote über dem Doppelten des Mittels) sind behoben oder begründet.
 6. Bildschirmfotos aller Schirme in allen Prüfgrössen angesehen: nichts abgeschnitten, Lesekarte vollständig, zehn Handkarten bedienbar.
 7. Versehentliches Spielen: Test zeigt, dass ein einzelner Tipp oder ein Gleiten über die Hand nie eine Karte spielt.

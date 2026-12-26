@@ -52,13 +52,13 @@ kauknochen (10 Schutz) · quietschente (3 Matt an alle) · rinderohr (1 Puste, 8
 ## Neutrale Karten (8)
 | id | Karte | Art | Kosten | Wirkung |
 |---|---|---|---|---|
-| leckerliTeilen | Leckerli teilen K | Trick | 0 | 2 (3) Kraft, 1 Karte ziehen, Verbraucht |
-| bellen | Bellen K | Trick | 1 | 1 (2) Matt, 1 (2) Markiert |
-| tiefDurchatmen | Tief durchatmen M | Trick | 0 | 2 (3) Puste, Verbraucht |
-| alterKnochen | Alter Knochen K | Angriff | 1 | 9 (12) Schaden |
-| guteNase | Gute Nase M | Trick | 1/0 | 1 Karte aus dem Nachziehstapel auf die Hand, Verbraucht |
-| sturkopf | Sturkopf M | Trick | 0 | 2 (3) Dickes Blech |
-| mittagsschlaf | Mittagsschlaf M | Trick | 1 | 4 (6) Erholung, Verbraucht |
+| leckerliTeilen | Leckerli teilen K | Trick | 0 | 3 (5) Kraft, 1 Karte ziehen, Verbraucht |
+| bellen | Bellen K | Trick | 1 | 1 (2) Matt und 1 Markiert an alle |
+| tiefDurchatmen | Tief durchatmen M | Trick | 0 | In Fahrt: 2 (3) Puste. Sonst: 3 (4) Schwung. Verbraucht |
+| alterKnochen | Alter Knochen K | Angriff | 1 | 11 (15) Schaden |
+| guteNase | Gute Nase M | Trick | 1 | 1 Karte aus dem Nachziehstapel auf die Hand, 2 (4) Schwung |
+| sturkopf | Sturkopf K | Trick | 1 | 7 (10) Schutz, 1 Dickes Blech |
+| mittagsschlaf | Mittagsschlaf K | Trick | 1 | 4 (6) Erholung, Verbraucht |
 | ausreisser | Ausreisser K | Angriff | 0 | 8 (11) Schaden, Flüchtig, Verbraucht |
 
 ## Pakete (5)

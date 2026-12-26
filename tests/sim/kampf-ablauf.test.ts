@@ -24,7 +24,9 @@ const geladen = (p: Probe): Probe => {
 
 describe('Offene Wahl', () => {
   it('Schnüffeln: hält an, wirft ab, zieht und schliesst erst dann ab', () => {
-    const p = probe({ hand: ['schnueffeln', 'schnapper', 'anlauf'], zug: ['ducken', 'ducken'] }).spiele('schnueffeln')
+    const p = probe({ hand: ['schnueffeln', 'schnapper', 'anlauf'], zug: ['ducken', 'ducken'] }).spiele(
+      'schnueffeln',
+    )
     expect(p.arten().at(-1)).toBe('wahlOffen')
     expect(p.k.wahl).toMatchObject({ aus: 'hand', anzahl: 1, tat: 'abwerfen' })
     expect([p.k.schwung, p.ids('ablage')]).toEqual([0, []])
