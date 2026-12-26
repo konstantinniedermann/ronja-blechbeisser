@@ -2,7 +2,7 @@
 
 exports[`Texte > Wortlaut > Karten 1`] = `
 "Nasse Pfote (1): 4 Schaden und 2 Nass.  +  6 Schaden und 2 Nass.
-Abschütteln (1): 5 Schutz und 1 Nass an alle.  +  7 Schutz und 1 Nass an alle.
+Abschütteln (1): 5 Schutz. / Alle Maschinen: 1 Nass.  +  7 Schutz. / Alle Maschinen: 1 Nass.
 Funkenschlag (1): Kurzschluss: 3 Schaden je Nass.  +  Kurzschluss: 4 Schaden je Nass.
 Pfütze (0): 3 Nass.  +  4 Nass.
 Gartenschlauch (1): 3 Nass an alle.  +  4 Nass an alle.
@@ -12,7 +12,7 @@ Spritzer (0): 3 Schaden und 1 Nass.  +  5 Schaden und 1 Nass.
 Kabelsalat (1): 6 Schaden. / Kurzschluss: 1 Schaden je Nass.  +  7 Schaden. / Kurzschluss: 2 Schaden je Nass.
 Nasser Lappen (1): 8 Schaden. / Ist das Ziel Nass: 1 Markiert.  +  10 Schaden. / Ist das Ziel Nass: 1 Markiert.
 Wasserfall (2): 11 Schaden und 4 Nass.  +  14 Schaden und 5 Nass.
-Einseifen (1): 6 Schutz und 2 Nass.  +  9 Schutz und 2 Nass.
+Einseifen (1): 6 Schutz. / Ziel: 2 Nass.  +  9 Schutz. / Ziel: 2 Nass.
 Rutschpartie (1): 5 Schutz. / Ist das Ziel Nass: 1 Matt.  +  8 Schutz. / Ist das Ziel Nass: 1 Matt.
 Trockenschütteln (1): 4 Schutz je nasse Maschine.  +  6 Schutz je nasse Maschine.
 Vollbad (2): Du bekommst 3 Erholung. / Alle Maschinen: 2 Nass. / Verbraucht.  +  Du bekommst 4 Erholung. / Alle Maschinen: 3 Nass. / Verbraucht.
