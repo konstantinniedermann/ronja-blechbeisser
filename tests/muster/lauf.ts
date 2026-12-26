@@ -20,6 +20,7 @@ export interface Muster {
   schwung?: number
   puste?: number
   schutz?: number
+  gespieltImZug?: number
   zustaende?: Record<string, number>
   /** Abweichungen je Maschine, von links */
   maschinen?: { kraft?: number; schutz?: number; zustaende?: Record<string, number> }[]
@@ -89,7 +90,8 @@ export function baueLauf(m: Muster): Lauf {
     const ids = m[stapel]
     if (ids) k[stapel] = ids.map((id) => karteAus(id, k.naechsteNr++))
   }
-  for (const feld of ['schwung', 'puste', 'schutz'] as const) if (m[feld] !== undefined) k[feld] = m[feld]
+  for (const feld of ['schwung', 'puste', 'schutz', 'gespieltImZug'] as const)
+    if (m[feld] !== undefined) k[feld] = m[feld]
   Object.assign(k.zustaende, m.zustaende)
   m.maschinen?.forEach((g, i) => {
     const da = k.gegner[i]

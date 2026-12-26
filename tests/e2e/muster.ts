@@ -115,6 +115,17 @@ export class Kampfseite {
       })
     }, hoehe)
   }
+  /** Rechtes Ende dessen, was von einer Handkarte jetzt zu sehen ist, auf dieser Höhe über der Unterkante der Reihe */
+  randNebenan(stelle: number, hoehe: number): Promise<Punkt> {
+    return this.karte(stelle).evaluate((karte, hoehe) => {
+      const r = karte.getBoundingClientRect()
+      const y = r.bottom - r.height * hoehe
+      const gilt = (x: number) => document.elementFromPoint(x, y)?.closest('.karte') === karte
+      let x = r.right
+      while (x > r.left && !gilt(x)) x -= 0.25
+      return { x, y }
+    }, hoehe)
+  }
   /** Streifenmitten aller Handkarten, so wie sie jetzt daliegen */
   streifen(): Promise<{ x: number; y: number; links: number; rechts: number; nr: number }[]> {
     return this.page.locator('.k-hand .karte').evaluateAll((karten) =>

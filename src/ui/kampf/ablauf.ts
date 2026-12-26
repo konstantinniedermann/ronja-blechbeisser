@@ -46,6 +46,10 @@ export interface Kampfschirm {
 const ZUG_SPERRE = 450
 /** So lange (ms) darf eine gespielte Karte die Vorführung aufhalten. Mit der letzten Bewegung bleibt sie unter 900. */
 const KARTE_HOECHSTENS = 560
+/** So lange (ms) nach dem Loslassen kann der Klick eines Fingers noch kommen. */
+const KLICK_FRIST = 700
+/** Bis zu so vielen Pixeln Weg hält ein Browser eine Berührung höchstens für einen Tipp, mit Reserve. */
+const KEIN_TIPP = 24
 /** Ereignisse, die beim Vorführen Zeit brauchen */
 const LANGSAM = new Set<Ereignis['art']>(
   'gespielt entladen angriff schaden schutz schutzWeg heilen zustand abgewehrt besiegt geplatzt karteNeu abgebrochen gegnerPhase'.split(
@@ -507,13 +511,17 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   // ---------- Eingaben ----------
   /** Während die Maschinen handeln, springt jede Berührung nur vor. Sie löst sonst nichts aus, auch ihren Klick nicht. */
   let schluckt = false
-  /** Der Klick nach einem Tipp auf die Hand landet je nach Browser auf dem Schirm dahinter. */
-  let aufHand = false
+  /**
+   * Zur Berührung der Hand kommt noch ein Klick, er landet je nach Browser auf dem Schirm dahinter. Nur dieser eine
+   * gehört dem Finger, jeder andere kommt von der Tastatur oder einem Hilfsmittel und zählt.
+   */
+  let klickKommt: { id: number; x: number; y: number; bis: number } | null = null
+  let vomFinger = false
   /** Nur ein Tipp, der auch auf der Lesekarte begann: Sie erscheint unter dem Finger erst durch den ersten. */
   let aufLese = false
   const beruehrt = (e: PointerEvent) => {
     schluckt = false
-    aufHand = e.target instanceof Element && e.target.closest('.k-hand') !== null
+    let aufHand = e.target instanceof Element && e.target.closest('.k-hand') !== null
     aufLese = e.target instanceof Element && e.target.closest('.k-lese') !== null
     if (spielt === 'gegner' || (entschieden && spielt)) {
       schluckt = true
@@ -524,15 +532,31 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
       // Chromium gibt einen Finger gern dem nächsten Knopf, auch wenn er auf der Karte daneben liegt. Und unter der
       // gewählten Karte liegt an ihrer alten Unterkante nichts mehr. Darum entscheidet hier der Ort, nicht das Ziel.
       aufHand = hand.uebernimm(e, e.target.closest('button') ? 'knopf' : 'leere')
-      if (aufHand) merkeZeiger()
     }
+    klickKommt = aufHand
+      ? { id: e.pointerId, x: e.clientX, y: e.clientY, bis: performance.now() + KLICK_FRIST }
+      : null
+  }
+  /** Nach einem Abbruch oder einem weiten Weg schickt der Browser zu einem Finger keinen Klick mehr. */
+  const bewegt = (e: PointerEvent) => {
+    if (klickKommt?.id !== e.pointerId || e.pointerType === 'mouse') return
+    if (Math.hypot(e.clientX - klickKommt.x, e.clientY - klickKommt.y) > KEIN_TIPP) klickKommt = null
+  }
+  const abgebrochen = (e: PointerEvent) => {
+    if (klickKommt?.id === e.pointerId) klickKommt = null
+  }
+  const losgelassen = (e: PointerEvent) => {
+    if (klickKommt?.id !== e.pointerId) return
+    const dieser = klickKommt
+    dieser.bis = performance.now() + KLICK_FRIST
+    // Der Klick der Maus folgt unmittelbar oder gar nicht.
+    if (e.pointerType === 'mouse') window.setTimeout(() => klickKommt === dieser && (klickKommt = null))
   }
   const geklickt = (e: MouseEvent) => {
     // Die gespielte Karte ist beim Klick schon weg: Er träfe sonst den Stapel darunter.
-    // Nur der eine Klick zum Finger: Hilfsmittel klicken ohne ihn.
-    const vomFinger = aufHand && performance.now() - zeigerZeit < 700
+    vomFinger = klickKommt !== null && performance.now() < klickKommt.bis
+    klickKommt = null
     const daneben = vomFinger && e.target instanceof Node && !hand.flaeche.contains(e.target)
-    aufHand = false
     if (!(schluckt || daneben) || e.detail === 0) return
     schluckt = false
     e.preventDefault()
@@ -545,11 +569,9 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     if (hand.gewaehlt !== null || leckerliPlatz !== null) waehle(null)
     else if (spielt) springeVor()
   }
-  let zeigerZeit = -1000
-  const merkeZeiger = () => (zeigerZeit = performance.now())
   /** Tastatur und Vorlesehilfen lösen auf den Karten nur einen Klick aus, ohne Finger. */
   const klickAufKarte = (e: MouseEvent) => {
-    if (performance.now() - zeigerZeit < 700 || !(e.target instanceof Element)) return
+    if (vomFinger || !(e.target instanceof Element)) return
     const nr = Number(e.target.closest<HTMLElement>('[data-nr]')?.dataset.nr)
     if (nr) tippKarte(nr)
   }
@@ -585,8 +607,9 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
   schirm.addEventListener('click', geklickt, true)
   schirm.addEventListener('click', insLeere)
   schirm.addEventListener('pointerover', ueber)
-  hand.flaeche.addEventListener('pointerdown', merkeZeiger)
-  schirm.addEventListener('pointerup', () => aufHand && merkeZeiger())
+  schirm.addEventListener('pointermove', bewegt, true)
+  schirm.addEventListener('pointerup', losgelassen, true)
+  schirm.addEventListener('pointercancel', abgebrochen, true)
   hand.flaeche.addEventListener('click', klickAufKarte)
   schirm.addEventListener('contextmenu', (e) => e.preventDefault())
   const tastenWeg = horcheAufTasten(schirm, {

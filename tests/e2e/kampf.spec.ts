@@ -204,6 +204,52 @@ test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene P
     })
   }
 
+  for (const width of [360, 390])
+    test(`der Rand der linken Nachbarin gehört ihr, auch neben der gewählten Karte, ${width} breit`, async ({
+      kampf,
+    }) => {
+      const falsch: string[] = []
+      let geprueft = 0
+      await Promise.all(
+        [2, 3, 5, 6, 8, 10].map(async (n) => {
+          const k = kampf.auf(await kampf.page.context().newPage())
+          await k.page.setViewportSize({ width, height: width === 360 ? 640 : 844 })
+          await k.oeffne({ hand: ZEHN.slice(0, n), gegner: ['waschmaschine'], puste: 99 })
+          const orte = await k.aufHoehe(0.55)
+          for (let rechte = 1; rechte < n; rechte++) {
+            for (const hoehe of [0.1, 0.35, 0.55, 0.7, 0.8, 0.9]) {
+              // Halbe Pixel bis drei Pixel neben dem Rand, wie er neben der gehobenen Karte zu sehen ist
+              for (const innen of [0.5, 1.5, 3]) {
+                const { mitte } = orte[rechte]!
+                await k.page.touchscreen.tap(mitte.x, mitte.y)
+                await k.ruhe()
+                const p = await k.randNebenan(rechte - 1, hoehe)
+                await k.page.touchscreen.tap(p.x - innen, p.y)
+                const gewaehlt = await k.page
+                  .locator('.k-hand .gewaehlt')
+                  .evaluateAll((a) => a.map((e) => Number((e as HTMLElement).dataset.nr)))
+                const gespielt = (await k.befehle()).length
+                // Ganz unten rücken ab sechs Karten auch die übernächsten zur Seite. Dort zählt nur: nichts gespielt.
+                const richtig = gewaehlt[0] === orte[rechte - 1]!.nr || (hoehe < 0.2 && n > 5)
+                if (gespielt || !richtig) {
+                  falsch.push(
+                    `${n} Karten, ${rechte} dann ${rechte - 1}, Höhe ${hoehe}, ${innen} px: ${gespielt} gespielt, gewählt ${gewaehlt.join()}`,
+                  )
+                  if (gespielt) return k.page.close()
+                }
+                geprueft++
+                await k.page.keyboard.press('Escape')
+                await k.ruhe()
+              }
+            }
+          }
+          await k.page.close()
+        }),
+      )
+      expect(falsch).toEqual([])
+      expect(geprueft).toBe((1 + 2 + 4 + 5 + 7 + 9) * 6 * 3)
+    })
+
   test('eine abgewählte Karte ist an ihrer Unterkante sofort wieder antippbar', async ({ kampf }) => {
     await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
     const [erste] = await kampf.aufHoehe(2)
@@ -352,9 +398,77 @@ test.describe('Randkarten und Stapel liegen dicht beieinander', () => {
       )
     await expect(kampf.page.locator('.vorhang')).toBeVisible()
   })
+
+  for (const ende of ['gezogen', 'abgebrochen'] as const)
+    test(`ein Klick ohne Finger zählt auch gleich nach einer Berührung, die ${ende} endet`, async ({
+      kampf,
+    }) => {
+      await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
+      const { x, y } = await kampf.punkt(2)
+      const beruehre = (wege: number, zuletzt: 'pointerup' | 'pointercancel') =>
+        kampf.page.evaluate(
+          ([x, y, wege, zuletzt]) => {
+            // Playwright kann in WebKit keinen Finger ziehen. Einen nachgemachten Zeiger lässt sich nicht fangen.
+            Element.prototype.setPointerCapture = () => {}
+            const e = document.elementFromPoint(x, y)!
+            for (const [art, weg] of [
+              ['pointerdown', 0],
+              ['pointermove', wege / 2],
+              ['pointermove', wege],
+              [zuletzt, wege],
+            ] as const) {
+              const wo = { clientX: x + weg, clientY: y, pointerId: 7, pointerType: 'touch', button: 0 }
+              e.dispatchEvent(new PointerEvent(art, { ...wo, bubbles: true, cancelable: true }))
+            }
+          },
+          [x, y, wege, zuletzt] as const,
+        )
+      const klicke = (l: Locator) =>
+        l.evaluate((e) =>
+          e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })),
+        )
+      const gewaehlt = kampf.page.locator('.k-hand .gewaehlt')
+
+      await beruehre(ende === 'gezogen' ? 60 : 4, ende === 'gezogen' ? 'pointerup' : 'pointercancel')
+      await klicke(kampf.karte(0))
+      await expect(gewaehlt).toHaveAttribute('data-karte', FUENF[0]!)
+      await beruehre(ende === 'gezogen' ? 60 : 4, ende === 'gezogen' ? 'pointerup' : 'pointercancel')
+      await klicke(kampf.page.locator(STAPEL[0]!))
+      await expect(kampf.page.locator('.vorhang')).toBeVisible()
+      expect(await kampf.befehle()).toEqual([])
+    })
+
+  test('der Klick nach einem leicht verrutschten Finger bleibt wirkungslos', async ({ kampf }) => {
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
+    const { x, y } = await kampf.punkt(2)
+    await kampf.page.evaluate(
+      ([x, y]) => {
+        Element.prototype.setPointerCapture = () => {}
+        const e = document.elementFromPoint(x, y)!
+        const wo = { clientX: x, clientY: y, pointerId: 7, pointerType: 'touch', button: 0 }
+        const los = (art: string, weg: number) =>
+          e.dispatchEvent(new PointerEvent(art, { ...wo, clientX: x + weg, bubbles: true, cancelable: true }))
+        los('pointerdown', 0)
+        los('pointermove', 13)
+        los('pointerup', 13)
+        e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+      },
+      [x, y] as const,
+    )
+    expect(await kampf.befehle()).toEqual([])
+    await expect(kampf.page.locator('.vorhang')).toHaveCount(0)
+  })
 })
 
 test.describe('Spielen', () => {
+  test('nach 60 Karten in einem Zug sagt das Spiel, warum er endet', async ({ kampf }) => {
+    await kampf.oeffne({ hand: ['anlauf', 'anlauf'], gegner: ['waschmaschine'], gespieltImZug: 59 })
+    await kampf.tippe(0)
+    await kampf.tippe(0)
+    await expect(kampf.page.locator('.k-meldung')).toHaveText(KAMPF.zugObergrenze)
+    expect(KAMPF.zugObergrenze).toContain('60 Karten')
+  })
+
   test('zweiter Tipp spielt, wenn nur eine Maschine dasteht', async ({ kampf }) => {
     await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
     const [vorher] = await kampf.maschinen()

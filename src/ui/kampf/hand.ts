@@ -21,6 +21,7 @@ interface Huelle {
   plus: boolean
   e: HTMLElement
   karte: HTMLElement
+  ragt: Ueberstand
 }
 
 /** Luft zwischen Karte und Bildschirmrand */
@@ -70,30 +71,36 @@ export interface Handwerk {
   }
 }
 
+/** Was links über die Karte hinausragt (karte.css). Nicht jede Karte hat beides. */
+export interface Ueberstand {
+  kosten: boolean
+  zahl: boolean
+}
+
 /** Liegt der Punkt auf der gedrehten Karte? `hoehe` und `breite`: Spielraum an den Kanten. */
 export function aufKarte(
   p: Platz,
   x: number,
   y: number,
-  m: Pick<Masse, 'kb' | 'kh'>,
+  { kb }: Pick<Masse, 'kb'>,
+  ragt: Ueberstand,
   hoehe = 8,
   breite = 0,
 ): boolean {
+  // Wie in kampf.css; `Masse.kh` ist gerundet.
+  const kh = kb * 1.4
   const w = (-p.grad * Math.PI) / 180
   // Gedreht wird um die Mitte der Unterkante (transform-origin in kampf.css).
-  const dx = x - (p.x + m.kb / 2)
-  const dy = y - (p.y + m.kh)
-  const quer = dx * Math.cos(w) - dy * Math.sin(w)
-  const hoch = dx * Math.sin(w) + dy * Math.cos(w)
-  // Kostenmarke oben und Zahl über dem Namen ragen links hinaus (karte.css).
-  const amSchild = -hoch / m.kb
-  const ueber = amSchild > 1.1 ? 0.05 : amSchild > 0.34 && amSchild < 0.62 ? 0.03 : 0
-  return (
-    quer >= -m.kb * (0.5 + ueber) - breite &&
-    quer <= m.kb / 2 + breite &&
-    hoch <= hoehe &&
-    hoch >= -m.kh - hoehe
-  )
+  const dx = x - (p.x + kb / 2)
+  const dy = y - (p.y + kh)
+  // Ab der linken und der oberen Kante
+  const quer = dx * Math.cos(w) - dy * Math.sin(w) + kb / 2
+  const tief = dx * Math.sin(w) + dy * Math.cos(w) + kh
+  if (quer >= -breite && quer <= kb + breite && tief >= -hoehe && tief <= kh + hoehe) return true
+  // Die runde Kostenmarke: Mitte 0.12, Halbmesser 0.17 Kartenbreiten. Mehr als sie selbst gehört der Nachbarin.
+  if (ragt.kosten && Math.hypot(quer - kb * 0.12, tief - kb * 0.12) <= kb * 0.17 + breite) return true
+  const ueberNamen = (kh - tief) / kb
+  return ragt.zahl && quer < 0 && quer >= -kb * 0.02 - breite && ueberNamen > 0.37 && ueberNamen < 0.6
 }
 
 const lage = (p: Platz, gross = 1) => `translate(${p.x}px, ${p.y}px) rotate(${p.grad}deg) scale(${gross})`
@@ -152,22 +159,33 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
     const m = h.masse()
     const plaetze = ruhe()
     const rand = fremd === null ? 8 : fremd === 'leere' ? 2 : 0
-    // Der eine Pixel zur Seite: WebKit schneidet die Stelle des Fingers auf ganze Pixel ab.
-    const seite = fremd === 'knopf' ? 0 : 1
-    const i = plaetze.findLastIndex((p) => aufKarte(p, x, y, m, rand, seite))
+    const auf = (p: Platz, i: number, hoehe: number, breite: number) =>
+      aufKarte(p, x, y, m, (huellen[i] as Huelle).ragt, hoehe, breite)
+    const oberste = (breite: number) => plaetze.findLastIndex((p, i) => auf(p, i, rand, breite))
+    let i = oberste(0)
+    // WebKit schneidet die Stelle des Fingers auf ganze Pixel ab: Der äusserste Pixel läge sonst neben der Karte. Nur
+    // dort, wo keine andere liegt, sonst verlöre die Nachbarin ihren Rand.
+    if (i < 0 && fremd !== 'knopf') i = oberste(1)
     const nr = huellen[i]?.nr ?? null
+    const wahl = stelle(gewaehlt)
     const oben = gewaehlt === null ? undefined : wo.get(gewaehlt)
     if (gewaehlt !== null && oben) {
       const schritt = plaetze.length > 1 ? (plaetze[1] as Platz).x - (plaetze[0] as Platz).x : m.kb
       const weg = erster ? Math.hypot(x - erster.x, y - erster.y) : Infinity
       const nah = weg <= Math.min(NAH, schritt * 0.25)
-      const nochmals = aufKarte(oben, x, y, m, Math.min(rand, 2), rand ? 5 : 0)
-        ? nr === gewaehlt || nah || y < m.hand - 5
-        : // Die gewählte ist unter dem Finger weggestiegen. Weiter weg vom ersten Tipp gilt das nicht: Dort kommt
-          // unter ihr die linke Nachbarin hervor, und wer die antippt, meint nicht die gewählte.
-          (nr === gewaehlt && weg <= NAH) ||
-          (nah && aufKarte(plaetze[stelle(gewaehlt)] as Platz, x, y, m, rand, seite))
+      const aufOben = auf(oben, wahl, Math.min(rand, 2), rand ? 5 : 0)
+      const alteStelle = auf(plaetze[wahl] as Platz, wahl, rand, fremd === 'knopf' ? 0 : 1)
+      // Was hier zu sehen ist, seit die gewählte gestiegen ist: Weiter weg vom ersten Tipp gilt er dieser Karte.
+      const jetzt = (breite: number) =>
+        huellen.findLast((k, j) => auf(wo.get(k.nr) as Platz, j, 0, breite))?.nr
+      const sichtbar = jetzt(0) ?? jetzt(1) ?? gewaehlt
+      const nochmals = nah
+        ? aufOben || alteStelle
+        : aufOben
+          ? sichtbar === gewaehlt && (nr === gewaehlt || y < m.hand - 5)
+          : nr === gewaehlt && weg <= NAH
       if (nochmals) return { nr: gewaehlt, nochmals }
+      if (nr === gewaehlt) return { nr: sichtbar, nochmals: false }
     }
     return nr === null ? null : { nr, nochmals: false }
   }
@@ -237,15 +255,19 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
         const kosten = o.kosten(c)
         const karte = kleineKarte({ karte: c, lauf, ziel: o.ziel, kosten, tipp: () => {} })
         karte.classList.toggle('gesperrt', kosten === null || kosten > (lauf.kampf?.puste ?? 0))
+        const ragt = {
+          kosten: karte.querySelector('.karte-kosten') !== null,
+          zahl: karte.querySelector('.karte-haupt') !== null,
+        }
         const da = alt.get(c.nr)
         if (da) {
           alt.delete(c.nr)
           const fokus = da.karte === document.activeElement
           da.karte.replaceWith(karte)
           if (fokus) karte.focus({ preventScroll: true })
-          return { ...da, id: c.id, plus: c.plus, karte }
+          return { ...da, id: c.id, plus: c.plus, karte, ragt }
         }
-        const k = { nr: c.nr, id: c.id, plus: c.plus, e: el('div', 'k-huelle', karte), karte }
+        const k = { nr: c.nr, id: c.id, plus: c.plus, e: el('div', 'k-huelle', karte), karte, ragt }
         neue.push(k)
         return k
       })
