@@ -33,10 +33,14 @@ export function maschine(
 
 /** `staerke` der verstärkten Gruppen in Akt 3 */
 export const VERSTAERKT = 1.6
+// Maschinen, die nur in verstärkten Gruppen auftreten, stehen in den Dateien mit den Zahlen, die man dort sieht.
+export const kraftImWerk = (n: number) => Math.round(n / VERSTAERKT)
 
 export const folge = (...zuege: string[]): Muster => ({ art: 'folge', zuege })
 export const hau = (schaden: number, mal?: number): MaschinenBaustein =>
   mal ? { t: 'angriff', schaden, mal } : { t: 'angriff', schaden }
+/** Vom Zuschlag auf die Kraft gilt für den Schaden die Hälfte (maschinenSchaden). */
+export const hauImWerk = (n: number, mal?: number) => hau(n / (1 + (VERSTAERKT - 1) / 2), mal)
 export const panzer = (n: number, ziel: 'selbst' | 'andere' = 'selbst'): MaschinenBaustein => ({
   t: 'schutz',
   n,
@@ -49,11 +53,11 @@ export const setz = (
 ): MaschinenBaustein => ({ t: 'zustand', z, n, ziel })
 /** Nimmt der Maschine einen Zustand ganz weg. */
 export const loese = (z: Zustand): MaschinenBaustein => setz(z, -99)
-export const wirf = (id: string, anzahl: number): MaschinenBaustein => ({
+export const wirf = (id: string, anzahl: number, nach: 'ablage' | 'zug' = 'ablage'): MaschinenBaustein => ({
   t: 'karte',
   id,
   anzahl,
-  nach: 'ablage',
+  nach,
 })
 export const ruf = (maschine: string, anzahl: number): MaschinenBaustein => ({ t: 'ruf', maschine, anzahl })
 /** Angriff, der mit den Ölflecken im Kampf wächst */
