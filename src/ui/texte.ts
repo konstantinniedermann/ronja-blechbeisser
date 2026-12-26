@@ -116,10 +116,10 @@ export const WAHL = {
   schwerer: 'Eine Stufe höher',
   stufen: [
     'So, wie die Maschinen es gern haben.',
-    'Es gibt mehr harte Kämpfe.',
-    'Maschinen haben 8 % mehr Kraft.',
+    'Es gibt mehr harte Kämpfe, und alle Maschinen ausser den Bossen machen 8 % mehr Schaden.',
+    'Maschinen haben 6 % mehr Kraft.',
     'Bosse machen 12 % mehr Schaden.',
-    'Schlafen heilt 25 % statt 30 %.',
+    'Schlafen heilt 15 % statt 30 %.',
     'Du beginnst mit dem Fluch «Schlechtes Gewissen».',
   ],
   dazu: 'Dazu alles von den Stufen darunter.',
