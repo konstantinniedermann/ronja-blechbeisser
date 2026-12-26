@@ -8,10 +8,10 @@ Breit machen (1): 6 Schutz, dazu 2 je Maschine.  +  8 Schutz, dazu 2 je Maschine
 Kopf voran (2): Rempeln: 8 Schaden, dazu 2 je Wucht.  +  Rempeln: 11 Schaden, dazu 2 je Wucht.
 Durchmarsch (1): Rempeln: 2 Schaden an alle, dazu 1 je Wucht.  +  Rempeln: 4 Schaden an alle, dazu 1 je Wucht.
 Schubs (0): Rempeln: 2 Schaden, dazu 1 je Wucht.  +  Rempeln: 5 Schaden, dazu 1 je Wucht.
-Im Weg stehen (1): 7 Schutz und 1 Markiert.  +  9 Schutz und 1 Markiert.
+Im Weg stehen (1): 7 Schutz. / Ziel: 1 Markiert.  +  9 Schutz. / Ziel: 1 Markiert.
 Anlehnen (1): 8 Schaden. / Ab 10 Schutz: 1 Matt.  +  11 Schaden. / Ab 10 Schutz: 1 Matt.
 Nachlegen (1): 7 Schutz. / Ab 15 Schutz: Ziehe 1 Karte.  +  9 Schutz. / Ab 15 Schutz: Ziehe 1 Karte.
-Sitzstreik (2): 11 Schutz und 1 Matt an alle.  +  15 Schutz und 1 Matt an alle.
+Sitzstreik (2): 11 Schutz. / Alle Maschinen: 1 Matt.  +  15 Schutz. / Alle Maschinen: 1 Matt.
 Winterspeck (1): 5 Schutz und 3 Erholung. / Verbraucht.  +  7 Schutz und 4 Erholung. / Verbraucht.
 Quer liegen (1): 5 Schutz und 1 Struppig.  +  7 Schutz und 1 Struppig.
 Grollen (0): 2 Struppig. / Verbraucht.  +  3 Struppig. / Verbraucht.
@@ -25,7 +25,7 @@ Winterschlaf (2): 13 Schutz. / Im nächsten Zug 2 Karten mehr. / Verbraucht.  + 
 Igelfell (2, ausgebaut 1): Zugende ab 15 Schutz: 1 Struppig.
 Nachtragend (1): Bei jedem Treffer gegen dich: 1 Schutz.  +  Bei jedem Treffer gegen dich: 2 Schutz.
 Stachelwalze (2): 3 Schaden je Struppig an alle.  +  4 Schaden je Struppig an alle.
-Festbeissen (2): 9 Schaden und 2 Struppig.  +  12 Schaden und 2 Struppig.
+Festbeissen (2): 9 Schaden. / Du bekommst 2 Struppig.  +  12 Schaden. / Du bekommst 2 Struppig.
 Erdrutsch (3): Rempeln: 8 Schaden an alle, dazu 2 je Wucht.  +  Rempeln: 12 Schaden an alle, dazu 2 je Wucht.
 Unbeirrbar (1, ausgebaut 0): Bis Zugende kosten Rempler keinen Schutz. / Verbraucht.
 Denkmal (2): Zugende: 1 Schaden je 4 Schutz an alle.  +  Zugende: 1 Schaden je 3 Schutz an alle.

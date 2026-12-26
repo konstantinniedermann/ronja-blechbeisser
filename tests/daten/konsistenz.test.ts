@@ -1,4 +1,6 @@
 // Passen die Inhalte zusammen? Verweise, Bilder, Mengen, Sprache
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { AKT1 } from '../../src/daten/maschinen/akt1.ts'
 import { WALD } from '../../src/daten/maschinen/wald.ts'
@@ -16,10 +18,14 @@ import {
   PAKETE,
   RELIKTE,
   relikt,
+  SCHALTER,
   SPUREN,
   ZUSTAENDE,
   zustand,
 } from '../../src/daten/index.ts'
+import { alsText, leckerlitext } from '../../src/daten/kartentext.ts'
+import { HOECHSTE_STUFE } from '../../src/ui/fortschritt.ts'
+import { WAHL } from '../../src/ui/texte.ts'
 import { BEGRIFFE } from '../../src/daten/begriffe.ts'
 import { VERSTAERKT } from '../../src/daten/maschinen/bau.ts'
 import { absichtSchaden, starteKampf } from '../../src/sim/kampf.ts'
@@ -77,6 +83,70 @@ function woerter(d: object, gesehen = new Set<string>()): string[] {
     return [feld, wert, ...(z ? woerter(z, gesehen) : [])]
   })
 }
+
+/** Zeilen der Tabellen eines Abschnitts von docs/spec-hunde.md, ohne Kopf */
+const spec = readFileSync(join(import.meta.dirname, '../../docs/spec-hunde.md'), 'utf8')
+const tabelle = (abschnitt: number): string[][] =>
+  spec
+    .slice(spec.indexOf(`\n## ${abschnitt}. `), spec.indexOf(`\n## ${abschnitt + 1}. `))
+    .split('\n')
+    .filter((z) => z.startsWith('| ') && !z.startsWith('| |') && !z.startsWith('| id'))
+    .map((z) =>
+      z
+        .split('|')
+        .slice(1, -1)
+        .map((feld) => feld.trim()),
+    )
+
+describe('Vollständig nach Spec: Die Sollzahlen stehen nur dort', () => {
+  const alleHunde = ['ronja', ...Object.keys(HUNDE)]
+  const jeHund = (liste: readonly { held?: string }[]) => {
+    const n = zaehle(liste.flatMap((d) => d.held ?? []))
+    return alleHunde.map((h) => n[h] ?? 0)
+  }
+
+  it('Endsummen aus §16', () => {
+    const von = (...held: string[]) => karten.filter((k) => held.includes(k.held)).length
+    const ist: Record<string, number> = {
+      Hunde: Object.keys(HELDEN).length,
+      'Eigene Karten der Hunde': von(...alleHunde),
+      'Neutrale Karten': von('neutral'),
+      'Schrott und Flüche': von('schrott', 'fluch'),
+      Relikte: relikte.length,
+      'davon für alle': relikte.filter((r) => r.held === undefined).length,
+      'davon nur für einen Hund': relikte.filter((r) => r.held !== undefined).length,
+      Leckerli: Object.keys(LECKERLI).length,
+      Ereignisse: spuren.length,
+      Gebiete: Object.keys(GEBIETE).length,
+      Maschinen: maschinen.length,
+      Gruppen: gruppen.length,
+      'Stufen über 0': HOECHSTE_STUFE,
+      Pakete: PAKETE.length,
+      Schalter: Object.keys(SCHALTER).length,
+    }
+    expect(ist).toEqual(Object.fromEntries(tabelle(16).map((z) => [z[0], Number(z.at(-1))])))
+    expect(WAHL.stufen).toHaveLength(HOECHSTE_STUFE + 1)
+  })
+
+  it('je Hund: Karten, Relikte, genau ein Leckerli, zwei Pakete; je Gebiet ein eigener Boss', () => {
+    expect(jeHund(karten)).toEqual([38, 30, 30, 30, 30, 30, 30])
+    expect(jeHund(relikte)).toEqual([6, 6, 6, 6, 6, 6, 6])
+    expect(jeHund(Object.values(LECKERLI))).toEqual([1, 1, 1, 1, 1, 1, 1])
+    expect(jeHund(PAKETE)).toEqual([0, 2, 2, 2, 2, 2, 2])
+    const bosse = gruppen.filter((g) => g.art === 'boss').map((g) => g.maschinen.join())
+    expect(new Set(bosse).size).toBe(Object.keys(GEBIETE).length)
+  })
+
+  it('Leckerli aus §13: Name, Seltenheit, Hund und Wirkung', () => {
+    const zeilen = tabelle(13).filter((z) => z.length === 5)
+    expect(zeilen).toHaveLength(8)
+    for (const [id, name, selten, fuer, wirkung] of zeilen) {
+      const d = LECKERLI[id!]
+      expect([d?.name, d?.selten, d?.held ? HELDEN[d.held]?.name : 'alle'], id).toEqual([name, selten, fuer])
+      expect(alsText(leckerlitext(id!))).toBe(wirkung)
+    }
+  })
+})
 
 describe('Mengen', () => {
   it('Karten nach Herkunft und Seltenheit', () => {
@@ -302,10 +372,31 @@ describe('Bilder', () => {
     for (const s of spuren) {
       const [wer = '', was = ''] = (s.bild ?? '').split('_')
       expect(
-        HUNDE.includes(wer) ? posen.has(was) : figuren.has(wer) && ['0', '1', 'ko'].includes(was),
+        s.pose
+          ? posen.has(s.pose)
+          : HUNDE.includes(wer)
+            ? posen.has(was)
+            : figuren.has(wer) && ['0', '1', 'ko'].includes(was),
         s.id,
       ).toBe(true)
     }
+  })
+
+  it('kein Hund begegnet sich selbst: Wer in einer Spur vorkommt, steht im Feld «hund»', () => {
+    for (const s of spuren) {
+      const texte = [s.name, s.text, ...s.wahl.flatMap((m) => [m.text, m.danach, m.danachSonst ?? ''])]
+      const genannt = HUNDE.filter((h) => new RegExp(`\\b${h}s?\\b`, 'i').test(texte.join(' ')))
+      const gezeigt = HUNDE.filter((h) => s.bild?.startsWith(`${h}_`))
+      expect([...new Set([...genannt, ...gezeigt])], s.id).toEqual(s.hund ? [s.hund] : [])
+      // Den gespielten Hund zeigt nur `pose`.
+      expect(s.bild === undefined, s.id).toBe(s.pose !== undefined)
+    }
+    for (const h of HUNDE)
+      for (const akt of [1, 2, 3])
+        expect(
+          spuren.filter((s) => s.akte.includes(akt) && s.hund !== h).length,
+          `${h} ${akt}`,
+        ).toBeGreaterThanOrEqual(8)
   })
 })
 

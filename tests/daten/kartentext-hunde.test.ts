@@ -73,7 +73,7 @@ const KARTENTEXTE: [text: string, tu: Baustein[], mehr?: Partial<KarteDef>][] = 
   ['Rempeln: 4 Schaden, dazu 1 je Wucht.', [rempeln(schaden(dazu(z(4), je('wucht', 1))))]],
   ['6 Schutz, dazu 2 je Maschine.', [schutz(dazu(z(6), je('maschinen', 2)))]],
   ['Rempeln: 10 Schaden an alle, dazu 3 je Wucht.', [rempeln(schaden(dazu(z(10), je('wucht', 3)), 'alle'))]],
-  ['7 Schutz und 1 Markiert.', [schutz(z(7)), gib('markiert', z(1), 'eins')]],
+  ['7 Schutz. Ziel: 1 Markiert.', [schutz(z(7)), gib('markiert', z(1), 'eins')]],
   ['8 Schaden. Ab 10 Schutz: 1 Matt.', [schaden(z(8)), ab('schutz', 10, [gib('matt', z(1), 'eins')])]],
   ['5 Schaden, dazu 2 je Struppig.', [schaden(dazu(z(5), jeZ('beiDir', 'struppig', 2)))]],
   ['Rempeln: 3 Schaden je Wucht.', [rempeln(schaden(je('wucht', 3)))]],
@@ -141,7 +141,7 @@ const KARTENTEXTE: [text: string, tu: Baustein[], mehr?: Partial<KarteDef>][] = 
     [ab('amZiel', 8, [schaden(z(30))], [gib('nass', z(5), 'eins')], 'nass')],
   ],
   // Ivy
-  ['5 Schutz und 1 Frost an einen zufälligen Gegner.', [schutz(z(5)), gib('frost', z(1), 'zufall')]],
+  ['5 Schutz. Eine zufällige Maschine: 1 Frost.', [schutz(z(5)), gib('frost', z(1), 'zufall')]],
   [
     'Ist das Ziel Eingefroren: 16 Schaden. Sonst: 7 Schaden.',
     [istZiel('eingefroren', [schaden(z(16))], [schaden(z(7))])],
@@ -165,7 +165,7 @@ const KARTENTEXTE: [text: string, tu: Baustein[], mehr?: Partial<KarteDef>][] = 
   // Ava
   ['4 Schaden. Echo.', [schaden(z(4))], { echo: true }],
   [
-    '2 Matt an alle und 4 Erholung. Echo. Verbraucht.',
+    'Alle Maschinen: 2 Matt. Du bekommst 4 Erholung. Echo. Verbraucht.',
     [gib('matt', z(2), 'alle'), gib('erholung', z(4))],
     { echo: true, verbraucht: true },
   ],
@@ -213,6 +213,21 @@ const KARTENTEXTE: [text: string, tu: Baustein[], mehr?: Partial<KarteDef>][] = 
     '1 Matt an alle. Reiss allen den Schutz weg.',
     [gib('matt', z(1), 'alle'), { t: 'schutzWeg', ziel: 'alle' }],
   ],
+  // Trifft es dich und eine Maschine und ist ein Zustand dabei, hat jeder seinen Satz.
+  ['5 Schutz. Alle Maschinen: 1 Nass.', [schutz(z(5)), gib('nass', z(1), 'alle')]],
+  ['9 Schaden. Du bekommst 2 Struppig.', [schaden(z(9)), gib('struppig', z(2))]],
+  ['Alle Maschinen: 1 Matt. Du bekommst 4 Erholung.', [gib('matt', z(1), 'alle'), gib('erholung', z(4))]],
+  [
+    '4 Schutz. Du bekommst 1 Struppig. Ziel: 1 Matt.',
+    [schutz(z(4)), gib('struppig', z(1)), gib('matt', z(1), 'eins')],
+  ],
+  [
+    '5 Schaden und 2 Nass. 3 Schutz. Du bekommst 1 Struppig.',
+    [schaden(z(5)), gib('nass', z(2), 'eins'), schutz(z(3)), gib('struppig', z(1))],
+  ],
+  // Sonst bleibt es ein Satz.
+  ['9 Schaden und 5 Schutz.', [schaden(z(9)), schutz(z(5))]],
+  ['7 Schutz und 1 Struppig.', [schutz(z(7)), gib('struppig', z(1))]],
 ]
 KARTENTEXTE.forEach(([, tu, mehr], i) => karte(`text${i}`, tu, mehr))
 

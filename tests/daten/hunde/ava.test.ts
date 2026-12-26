@@ -12,7 +12,7 @@ const ava = (o: Parameters<typeof probe>[0] = {}) => probe({ held: 'ava', puste:
 pruefeHund('ava', {
   karten: { start: 4, klein: 11, mittel: 10, selten: 5 },
   relikte: { start: 1, klein: 1, mittel: 2, selten: 2 },
-  leckerli: 0,
+  leckerli: 1,
   pakete: { grosserAuftritt: 150, ausVollerKehle: 500 },
   deck: { anheulen: 4, luftAnhalten: 4, refrain: 1, vorsingen: 1 },
   relikteImKampf: {
@@ -376,5 +376,27 @@ describe('Das Fenster nennt, was beim Hallen geschieht', () => {
     expect(texte(p)).toEqual(['', '', '12 Schaden.', '6 Schaden.'])
     p.zugEnde()
     expect([p.verlust(), p.k.zustaende]).toEqual([[18], {}])
+  })
+})
+
+describe('Hustenbonbon', () => {
+  it('lässt alle Echos sofort wirken, jedes mit halber Kraft und nur einmal', () => {
+    const p = ava({ hand: ['anheulen', 'luftAnhalten', 'summen'], leckerli: ['hustenbonbon'] })
+    p.spiele('anheulen').spiele('luftAnhalten').spiele('summen')
+    const warten = p.k.echos!.map((e) => e.nr)
+    expect([warten.length, p.verlust(), p.k.schutz]).toEqual([3, [4], 4 + 2])
+    const gespielt = p.k.gespieltImZug
+    expect(p.tu({ art: 'leckerli', platz: 0 })).toBe(true)
+    expect(p.finde('echoHallt').map((e) => e.nr)).toEqual(warten)
+    expect([p.verlust(), p.k.schutz]).toEqual([[4 + 2], 6 + 2 + 1])
+    expect([p.echos(), p.k.gespieltImZug, p.l.leckerli[0]]).toEqual([[], gespielt, null])
+    expect(p.zugEnde().finde('echoHallt')).toEqual([])
+  })
+
+  it('ohne wartendes Echo geschieht nichts, das nächste hallt wie sonst', () => {
+    const p = ava({ hand: ['anheulen'], leckerli: ['hustenbonbon'] })
+    p.tu({ art: 'leckerli', platz: 0 })
+    expect([p.finde('echoHallt'), p.verlust()]).toEqual([[], [0]])
+    expect(p.spiele('anheulen').echos()).toEqual(['anheulen'])
   })
 })

@@ -214,7 +214,7 @@ test('Der Ballkorb unterscheidet gleichnamige Maschinen nach ihrem Platz', async
     await expect(titel.first()).toBeVisible()
     return (await titel.allTextContents()).slice(0, gegner.length)
   }
-  const ball = (...wo: string[]) => wo.map((w) => `Gelber Ball (${w})`)
+  const ball = (...wo: string[]) => wo.map((w) => `Alter Ball (${w})`)
   expect(await orte(['toaster', 'drohne', 'toaster'])).toEqual(
     ball('Toaster links', MASCHINEN.drohne!.name, 'Toaster rechts'),
   )
@@ -251,7 +251,7 @@ test('Der Ballkorb zeigt jeden Ball mit seiner Maschine und seinem Rückweg', as
   await expect(korb).toHaveAttribute('aria-label', '3 Bälle liegen')
   await korb.tap()
   const eintraege = page.getByRole('dialog').locator('.eintrag')
-  await expect(eintraege.nth(0)).toContainText('Gelber Ball')
+  await expect(eintraege.nth(0)).toContainText('Alter Ball')
   await expect(eintraege.nth(0)).toContainText('Rückweg: 6 Schaden.')
   await expect(eintraege.nth(1)).toContainText('Rückweg: 4 Schutz.')
   await expect(eintraege.nth(2)).toContainText('Rückweg: 8 Schaden an alle.')

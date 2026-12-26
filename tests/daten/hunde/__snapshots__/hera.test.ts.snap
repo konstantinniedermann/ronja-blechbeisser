@@ -1,7 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`Texte > Wortlaut > Karten 1`] = `
-"Gelber Ball (1): 6 Schaden. / Rückweg: 4 Schaden. / Ball.  +  8 Schaden. / Rückweg: 5 Schaden. / Ball.
+"Alter Ball (1): 6 Schaden. / Rückweg: 4 Schaden. / Ball.  +  8 Schaden. / Rückweg: 5 Schaden. / Ball.
 Wegducken (1): Ab 4 Handkarten: 8 Schutz. Sonst: 6 Schutz.  +  Ab 4 Handkarten: 11 Schutz. Sonst: 8 Schutz.
 Hinterherhechten (1): 6 Schaden, dazu 2 je liegender Ball.  +  8 Schaden, dazu 2 je liegender Ball.
 Bring! (1, ausgebaut 0): Hole alle Bälle zurück.
@@ -26,7 +26,7 @@ Bällebad (1): 1 Matt an alle. / Ab 3 Bällen: 1 Markiert an alle.  +  1 Matt an
 Kreuzfeuer (2, ausgebaut 1): Alle Rückwege wirken. Die Bälle bleiben liegen.
 Frechdachs (0): Wirf 1 Karte ab. Hole 1 Ball zurück.  +  Wirf 1 Karte ab. Hole 2 Bälle zurück.
 Hamsterbacken (1): Zugende: 1 Schaden je Handkarte an alle.  +  Zugende: 2 Schaden je Handkarte an alle.
-Goldener Ball (1): 5 Schaden. / Rückweg: 5 Schaden und 1 Biss. / Ball.  +  8 Schaden. / Rückweg: 8 Schaden und 1 Biss. / Ball.
+Goldener Ball (1): 5 Schaden. / Rückweg: 5 Schaden. Du: 1 Biss. / Ball.  +  8 Schaden. / Rückweg: 8 Schaden. Du: 1 Biss. / Ball.
 Spielstunde (1, ausgebaut 0): Hole alle Bälle zurück. / Bälle kosten diesen Zug 1 weniger. / Verbraucht.
 Siebzehn Bälle (2): Zugende: 2 Schaden je liegender Ball an alle.  +  Zugende: 3 Schaden je liegender Ball an alle.
 Überall Bälle (1): 1 Puste je 2 liegende Bälle. / Verbraucht.  +  2 Puste je 2 liegende Bälle. / Verbraucht.

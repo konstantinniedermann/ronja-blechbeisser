@@ -22,7 +22,7 @@ const kurz = ['funkenschlag', 'funkenschlag', 'funkenschlag']
 pruefeHund('yuki', {
   karten: { start: 4, klein: 11, mittel: 10, selten: 5 },
   relikte: { start: 1, klein: 1, mittel: 2, selten: 2 },
-  leckerli: 0,
+  leckerli: 1,
   pakete: { unterStrom: 150, dauerregen: 500 },
   deck: { nassePfote: 4, abschuetteln: 4, funkenschlag: 1, pfuetze: 1 },
   relikteImKampf: {
@@ -192,4 +192,13 @@ it('Vorschau: Wen ein Kurzschluss trifft und wie stark, stimmt mit der Wirkung Ã
       const v = vorschau(p.l, c.nr, g?.nr).gegner.map((x) => x.kraft)
       expect(p.spiele(c.id, g).verlust(), `${name} auf ${ziel}`).toEqual(v)
     }
+})
+
+it('Badesalz: 4 Nass an alle, auch auf vorhandenes, und ein Kurzschluss rechnet damit', () => {
+  const p = yuki([3, 0, 1], { leckerli: ['badesalz'], hand: ['funkenschlag'] })
+  expect(p.tu({ art: 'leckerli', platz: 0 })).toBe(true)
+  expect([nass(p), p.verlust(), p.l.leckerli[0]]).toEqual([[7, 4, 5], [0, 0, 0], null])
+  const v = vorschau(p.l, p.k.hand[0]!.nr, p.g[1]!.nr).gegner.map((x) => x.kraft)
+  expect(v.every((n) => n > 0)).toBe(true)
+  expect(p.spiele('funkenschlag', p.g[1]).verlust()).toEqual(v)
 })

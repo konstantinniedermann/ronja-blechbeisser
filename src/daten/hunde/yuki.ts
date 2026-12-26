@@ -223,7 +223,10 @@ export const ZUSTAENDE: readonly ZustandDef[] = [
     haken: [{ wann: 'zugEnde', tu: [schutz(jeStapel(jeNasse(1)))] }],
   }),
 ]
-export const LECKERLI: readonly LeckerliDef[] = []
+export const LECKERLI: readonly LeckerliDef[] = [
+  { id: 'badesalz', name: 'Badesalz', held: 'yuki', selten: 'mittel', tu: [gib('nass', z(4), 'alle')] },
+]
+
 export const PAKETE: readonly PaketDef[] = [
   {
     id: 'unterStrom',

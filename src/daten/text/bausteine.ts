@@ -37,10 +37,13 @@ interface Teil {
   bindewort?: string
   /** Wer einen Zustand bekommt: «Du bekommst» oder «Alle Maschinen:» */
   fuer?: string
+  /** Kein Zustand, aber für dich: Schutz, Puste, Schwung, eine Karte */
+  du?: boolean
   /** Beginnt und beendet die Aufzählung der Taten: «Ziehe 2 Karten. Vergrabe 1 Karte.» */
   allein?: boolean
 }
 const nomen = (text: string, wen = '', jetzt = ''): Teil => ({ art: 'nomen', text, wen, jetzt })
+const deins = (text: string, jetzt = ''): Teil => ({ ...nomen(text, '', jetzt), du: true })
 const tat = (text: string, bindewort = 'dazu'): Teil => ({ art: 'tat', text, bindewort })
 const eigeneTat = (text: string): Teil => ({ art: 'tat', text, allein: true })
 const satz = (text: string): Teil => ({ art: 'satz', text })
@@ -208,12 +211,11 @@ function teil(b: Baustein, u: Umfeld, vorher: readonly Baustein[]): Teil[] {
     }
     case 'schutz': {
       const w = zahl(u, b.wert)
-      if (!zaehlt(b.wert)) return [nomen(`${marke(schutzWert(u, w))} Schutz`)]
+      if (!zaehlt(b.wert)) return [deins(`${marke(schutzWert(u, w))} Schutz`)]
       if (hatGrundwert(u, b.wert)) return [mitGrundwert(u, b.wert, 'Schutz', '', schutzWert(u, w))]
       return [
-        nomen(
+        deins(
           `${marke(jeEinheit(u, b.wert))} Schutz ${jeZaehler(b.wert)}`,
-          '',
           summeBekannt(u, b.wert) ? jetzt(u, schutzWert(u, w)) : '',
         ),
       ]
@@ -239,17 +241,17 @@ function teil(b: Baustein, u: Umfeld, vorher: readonly Baustein[]): Teil[] {
       const w = zahl(u, b.wert)
       if (zaehlt(b.wert)) {
         if (hatGrundwert(u, b.wert)) return [mitGrundwert(u, b.wert, 'Puste', '', null)]
-        return [nomen(`${marke(jeEinheit(u, b.wert))} Puste ${jeZaehler(b.wert)}`)]
+        return [deins(`${marke(jeEinheit(u, b.wert))} Puste ${jeZaehler(b.wert)}`)]
       }
-      if (w.wert >= 0) return [nomen(`${marke(w)} Puste`)]
-      return [nomen(`${marke({ wert: -w.wert, basis: -w.basis })} Puste weniger`)]
+      if (w.wert >= 0) return [deins(`${marke(w)} Puste`)]
+      return [deins(`${marke({ wert: -w.wert, basis: -w.basis })} Puste weniger`)]
     }
     case 'heilen':
       if (zaehlt(b.wert) && !hatGrundwert(u, b.wert))
         return [tat(`heile ${marke(jeEinheit(u, b.wert))} Kraft ${jeZaehler(b.wert)}`)]
       return [tat(`heile ${marke(faktorWert(u, zahl(u, b.wert)))} Kraft`)]
     case 'schwung':
-      return [nomen(`${marke(zahl(u, b.wert))} Schwung`)]
+      return [deins(`${marke(zahl(u, b.wert))} Schwung`)]
     case 'entladen':
       return [satz(`Entladen: ${zeilen(b.tu, u).join(' ')}`)]
     case 'rempeln': {
@@ -270,7 +272,7 @@ function teil(b: Baustein, u: Umfeld, vorher: readonly Baustein[]): Teil[] {
     case 'karte': {
       const wohin = { hand: 'auf die Hand', ablage: 'in die Ablage', zug: 'in den Nachziehstapel' }[b.nach]
       const n = zahl(u, b.anzahl)
-      return [nomen(`${stueck(n, karteDef(b.id))} ${wohin}`)]
+      return [deins(`${stueck(n, karteDef(b.id))} ${wohin}`)]
     }
     case 'waehlen':
       return [waehlenTeil(b, u, davor?.t === 'ziehen')]
@@ -328,21 +330,33 @@ function fuegeZusammen(teile: Teil[]): string {
   return saetze.join(' ')
 }
 
-/** Bekommst erst du und dann eine Maschine einen Zustand, hat jeder seinen Satz: «Du bekommst 1 Dickes Blech.»,
- * «Ziel: 3 Nass.» Andersherum trennt schon «an alle»: «2 Matt an alle und 4 Erholung.» */
-function jedemSeinen(teile: Teil[]): string[] {
-  const du = teile.findIndex((t) => t.fuer === DU)
-  if (du < 0 || !teile.slice(du).some((t) => t.fuer && t.fuer !== DU)) return [fuegeZusammen(teile)]
+/** Trifft es dich und eine Maschine und ist ein Zustand dabei, hat jeder seinen Satz: «7 Schutz.» «Ziel: 1 Markiert.»,
+ * «9 Schaden.» «Du bekommst 2 Struppig.» Im Rückweg ist nur Platz für «Du: 1 Biss.» Nur Schaden und Schutz bleiben zusammen: Da ist klar, wer was bekommt. */
+function jedemSeinen(teile: Teil[], u: Umfeld): string[] {
+  const dinge = teile.filter((t) => t.art === 'nomen')
+  const beide = dinge.some(fuerDich) && dinge.some((t) => !fuerDich(t))
+  if (!beide || !dinge.some((t) => t.fuer)) return [fuegeZusammen(teile)]
   const gruppen: Teil[][] = []
   for (const t of teile) {
     const letzte = gruppen.at(-1)
-    if (letzte && (letzte[0]?.fuer ?? '') === (t.fuer ?? '')) letzte.push(t)
+    if (letzte && gehoertDazu(letzte, t)) letzte.push(t)
     else gruppen.push([t])
   }
   return gruppen.map((g) => {
-    const fuer = g[0]?.fuer
-    return fuer ? `${fuer} ${reihe(g.map((t) => t.text + (t.je ?? '')))}.` : fuegeZusammen(g)
+    const fuer = g.every((t) => t.fuer) ? g[0]?.fuer : undefined
+    return fuer
+      ? `${fuer === DU && u.rueckweg ? 'Du:' : fuer} ${reihe(g.map((t) => t.text + (t.je ?? '')))}.`
+      : fuegeZusammen(g)
   })
+}
+const fuerDich = (t: Teil) => t.fuer === DU || t.du === true
+function gehoertDazu(gruppe: Teil[], t: Teil): boolean {
+  const letzter = gruppe.at(-1)!
+  // «Ziehe 1 Karte, dazu 4 Schutz.»
+  if (letzter.art === 'tat') return t.art === 'tat' || !t.fuer
+  if (t.art === 'tat' || fuerDich(letzter) !== fuerDich(t)) return false
+  // Neben Schaden ist klar, wen der Zustand trifft: «5 Schaden und 2 Nass.»
+  return letzter.fuer === t.fuer || (!fuerDich(t) && gruppe.some((g) => !g.fuer))
 }
 
 /** Derselbe Zustand erst an alle Maschinen, dann an den Helden: «2 Markiert an alle, auch an dich» */
@@ -372,7 +386,7 @@ export function zeilen(tu: readonly Baustein[], u: Umfeld): string[] {
     }
     const von = i
     while (i < alle.length && alle[i]?.art !== 'satz') i++
-    fertig.push(...jedemSeinen(alle.slice(von, i)))
+    fertig.push(...jedemSeinen(alle.slice(von, i), u))
   }
   return fertig
 }

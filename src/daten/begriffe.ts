@@ -16,7 +16,7 @@ const LISTE: readonly Begriff[] = [
   {
     id: 'schutz',
     name: 'Schutz',
-    text: 'Fängt Schaden ab, bevor er auf die Kraft geht. Verfällt zu Beginn deines nächsten Zugs.',
+    text: 'Fängt Schaden ab, bevor er auf die Kraft geht. Verfällt zu Beginn deines nächsten Zugs, bei Gaius nicht ganz.',
     muster: 'Schutz',
   },
   {

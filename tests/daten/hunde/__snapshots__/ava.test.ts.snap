@@ -21,7 +21,7 @@ Luftholen (0): Ab 3 Echos: 2 Puste. Sonst: Ziehe 1 Karte. / Verbraucht.  +  Ab 3
 Stimmgabel (1): Echos machen 1 Schaden und Schutz mehr.  +  Echos machen 2 Schaden und Schutz mehr.
 Bergecho (1): Die nächsten 2 Echos wirken mit voller Kraft.  +  Die nächsten 3 Echos wirken mit voller Kraft.
 Ohrwurm (1): Nimm 1 Karte aus der Ablage auf die Hand, dazu 2 Schutz. / Die nächste Karte hat Echo.  +  Nimm 1 Karte aus der Ablage auf die Hand, dazu 5 Schutz. / Die nächste Karte hat Echo.
-Wiegenlied (2): 1 Matt an alle und 4 Erholung. / Echo. Verbraucht.  +  1 Matt an alle und 6 Erholung. / Echo. Verbraucht.
+Wiegenlied (2): Alle Maschinen: 1 Matt. / Du bekommst 4 Erholung. / Echo. Verbraucht.  +  Alle Maschinen: 1 Matt. / Du bekommst 6 Erholung. / Echo. Verbraucht.
 Dacapo (1, ausgebaut 0): Alle Echos wirken sofort.
 Paukenschlag (2): 8 Schaden. / Alle Echos wirken sofort.  +  12 Schaden. / Alle Echos wirken sofort.
 Hohes C (1): 8 Schaden. / 1 Echo wirkt sofort.  +  11 Schaden. / 1 Echo wirkt sofort.
@@ -40,6 +40,7 @@ Kopfhörer: Echos machen 1 Schaden und Schutz mehr.
 Metronom: Jedes 6. Echo: 1 Puste.
 Kirchenglocke: Kampfbeginn: Die nächsten 3 Echos wirken mit voller Kraft.
 Schallplatte: Jedes 5. Echo: 1 Biss.
+Hustenbonbon: Alle Echos wirken sofort.
 Vorsingen: Die nächste Karte hat Echo.
 Bergecho: Das nächste Echo wirkt mit voller Kraft.
 Publikum: Zugende ab 2 Echos: 1 Schutz.

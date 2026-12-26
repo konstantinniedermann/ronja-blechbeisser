@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { MASCHINEN, PAKETE } from '../../src/daten/index.ts'
 import type { Lauf, MaschineDef } from '../../src/sim/typen.ts'
 import {
+  allesOffen,
   beendeLauf,
   einfuehrungGesehen,
   freieInhalte,
@@ -163,6 +164,13 @@ describe('Pakete', () => {
     expect(leiste(leererFortschritt())).toMatchObject({ paket: { id: 'p1' }, von: 0, bis: 100, anteil: 0 })
     expect(leiste(nach(ende({}, 35)))).toMatchObject({ paket: { id: 'p2' }, von: 100, bis: 250, anteil: 0.5 })
     expect(leiste(nach(ende({}, 200)))).toBeNull()
+  })
+  it('alle Pakete sind erst offen, wenn es auch die eigenen des Hundes sind', () => {
+    PAKETE.push({ ...paket('g1', 150), held: 'gaius' })
+    const f = nach(ende({}, 200))
+    expect([allesOffen(leererFortschritt(), 'ronja'), allesOffen(f, 'ronja')]).toEqual([false, true])
+    expect(allesOffen(f, 'gaius')).toBe(false)
+    expect(allesOffen({ ...f, pakete: [...f.pakete, 'g1'] }, 'gaius')).toBe(true)
   })
 })
 

@@ -144,6 +144,10 @@ export function leiste(
   return { paket, von, bis, anteil, stand }
 }
 
+/** Alle gemeinsamen Pakete und die eigenen dieses Hundes */
+export const allesOffen = (f: Fortschritt, held: HeldId): boolean =>
+  leiste(f) === null && leiste(f, held) === null
+
 /** Letzte Läufe ohne alles, was diese Fassung nicht kennt: Der Stand kann aus einer anderen stammen. */
 export function zeigbareLaeufe(f: Fortschritt): LaufEintrag[] {
   return f.letzte
