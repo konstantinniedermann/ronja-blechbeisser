@@ -1,9 +1,30 @@
 // Pause während des Laufs
 import { el, knopf } from '../dom.ts'
-import { MENUE } from '../texte.ts'
+import { SCHALTER } from '../../daten/index.ts'
+import type { Lauf } from '../../sim/typen.ts'
+import { ENDLOS, fuerHund, MENUE, TAG } from '../texte.ts'
 import { schalterliste } from './einstellungen.ts'
 import { frage } from './fenster.ts'
+import { datumstext, hundename, modusname } from './logik.ts'
 import type { App } from './schirm.ts'
+
+/** Modus und Schalter dieses Laufs; null: ein gewöhnlicher */
+function regeln(l: Lauf): HTMLElement | null {
+  const name = l.modus === 'tag' ? TAG.vom(datumstext(l.seed.replace('tag-', ''))) : modusname(l)
+  if (!name) return null
+  const an = (l.schalter ?? []).map((id) => SCHALTER[id]?.name ?? id)
+  return el('p', { klasse: 'leise', attr: { 'data-modus': l.modus ?? '' } }, [name, ...an].join(', '))
+}
+const frageText = (l: Lauf): string =>
+  l.modus === 'endlos'
+    ? ENDLOS.frageText
+    : l.modus === 'tag' && l.eigenerSeed
+      ? MENUE.frageTextUebung
+      : l.modus === 'eigen'
+        ? MENUE.frageTextRegeln
+        : l.eigenerSeed
+          ? MENUE.frageTextEigen
+          : MENUE.frageText
 
 export function menueFenster(app: App): void {
   const l = app.lauf()
@@ -15,6 +36,7 @@ export function menueFenster(app: App): void {
         'scroll stapel',
         el('p', 'leise', MENUE.gespeichert),
         schalterliste(app),
+        regeln(l),
         el('p', 'leise seedzeile', `${MENUE.stufe(l.stufe)}, ${MENUE.seed} `, el('b', 'seed', l.seed)),
         el(
           'div',
@@ -22,7 +44,7 @@ export function menueFenster(app: App): void {
           knopf(MENUE.aufgeben, () =>
             frage(app, {
               titel: MENUE.frage,
-              text: l.eigenerSeed ? MENUE.frageTextEigen : MENUE.frageText,
+              text: fuerHund(frageText(l), hundename(l.held)),
               ja: MENUE.frageJa,
               nein: MENUE.frageNein,
               tu: () => {

@@ -1,9 +1,9 @@
 // Was über die Läufe hinaus bleibt: Punkte, Pakete, Stufen, Sammlung, letzte Läufe. Nur reine Funktionen;
 // speicher.ts liest und schreibt. Ändert sich nichts, kommt dasselbe Objekt zurück.
-import { HELDEN, KARTEN, MASCHINEN, PAKETE, RELIKTE } from '../daten/index.ts'
+import { GEBIETE, HELDEN, KARTEN, MASCHINEN, PAKETE, RELIKTE } from '../daten/index.ts'
 import { AUFGEGEBEN } from '../sim/lauf.ts'
-import { punkte } from '../sim/punkte.ts'
-import type { HeldId, Lauf, PaketDef } from '../sim/typen.ts'
+import { besiegteBosse, endlosReihen, gewohnterBoss, punkte } from '../sim/punkte.ts'
+import type { GebietDef, HeldId, Lauf, PaketDef } from '../sim/typen.ts'
 
 /** Nur bei unverträglichen Änderungen erhöhen und in UMWANDLUNGEN den Schritt dazu ergänzen. Neue Felder brauchen das nicht. */
 export const FORTSCHRITT_FASSUNG = 1
@@ -11,6 +11,10 @@ export const LETZTE_LAEUFE = 20
 export const HOECHSTE_STUFE = 10
 /** So viele Kennungen bleiben, damit ein alter Tab einen Lauf nicht nochmals zählt. */
 const KENNUNGEN = 200
+/** In dieser Reihenfolge kommen die Hunde dazu. Ronja ist immer da. */
+export const HUNDEFOLGE: readonly HeldId[] = ['gaius', 'hera', 'yuki', 'ivy', 'ava', 'tschiggi']
+/** Nach so vielen beendeten Läufen ohne neuen Hund kommt der nächste. */
+export const LAEUFE_JE_HUND = 2
 
 export interface HeldStand {
   laeufe: number
@@ -19,6 +23,10 @@ export interface HeldStand {
   beste: number
   /** Höchste gewonnene Stufe; null: noch kein Sieg */
   gewonnen: number | null
+  /** Alle Punkte mit diesem Hund; öffnen seine eigenen Pakete */
+  punkte: number
+  /** Meiste Reihen im Endlos */
+  endlos: number
 }
 export interface LaufEintrag {
   kennung: string
@@ -36,6 +44,10 @@ export interface LaufEintrag {
   ende: string | null
   seed: string
   eigenerSeed: boolean
+  /** Fehlt: gewöhnlicher Lauf */
+  modus?: string
+  /** Gruppen der besiegten Bosse. Fehlt: von der Fassung der Etappe 1 geschrieben */
+  bosse?: string[]
 }
 export interface Gesehen {
   karten: string[]
@@ -54,6 +66,16 @@ export interface Fortschritt {
   /** Kennungen der gezählten Läufe, die neuste zuerst */
   gezaehlt: string[]
   helden: Record<string, HeldStand>
+  /** Freigeschaltete Hunde ausser Ronja */
+  hunde: string[]
+  /** Gruppen der je besiegten Bosse */
+  bosse: string[]
+  /** Beendete Läufe seit dem letzten neuen Hund */
+  laeufeSeitHund: number
+  /** Punkte des gezählten Tageslaufs je Datum (JJJJ-MM-TT) */
+  tage: Record<string, number>
+  /** Offen, aber noch nirgends gezeigt. Das Schlussbild streicht, wen man dort sah, der Titel die übrigen. */
+  neueHunde: string[]
 }
 
 export const leererFortschritt = (): Fortschritt => ({
@@ -65,16 +87,35 @@ export const leererFortschritt = (): Fortschritt => ({
   letzte: [],
   gezaehlt: [],
   helden: {},
+  hunde: [],
+  bosse: [],
+  laeufeSeitHund: 0,
+  tage: {},
+  neueHunde: [],
 })
 
 // ---------- Abfragen ----------
 export const heldStand = (f: Fortschritt, held: HeldId): HeldStand =>
-  f.helden[held] ?? { laeufe: 0, siege: 0, beste: 0, gewonnen: null }
+  f.helden[held] ?? { laeufe: 0, siege: 0, beste: 0, gewonnen: null, punkte: 0, endlos: 0 }
 
 /** Höchste wählbare Stufe: eine über der höchsten gewonnenen */
 export function hoechsteStufe(f: Fortschritt, held: HeldId, obergrenze = HOECHSTE_STUFE): number {
   return Math.min(obergrenze, (heldStand(f, held).gewonnen ?? -1) + 1)
 }
+
+export const istOffen = (f: Fortschritt, held: HeldId): boolean => held === 'ronja' || f.hunde.includes(held)
+
+/** Neue Gebiete, deren gewohnter Boss schon besiegt ist, für `gebiete` in neuerLauf */
+export const offeneGebiete = (f: Fortschritt): GebietDef[] =>
+  Object.values(GEBIETE).filter((g) => g.haken && f.bosse.includes(gewohnterBoss(g.akt) ?? ''))
+
+const TAG = 'tag-'
+/** `datum` als JJJJ-MM-TT; das Datum liest die Oberfläche. */
+export const tagSeed = (datum: string): string => TAG + datum
+/** null: kein Tageslauf */
+const tagVon = (l: Lauf): string | null =>
+  l.modus === 'tag' && l.seed.startsWith(TAG) ? l.seed.slice(TAG.length) : null
+export const tagGespielt = (f: Fortschritt, datum: string): boolean => Object.hasOwn(f.tage, datum)
 
 export const offenePakete = (f: Fortschritt): PaketDef[] => PAKETE.filter((p) => f.pakete.includes(p.id))
 
@@ -85,19 +126,22 @@ export const freieInhalte = (f: Fortschritt): string[] =>
 /** Die an der Gesamtsumme hängen. Eigene Pakete der Hunde öffnet erst, wer mit ihnen Punkte sammelt. */
 const gemeinsame = (): PaketDef[] => PAKETE.filter((p) => p.held === undefined)
 
-/** Die Leiste zum nächsten Paket; null: alle offen. `anteil` in [0, 1] */
-export function leiste(f: Fortschritt): { paket: PaketDef; von: number; bis: number; anteil: number } | null {
-  const paket = gemeinsame().find((p) => !f.pakete.includes(p.id))
+/** Die eigenen Pakete eines Hundes. Ronjas Pakete sind die gemeinsamen. */
+const eigene = (held: HeldId): PaketDef[] => PAKETE.filter((p) => p.held === held)
+
+/** Die Leiste zum nächsten Paket; null: alle offen. `anteil` in [0, 1]. Mit `held` die zu seinen eigenen. */
+export function leiste(
+  f: Fortschritt,
+  held?: HeldId,
+): { paket: PaketDef; von: number; bis: number; anteil: number; stand: number } | null {
+  const reihe = held ? eigene(held) : gemeinsame()
+  const stand = held ? heldStand(f, held).punkte : f.punkte
+  const paket = reihe.find((p) => !f.pakete.includes(p.id))
   if (!paket) return null
-  const von = Math.max(
-    0,
-    ...offenePakete(f)
-      .filter((p) => p.held === undefined)
-      .map((p) => p.punkte),
-  )
+  const von = Math.max(0, ...reihe.filter((p) => f.pakete.includes(p.id)).map((p) => p.punkte))
   const bis = paket.punkte
-  const anteil = bis > von ? Math.min(1, Math.max(0, (f.punkte - von) / (bis - von))) : 1
-  return { paket, von, bis, anteil }
+  const anteil = bis > von ? Math.min(1, Math.max(0, (stand - von) / (bis - von))) : 1
+  return { paket, von, bis, anteil, stand }
 }
 
 /** Letzte Läufe ohne alles, was diese Fassung nicht kennt: Der Stand kann aus einer anderen stammen. */
@@ -115,6 +159,11 @@ export function zeigbareLaeufe(f: Fortschritt): LaufEintrag[] {
 // ---------- Änderungen ----------
 export const einfuehrungGesehen = (f: Fortschritt): Fortschritt =>
   f.einfuehrung ? f : { ...f, einfuehrung: true }
+
+export const neueHundeGezeigt = (f: Fortschritt, gezeigt: readonly string[]): Fortschritt =>
+  f.neueHunde.some((h) => gezeigt.includes(h))
+    ? { ...f, neueHunde: f.neueHunde.filter((h) => !gezeigt.includes(h)) }
+    : f
 
 export function merkeGesehen(f: Fortschritt, neu: Partial<Gesehen>): Fortschritt {
   const dazu = (art: keyof Gesehen) => [...new Set([...f.gesehen[art], ...(neu[art] ?? [])])]
@@ -162,6 +211,11 @@ export interface Abschluss {
   pakete: string[]
   /** Neu geöffnete Stufe */
   stufe: number | null
+  /** Neue Hunde und Gebiete */
+  hunde: HeldId[]
+  gebiete: string[]
+  /** Nur nach dem Endlos: geschaffte Reihen, und ob das mehr sind als je zuvor */
+  endlos: { reihen: number; rekord: boolean } | null
 }
 
 /** Ohne Kennung unterscheidet wenigstens der Endstand die Läufe. */
@@ -169,9 +223,9 @@ const kennungVon = (l: Lauf): string =>
   l.kennung ?? JSON.stringify([l.seed, l.held, l.stufe, l.phase, l.akt, l.reihe, l.knochen, l.zaehler])
 
 /** Öffnet der Reihe nach, was die Punkte erlauben. Eine gehobene Schwelle schliesst nichts mehr. */
-function oeffnePakete(offen: string[], stand: number): string[] {
+function oeffnePakete(reihe: PaketDef[], offen: string[], stand: number): string[] {
   const neu: string[] = []
-  for (const p of gemeinsame()) {
+  for (const p of reihe) {
     if (offen.includes(p.id)) continue
     if (p.punkte > stand) break
     neu.push(p.id)
@@ -179,13 +233,42 @@ function oeffnePakete(offen: string[], stand: number): string[] {
   return neu
 }
 
-/** Zählt einen beendeten oder aufgegebenen Lauf, jeden nur einmal. `jetzt` in Millisekunden seit 1970 */
+type Freischaltung = Pick<Fortschritt, 'hunde' | 'bosse' | 'laeufeSeitHund'>
+/** Je neuem Boss ein Hund; kam lange keiner, trotzdem einer. Aufgeben zählt nicht als beendeter Lauf. */
+function schalteFrei(f: Fortschritt, l: Lauf): Freischaltung & { neu: HeldId[] } {
+  const bosse = [...new Set([...f.bosse, ...besiegteBosse(l)])]
+  const rest = HUNDEFOLGE.filter((h) => !f.hunde.includes(h))
+  const laeufe = f.laeufeSeitHund + (l.ende === AUFGEGEBEN ? 0 : 1)
+  const neueBosse = bosse.length - f.bosse.length
+  const neu = rest.slice(0, neueBosse > 0 ? neueBosse : laeufe >= LAEUFE_JE_HUND ? 1 : 0)
+  return { bosse, hunde: [...f.hunde, ...neu], laeufeSeitHund: neu.length > 0 ? 0 : laeufe, neu }
+}
+
+/** Der Sieg ist schon gebucht. Aus dem Endlos bleibt nur der Rekord. */
+function beendeEndlos(f: Fortschritt, l: Lauf): Abschluss {
+  const reihen = endlosReihen(l)
+  const held = heldStand(f, l.held)
+  const rekord = !l.eigenerSeed && reihen > held.endlos
+  return {
+    fortschritt: rekord ? { ...f, helden: { ...f.helden, [l.held]: { ...held, endlos: reihen } } } : f,
+    gezaehlt: rekord,
+    ...NICHTS,
+    punkte: punkte(l),
+    endlos: { reihen, rekord },
+  }
+}
+const NICHTS = { pakete: [], stufe: null, hunde: [], gebiete: [], endlos: null }
+
+/** Zählt einen beendeten oder aufgegebenen Lauf, jeden nur einmal. Vom Tageslauf zählt je Datum nur der erste. `jetzt` in Millisekunden seit 1970 */
 export function beendeLauf(f: Fortschritt, l: Lauf, jetzt: number, obergrenze = HOECHSTE_STUFE): Abschluss {
+  if (l.modus === 'endlos') return beendeEndlos(f, l)
   const kennung = kennungVon(l)
   const summe = punkte(l)
-  if (f.gezaehlt.includes(kennung))
-    return { fortschritt: f, gezaehlt: false, punkte: summe, pakete: [], stufe: null }
+  if (f.gezaehlt.includes(kennung)) return { ...NICHTS, fortschritt: f, gezaehlt: false, punkte: summe }
   const sieg = l.phase === 'sieg'
+  const tag = tagVon(l)
+  // Auch wenn er als erster begann: Ein anderer Tab kann den Tag inzwischen gezählt haben.
+  const ohneWertung = l.eigenerSeed || (tag !== null && tagGespielt(f, tag))
   const eintrag: LaufEintrag = {
     kennung,
     zeit: jetzt,
@@ -199,22 +282,30 @@ export function beendeLauf(f: Fortschritt, l: Lauf, jetzt: number, obergrenze = 
     relikte: l.relikte.map((r) => r.id),
     ende: l.ende,
     seed: l.seed,
-    eigenerSeed: l.eigenerSeed,
+    eigenerSeed: ohneWertung,
+    ...(l.modus ? { modus: l.modus } : {}),
+    bosse: besiegteBosse(l),
   }
   const mitEintrag: Fortschritt = {
     ...f,
     letzte: [eintrag, ...f.letzte].slice(0, LETZTE_LAEUFE),
     gezaehlt: [kennung, ...f.gezaehlt].slice(0, KENNUNGEN),
   }
-  if (l.eigenerSeed)
-    return { fortschritt: mitEintrag, gezaehlt: true, punkte: summe, pakete: [], stufe: null }
+  if (ohneWertung) return { ...NICHTS, fortschritt: mitEintrag, gezaehlt: true, punkte: summe }
 
   const held = heldStand(f, l.held)
-  const pakete = oeffnePakete(f.pakete, f.punkte + summe)
+  const pakete = [
+    ...oeffnePakete(gemeinsame(), f.pakete, f.punkte + summe),
+    ...oeffnePakete(eigene(l.held), f.pakete, held.punkte + summe),
+  ]
+  const { neu: hunde, ...frei } = schalteFrei(f, l)
   const fortschritt: Fortschritt = {
     ...mitEintrag,
     punkte: f.punkte + summe,
     pakete: [...f.pakete, ...pakete],
+    ...frei,
+    neueHunde: [...f.neueHunde, ...hunde],
+    ...(tag === null ? {} : { tage: { ...f.tage, [tag]: summe } }),
     helden: {
       ...f.helden,
       [l.held]: {
@@ -222,13 +313,26 @@ export function beendeLauf(f: Fortschritt, l: Lauf, jetzt: number, obergrenze = 
         laeufe: held.laeufe + 1,
         siege: held.siege + (sieg ? 1 : 0),
         beste: Math.max(held.beste, summe),
-        gewonnen: sieg ? Math.max(held.gewonnen ?? 0, l.stufe) : held.gewonnen,
+        punkte: held.punkte + summe,
+        // Der Tageslauf läuft immer auf Stufe 1, auch mit Hunden, die dort noch nicht sind: Er öffnet keine.
+        gewonnen: sieg && tag === null ? Math.max(held.gewonnen ?? 0, l.stufe) : held.gewonnen,
       },
     },
   }
   const stufe = hoechsteStufe(fortschritt, l.held, obergrenze)
   const neu = stufe > hoechsteStufe(f, l.held, obergrenze)
-  return { fortschritt, gezaehlt: true, punkte: summe, pakete, stufe: neu ? stufe : null }
+  const vorher = offeneGebiete(f)
+  const gebiete = offeneGebiete(fortschritt).filter((g) => !vorher.includes(g))
+  return {
+    fortschritt,
+    gezaehlt: true,
+    punkte: summe,
+    pakete,
+    stufe: neu ? stufe : null,
+    hunde,
+    gebiete: gebiete.map((g) => g.id),
+    endlos: null,
+  }
 }
 
 // ---------- Lesen ----------
@@ -254,6 +358,33 @@ function istEintrag(x: unknown): x is LaufEintrag {
     Array.isArray(x.deck) &&
     x.deck.every((k) => istObjekt(k) && istText(k.id) && typeof k.plus === 'boolean')
   )
+}
+
+/** Stand aus Etappe 1: Bosse und Hunde ergeben sich aus dem, was er über die Läufe weiss (docs/spec-hunde.md §17). */
+function leiteAb(
+  helden: Record<string, HeldStand>,
+  letzte: LaufEintrag[],
+): { bosse: string[]; hunde: string[] } {
+  const ronja = helden.ronja
+  const weit = Math.max(0, ...letzte.filter((e) => !e.eigenerSeed).map((e) => e.akt))
+  const besiegt = ronja && ronja.siege > 0 ? 3 : Math.min(2, Math.max(0, weit - 1))
+  const bosse = [1, 2, 3].slice(0, besiegt).flatMap((akt) => gewohnterBoss(akt) ?? [])
+  const laeufe = Object.values(helden).reduce((summe, h) => summe + h.laeufe, 0)
+  return { bosse, hunde: HUNDEFOLGE.slice(0, Math.max(besiegt, Math.floor(laeufe / LAEUFE_JE_HUND))) }
+}
+
+/**
+ * Bosse aus Läufen, die ein Tab der Etappe 1 nach dem Update noch zählte: Er führt `bosse` nicht nach. Seine Einträge
+ * erkennt man am fehlenden Feld. Es kommt nur dazu; nach dem nächsten Schreiben ist nichts mehr nachzutragen.
+ */
+function trageNach(letzte: LaufEintrag[], bosse: string[]): string[] {
+  const akte = letzte
+    .filter((e) => e.bosse === undefined && !e.eigenerSeed)
+    .map((e) => (e.sieg ? 3 : Math.min(2, e.akt - 1)))
+  return [1, 2, 3]
+    .slice(0, Math.max(0, ...akte))
+    .flatMap((akt) => gewohnterBoss(akt) ?? [])
+    .filter((b) => !bosse.includes(b))
 }
 
 /**
@@ -296,8 +427,21 @@ export function liesFortschritt(
       siege: anzahl(h.siege),
       beste: anzahl(h.beste),
       gewonnen: h.gewonnen === null ? null : nimm<number | null>(h.gewonnen, istAnzahl, null),
+      // In Etappe 1 gehörten alle Punkte Ronja.
+      punkte: h.punkte === undefined && id === 'ronja' ? anzahl(roh.punkte) : anzahl(h.punkte),
+      endlos: anzahl(h.endlos),
     }
   }
+  const letzte = liste(roh.letzte, istEintrag).slice(0, LETZTE_LAEUFE)
+  const tage = Object.entries(nimm(roh.tage, istObjekt, {})).filter(([, n]) => nimm(n, istAnzahl, -1) >= 0)
+  // Auch wenn nur eines der beiden fehlt oder unlesbar ist: Lieber ableiten als verlieren.
+  const abgeleitet = leiteAb(helden, letzte)
+  const stehtDa = (y: unknown, sonst: string[]) => (texte(y), Array.isArray(y) ? texte(y) : sonst)
+  const standHunde = stehtDa(roh.hunde, abgeleitet.hunde)
+  const standBosse = stehtDa(roh.bosse, abgeleitet.bosse)
+  // Fehlen die Felder ganz, ist das eben Abgeleitete schon vollständig.
+  const spaet = Array.isArray(roh.hunde) && Array.isArray(roh.bosse) ? trageNach(letzte, standBosse) : []
+  const spaeteHunde = HUNDEFOLGE.filter((h) => !standHunde.includes(h)).slice(0, spaet.length)
   const wert: Fortschritt = {
     ...roh,
     v: Math.max(von, fassung),
@@ -310,9 +454,17 @@ export function liesFortschritt(
       relikte: texte(gesehen.relikte),
       maschinen: texte(gesehen.maschinen),
     },
-    letzte: liste(roh.letzte, istEintrag).slice(0, LETZTE_LAEUFE),
+    letzte,
     gezaehlt: texte(roh.gezaehlt),
     helden,
+    hunde: [...standHunde, ...spaeteHunde],
+    bosse: [...standBosse, ...spaet],
+    laeufeSeitHund: spaeteHunde.length > 0 ? 0 : anzahl(roh.laeufeSeitHund),
+    tage: Object.fromEntries(tage) as Record<string, number>,
+    neueHunde: [
+      ...(roh.neueHunde === undefined && roh.hunde === undefined ? standHunde : texte(roh.neueHunde)),
+      ...spaeteHunde,
+    ],
   }
   return { wert, neuer: von > fassung, gerettet }
 }

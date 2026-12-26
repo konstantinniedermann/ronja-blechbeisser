@@ -1,5 +1,6 @@
 // Kopfzeile während des Laufs, 88 Pixel hoch: Kraft, Knochen, Akt, Deck, Menü; darunter Relikte und Leckerli.
 import { leckerli, relikt } from '../../daten/index.ts'
+import { aktNummer } from '../../sim/punkte.ts'
 import type { Lauf } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, verborgene } from '../dom.ts'
@@ -40,7 +41,7 @@ export function kopfzeile(o: Kopfwahl): HTMLElement {
       'kopf-oben',
       marke('kraft', `${l.kraft}/${l.maxKraft}`, KOPF.kraft(l.kraft, l.maxKraft)),
       marke('knochen', l.knochen, `${l.knochen} Knochen`),
-      el('span', 'kopf-akt', KOPF.akt(l.akt)),
+      el('span', 'kopf-akt', KOPF.akt(aktNummer(l))),
       knopf([symbol('deck'), String(l.deck.length)], o.deck, {
         klasse: 'blank kopf-knopf',
         sagt: KOPF.deck(l.deck.length),

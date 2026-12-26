@@ -1,4 +1,5 @@
 // Karten im Raster: Deckansicht als Fenster und Wahl aus dem Deck als Schirm.
+import { aktNummer } from '../../sim/punkte.ts'
 import type { DeckWahl } from '../../sim/typen.ts'
 import { el, knopf } from '../dom.ts'
 import { kleineKarte } from '../karte.ts'
@@ -75,7 +76,7 @@ let gewaehlt: { wahl: string; nrn: number[] } = { wahl: '', nrn: [] }
 
 export function deckwahlSchirm(app: App, w: DeckWahl): Schirmbau {
   const l = app.lauf()
-  const kennung = JSON.stringify([l.kennung, l.akt, l.reihe, w])
+  const kennung = JSON.stringify([l.kennung, aktNummer(l), l.reihe, w])
   if (gewaehlt.wahl !== kennung) gewaehlt = { wahl: kennung, nrn: [] }
   const { nrn } = gewaehlt
   const karten = ordne(

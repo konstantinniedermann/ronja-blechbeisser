@@ -5,8 +5,8 @@ import type { GebietDef, Textzeile } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
 import { grosseKarte, kartenname, textzeile } from '../karte.ts'
-import { DECK, LECKERLITEXT, ORTSREGEL, RELIKTTEXT } from '../texte.ts'
-import { ausbaubar, darf, type Deckkarte } from './logik.ts'
+import { DECK, fuerHund, LECKERLITEXT, ORTSREGEL, RELIKTTEXT } from '../texte.ts'
+import { ausbaubar, darf, hundename, type Deckkarte } from './logik.ts'
 import type { App } from './schirm.ts'
 
 export interface Handlung {
@@ -146,7 +146,7 @@ export function vorratFenster(app: App, platz: number): void {
     },
     {
       text: LECKERLITEXT.essen,
-      grund: essen ? null : satt ? LECKERLITEXT.satt : LECKERLITEXT.nurKampf,
+      grund: essen ? null : satt ? fuerHund(LECKERLITEXT.satt, hundename(l.held)) : LECKERLITEXT.nurKampf,
       tipp: () => app.tu({ art: 'leckerli', platz }),
     },
   ])

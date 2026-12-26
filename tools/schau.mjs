@@ -157,13 +157,90 @@ const ANSICHTEN = {
     async vorher(page) {
       await page.addInitScript(() => {
         const helden = { ronja: { laeufe: 9, siege: 4, beste: 700, gewonnen: 3 } }
-        localStorage.setItem('ronja-blechbeisser:test:fortschritt', JSON.stringify({ v: 1, helden }))
+        localStorage.setItem(
+          'ronja-blechbeisser:test:fortschritt',
+          JSON.stringify({ v: 1, helden, hunde: [], bosse: [] }),
+        )
       })
     },
     async zeige(page) {
       await tippe(page, '.titel-unten > .knopf')
       await page.getByText('Eigene Seriennummer').click()
       await nachUnten(page)
+    },
+  },
+  // Stand aus Etappe 1: stellt die neuen Hunde vor.
+  'titel-hunde': {
+    vorher: (page) => stand(page, { helden: SIEGER }),
+    zeige: (page) =>
+      page
+        .locator('h1')
+        .waitFor()
+        .then(() => page.waitForTimeout(900)),
+  },
+  'neu-hund': {
+    vorher: (page) => stand(page, { helden: SIEGER, hunde: ['gaius', 'hera'], bosse: [] }),
+    async zeige(page) {
+      await tippe(page, '.titel-unten > .knopf')
+      await tippe(page, '[data-hund=gaius]')
+    },
+  },
+  'neu-gesperrt': {
+    async zeige(page) {
+      await tippe(page, '.titel-unten > .knopf')
+      await tippe(page, '[data-hund=gaius]')
+    },
+  },
+  eigen: { zeige: (page) => modus(page, 'Eigene Regeln') },
+  'eigen-schalter': {
+    async zeige(page) {
+      await modus(page, 'Eigene Regeln')
+      await tippe(page, '[data-regel=schlaflos]')
+      await page.locator('[data-regel=dachbodenfund]').scrollIntoViewIfNeeded()
+      await ruhe(page)
+    },
+  },
+  tag: { zeige: (page) => modus(page, /^Tageslauf/) },
+  'ende-frei': {
+    async zeige(page) {
+      await ende(true, { bosse: ['bossSchnitter', 'bossKehrmaschine', 'bossWerk'], gebiete: [] })(page)
+      await page.locator('[data-neuer-hund]').first().scrollIntoViewIfNeeded()
+      await ruhe(page)
+    },
+  },
+  'ende-frei-einer': { zeige: ende(false, { bosse: ['bossSchnitter'], gebiete: [] }) },
+  ...Object.fromEntries(
+    ['ronja', 'gaius', 'hera', 'yuki', 'ivy', 'ava', 'tschiggi'].flatMap((held) => [
+      ...[1, 2, 3].map((akt) => [
+        `hund-akt${akt}-${held}`,
+        { zeige: (page) => lauf(page, { held, akt }).then(() => ruhe(page)) },
+      ]),
+      [`hund-schlaf-${held}`, { zeige: ende(false, { held, eigenerSeed: true }) }],
+    ]),
+  ),
+  'neu-stufe10': {
+    vorher: (page) =>
+      stand(page, {
+        helden: { ronja: { laeufe: 30, siege: 20, beste: 900, gewonnen: 9 } },
+        hunde: [],
+        bosse: [],
+      }),
+    async zeige(page) {
+      await tippe(page, '.titel-unten > .knopf')
+      for (let i = 0; i < 10; i++) {
+        const mehr = page.getByRole('button', { name: 'Eine Stufe höher' })
+        if (await mehr.isEnabled()) await mehr.click()
+      }
+      await ruhe(page)
+    },
+  },
+  'ende-endlos': { zeige: ende(false, { modus: 'endlos', endlos: 3 }) },
+  'endlos-akt': { zeige: (page) => lauf(page, { modus: 'endlos', endlos: 2 }).then(() => ruhe(page)) },
+  'endlos-menue': {
+    async zeige(page) {
+      await lauf(page, { ...VOLL, modus: 'endlos', endlos: 2, schalter: ['schlaflos', 'gespartes'] })
+      await weiter(page)
+      await tippe(page, '[data-f=menue]')
     },
   },
   akt1: { zeige: (page) => lauf(page).then(() => ruhe(page)) },
@@ -356,8 +433,18 @@ const ANSICHTEN = {
         .then(() => ruhe(page)),
   },
 }
+const SIEGER = { ronja: { laeufe: 9, siege: 4, beste: 700, gewonnen: 3 } }
+const stand = (page, teil) =>
+  page.addInitScript(
+    (f) => localStorage.setItem('ronja-blechbeisser:test:fortschritt', JSON.stringify({ v: 1, ...f })),
+    teil,
+  )
+const modus = async (page, name) => {
+  await page.getByRole('button', { name }).click()
+  await ruhe(page)
+}
 async function zumTitel(page, dann) {
-  await page.getByRole('button', { name: 'Zum Titel' }).click()
+  await page.getByRole('button', { name: /^(Zum Titel|Schluss)$/ }).click()
   await ruhe(page)
   await page.getByRole('button', { name: dann }).click()
   await ruhe(page)

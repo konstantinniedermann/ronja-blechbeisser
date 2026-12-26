@@ -1,5 +1,5 @@
 // Was die Schirme aus dem Zustand ableiten. Rein und ohne DOM, damit es sich ohne Browser prüfen lässt.
-import { heldDef, karte as karteDef, leckerli, relikt } from '../../daten/index.ts'
+import { HELDEN, heldDef, karte as karteDef, leckerli, relikt } from '../../daten/index.ts'
 import { erlaubt, tu } from '../../sim/lauf.ts'
 import type {
   Befehl,
@@ -14,8 +14,8 @@ import type {
   Relikt,
   Ware,
 } from '../../sim/typen.ts'
-import { bildpfad, kartenbild, ortsbild, symbolpfad } from '../bild.ts'
-import { GESCHEHEN, LOHN, SPUR, STAND } from '../texte.ts'
+import { bildpfad, hundeort, kartenbild, ortsbild, symbolpfad } from '../bild.ts'
+import { GESCHEHEN, HUNDENAME, LOHN, MODUS, SPUR, STAND } from '../texte.ts'
 
 export const darf = (l: Lauf, b: Befehl): boolean =>
   erlaubt(l).some((x) => Object.entries(x).every(([k, v]) => (b as Record<string, unknown>)[k] === v))
@@ -51,6 +51,19 @@ export const istZuEnde = (l: Lauf): boolean => l.phase === 'sieg' || l.phase ===
 export function schlafBringt(l: Lauf): number | null {
   const nachher = tu({ ...l, wahl: null }, { art: 'rast', tat: 'schlafen' }).lauf
   return nachher.rast?.getan && !l.rast?.getan ? nachher.kraft - l.kraft : null
+}
+
+export const hundename = (held: HeldId): string => HELDEN[held]?.name ?? HUNDENAME[held]
+/** Datum auf dem Gerät als JJJJ-MM-TT */
+export const tagesdatum = (d: Date): string =>
+  [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+/** «4.3.2027» aus «2027-03-04» */
+export const datumstext = (datum: string): string => datum.split('-').reverse().map(Number).join('.')
+/** Name des Modus; null: gewöhnlicher Lauf */
+export function modusname(l: Pick<Lauf, 'modus' | 'eigenerSeed'>): string | null {
+  if (l.modus === 'tag') return l.eigenerSeed ? MODUS.uebung : MODUS.tag
+  if (l.modus === 'eigen') return MODUS.eigen
+  return l.modus === 'endlos' ? MODUS.endlos : null
 }
 
 /** Das erste Relikt mit dieser Regel */
@@ -186,20 +199,24 @@ export const spurOrdner = (bild: string): 'karten' | 'figuren' =>
 const ORTE = ['kampf', 'hart', 'rast', 'stand', 'kiste', 'spur', 'boss'].map((art) =>
   symbolpfad(`ort_${art}`),
 )
+const HUNDE = Object.keys(HUNDENAME)
 /** Bilder, die der nächste Schirm wahrscheinlich braucht */
 export function voraus(ansicht: string, l: Lauf | null): string[] {
-  if (ansicht === 'titel' || ansicht === 'neu')
+  if (['titel', 'neu', 'eigen', 'tag'].includes(ansicht))
     return [
       ...ORTE,
       ...['deck', 'menue', 'kraft', 'knochen', 'schwung', `relikt_${heldDef('ronja').relikt}`].map(
         symbolpfad,
       ),
       ...startkarten('ronja').map((k) => kartenbild(karteDef(k.id))),
-      ...['ronja_wache', 'ronja_lauf'].map((n) => bildpfad('karten', n)),
-      ...['akt1', 'garten'].map(ortsbild),
+      ...HUNDE.map((h) => bildpfad('karten', `${h}_wache`)),
+      bildpfad('karten', 'ronja_lauf'),
+      ...[hundeort('akt1', l?.held ?? 'ronja'), 'garten'].map(ortsbild),
     ]
   if (ansicht !== 'lauf' || !l) return []
-  if (l.lohn?.boss) return [`akt${l.akt + 1}`, ['garten', 'markt', 'berg'][l.akt] ?? 'berg'].map(ortsbild)
+  // Im Endlos entscheidet erst das Los, wohin es geht.
+  if (l.lohn?.boss && l.endlos === undefined)
+    return [hundeort(`akt${l.akt + 1}`, l.held), ['garten', 'markt', 'berg'][l.akt] ?? 'berg'].map(ortsbild)
   return [
     ...ORTE,
     ...['kiste_offen', 'verbraucht', 'pirouette'].map(symbolpfad),

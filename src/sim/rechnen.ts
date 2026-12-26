@@ -232,6 +232,18 @@ const GRAB_ZUEGE = 2
 export const grabZuege = (l: Lauf): number => Math.max(1, GRAB_ZUEGE - regel(l, 'grabZeit'))
 
 // ---------- Maschinen ----------
+/** Endlos: So viel stärker sind Gruppen aus Akt 1, 2 und 3, und so viel kommt je weiterem Akt dazu. */
+const ENDLOS_GRUND = [3, 1.7, 1.25]
+const ENDLOS_JE_AKT = 0.2
+/** Stärke der Gruppe, im Endlos samt Zuschlag */
+function staerkeVon(l: Lauf): number {
+  const g = GRUPPEN[l.kampf?.gruppe ?? '']
+  const staerke = g?.staerke ?? 1
+  if (!l.endlos || !g) return staerke
+  return staerke * (ENDLOS_GRUND[g.akt - 1] ?? 1) * (1 + ENDLOS_JE_AKT * (l.endlos - 1))
+}
+const mitSchalter = (l: Lauf, r: Regel): number => 1 + schalterRegel(l, r) / 100
+
 /** Was ein Boss ruft, zählt nicht als Boss. */
 const istBoss = (l: Lauf, id: string): boolean => {
   const g = GRUPPEN[l.kampf?.gruppe ?? '']
@@ -244,12 +256,13 @@ export function maschinenKraft(l: Lauf, id: string, grund: number): number {
   let stufe = l.stufe >= 2 ? 1.04 : 1
   if (l.stufe >= 6 && g?.art === 'hart') stufe *= 1.15
   if (l.stufe >= 8 && istBoss(l, id)) stufe *= 1.08
-  return Math.round(grund * (g?.staerke ?? 1) * stufe)
+  return Math.round(grund * staerkeVon(l) * mitSchalter(l, 'maschinenKraft') * stufe)
 }
 
 /** Grundschaden einer Maschine nach Verstärkung und Stufe, vor Biss */
-export function maschinenSchaden(l: Lauf, id: string, grund: number): number {
-  const staerke = GRUPPEN[l.kampf?.gruppe ?? '']?.staerke ?? 1
+export function maschinenSchaden(l: Lauf, id: string, roh: number): number {
+  const grund = roh * mitSchalter(l, 'maschinenSchaden')
+  const staerke = staerkeVon(l)
   const stufe = (l.stufe >= (istBoss(l, id) ? 3 : 1) ? 1.1 : 1) * (l.stufe >= 10 ? 1.1 : 1)
   return Math.round(grund * (staerke > 1 ? 1 + (staerke - 1) / 2 : 1) * stufe)
 }

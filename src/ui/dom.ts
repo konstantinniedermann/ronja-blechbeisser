@@ -62,6 +62,18 @@ export function schreibe(e: Element, text: string | number): void {
   if (e.textContent !== t) e.textContent = t
 }
 
+const beobachtung = new WeakMap<Element, () => void>()
+/**
+ * Zählt in diesem Schirm ab jetzt mit. Erst aufrufen, wenn er auf der Seite steht: Wer eine lose Reihe beobachtet,
+ * bekommt in WebKit beim Einhängen «ResizeObserver loop completed with undelivered notifications».
+ */
+export function beobachteVerborgene(schirm: Element): void {
+  for (const e of schirm.querySelectorAll('.verborgene')) {
+    beobachtung.get(e)?.()
+    beobachtung.delete(e)
+  }
+}
+
 /** «+3» am rechten Rand einer schiebbaren Reihe: So viele liegen dahinter noch verborgen. */
 export function verborgene(reihe: HTMLElement): { e: HTMLElement; zaehle(): void } {
   const e = el('span', { klasse: 'verborgene', attr: { 'aria-hidden': 'true', hidden: true } })
@@ -74,8 +86,7 @@ export function verborgene(reihe: HTMLElement): { e: HTMLElement; zaehle(): void
     schreibe(e, `+${n}`)
   }
   reihe.addEventListener('scroll', zaehle, { passive: true })
-  // Meldet sich auch einmal, sobald die Reihe auf der Seite steht.
-  new ResizeObserver(zaehle).observe(reihe)
+  beobachtung.set(e, () => new ResizeObserver(zaehle).observe(reihe))
   return { e, zaehle }
 }
 
