@@ -91,9 +91,9 @@ async function spiele(
  */
 const HUNDE: Record<HeldId, { wurf: number; kommtVor: string[] }> = {
   ronja: { wurf: 0.45, kommtVor: GEWOHNT },
-  gaius: { wurf: 0.85, kommtVor: ['wald', 'bach', 'pass'] },
+  gaius: { wurf: 0.85, kommtVor: [] },
   hera: { wurf: 0.08, kommtVor: [] },
-  yuki: { wurf: 0.28, kommtVor: [] },
+  yuki: { wurf: 0.28, kommtVor: ['wald', 'bach', 'pass'] },
   ivy: { wurf: 0.46, kommtVor: [] },
   ava: { wurf: 0.07, kommtVor: [] },
   tschiggi: { wurf: 0.13, kommtVor: [] },

@@ -1,6 +1,18 @@
 # Nachweise
 Hier steht nur, was wirklich gelaufen ist. **Offen** heisst: nicht gezeigt. Ändert sich das Spiel nach dem genannten Stand, ist die Prüfung zu wiederholen.
 
+# Faire Gegner, Attribute, Händler, Seltenheit
+Stand: 28. Dezember 2026.
+
+| Was | Befehl | Ergebnis |
+|---|---|---|
+| Einheitentests | `npm test` | alle grün. Darin: 300 ganze Zufallsläufe mit der echten Auswahl, jeder Akt, jede Reihe und Art hat passende Gruppen, angezeigter Schaden gleich Treffer für jedes Attribut. |
+| Schwierigkeit | `make schwierigkeit`, dann Nachmessung mit neuen Seeds | 72 bis 91 % der Stellen liegen wieder im Zielband, mindestens 95 % im doppelten. Einzelheiten in [balance.md](balance.md). |
+| Alte Spielstände | eigenes Skript, nicht im Repo | je Durchgang 750 bis 980 Stände der Vorversion aus allen Lagen geladen und weitergespielt, ohne Fehler. Offene Spur-Kämpfe kamen darin kaum vor, sie sind getrennt mit 4608 Fällen geprüft. |
+| Browserreihe, Chromium und WebKit ganz | `BLECH_STRENG=1 BLECH_ALLES=1 npx playwright test --project=…` | 776 von 780 grün, vier rot: zwei Tests, je in beiden Browsern. Einer war ein echter Fehler (zwei neue Reliktnamen ragten aus der Kachel), einer eine überholte Erwartung (Gaius' Lauf führt nicht mehr über den Pass, Yukis schon). Nach der Korrektur ist der Kacheltest in beiden Browsern grün, ebenso die Läufe von Gaius und Yuki, mit einer Ausnahme: Yukis Lauf in WebKit gelang bis zum Sieg, gilt aber als rot, weil einmal «ResizeObserver loop completed with undelivered notifications» in der Konsole stand (siehe [beobachtungen.md](beobachtungen.md)). **Die ganze Reihe ist danach nicht noch einmal gelaufen.** |
+
+**Nicht geprüft:** Kein Mensch hat diesen Stand vor dem Veröffentlichen gespielt. Wie fair sich die Kämpfe anfühlen, zeigt erst das Spielen.
+
 # Nach dem ersten Anspielen
 Festes Fenster, Hinweise, Zielwahl, Kartensymbole, Vorschau aufs Zugende. Stand: 26. Dezember 2026. Regeln und Spielwerte sind gleich, darum keine neuen Balance-Läufe.
 
