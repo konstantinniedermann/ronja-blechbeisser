@@ -200,7 +200,7 @@ function bewerteLage(l: Lauf, u: Umfeld, boss: boolean): number {
     w += z.leitwoelfin * 0.8 * Math.min(rest, runden * 1.5)
   }
   if (z.dauerdreher) w += Math.min(1, u.drehChance) * runden * 3 * 1.2 * jeSchaden * alle.length
-  if (z.nichtZuBremsen) w += z.nichtZuBremsen * runden * 0.6 * (3 + 2)
+  if (z.nichtZuBremsen) w += z.nichtZuBremsen * runden * 0.6 * (5 + 2)
   const zug = (z.zugluft ?? 0) + 1.33 * (z.zugluftPlus ?? 0)
   if (zug) w += zug * 4 * runden * alle.length * jeSchaden
   if (z.kuschelkoenigin) w += (z.kuschelkoenigin + 2) * runden * 0.55

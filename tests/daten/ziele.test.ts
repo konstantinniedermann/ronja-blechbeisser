@@ -14,7 +14,7 @@ it('Zielwerte an den Stützen, dazwischen eine gerade Linie', () => {
     [34, 42],
     [42, 50],
   ])
-  expect([1, 2, 3].map((akt) => zielwert(akt, 10, 'boss'))).toEqual([45, 55, 65])
+  expect([1, 2, 3].map((akt) => zielwert(akt, 10, 'boss'))).toEqual([45, 50, 65])
   expect(zielwert(1, 6, 'normal')).toBe(15)
   expect(zielwert(2, 2, 'normal')).toBe(16)
   expect(zielwert(3, 5, 'hart')).toBe(44)

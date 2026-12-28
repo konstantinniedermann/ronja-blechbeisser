@@ -1,7 +1,7 @@
 // Wer im nächsten Kampf wartet: nur Fassungen einer Gruppe, die so schwer sind, wie die Stelle im Lauf es vorgibt.
 import { GRUPPEN, attribut, gruppe } from '../daten/index.ts'
 import { VARIANTEN } from '../daten/varianten.ts'
-import { imBand, zielwert, zwischen } from '../daten/ziele.ts'
+import { imBand, imWeitenBand, zielwert, zwischen } from '../daten/ziele.ts'
 import type { GruppeDef, Kampfart, Lauf, Messwerte } from './typen.ts'
 import { gewichtet } from './zufall.ts'
 
@@ -65,6 +65,8 @@ export function fassungen(l: Stelle, g: GruppeDef): Fassung[] {
 export const gruppenHier = (l: Stelle, art: Kampfart): GruppeDef[] =>
   Object.values(GRUPPEN).filter((g) => g.akt === l.akt && g.art === art && g.gebiet === l.gebiet)
 
+/** Sind im Endlos weniger Gruppen im Band, gilt das weite: lieber etwas daneben als immer derselbe Kampf. */
+const GENUG_IM_ENDLOS = 3
 interface Angebot {
   id: string
   gewicht: number
@@ -85,8 +87,13 @@ export function angebot(l: Stelle, art: Kampfart): Angebot[] {
   // Hat im Endlos keine Gruppe einen eigenen Wert, zählen die aus ihrem Akt: Ein Lauf darf nie hängen bleiben.
   if (alle.every((a) => a.fassungen.length === 0))
     alle = mache((g) => fassungen({ akt: g.akt, reihe: l.reihe }, g))
-  const passend = alle.map((a) => ({ ...a, fassungen: a.fassungen.filter((f) => imBand(f.wert, ziel)) }))
-  if (passend.some((a) => a.fassungen.length > 0)) return passend.filter((a) => a.fassungen.length > 0)
+  const nur = (passt: typeof imBand) =>
+    alle
+      .map((a) => ({ ...a, fassungen: a.fassungen.filter((f) => passt(f.wert, ziel)) }))
+      .filter((a) => a.fassungen.length > 0)
+  let passend = nur(imBand)
+  if (l.endlos !== undefined && passend.length < GENUG_IM_ENDLOS) passend = nur(imWeitenBand)
+  if (passend.length > 0) return passend
   // Kommt mit der gelieferten Tabelle nicht vor (tests/daten/varianten.test.ts). Sonst das Nächstbeste.
   const abstand = (f: Fassung) => Math.abs(f.wert - ziel)
   const bester = Math.min(...alle.flatMap((a) => a.fassungen.map(abstand)))

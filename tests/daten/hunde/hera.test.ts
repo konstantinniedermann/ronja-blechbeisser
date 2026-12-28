@@ -65,8 +65,10 @@ pruefeHund('hera', {
       expect(p.ids('hand').filter((id) => id === 'ducken')).toHaveLength(2)
     },
     ersatzball: () => {
-      const p = hera({ hand: ['bring'], relikte: ['ersatzball'], liegt: gelb(8) }).spiele('bring')
-      expect(p.k.zustaende).toEqual({ biss: 1 })
+      const biss = (n: number) =>
+        hera({ hand: ['bring'], relikte: ['ersatzball'], liegt: gelb(n) }).spiele('bring').k.zustaende.biss ??
+        0
+      expect([5, 6, 8].map(biss)).toEqual([0, 1, 1])
     },
   },
 })

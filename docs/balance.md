@@ -1,14 +1,28 @@
 # Balance
 
-**Die Zahlen auf dieser Seite sind von vor der Auswahl nach Schwierigkeit (ADR 0002) und gelten nicht mehr.** Neu gemessen wird, wenn Karten und Relikte feststehen. Eine erste kurze Kontrolle (Ronja, Stufe 0, ohne Freischaltungen, gleiche Seeds vorher und nachher, Spielerin 600 und Suchbot 100 Läufe):
+## Aktueller Stand
+Nach der Auswahl nach Schwierigkeit (ADR 0002), mit Händler, stärkeren Seltenen und Teamgruppen. Bewusst nur grob ausgeglichen. **Alle Tabellen weiter unten sind älter** und gelten nur noch als Vergleich.
 
-| | Akt 1 | Akt 2 | Sieg |
-|---|---|---|---|
-| Umsichtige, vorher → nachher | 80.0 → 79.7 % | 38.2 → 20.5 % | 4.0 → 1.8 % |
-| Suchbot, vorher → nachher | 100 → 98 % | 91 → 73 % | 29 → 26 % |
+Umsichtige Spielerin, Stufe 0, je 600 Läufe (Reihe `V6`, ± 2 bis 4 Punkte):
 
-Die gewöhnlichen Kämpfe in Akt 2 und 3 sind leichter geworden, der Boss von Akt 2 aber schwerer (Zielwert 55, vorher gemessen 36). An ihm scheitern jetzt die meisten Läufe.
+| Hund | Akt 1 / Akt 2 / Sieg, ohne Freischaltungen | mit allen |
+|---|---|---|
+| Ronja | 73.5 / 28.5 / 3.2 % | 71.3 / 37.7 / 6.8 % |
+| Gaius | 55.7 / 26.0 / 7.7 % | 60.0 / 32.7 / 12.3 % |
+| Hera | 60.3 / 22.5 / 4.5 % | 55.7 / 23.2 / 3.8 % |
+| Yuki | 63.5 / 23.8 / 2.7 % | 60.7 / 18.8 / 2.3 % |
+| Ivy | 75.0 / 18.3 / 0.8 % | 77.8 / 23.2 / 2.5 % |
+| Ava | 55.8 / 30.0 / 10.0 % | 55.0 / 32.8 / 13.0 % |
+| Tschiggi | 58.5 / 31.5 / 9.2 % | 56.0 / 30.7 / 7.7 % |
 
+Suchbot mit Ronja, Neigung «frei», ohne Freischaltungen, 300 Läufe: Akt 1 98.7 %, Akt 2 90.7 %, Sieg 31.7 % ± 5.3.
+
+- Hera und Ava haben je 6 Kraft mehr (72 und 74), weil Akt 1 mit ihnen für die Spielerin zu schwer war.
+- Der Zielwert der Bosse in Akt 2 ist 50 statt 55, die Kehrmaschine hat Stärke 1.15.
+- Mit anderen Seeds nachgemessen liegen 72 bis 91 % der Stellen wieder im Band, im doppelten Band mindestens 95 %.
+- Im Endlos ist der Bach spät dünn besetzt: Bei den harten Kämpfen passt in Reihe 6 bis 8 nur der Kesselwagen.
+
+## Frühere Messungen
 Stand vom 26. Dezember 2026. **Die Feinabstimmung ist bewusst abgebrochen.** Die Zahlen unten sagen, was gemessen ist und was offen bleibt.
 
 Zwei Massstäbe:
@@ -28,7 +42,7 @@ node tools/balance.mjs --neigung bot --laeufe 375 --reihe N1 --stufe 1 --kurz # 
 Wie schwer ein einzelner Kampf ist, misst ein eigenes Werkzeug. Es schreibt `src/daten/varianten.ts` und muss neu laufen, sobald sich Karten, Relikte, Maschinen, Gruppen, Attribute oder Bots ändern:
 
 ```sh
-make schwierigkeit                                # neu messen und Tabelle schreiben, rund eine Viertelstunde
+make schwierigkeit                                # neu messen und Tabelle schreiben, 7 bis 15 Minuten
 node tools/schwierigkeit.mjs --ohne               # nur die Gruppen ohne Attribute, schreibt nichts
 node tools/schwierigkeit.mjs --pruefe --serie B   # Tabelle mit anderen Seeds nachmessen, schreibt nichts
 node tools/schwierigkeit.mjs --laeufe 2000        # was die Auswahl je Reihe bringt, ohne Kämpfe

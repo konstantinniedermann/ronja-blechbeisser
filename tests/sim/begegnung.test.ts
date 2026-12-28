@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ATTRIBUTE, GEBIETE, GRUPPEN, SPUREN } from '../../src/daten/index.ts'
 import { VARIANTEN } from '../../src/daten/varianten.ts'
-import { imBand } from '../../src/daten/ziele.ts'
+import { imBand, imWeitenBand } from '../../src/daten/ziele.ts'
 import { type Begegnung, fassungen, waehleBegegnung, zielHier } from '../../src/sim/begegnung.ts'
 import { spieleZuEnde } from '../../src/sim/bots/spiele.ts'
 import { spielerin } from '../../src/sim/bots/spielerin.ts'
@@ -33,7 +33,8 @@ const kampfAls = (l: Lauf): Begegnung => {
 const pruefeBand = (l: Lauf, b: Begegnung, art: Kampfart) => {
   const wert = wertVon(l, b)
   const name = `Akt ${l.akt} Reihe ${l.reihe} ${JSON.stringify(b)}: ${wert}`
-  expect(wert !== undefined && imBand(wert, zielHier(l, art)), name).toBe(true)
+  const passt = l.endlos ? imWeitenBand : imBand
+  expect(wert !== undefined && passt(wert, zielHier(l, art)), name).toBe(true)
 }
 
 describe('waehleBegegnung', () => {

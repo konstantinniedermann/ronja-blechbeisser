@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { GEBIETE, GRUPPEN } from '../../src/daten/index.ts'
 import { VARIANTEN } from '../../src/daten/varianten.ts'
-import { imBand, zielwert } from '../../src/daten/ziele.ts'
+import { imBand, imWeitenBand, zielwert } from '../../src/daten/ziele.ts'
 import { passtAttribut, pruefeAttribute } from '../../src/sim/attribute.ts'
 import { angebot, fassungen, gruppenHier, leseAttribute } from '../../src/sim/begegnung.ts'
 import type { Kampfart } from '../../src/sim/typen.ts'
@@ -70,9 +70,12 @@ describe.each(orte)('$id', (o) => {
   it('im Endlos gelten die Ziele von Akt 3, auch hier gibt es in jeder Reihe etwas im Band', () => {
     for (const art of ARTEN)
       for (const r of REIHEN[art]) {
-        const n = imAngebot(o, r, art, 1).length
-        expect(n, `${art} ${r}`).toBeGreaterThanOrEqual(art === 'normal' ? 3 : 1)
-        expect(angebot(stelle(o, r, 1), art).length).toBe(n)
+        const eng = imAngebot(o, r, art, 1).length
+        const da = angebot(stelle(o, r, 1), art)
+        expect(da.length, `${art} ${r}`).toBeGreaterThanOrEqual(art === 'normal' ? 3 : 1)
+        // Das weite Band gilt nur, wo das enge zu wenig hergibt.
+        const passt = eng >= 3 ? imBand : imWeitenBand
+        for (const f of da.flatMap((a) => a.fassungen)) expect(passt(f.wert, zielwert(3, r, art))).toBe(true)
       }
   })
 })

@@ -173,13 +173,13 @@ Die Zahlen gelten bei Stärke 1. Jede Gruppe hat eine eigene Stärke (`staerke` 
 | | Reihe 1 | 4 | 8 | hart, Reihe 4 → 8 | Boss |
 |---|---|---|---|---|---|
 | Akt 1 | 5 | 12 | 18 | 24 → 32 | 45 |
-| Akt 2 | 14 | 20 | 26 | 34 → 42 | 55 |
+| Akt 2 | 14 | 20 | 26 | 34 → 42 | 50 |
 | Akt 3 | 22 | 28 | 34 | 42 → 50 | 65 |
 
 - Es kommen nur gemessene Fassungen vor, die höchstens 15 % (mindestens 2 Punkte) vom Ziel abweichen. Zuerst wird die Gruppe gewählt, nichts Gesehenes, solange es Neues gibt, dann ihre Fassung.
 - 60 bis 75 % der gewöhnlichen Kämpfe haben Attribute, am Anfang weniger. Früh überwiegt Schwächendes, spät Stärkendes.
 - Eine Spur, aus der ein Kampf wird, bringt die Gruppe aus ihrer Geschichte, wenn sie zur Reihe passt, sonst eine mit derselben Maschine, sonst eine beliebige passende.
-- Im Endlos gelten die Ziele von Akt 3, der Zuschlag kommt obendrauf. Stufen und Eigene Regeln ebenso.
+- Im Endlos gelten die Ziele von Akt 3, der Zuschlag kommt obendrauf. Sind dort weniger als drei Gruppen passend, dürfen sie bis 25 % abweichen. Stufen und Eigene Regeln ebenso.
 **Stufen (Etappe 1: 0 bis 5, Etappe 2: bis 10):** Jede gewonnene Stufe öffnet die nächste. 1 mehr harte Kämpfe und alle Maschinen ausser den Bossen +10 % Schaden, 2 Gegner +4 % Kraft, 3 Bosse +10 % Schaden, 4 Schlafen heilt 15 %, 5 Start mit einem Fluch; 6 bis 10 legt Etappe 2 fest.
 
 ## 9. Bedienung und Bild
@@ -230,10 +230,10 @@ Die Zeichen stehen für Symbole aus `public/assets/symbole/`.
 | Hund | Kraft | Mechanik | Spannung |
 |---|---|---|---|
 | Gaius | 84 | **Standfest:** Bis zu 10 Schutz bleibt immer. Rempler machen Schaden nach Schutz und verbrauchen die Hälfte davon | Schutz behalten oder zuschlagen |
-| Hera | 66 | **Apportieren:** Gespielte Bälle liegen beim Ziel. «Bring!» holt alle zurück auf die Hand, jeder Rückweg trifft nochmals | Bälle liegen lassen oder Hand füllen |
+| Hera | 72 | **Apportieren:** Gespielte Bälle liegen beim Ziel. «Bring!» holt alle zurück auf die Hand, jeder Rückweg trifft nochmals | Bälle liegen lassen oder Hand füllen |
 | Yuki | 70 | **Nass:** stapelt sich auf Gegnern. Kurzschluss verbraucht Nass, Schaden je Stapel springt auf alle Nassen über | verteilen oder bündeln |
 | Ivy | 64 | **Frost:** je Stapel −1 Angriffsschaden. Bei 6 Stapeln friert die Maschine ein und setzt aus, danach steigt ihre Schwelle um 3 | jetzt einfrieren oder vor dem grossen Schlag |
-| Ava | 68 | **Echo:** Karten mit Echo wirken zu Beginn des nächsten Zugs nochmals mit halber Kraft | jetzt oder später stark |
+| Ava | 74 | **Echo:** Karten mit Echo wirken zu Beginn des nächsten Zugs nochmals mit halber Kraft | jetzt oder später stark |
 | Tschiggi | 74 | **Vergraben:** legt eine Handkarte verdeckt ab. Nach 2 Zügen taucht sie kostenlos und verstärkt auf, «Ausbuddeln» holt sie früher | heute verzichten für übermorgen |
 
 - Je Hund ein Startdeck, ein Startrelikt, mindestens 28 eigene Karten mit drei Spielweisen, 5 eigene Relikte, ein eigenes Zeichen auf dem Bildschirm für die Mechanik. Verwandt ist erlaubt, kopiert nicht: Keine Karte eines Hundes ist nur eine umbenannte von Ronja.

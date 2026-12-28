@@ -287,7 +287,7 @@ const mal = (n: number, id: string) => Array<string>(n).fill(id)
 export const HELD: HeldDef | null = {
   id: 'hera',
   name: 'Hera',
-  kraft: 66,
+  kraft: 72,
   deck: [...mal(3, 'gelberBall'), ...mal(4, 'wegducken'), 'hinterherhechten', ...mal(2, 'bring')],
   relikt: 'ballnetz',
   spruch: 'Siebzehn Bälle, keiner davon geliehen.',

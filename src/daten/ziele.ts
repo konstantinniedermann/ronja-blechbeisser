@@ -19,7 +19,7 @@ const hart = (von: number, bis: number): Stuetze[] => [
 ]
 const ZIELE: Record<number, Aktziele> = {
   1: { normal: reihen(5, 12, 18), hart: hart(24, 32), boss: 45 },
-  2: { normal: reihen(14, 20, 26), hart: hart(34, 42), boss: 55 },
+  2: { normal: reihen(14, 20, 26), hart: hart(34, 42), boss: 50 },
   3: { normal: reihen(22, 28, 34), hart: hart(42, 50), boss: 65 },
 }
 
@@ -42,5 +42,9 @@ const ANTEIL = 0.15
 const MINDESTENS = 2
 /** So weit darf ein Kampf vom Zielwert abweichen. */
 export const spielraum = (ziel: number): number => Math.max(MINDESTENS, ziel * ANTEIL)
+/** Im Endlos, wo ein Gebiet sonst zu wenig Auswahl hätte */
+const WEIT = 0.25
+export const imWeitenBand = (wert: number, ziel: number): boolean =>
+  Math.abs(wert - ziel) <= ziel * WEIT + 1e-9
 /** Der Rand gehört dazu, auch wenn die Zahl beim Rechnen knapp danebenfällt. */
 export const imBand = (wert: number, ziel: number): boolean => Math.abs(wert - ziel) <= spielraum(ziel) + 1e-9

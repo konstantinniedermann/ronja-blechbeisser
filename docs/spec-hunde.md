@@ -92,7 +92,7 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 | stossstange | Stossstange | selten | Erster Rempler je Zug: Ziehe 2 Karten. |
 
 ## 3. Hera
-66 Kraft. **Bälle** bleiben nach dem Spielen beim Ziel liegen. **«Bring!»** holt sie zurück auf die Hand, und jeder **Rückweg** trifft nochmals. Die Spannung: Bälle liegen lassen oder die Hand füllen?
+72 Kraft. **Bälle** bleiben nach dem Spielen beim Ziel liegen. **«Bring!»** holt sie zurück auf die Hand, und jeder **Rückweg** trifft nochmals. Die Spannung: Bälle liegen lassen oder die Hand füllen?
 
 **Regeln**
 - Jeder Ball hat genau ein Ziel. Nach seiner Wirkung liegt er dort, statt in die Ablage zu gehen. Beim Zugende bleibt er liegen.
@@ -304,7 +304,7 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | schlittschuhe | Schlittschuhe | selten | Friert eine Maschine ein: 1 Puste. |
 
 ## 6. Ava
-68 Kraft. **Echo:** Karten mit Echo wirken zu Beginn des nächsten Zugs nochmals mit halber Kraft. Die Spannung: jetzt stark oder später?
+74 Kraft. **Echo:** Karten mit Echo wirken zu Beginn des nächsten Zugs nochmals mit halber Kraft. Die Spannung: jetzt stark oder später?
 
 **Regeln**
 - Wer eine Karte mit Echo spielt, legt nach ihrer Wirkung ein **wartendes Echo** an: Kennung, ausgebaut oder nicht, Ziel. Die Karte selbst geht ihren normalen Weg. Auch Verbrauchte hallen.
@@ -433,7 +433,7 @@ Drei Spielweisen: **Vorrat** (Grosses vergraben und warten), **Wühler** (dauern
 | Wühler | Loch buddeln · Nachgraben · Dreckspritzer · Spürnase · Tiefer graben · Stollen · Schatzkarte · Umgraben · Erdarbeiten |
 | Alte Bekannte | Dreck werfen · Alter Stiefel · Blechnapf · Treuer Stock · Rostige Falle · Rohdiamant · Zeitkapsel · Familienerbstück |
 
-- «Familienerbstück» macht als Fundstück 12 × 1.5 = 18 Schaden. Auf der Karte steht dann 18, in der Sammlung 12 mit dem Begriff Fundstück.
+- «Familienerbstück» macht als Fundstück 15 × 1.5 = 23 Schaden. Auf der Karte steht dann 23, in der Sammlung 15 mit dem Begriff Fundstück.
 - «Rohdiamant»: Aus 1 Biss werden als Fundstück durch den Faktor 2.
 - «Dinoknochen» kostet 4 und ist ohne Hilfe unspielbar. Das ist der Witz daran.
 - «Zeitkapsel» gilt nur für Karten, die danach vergraben werden, und wirkt einmal, auch wenn zwei liegen: früher als nach 1 Zug taucht nichts auf.
@@ -634,14 +634,14 @@ Kraft und Schaden wie in Spec §8, vor Verstärkung der Gruppe. Bei Schneekanone
 - Sie benutzen die Bilder `drohne`, `presse` und `laufband`, brauchen also keine neuen Modelle.
 - Tipp: «Drei auf einmal. Fällt eine aus, werden die anderen wütend.»
 
-### Neue Gruppen (39)
+### Neue Gruppen (42)
 Stärke in Klammern, ohne Angabe 1. Versatz heisst: Gleiche Maschinen beginnen an verschiedenen Stellen.
 
-| Gebiet | normal (9) | hart (3) | Boss |
+| Gebiet | normal (10) | hart (3) | Boss |
 |---|---|---|---|
-| Wald | einHolzspalter: Holzspalter · laubMitToaster: Toaster, Laubbläser · zweiLaubblaeser: 2 Laubbläser (0.8, Versatz) · holzUndLaub: Holzspalter, Laubbläser · spalterMitToastern: 2 Toaster, Holzspalter · laubMitDrohne: Laubbläser, Drohne · waldwaesche: Waschmaschine, Laubbläser (0.8) · dreiImLaub: 2 Toaster, Laubbläser · unterholz: Tumbler, Holzspalter (0.8) | hartHolzplatz: 2 Holzspalter (0.8, Versatz) · hartLichtung: Mähroboter, Toaster (0.8) · hartGeblaese: 2 Laubbläser, Drohne (0.75, Versatz) | bossHaecksler (1.15) |
-| Bach | einHochdruck: Hochdruckreiniger (0.7) · siederMitToastern: 2 Toaster, Tauchsieder (0.55) · siederMitDrohne: Tauchsieder, Drohne (0.65) · waschplatz: Hochdruckreiniger, Tauchsieder (0.57) · zweiSieder: 2 Tauchsieder (0.6, Versatz) · bachwaesche: Waschmaschine, Tauchsieder (0.8) · abwasser: Geschirrspüler, Tauchsieder (0.6) · hochdruckMitToastern: 2 Toaster, Hochdruckreiniger (0.78) · treibholz: Holzspalter, Laubbläser, Drohne (0.83) | hartKesselwagen: Hochdruckreiniger, Boiler (0.6) · hartEisbach: Kühlschrank, Drohne (0.6) · hartSiedepunkt: 3 Tauchsieder (0.6, Versatz) | bossPumpe |
-| Pass | schneeMitToaster: Schneekanone, Toaster (1.2) · windeMitDrohne: Drohne, Seilwinde (1.3) · schneeUndLaub: Laubbläser, Schneekanone (1.05) · bergstation: Schneekanone, Seilwinde · lastenzug: Presse, Seilwinde (1.2) · luftpost: 2 Drohnen, Seilwinde (1.3, Versatz) · dauerschnee: 2 Schneekanonen (0.7, Versatz) · holzfaeller: 2 Holzspalter, Laubbläser (1.05, Versatz) · schmelzwasser: Hochdruckreiniger, Tauchsieder (0.8) | hartSteinschlag: Holzspalter, Presse (1.5) · hartWintersturm: Mähroboter, Schneekanone · hartGipfel: Kühlschrank, Seilwinde (0.9) | bossVorhut |
+| Wald | einHolzspalter: Holzspalter · laubMitToaster: Toaster, Laubbläser · zweiLaubblaeser: 2 Laubbläser (0.8, Versatz) · holzUndLaub: Holzspalter, Laubbläser · spalterMitToastern: 2 Toaster, Holzspalter · laubMitDrohne: Laubbläser, Drohne · waldwaesche: Waschmaschine, Laubbläser (0.8) · dreiImLaub: 2 Toaster, Laubbläser · unterholz: Tumbler, Holzspalter (0.8) · spalterMitMikrowelle: Holzspalter, Mikrowelle (0.7) | hartHolzplatz: 2 Holzspalter (0.8, Versatz) · hartLichtung: Mähroboter, Toaster (0.8) · hartGeblaese: 2 Laubbläser, Drohne (0.75, Versatz) | bossHaecksler (1.15) |
+| Bach | einHochdruck: Hochdruckreiniger (0.7) · siederMitToastern: 2 Toaster, Tauchsieder (0.55) · siederMitDrohne: Tauchsieder, Drohne (0.65) · waschplatz: Hochdruckreiniger, Tauchsieder (0.57) · zweiSieder: 2 Tauchsieder (0.6, Versatz) · bachwaesche: Waschmaschine, Tauchsieder (0.8) · abwasser: Geschirrspüler, Tauchsieder (0.6) · hochdruckMitToastern: 2 Toaster, Hochdruckreiniger (0.78) · treibholz: Holzspalter, Laubbläser, Drohne (0.83) · waescheAnDerWinde: Waschmaschine, Seilwinde (1.05) | hartKesselwagen: Hochdruckreiniger, Boiler (0.6) · hartEisbach: Kühlschrank, Drohne (0.6) · hartSiedepunkt: 3 Tauchsieder (0.6, Versatz) | bossPumpe |
+| Pass | schneeMitToaster: Schneekanone, Toaster (1.2) · windeMitDrohne: Drohne, Seilwinde (1.3) · schneeUndLaub: Laubbläser, Schneekanone (1.05) · bergstation: Schneekanone, Seilwinde · lastenzug: Presse, Seilwinde (1.2) · luftpost: 2 Drohnen, Seilwinde (1.3, Versatz) · dauerschnee: 2 Schneekanonen (0.7, Versatz) · holzfaeller: 2 Holzspalter, Laubbläser (1.05, Versatz) · schmelzwasser: Hochdruckreiniger, Tauchsieder (0.8) · schneeAmLaufband: Schneekanone, Laufband (1.05) | hartSteinschlag: Holzspalter, Presse (1.5) · hartWintersturm: Mähroboter, Schneekanone · hartGipfel: Kühlschrank, Seilwinde (0.9) | bossVorhut |
 
 - Die Stärke gilt ganz für die Kraft und zur Hälfte für den Schaden, auch unter 1.
 - In welcher Reihe eine Gruppe vorkommt, entscheidet ihr gemessener Wert (`docs/spec.md` §8).
@@ -823,7 +823,7 @@ Kein Hund begegnet sich selbst: Kommt ein Hund in Name, Text oder Bild vor, steh
 | Ereignisse | 12 | 12 | 24 |
 | Gebiete | 3 | 3 | 6 |
 | Maschinen | 17 | 11 | 28 |
-| Gruppen | 45 | 39 | 84 |
+| Gruppen | 48 | 42 | 90 |
 | Stufen über 0 | 5 | 5 | 10 |
 | Pakete | 5 | 12 | 17 |
 | Schalter | 0 | 8 | 8 |
@@ -845,7 +845,7 @@ Kein Hund begegnet sich selbst: Kommt ein Hund in Name, Text oder Bild vor, steh
 ## 18. Abgleich mit Spec §11
 | Vorgabe | Erfüllt in |
 |---|---|
-| Kraft 84, 66, 70, 64, 68, 74 | §2 bis §7 |
+| Kraft 84, 72, 70, 64, 74, 74 | §2 bis §7 |
 | Gaius: bis zu 10 Schutz bleibt, Rempler nach Schutz, verbrauchen die Hälfte | §2; Schaden je Wucht, Wucht ist die verbrauchte Hälfte |
 | Hera: Bälle liegen beim Ziel, «Bring!» holt alle, jeder Rückweg trifft | §3; einzelne Rückwege geben Schutz oder Matt statt Schaden |
 | Yuki: Nass stapelt, Kurzschluss verbraucht es und springt auf alle Nassen über | §4 |

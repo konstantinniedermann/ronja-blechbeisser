@@ -489,7 +489,7 @@ const RELIKT_WERT: Record<string, number> = {
   naehkorb: 6,
   megafon: 5,
   rudelfoto: 6,
-  adressbuch: 7,
+  adressbuch: 10,
   windrad: 11,
   daunenjacke: 13,
   napfgold: 16,

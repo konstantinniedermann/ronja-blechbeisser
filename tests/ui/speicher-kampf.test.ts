@@ -112,9 +112,10 @@ it('ganze Läufe über Weg, Lohn, Orte und Spuren mit den echten Inhalten', { ti
       },
       5000,
     )
-    // Geprüft wird das Speichern bis zum Ende. Mit schwachem Deck kann das Werk trotzdem gewinnen: Sein Biss wächst.
+    // Geprüft wird das Speichern bis zum Ende. Mit schwachem Deck können Kehrmaschine und Werk
+    // trotzdem gewinnen: Ihr Biss wächst. Mindestens ein Sieg muss dabei sein (gesehen).
     expect(['sieg', 'niederlage']).toContain(ende.phase)
-    expect(ende.akt).toBe(3)
+    expect(ende.akt).toBeGreaterThanOrEqual(2)
   }
   for (const was of ['weg', 'kampf', 'lohn', 'rast', 'stand', 'kiste', 'spur', 'sieg'])
     expect(gesehen).toContain(was)

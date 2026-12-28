@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest'
 import { ATTRIBUTE, GEBIETE, GRUPPEN, HELDEN, PAKETE, SCHALTER } from '../../src/daten/index.ts'
 import { absichttext, alsText } from '../../src/daten/kartentext.ts'
-import { imBand } from '../../src/daten/ziele.ts'
+import { imBand, imWeitenBand } from '../../src/daten/ziele.ts'
 import { fassungen, zielHier } from '../../src/sim/begegnung.ts'
 import { zufallsbot } from '../../src/sim/bots/zufallsbot.ts'
 import { darfHinauf, neuerLauf, tageslauf, tu, weiterHinauf } from '../../src/sim/lauf.ts'
@@ -40,7 +40,8 @@ function pruefeBeginn(l: Lauf): void {
   if (g.art === 'boss') return void expect(attribute.flat()).toEqual([])
   const f = fassungen(l, g).find((x) => JSON.stringify(x.attribute) === JSON.stringify(attribute))
   const name = `${l.seed} Akt ${l.akt} Reihe ${l.reihe} ${g.id} ${JSON.stringify(attribute)} ${f?.wert}`
-  expect(f !== undefined && imBand(f.wert, zielHier(l, g.art)), name).toBe(true)
+  const passt = l.endlos ? imWeitenBand : imBand
+  expect(f !== undefined && passt(f.wert, zielHier(l, g.art)), name).toBe(true)
 }
 
 it(

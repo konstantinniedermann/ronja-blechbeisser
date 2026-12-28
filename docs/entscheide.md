@@ -62,3 +62,5 @@ Warum gemessen und nicht geschätzt wird, steht in ADR 0002.
 - Im Endlos haben Gruppen aus Akt 1 und 2 eigene Werte, gemessen mit Decks aus Akt 3 und dem festen Zuschlag ihres Gebiets.
 - Bei einer Spur, die zum Kampf führt, steht nur noch «Kampf». Wer kommt, hängt von der Reihe ab, und versprochene Maschinen müssten sonst auch kommen, wenn sie dort zu schwer sind.
 - Fällt eine Maschine mitten im eigenen Angriff an «Struppig» aus, zeigt ihre Absicht nur die Treffer, die noch kommen.
+- Im Endlos dürfen Kämpfe bis 25 % neben dem Ziel liegen, wenn sonst weniger als drei Gruppen passen. Etwas daneben ist besser als immer derselbe Kampf.
+- Je Gebiet gibt es eine Teamgruppe aus vorhandenen Maschinen: Mikrowelle und Seilwinde schützen die anderen, Laufband und Seilwinde machen sie stärker.

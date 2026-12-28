@@ -217,7 +217,7 @@ describe('Maschinen', () => {
   })
 })
 
-it('39 neue Gruppen, wörtlich nach der Spec', () => {
+it('42 neue Gruppen, wörtlich nach der Spec', () => {
   const liste = NEU.flatMap((ort) =>
     Object.values(GRUPPEN)
       .filter((g) => g.gebiet === ort)
@@ -230,6 +230,6 @@ it('39 neue Gruppen, wörtlich nach der Spec', () => {
         return `${ort} ${g.art} ${g.id}: ${g.maschinen.join(', ')} (${mehr})`
       }),
   )
-  expect(liste).toHaveLength(39)
+  expect(liste).toHaveLength(42)
   expect(liste.join('\n')).toMatchSnapshot()
 })

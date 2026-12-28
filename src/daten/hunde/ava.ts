@@ -227,7 +227,7 @@ const mal = (n: number, id: string) => Array<string>(n).fill(id)
 export const HELD: HeldDef | null = {
   id: 'ava',
   name: 'Ava',
-  kraft: 68,
+  kraft: 74,
   deck: [...mal(4, 'anheulen'), ...mal(4, 'luftAnhalten'), 'refrain', 'vorsingen'],
   relikt: 'grosseMuschel',
   spruch: 'Übt Tonleitern. Das Tal übt mit.',
