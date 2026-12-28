@@ -322,6 +322,12 @@ const ANSICHTEN = {
         .evaluate((e) => e.scrollIntoView())
     },
   },
+  'hilfe-schilder': {
+    async zeige(page) {
+      await ANSICHTEN.hilfe.zeige(page)
+      await page.locator('.hilfe h3', { hasText: 'Schilder' }).evaluate((e) => e.scrollIntoView())
+    },
+  },
   weg: { zeige: (page) => lauf(page).then(() => weiter(page)) },
   'weg-mitte': { zeige: unterwegs(1, 5) },
   'weg-akt2': { zeige: unterwegs(2, 3) },
@@ -567,7 +573,42 @@ const VIER = {
     { schutz: 24, zustaende: { matt: 2, frost: 14, markiert: 13, nass: 14 }, schwelle: 18 },
   ],
 }
+/** Attribute an einer, zwei und vier Maschinen; die längsten Wörter zu viert */
+const ATTRIBUTE = {
+  1: { gegner: ['waschmaschine'], attribute: [['verbeult', 'stumpf']] },
+  2: { gegner: ['toaster', 'waschmaschine'], attribute: [['fuersorglich'], ['rostig', 'ueberhitzt']] },
+  4: {
+    gegner: VIER.gegner,
+    attribute: [
+      ['fuersorglich', 'gepanzert'],
+      ['reparierend', 'ueberhitzt'],
+      ['anfeuernd', 'schuetzend'],
+      ['verbeult', 'stachlig'],
+    ],
+  },
+}
 const KAEMPFE = {
+  ...Object.fromEntries(
+    Object.entries(ATTRIBUTE).map(([n, m]) => [`attribute-${n}`, [{ hand: FUENF, ...m }]]),
+  ),
+  'attribute-eines': [{ hand: FUENF, gegner: ['toaster'], attribute: [['robust']] }],
+  'attribute-voll': [{ hand: FUENF, ...VIER, ...ATTRIBUTE[4] }],
+  'attribute-ivy': [{ held: 'ivy', hand: FROST.hand, ...VIER, ...ATTRIBUTE[4] }],
+  'attribute-hera': [{ held: 'hera', ...BAELLE, ...ATTRIBUTE[4] }],
+  'attribute-lesen': [{ hand: FUENF, ...ATTRIBUTE[4] }, taste('1')],
+  'attribute-traege': [{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], attribute: [['traege'], []] }],
+  'attribute-fenster': [
+    { hand: FUENF, gegner: ['waschmaschine', 'toaster'], attribute: [['fuersorglich', 'traege'], []] },
+    (page) => page.locator('.gegner').first().click(),
+  ],
+  'attribute-impuls': [
+    { hand: ['ducken'], gegner: DREI, attribute: [['traege'], ['traege', 'anfeuernd'], ['traege']] },
+    async (page) => {
+      await page.locator('.k-zugende').click()
+      await page.waitForTimeout(400)
+    },
+    true,
+  ],
   hand1: [{ hand: ['schnapper'], gegner: ['toaster'] }],
   hand5: [{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], leckerli: ['kauknochen'] }],
   hand10: [{ hand: ZEHN, gegner: ['toaster', 'drohne', 'toaster'], schwung: 6 }],
@@ -621,15 +662,18 @@ const KAEMPFE = {
   ),
   'hinweis-karte': [{ hand: FUENF, gegner: ['waschmaschine'], hinweise: true }, taste('1')],
   ...Object.fromEntries(
-    ['droht', 'mehrere', 'schwung', 'pirouette', 'bedingt', 'zustand', 'leckerli', 'stapel'].map((t) => [
-      `tipp-${t}`,
-      [
-        {
-          ...{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], schwung: 4, leckerli: ['wurstzipfel'] },
-          ...{ zug: [], ablage: ZEHN, maschinen: [{ zustaende: { matt: 2 } }], tipps: [t] },
-        },
+    ['droht', 'mehrere', 'schwung', 'pirouette', 'bedingt', 'attribut', 'zustand', 'leckerli', 'stapel'].map(
+      (t) => [
+        `tipp-${t}`,
+        [
+          {
+            ...{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], schwung: 4, leckerli: ['wurstzipfel'] },
+            ...{ zug: [], ablage: ZEHN, maschinen: [{ zustaende: { matt: 2 } }], tipps: [t] },
+            attribute: [['verbeult'], ['anfeuernd']],
+          },
+        ],
       ],
-    ]),
+    ),
   ),
   toedlich: [{ hand: FUENF, gegner: ['waschmaschine', 'waschmaschine'], kraft: 6, schutz: 0 }],
   sieg: [

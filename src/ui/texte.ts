@@ -474,6 +474,12 @@ export const HILFE = {
     ['laden', 'Lädt auf. Der nächste Schlag wird gross.'],
     ['pause', 'Tut nichts.'],
   ] as const,
+  attribute: 'Schilder an Maschinen',
+  attributListe: [
+    ['schwach', 'Macht sie schwächer.'],
+    ['stark', 'Macht sie stärker.'],
+    ['gruppe', 'Hilft den anderen Maschinen.'],
+  ] as const,
   zustaende: 'Zustände',
   zustaendeText: 'Hängen an Hunden und Maschinen. Antippen zeigt, was sie gerade bewirken.',
   hunde: 'Eigenheiten der Hunde',
@@ -644,6 +650,7 @@ export const KAMPF = {
   gegner: 'Maschinen',
   gegnerSagt: (name: string, kraft: number, max: number) => `${name}, Kraft ${kraft} von ${max}`,
   hatVor: 'Hat vor',
+  wartetNoch: 'Tut diese Runde noch nichts',
   keineZustaende: 'Keine Zustände.',
   ausgefallen: 'ausgefallen',
   ko: 'k.o.',
@@ -704,6 +711,8 @@ export const KAMPF = {
     pirouette: 'Eine Pirouette verbraucht den ganzen Schwung. Je mehr du hast, desto stärker wird sie.',
     bedingt:
       'Gestrichelte Symbole auf Karten gelten nur unter einer Bedingung. Welche, steht auf der grossen Karte.',
+    attribut:
+      'Jedes Schild ist eine Eigenheit: ▼\u00a0schwächt die Maschine, ▲\u00a0stärkt sie, ●━●\u00a0hilft den anderen. Antippen erklärt sie.',
     zustand: 'Kleine Symbole sind Zustände. Tippe die Maschine an, dann steht da, was sie bewirken.',
     schrott: 'Schrott nimmt nur Platz weg und ist nach dem Kampf fort. Ein Fluch bleibt.',
     leckerli: 'Ein Leckerli kostet keine Puste und wirkt einmal. Iss es, wenn es eng wird.',

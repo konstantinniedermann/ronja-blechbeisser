@@ -336,6 +336,112 @@
 .absicht.vorbei {
   opacity: 0;
 }
+/* Attribute: zwischen Tafel und Figur, je Wort ein Schild. Was nebeneinander nicht passt, steht in zwei Zeilen. */
+.g-attribute {
+  position: absolute;
+  z-index: 3;
+  top: 62px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 3px;
+  justify-content: center;
+  width: max-content;
+  padding-bottom: 2px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.g-attribute:empty,
+.gegner.aus .g-attribute {
+  display: none;
+}
+/* Das Thermometer steht darüber. */
+.kalt .g-attribute,
+.thermometer:not(:empty) ~ .g-attribute {
+  top: 80px;
+}
+.attribut {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 17px;
+  padding: 0 6px 0 4px;
+  border: 1.5px solid var(--attribut);
+  border-radius: 4px;
+  background: rgb(11 15 28 / 0.88);
+  color: var(--attribut);
+}
+.attribut b {
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.eng .attribut {
+  gap: 2px;
+  padding: 0 3px 0 2px;
+}
+.eng .attribut b {
+  font-size: 0.7rem;
+  letter-spacing: -0.01em;
+}
+/* Auch ohne Farbe verschieden: Pfeil nach unten, nach oben, zwei verbundene Punkte */
+:is(.attribut, .attributzeichen).schwach {
+  --attribut: #7be08a;
+}
+:is(.attribut, .attributzeichen).stark {
+  --attribut: #ff8f80;
+}
+:is(.attribut, .attributzeichen).gruppe {
+  --attribut: #8fc8ff;
+}
+.attributzeichen {
+  flex: none;
+  width: 8px;
+  height: 7px;
+  background: var(--attribut);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.attributzeichen.stark {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.attributzeichen.gruppe {
+  width: 11px;
+  background:
+    radial-gradient(circle closest-side, var(--attribut) 90%, transparent) 0 50% / 5px 5px no-repeat,
+    radial-gradient(circle closest-side, var(--attribut) 90%, transparent) 100% 50% / 5px 5px no-repeat,
+    linear-gradient(var(--attribut), var(--attribut)) 50% 50% / 7px 1.5px no-repeat;
+  clip-path: none;
+}
+/* Gross im Fenster und in der Hilfe */
+.eintrag > .attributzeichen,
+.zeile > .attributzeichen {
+  place-self: center;
+  width: 22px;
+  height: 19px;
+}
+.eintrag > .attributzeichen.gruppe,
+.zeile > .attributzeichen.gruppe {
+  width: 30px;
+  background-size:
+    12px 12px,
+    12px 12px,
+    18px 4px;
+}
+/* So breit wie die Symbole der anderen Zeilen */
+.zeile > .attributzeichen {
+  margin-inline: 9px;
+}
+.zeile > .attributzeichen.gruppe {
+  margin-inline: 5px;
+}
+.attributzeile + p {
+  margin-top: 12px;
+}
+.attributzeile strong {
+  text-transform: capitalize;
+}
 .g-figur {
   position: absolute;
   z-index: var(--tiefe);

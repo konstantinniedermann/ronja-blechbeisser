@@ -34,6 +34,8 @@ export interface Muster {
   schutz?: number
   gespieltImZug?: number
   zustaende?: Record<string, number>
+  /** Attribute je Maschine, von links */
+  attribute?: string[][]
   /** Abweichungen je Maschine, von links */
   maschinen?: { kraft?: number; schutz?: number; schwelle?: number; zustaende?: Record<string, number> }[]
   schnell?: boolean
@@ -104,7 +106,7 @@ export function baueLauf(m: Muster): Lauf {
   }
   if (m.gebiet) l.gebiet = m.gebiet
   tragGruppeEin(m)
-  starteKampf(l, 'muster', [])
+  starteKampf(l, 'muster', [], m.attribute)
   const k = l.kampf!
   for (const stapel of ['hand', 'zug', 'ablage', 'verbraucht'] as const) {
     const ids = m[stapel]

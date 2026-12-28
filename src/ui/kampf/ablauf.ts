@@ -11,6 +11,7 @@ import { wirktAufEins } from '../../sim/wirkung.ts'
 import { symbol } from '../bild.ts'
 import { beobachteVerborgene, el, knopf, schliesseFenster, schreibe, type Fenster } from '../dom.ts'
 import { fuerHund, KAMPF } from '../texte.ts'
+import { geberAmRundenende } from './attribute.ts'
 import { erstelleBewegung, type Kampfeinstellungen } from './bewegung.ts'
 import { erstelleBuehne } from './buehne.ts'
 import {
@@ -447,7 +448,16 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     const frist = (ms: number) => performance.now() + ms * bewegung.tempo()
     let bis = ['spiele', 'leckerli', 'waehle'].includes(befehl.art) ? frist(KARTE_HOECHSTENS) : Infinity
     let offen = ereignisse.filter((e) => LANGSAM.has(e.art)).length
-    for (const e of ereignisse) {
+    const geber = zugwechsel ? geberAmRundenende(vorher.kampf?.gegner ?? [], ereignisse) : null
+    let zuletzt = ''
+    for (const [i, e] of ereignisse.entries()) {
+      const von = geber?.get(i)
+      // Einmal je Maschine und Attribut, nicht für jede, der sie hilft
+      if (von && zuletzt !== `${von.nr} ${von.attribut}`) {
+        zuletzt = `${von.nr} ${von.attribut}`
+        await bewegung.warte(buehne.zeigeGeber(von))
+        if (gang !== mein) return
+      }
       o.ton?.ereignis(e, lage)
       let ms = buehne.zeige(e, nurEffekt)
       if (e.art === 'zugEnde') {
@@ -852,6 +862,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     const { tipps } = o
     const aufHand = k.hand.map((c) => karteDef(c.id, c.plus))
     const mitZustand = lebende().find((g) => Object.values(g.zustaende).some((n) => n > 0))
+    const mitAttribut = lebende().find((g) => g.attribute?.length)
     const schrottKarte = hand.flaeche.querySelector('.art-schrott, .art-fluch')
     const da: [Kampftipp, boolean, () => Stelle][] = [
       ['droht', !droht.hidden, () => ({ ...zugknopfStelle(droht), y: masse.zeile - 28 })],
@@ -863,6 +874,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
         ueberDerHand,
       ],
       ['bedingt', hand.flaeche.querySelector('.bedingt') !== null, ueberDerHand],
+      ['attribut', mitAttribut !== undefined, () => anMaschine('.g-attribute', mitAttribut?.nr)],
       ['zustand', mitZustand !== undefined, () => anMaschine('.zustaende', mitZustand?.nr)],
       ['schrott', schrottKarte !== null, ueberDerHand],
       [

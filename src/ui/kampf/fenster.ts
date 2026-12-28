@@ -1,5 +1,6 @@
 // Fenster im Kampf: Stapel, Maschine, Ronja, Relikt, Leckerli, offene Wahl.
 import {
+  attribut,
   GEBIETE,
   heldDef,
   karte as karteDef,
@@ -13,16 +14,19 @@ import { symbol, zustandssymbol } from '../bild.ts'
 import { el, knopf, oeffneFenster, type Fenster, type Kind } from '../dom.ts'
 import {
   absichttext,
+  attributtext,
   gebiettext,
   kartentext,
   leckerlitext,
+  maschinenname,
   relikttext,
   rueckwegtext,
   zustandstext,
 } from '../../daten/kartentext.ts'
 import { grosseKarte, kartenname, kleineKarte, textzeile, type Kartenwahl } from '../karte.ts'
-import { schwelleVon } from '../../sim/rechnen.ts'
+import { schwelleVon, wartetNoch } from '../../sim/rechnen.ts'
 import { KAMPF, ORTSREGEL } from '../texte.ts'
+import { attributzeichen } from './attribute.ts'
 import { eintrag } from './zeichen/bau.ts'
 
 const zu = KAMPF.schliessen
@@ -97,7 +101,7 @@ export function zeigeGegner(wohin: HTMLElement, lauf: Lauf, g: Gegner): Fenster 
   const d = MASCHINEN[g.id]
   const zug = d?.zuege[g.absicht.zug]
   return oeffneFenster(wohin, {
-    titel: d?.name ?? g.id,
+    titel: maschinenname(g.id, g.attribute),
     zu,
     inhalt: [
       el(
@@ -110,12 +114,21 @@ export function zeigeGegner(wohin: HTMLElement, lauf: Lauf, g: Gegner): Fenster 
       el(
         'div',
         'scroll',
+        ...(g.attribute ?? []).map((id) => {
+          const { art, stamm } = attribut(id)
+          return el(
+            'div',
+            'eintrag attributzeile',
+            attributzeichen(art),
+            el('p', {}, el('strong', {}, stamm), attributtext(id)),
+          )
+        }),
         d?.tipp ? el('p', '', d.tipp) : null,
         zug
           ? el(
               'div',
               'eintrag',
-              symbol(`absicht_${zug.absicht[0]}`),
+              symbol(`absicht_${wartetNoch(lauf.kampf, g) ? 'pause' : zug.absicht[0]}`),
               el('p', {}, el('strong', {}, KAMPF.hatVor), ...textzeile(absichttext(lauf, g.nr))),
             )
           : null,
