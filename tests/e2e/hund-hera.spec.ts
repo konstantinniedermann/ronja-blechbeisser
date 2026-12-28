@@ -123,19 +123,21 @@ for (const [breite, hoehe] of [
 ] as const)
   test.describe(`${breite}x${hoehe}`, () => {
     test.use({ viewport: { width: breite, height: hoehe } })
-    for (const gegner of [...[1, 2, 3, 4].map((n) => VIER.slice(0, n)), ['schnitter']])
-      for (const je of [1, 3, 5])
-        test(`${gegner.join(', ')}, je ${je} Bälle: alle zu sehen`, async ({ kampf }) => {
-          await kampf.oeffne({
+    test('ein bis vier Maschinen und ein Boss, je 1, 3 und 5 Bälle: alle zu sehen', async ({ kampf }) => {
+      await kampf.oeffne()
+      for (const gegner of [...[1, 2, 3, 4].map((n) => VIER.slice(0, n)), ['schnitter']])
+        for (const je of [1, 3, 5]) {
+          await kampf.wechsle({
             held: 'hera',
             gegner,
             hand: ['gelberBall', 'bring', 'wegducken'],
-            baelle: Array.from({ length: gegner.length * je }, (_, i) => ['gelberBall', i % gegner.length]),
+            baelle: baelle(gegner.length, je),
           })
           await kampf.stimmt()
           await expect(kampf.page.locator('.g-baelle:not(:empty)')).toHaveCount(gegner.length)
-          expect(await verdeckte(kampf)).toEqual([])
-        })
+          expect(await verdeckte(kampf), `${gegner.join(', ')}, je ${je}`).toEqual([])
+        }
+    })
   })
 
 /** Misst in der Seite, wie lange die Vorführung nach `los` dauert. */

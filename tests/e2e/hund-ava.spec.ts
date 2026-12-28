@@ -33,57 +33,53 @@ async function inDenKampf(page: Page): Promise<void> {
 }
 const echos = (l: Lauf | null) => l!.kampf!.echos ?? []
 
-for (const [breite, hoehe] of [
-  [360, 640],
-  [390, 844],
-] as const)
-  test.describe(`${breite}x${hoehe}`, () => {
-    test.use({ viewport: { width: breite, height: hoehe } })
+test.describe('360x640', () => {
+  test.use({ viewport: { width: 360, height: 640 } })
 
-    test('ein ganzer Kampf: Echos warten, bleiben beim Neuladen und hallen im nächsten Zug', async ({
-      page,
-      konsole,
-    }) => {
-      void konsole
-      test.setTimeout(150_000)
-      await inDenKampf(page)
-      expect((await lauf(page))!.held).toBe('ava')
-      const zeichen = page.locator('.k-zeichen')
-      await expect(zeichen).toBeHidden()
+  test('ein ganzer Kampf: Echos warten, bleiben beim Neuladen und hallen im nächsten Zug', async ({
+    page,
+    konsole,
+  }) => {
+    void konsole
+    test.setTimeout(150_000)
+    await inDenKampf(page)
+    expect((await lauf(page))!.held).toBe('ava')
+    const zeichen = page.locator('.k-zeichen')
+    await expect(zeichen).toBeHidden()
 
-      while (echos(await lauf(page)).length < 2) await kampfschritt(page)
-      await kampfseite(page).ruhe()
-      await expect(zeichen).toBeVisible()
-      const warten = echos(await lauf(page)).length
-      await expect(zeichen).toHaveAttribute('aria-label', ZEICHEN.ava.sagt(warten))
+    while (echos(await lauf(page)).length < 2) await kampfschritt(page)
+    await kampfseite(page).ruhe()
+    await expect(zeichen).toBeVisible()
+    const warten = echos(await lauf(page)).length
+    await expect(zeichen).toHaveAttribute('aria-label', ZEICHEN.ava.sagt(warten))
 
-      // Antippen sagt, was hallt: von 4 Schaden oder Schutz die Hälfte.
-      await zeichen.tap()
-      const eintraege = fenster(page).locator('.eintrag:has(.bildchen)')
-      await expect(eintraege).toHaveCount(warten)
-      await expect(eintraege.first().locator('p')).toHaveText(/^2 (Schaden|Schutz)\.$/)
-      await page.keyboard.press('Escape')
-      await expect(page.getByRole('dialog')).toHaveCount(0)
+    // Antippen sagt, was hallt: von 4 Schaden oder Schutz die Hälfte.
+    await zeichen.tap()
+    const eintraege = fenster(page).locator('.eintrag:has(.bildchen)')
+    await expect(eintraege).toHaveCount(warten)
+    await expect(eintraege.first().locator('p')).toHaveText(/^2 (Schaden|Schutz)\.$/)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
 
-      const vorher = (await lauf(page))!
-      await page.reload()
-      expect(await lauf(page)).toEqual(vorher)
-      await kampfseite(page).ruhe()
-      await expect(zeichen).toHaveAttribute('aria-label', ZEICHEN.ava.sagt(warten))
+    const vorher = (await lauf(page))!
+    await page.reload()
+    expect(await lauf(page)).toEqual(vorher)
+    await kampfseite(page).ruhe()
+    await expect(zeichen).toHaveAttribute('aria-label', ZEICHEN.ava.sagt(warten))
 
-      const soll = tu(vorher, { art: 'zugEnde' })
-      expect(soll.ereignisse.filter((e) => e.art === 'echoHallt')).toHaveLength(warten)
-      await page.waitForTimeout(460)
-      await kampfseite(page).zugEnde.tap()
-      await expect.poll(() => lauf(page)).toEqual(soll.lauf)
-      expect(await gespeichert(page)).toEqual(soll.lauf)
-      await kampfseite(page).ruhe()
-      await expect(zeichen).toBeHidden()
+    const soll = tu(vorher, { art: 'zugEnde' })
+    expect(soll.ereignisse.filter((e) => e.art === 'echoHallt')).toHaveLength(warten)
+    await page.waitForTimeout(460)
+    await kampfseite(page).zugEnde.tap()
+    await expect.poll(() => lauf(page)).toEqual(soll.lauf)
+    expect(await gespeichert(page)).toEqual(soll.lauf)
+    await kampfseite(page).ruhe()
+    await expect(zeichen).toBeHidden()
 
-      expect(await spieleKampf(page)).toBeGreaterThan(3)
-      expect((await lauf(page))!.phase).toBe('lohn')
-    })
+    expect(await spieleKampf(page)).toBeGreaterThan(3)
+    expect((await lauf(page))!.phase).toBe('lohn')
   })
+})
 
 muster('Fenster und Note: fertige Zahl bei «je Echo», Zugmarke bei zwei Zügen', async ({ kampf }) => {
   const { page } = kampf

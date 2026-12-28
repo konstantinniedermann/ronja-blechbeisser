@@ -94,10 +94,9 @@ test('alle neuen Gruppen stehen auf 360x640 frei nebeneinander, in jeder Haltung
   test.setTimeout(180_000)
   const { page } = kampf
   await page.setViewportSize({ width: 360, height: 640 })
+  await kampf.oeffne()
   for (const g of Object.values(GRUPPEN).filter((x) => x.gebiet)) {
-    // Die Musterseite merkt sich den Kampf sonst über das Neuladen.
-    await page.evaluate(() => sessionStorage.clear()).catch(() => {})
-    await kampf.oeffne({ gruppe: g.id, gebiet: g.gebiet!, akt: g.akt })
+    await kampf.wechsle({ gruppe: g.id, gebiet: g.gebiet!, akt: g.akt })
     await kampf.stimmt()
     const balken = await page
       .locator('.gegner .balken')

@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test'
 import { KARTEN } from '../../src/daten/index.ts'
 import { erlaubtKampf } from '../../src/sim/kampf.ts'
 import { tu } from '../../src/sim/lauf.ts'
+import { gebietVon } from '../../src/sim/orte.ts'
 import type { Lauf } from '../../src/sim/typen.ts'
 import { EINSTELLUNGEN, ENDE, KAMPF, KOPF, LOHN, MENUE, TITEL } from '../../src/ui/texte.ts'
 import { expect, test } from './ablage.ts'
@@ -576,12 +577,16 @@ test('nach dem Kampf bleiben keine Lauscher, Uhren und Bewegungen zurück', asyn
 })
 
 test(
-  'ein ganzer Lauf vom Titel bis zum Sieg mit echten Kämpfen, nur über Tippen',
+  'ein ganzer Lauf vom Titel bis zum Sieg mit echten Kämpfen, nur über Tippen und Ziehen',
   AUCH_LIVE,
   async ({ page, konsole }) => {
     void konsole
     test.setTimeout(1_500_000)
     page.setDefaultTimeout(20_000)
+    const fehlt: string[] = []
+    page.on('response', (r) => {
+      if (r.status() >= 400) fehlt.push(`${r.status()} ${r.url()}`)
+    })
     // Immer derselbe Lauf, und zwar einer mit Reserve: Auch wer immer nur angreift, behält über die Hälfte der Kraft.
     await page.addInitScript(() => (Math.random = () => 0.45))
     await page.goto('./?test')
@@ -596,18 +601,29 @@ test(
       const b = window.__blech!
       b.setze({ ...b.lauf()!, kraft: 500, maxKraft: 500 })
     })
+    expect(await lauf(page)).toMatchObject({ held: 'ronja', stufe: 0, eigenerSeed: false })
     const bosse: string[] = []
+    const gebiete = new Set<string>()
     let kaempfe = 0
     const besucht = await spieleLauf(page, async () => {
-      const { gruppe, art } = (await lauf(page))!.kampf!
+      const l = (await lauf(page))!
+      const { gruppe, art } = l.kampf!
+      gebiete.add(gebietVon(l))
       kaempfe++
       if (art === 'boss') bosse.push(gruppe)
-      expect(await spieleKampf(page)).toBeGreaterThan(0)
+      expect(await spieleKampf(page, true)).toBeGreaterThan(0)
       expect((await lauf(page))!.phase).not.toBe('niederlage')
     })
     expect(new Set(bosse).size).toBe(3)
     expect(kaempfe).toBeGreaterThanOrEqual(6)
     for (const was of ['akt1', 'akt2', 'akt3', 'kampf', 'boss']) expect([...besucht]).toContain(was)
+    // Beim ersten Mal sind es die gewohnten Gebiete; die neuen kommen in laeufe.spec.ts vor.
+    expect([...gebiete]).toEqual(['garten', 'dorf', 'werk'])
     expect(await lauf(page)).toMatchObject({ phase: 'sieg', zaehler: { bosse: 3 } })
+    const { helden } = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('ronja-blechbeisser:test:fortschritt')!) as { helden: object },
+    )
+    expect(helden).toMatchObject({ ronja: { laeufe: 1, siege: 1, gewonnen: 0 } })
+    expect(fehlt).toEqual([])
   },
 )

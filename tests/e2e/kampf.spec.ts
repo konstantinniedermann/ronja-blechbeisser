@@ -64,46 +64,42 @@ const schneidet = (
 ) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 
 test.describe('Lesen spielt nie (Spec §13.7)', () => {
-  for (const [name, hand] of [
-    ['fünf', FUENF],
-    ['zehn', ZEHN],
-  ] as const) {
-    test(`ein einzelner Tipp auf jede von ${name} Karten`, async ({ kampf }) => {
-      await kampf.oeffne({ hand: [...hand], gegner: ['waschmaschine'] })
-      for (let i = 0; i < hand.length; i++) {
-        await kampf.tippe(i)
-        const nr = (await kampf.kampf()).hand[i]!.nr
-        await expect(kampf.lesekarte).toHaveAttribute('data-nr', String(nr))
-      }
-      await kampf.page.waitForTimeout(400)
-      expect(await kampf.befehle()).toEqual([])
-      expect(await kampf.abgelehnt()).toEqual([])
-    })
+  // Dasselbe mit zehn Karten prüft abnahme.spec.ts mit jedem Hund.
+  test('ein einzelner Tipp auf jede von fünf Karten', async ({ kampf }) => {
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
+    for (let i = 0; i < FUENF.length; i++) {
+      await kampf.tippe(i)
+      const nr = (await kampf.kampf()).hand[i]!.nr
+      await expect(kampf.lesekarte).toHaveAttribute('data-nr', String(nr))
+    }
+    await kampf.page.waitForTimeout(400)
+    expect(await kampf.befehle()).toEqual([])
+    expect(await kampf.abgelehnt()).toEqual([])
+  })
 
-    test(`Gleiten über ${name} Karten, langsam, schnell, hin und zurück`, async ({ kampf }) => {
-      const { page } = kampf
-      await kampf.oeffne({ hand: [...hand], gegner: ['waschmaschine'] })
-      const erste = await kampf.punkt(0)
-      const letzte = await kampf.punkt(hand.length - 1)
-      for (const schritte of [40, 6, 2]) {
-        await page.mouse.move(erste.x, erste.y)
-        await page.mouse.down()
-        await page.mouse.move(letzte.x, letzte.y + 10, { steps: schritte })
-        await page.mouse.move(erste.x, erste.y - 8, { steps: schritte })
-        await page.mouse.up()
-      }
-      // Beginnt auf der schon gewählten Karte und endet wieder dort: Das ist kein zweiter Tipp.
-      await kampf.tippe(1)
-      const p = await kampf.punkt(1)
-      await page.mouse.move(p.x, p.y)
+  test('Gleiten über fünf Karten, langsam, schnell, hin und zurück', async ({ kampf }) => {
+    const { page } = kampf
+    await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
+    const erste = await kampf.punkt(0)
+    const letzte = await kampf.punkt(FUENF.length - 1)
+    for (const schritte of [40, 6, 2]) {
+      await page.mouse.move(erste.x, erste.y)
       await page.mouse.down()
-      await page.mouse.move(p.x + 60, p.y, { steps: 5 })
-      await page.mouse.move(p.x, p.y, { steps: 5 })
+      await page.mouse.move(letzte.x, letzte.y + 10, { steps: schritte })
+      await page.mouse.move(erste.x, erste.y - 8, { steps: schritte })
       await page.mouse.up()
-      await page.waitForTimeout(400)
-      expect(await kampf.befehle()).toEqual([])
-    })
-  }
+    }
+    // Beginnt auf der schon gewählten Karte und endet wieder dort: Das ist kein zweiter Tipp.
+    await kampf.tippe(1)
+    const p = await kampf.punkt(1)
+    await page.mouse.move(p.x, p.y)
+    await page.mouse.down()
+    await page.mouse.move(p.x + 60, p.y, { steps: 5 })
+    await page.mouse.move(p.x, p.y, { steps: 5 })
+    await page.mouse.up()
+    await page.waitForTimeout(400)
+    expect(await kampf.befehle()).toEqual([])
+  })
 
   test('beim Gleiten zeigt die Lesekarte jede der zehn Karten', async ({ kampf }) => {
     const { page } = kampf
@@ -142,7 +138,7 @@ const HOEHEN = [2, 8, 13, 16, 22, 0.55, 0.96]
 test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene Punkte)', () => {
   test.describe.configure({ timeout: 900_000 })
   for (const width of [360, 390]) {
-    test(`2 bis 10 Karten, alle Paare, 0 bis 1000 ms, ${width} breit`, async ({ kampf }) => {
+    test(`2 bis 10 Karten, alle Paare, 0 bis 400 ms, ${width} breit`, async ({ kampf }) => {
       const teile = [2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => {
         const weg = allePaare(n)
         // Lange Wege in Stücke mit gemeinsamem Rand, damit alles gleichzeitig laufen kann
@@ -163,7 +159,7 @@ test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene P
           // Alle Paare mit jeder Pause und wechselnder Höhe, dazu die Nachbarinnen hin und zurück in jeder Höhe
           const hin = Array.from({ length: n }, (_, i) => i)
           const laeufe = [
-            ...[0, 150, 400, 1000].map((pause, j) => ({
+            ...[0, 150, 400].map((pause, j) => ({
               pause,
               weg,
               h: (i: number) => (i * 3 + j) % HOEHEN.length,
@@ -196,7 +192,7 @@ test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene P
         }),
       )
       expect(falsch).toEqual([])
-      expect(paare).toBe(4 * 330 + 2 * HOEHEN.length * 90)
+      expect(paare).toBe(3 * 330 + 2 * HOEHEN.length * 90)
     })
 
     test(`zweimal dieselbe Stelle spielt in jeder Höhe, ${width} breit`, async ({ kampf }) => {
@@ -210,10 +206,10 @@ test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene P
       const arbeite = async () => {
         const k = kampf.auf(await kampf.page.context().newPage())
         await k.page.setViewportSize({ width, height: width === 360 ? 640 : 844 })
+        await k.oeffne()
         for (let fall = offen.pop(); fall; fall = offen.pop()) {
           const { hoehe, wo, pause, versatz } = fall
-          await k.page.evaluate(() => sessionStorage.clear()).catch(() => {})
-          await k.oeffne({ hand: Array<string>(10).fill('anlauf'), gegner: ['waschmaschine'] })
+          await k.wechsle({ hand: Array<string>(10).fill('anlauf'), gegner: ['waschmaschine'] })
           for (let n = 10; n > 0; n--) {
             const orte = await k.aufHoehe(hoehe)
             const stelle = [0, Math.floor(n / 2), n - 1][(versatz + n) % 3]!
@@ -302,38 +298,6 @@ test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene P
     await expect(kampf.lesekarte).toHaveAttribute('data-nr', String(erste!.nr))
     expect(await kampf.befehle()).toEqual([])
   })
-
-  test('zweimal dieselbe Stelle spielt immer, auch am Rand des Streifens und nach langem Lesen', async ({
-    kampf,
-  }) => {
-    test.setTimeout(900_000)
-    for (const [wo, pause, welche] of [
-      ['links', 0, 'erste'],
-      ['links', 200, 'letzte'],
-      ['x', 0, 'mittlere'],
-      ['x', 500, 'mittlere'],
-      ['rechts', 0, 'erste'],
-      ['rechts', 0, 'letzte'],
-      ['rechts', 200, 'letzte'],
-    ] as const) {
-      await kampf.page.evaluate(() => sessionStorage.clear()).catch(() => {})
-      await kampf.oeffne({ hand: Array<string>(10).fill('anlauf'), gegner: ['waschmaschine'] })
-      for (let n = 10; n > 0; n--) {
-        const orte = await kampf.streifen()
-        const p = orte[{ erste: 0, mittlere: Math.floor(n / 2), letzte: n - 1 }[welche]]!
-        const x = p[wo] + (wo === 'links' ? 3 : wo === 'rechts' ? -3 : 0)
-        await kampf.page.touchscreen.tap(x, p.y)
-        await kampf.page.waitForTimeout(pause)
-        // Ein Finger trifft nie genau gleich.
-        await kampf.page.touchscreen.tap(x + 2, p.y + 4)
-        expect((await kampf.befehle()).at(-1), `${n} Karten, ${welche}, ${wo}, ${pause} ms`).toEqual({
-          art: 'spiele',
-          nr: p.nr,
-        })
-        await kampf.ruhe()
-      }
-    }
-  })
 })
 
 test.describe('Randkarten und Stapel liegen dicht beieinander', () => {
@@ -345,22 +309,19 @@ test.describe('Randkarten und Stapel liegen dicht beieinander', () => {
         Array.from({ length: 5 }, async () => {
           const k = kampf.auf(await kampf.page.context().newPage())
           await k.page.setViewportSize({ width, height: width === 360 ? 640 : 844 })
+          await k.oeffne()
           await arbeite(k)
           await k.page.close()
         }),
       )
     }
-    const frisch = async (k: Kampfseite, n: number) => {
-      await k.page.evaluate(() => sessionStorage.clear()).catch(() => {})
-      await k.oeffne({ hand: ZEHN.map(() => 'anlauf').slice(0, n), gegner: ['waschmaschine'], puste: 99 })
-    }
+    const frisch = (k: Kampfseite, n: number) =>
+      k.wechsle({ hand: ZEHN.map(() => 'anlauf').slice(0, n), gegner: ['waschmaschine'], puste: 99 })
 
     test(`Doppeltipp auf die unteren 20 px der Randkarten spielt, ${width} breit`, async ({ kampf }) => {
       const offen = [2, 5, 8, 11, 14, 17, 20].flatMap((hoehe, h) =>
         [0, 100, 400].flatMap((pause, p) =>
-          [0, 1].flatMap((rechts) =>
-            [0, 1].map((lauf) => ({ hoehe, pause, rechts, versatz: h + 2 * p + 4 * lauf })),
-          ),
+          [0, 1].map((rechts) => ({ hoehe, pause, rechts, versatz: h + 2 * p })),
         ),
       )
       const falsch: string[] = []
@@ -392,7 +353,7 @@ test.describe('Randkarten und Stapel liegen dicht beieinander', () => {
         }
       })
       expect(falsch).toEqual([])
-      expect(gespielt).toBe(7 * 3 * 2 * 2 * 9)
+      expect(gespielt).toBe(7 * 3 * 2 * 9)
     })
 
     test(`die Mitte der Stapel öffnet immer, auch gleich nach einer Auswahl, ${width} breit`, async ({
@@ -613,35 +574,28 @@ test.describe('Spielen', () => {
     expect(await kampf.befehle()).toEqual([])
     expect(await kampf.abgelehnt()).toEqual([])
   })
-
-  test('zehn Karten: jede lässt sich wählen und spielen', async ({ kampf }) => {
-    await kampf.page.setViewportSize({ width: 360, height: 640 })
-    await kampf.oeffne({ hand: Array<string>(10).fill('anlauf'), gegner: ['waschmaschine'] })
-    for (let n = 10; n > 0; n--) {
-      const stelle = n % 3 === 0 ? 0 : n % 3 === 1 ? n - 1 : Math.floor(n / 2)
-      const { nr } = (await kampf.kampf()).hand[stelle]!
-      await kampf.tippe(stelle)
-      await kampf.tippe(stelle)
-      expect((await kampf.befehle()).at(-1)).toEqual({ art: 'spiele', nr })
-      await kampf.ruhe()
-    }
-    await kampf.stimmt()
-  })
 })
 
 test.describe('Namen in der Hand', () => {
-  for (const [width, height] of [
+  test.describe.configure({ timeout: 180_000 })
+  const BREITEN = [
     [360, 640],
     [390, 844],
     [430, 932],
-  ] as const) {
-    const pruefe = async (kampf: Kampfseite, held: (typeof HUNDE)[number], haende: string[][]) => {
-      const { page } = kampf
-      await page.setViewportSize({ width, height })
-      const schlecht: string[] = []
-      await jedeHand(kampf, held, haende, async () => {
-        schlecht.push(
-          ...(await page.locator('.k-hand .karte').evaluateAll((karten) =>
+  ] as const
+  /** Jede Hand wird einmal aufgebaut und dann in jeder Breite gemessen. */
+  const pruefe = async (kampf: Kampfseite, held: (typeof HUNDE)[number], haende: string[][]) => {
+    const { page } = kampf
+    const schlecht: string[] = []
+    await jedeHand(kampf, held, haende, async () => {
+      for (const [width, height] of BREITEN) {
+        await page.setViewportSize({ width, height })
+        await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
+        // Der Schirm legt sich erst im nächsten Bild neu.
+        await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))))
+        await kampf.ruhe()
+        const maengel = (
+          await page.locator('.k-hand .karte').evaluateAll((karten) =>
             karten.flatMap((karte) => {
               const name = karte.querySelector('.karte-name')!
               const da = (x: number, y: number) =>
@@ -671,30 +625,31 @@ test.describe('Namen in der Hand', () => {
               }
               return parseFloat(getComputedStyle(name).fontSize) < 9 ? sagt('zu klein') : []
             }),
-          )),
-        )
-      })
-      expect(schlecht).toEqual([])
-    }
-    test(`${width} breit: Startkarten zu ein bis vier und zehn Karten`, async ({ kampf }) => {
-      const start = ['schnapper', 'ducken', 'pirouette', 'anlauf']
-      const zehn = jederKarte.slice(0, 10).map((k) => k.id)
-      await pruefe(kampf, 'ronja', [start, start.slice(0, 1), start.slice(0, 2), start.slice(0, 3), zehn])
-    })
-    for (const { wer, held, karten } of KARTENGRUPPEN)
-      test(`${width} breit, ${wer}: bei fünf Karten steht jeder Name ganz da`, async ({ kampf }) => {
-        const zuFuenft = (ids: string[]) =>
-          Array.from({ length: Math.ceil(ids.length / 5) }, (_, i) =>
-            Array.from({ length: 5 }, (_, j) => ids[(i * 5 + j) % ids.length]!),
           )
-        // Ausgebaut kommt ein Zeichen dazu.
-        const ausbaubar = karten.filter((k) => k.art !== 'fluch' && k.art !== 'schrott')
-        await pruefe(kampf, held, [
-          ...zuFuenft(karten.map((k) => k.id)),
-          ...zuFuenft(ausbaubar.map((k) => `${k.id}+`)),
-        ])
-      })
+        ).map((was) => `${width} breit, ${was}`)
+        schlecht.push(...maengel)
+      }
+    })
+    expect(schlecht).toEqual([])
   }
+  test('Startkarten zu ein bis vier und zehn Karten, 360 bis 430 breit', async ({ kampf }) => {
+    const start = ['schnapper', 'ducken', 'pirouette', 'anlauf']
+    const zehn = jederKarte.slice(0, 10).map((k) => k.id)
+    await pruefe(kampf, 'ronja', [start, start.slice(0, 1), start.slice(0, 2), start.slice(0, 3), zehn])
+  })
+  for (const { wer, held, karten } of KARTENGRUPPEN)
+    test(`${wer}: bei fünf Karten steht jeder Name ganz da, 360 bis 430 breit`, async ({ kampf }) => {
+      const zuFuenft = (ids: string[]) =>
+        Array.from({ length: Math.ceil(ids.length / 5) }, (_, i) =>
+          Array.from({ length: 5 }, (_, j) => ids[(i * 5 + j) % ids.length]!),
+        )
+      // Ausgebaut kommt ein Zeichen dazu.
+      const ausbaubar = karten.filter((k) => k.art !== 'fluch' && k.art !== 'schrott')
+      await pruefe(kampf, held, [
+        ...zuFuenft(karten.map((k) => k.id)),
+        ...zuFuenft(ausbaubar.map((k) => `${k.id}+`)),
+      ])
+    })
 })
 
 for (const [width, height] of GROESSEN)

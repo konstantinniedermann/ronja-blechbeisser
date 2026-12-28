@@ -137,10 +137,11 @@ for (const [breite, hoehe] of [
 
     for (const held of ['ronja', 'gaius', 'hera', 'yuki', 'ivy', 'ava', 'tschiggi'] as const)
       test(`${held}: verdeckt keinen Ball, bei einer bis vier Maschinen`, async ({ kampf }) => {
+        await kampf.oeffne()
         for (const n of [1, 2, 3, 4])
           for (const gegner of [VIER.slice(0, n), Array<string>(n).fill('maehroboter')]) {
             const baelle = Array.from({ length: n * 3 }, (_, i) => ['pBall', i % n] as [string, number])
-            await kampf.oeffne({ held, hand: ['ducken'], gegner, baelle })
+            await kampf.wechsle({ held, hand: ['ducken'], gegner, baelle })
             await expect(kampf.page.locator('.g-baelle img')).toHaveCount(n * 3)
             expect(await verdeckt(kampf.page), gegner.join()).toEqual([])
           }

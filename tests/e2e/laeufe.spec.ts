@@ -17,7 +17,6 @@ test.describe.configure({ timeout: 1_500_000 })
 
 const KRAFT = 2000
 const FORTSCHRITT = 'ronja-blechbeisser:test:fortschritt'
-const GEWOHNT = ['garten', 'dorf', 'werk']
 const BOSSE = ['bossSchnitter', 'bossKehrmaschine', 'bossWerk']
 
 /** Seite mit diesem Fortschritt und festem Würfel; meldet jede Antwort ab 400 am Ende des Tests. */
@@ -86,23 +85,23 @@ async function spiele(
 }
 
 /**
- * `wurf` bestimmt den Lauf. `kommtVor`: Zusammen sind das alle sechs Gebiete. Ändern sich Karten oder Maschinen, kann ein
+ * Ronjas Lauf steht in zusammenspiel.spec.ts, Ava spielt unten den Endlos-Lauf und Tschiggi den mit eigenen Regeln.
+ * `wurf` bestimmt den Lauf. `kommtVor`: Mit Ronjas Lauf sind das alle sechs Gebiete. Ändern sich Karten oder Maschinen, kann ein
  * Lauf anders verlaufen und später andere Gebiete treffen; dann hier einen passenden Wurf suchen.
  */
-const HUNDE: Record<HeldId, { wurf: number; kommtVor: string[] }> = {
-  ronja: { wurf: 0.45, kommtVor: GEWOHNT },
+const HUNDE: Partial<Record<HeldId, { wurf: number; kommtVor: string[] }>> = {
   gaius: { wurf: 0.85, kommtVor: [] },
   hera: { wurf: 0.08, kommtVor: [] },
   yuki: { wurf: 0.28, kommtVor: ['wald', 'bach', 'pass'] },
   ivy: { wurf: 0.46, kommtVor: [] },
-  ava: { wurf: 0.07, kommtVor: [] },
-  tschiggi: { wurf: 0.13, kommtVor: [] },
 }
-for (const [held, { wurf, kommtVor }] of Object.entries(HUNDE) as [HeldId, (typeof HUNDE)[HeldId]][])
+for (const [held, { wurf, kommtVor }] of Object.entries(HUNDE) as [
+  HeldId,
+  { wurf: number; kommtVor: string[] },
+][])
   test(`${held}: ein ganzer Lauf vom Titel bis zum Sieg`, AUCH_LIVE, async ({ page, konsole }) => {
     void konsole
-    // Ronja beginnt ganz von vorn; für die anderen sind alle Hunde und Gebiete offen.
-    const fehlt = await oeffneTitel(page, wurf, held === 'ronja' ? {} : { hunde: HUNDEFOLGE, bosse: BOSSE })
+    const fehlt = await oeffneTitel(page, wurf, { hunde: HUNDEFOLGE, bosse: BOSSE })
     await tippe(knopf(page, TITEL.neu))
     await tippe(page.locator(`[data-hund=${held}]`))
     await tippe(page.locator('.fuss .haupt'))
@@ -173,7 +172,10 @@ test(
     expect(l).toMatchObject({ held: 'tschiggi', stufe: 3, modus: 'eigen', eigenerSeed: true })
     expect([...l.schalter!].sort()).toEqual([...regeln].sort())
     expect(l.relikte).toHaveLength(4)
-    await spiele(page)
+    const { gebiete, bosse: besiegt } = await spiele(page)
+    expect(gebiete).toHaveLength(3)
+    expect(besiegt).toHaveLength(3)
+    expect(await lauf(page)).toMatchObject({ held: 'tschiggi', phase: 'sieg', zaehler: { bosse: 3 } })
     await expect(page.locator('.fortgang')).toContainText(MODUS.eigen)
     await expect(knopf(page, ENDLOS.weiter)).toHaveCount(0)
     const { punkte, hunde, bosse, helden } = await fortschritt(page)
@@ -196,9 +198,13 @@ test(
     await tippe(knopf(page, TITEL.neu))
     await tippe(page.locator('[data-hund=ava]'))
     await tippe(page.locator('.fuss .haupt'))
-    await staerke(page)
-    await spiele(page)
+    expect(await staerke(page)).toMatchObject({ held: 'ava', stufe: 0, eigenerSeed: false })
+    const bisSieg = await spiele(page)
+    expect(bisSieg.gebiete).toHaveLength(3)
+    expect(bisSieg.bosse).toHaveLength(3)
+    expect(await lauf(page)).toMatchObject({ held: 'ava', phase: 'sieg', zaehler: { bosse: 3 } })
     const gebucht = await fortschritt(page)
+    expect(gebucht.helden.ava).toMatchObject({ laeufe: 1, siege: 1, gewonnen: 0 })
     await tippe(knopf(page, ENDLOS.weiter))
     await expect(page.locator('.lohn')).toBeVisible()
     const { bosse } = await spiele(page, (l) => l.endlos === 2 && l.reihe >= 1 && l.phase === 'weg')
