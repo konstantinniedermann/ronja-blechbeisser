@@ -11,6 +11,7 @@ Ein Lauf führt durch drei Akte, am Ende von jedem wartet ein Boss. Schläft dei
 - Jeder Zug gibt fünf Karten und drei **Puste**. Oben links auf der Karte steht, was sie kostet.
 - Eine Karte antippen zeigt sie gross. Nochmals antippen spielt sie, hochziehen auch. Stehen mehrere Maschinen da, tippst du bei einem Angriff eine davon an.
 - Über jeder Maschine steht, was sie als Nächstes tut. Eine Zahl beim Stern ist Schaden: Dagegen hilft **Schutz**, er hält bis zu deinem nächsten Zug.
+- Schilder wie «verbeult» oder «anfeuernd» sagen, was an einer Maschine besonders ist: Manche ist schwächer, manche stärker, manche hilft den anderen.
 - Jeder Hund kann etwas Eigenes, siehe unten. Ronja sammelt mit jeder Karte **Schwung**, Pirouetten verbrauchen allen auf einmal.
 - Unterstrichene Wörter erklären sich beim Antippen, Maschinen und Relikte ebenso.
 
@@ -20,10 +21,10 @@ Ein Lauf führt durch drei Akte, am Ende von jedem wartet ein Boss. Schläft dei
 |---|---|---|
 | Ronja | 72 | Jede Karte gibt Schwung, Pirouetten entladen ihn auf einen Schlag. |
 | Gaius | 84 | Behält einen Teil seines Schutzes. Rempler machen die Hälfte davon zu Schaden. |
-| Hera | 66 | Geworfene Bälle bleiben liegen. «Bring!» holt sie zurück, und jeder trifft nochmals. |
+| Hera | 72 | Geworfene Bälle bleiben liegen. «Bring!» holt sie zurück, und jeder trifft nochmals. |
 | Yuki | 70 | Macht Maschinen nass. Ein Kurzschluss springt auf alle nassen über. |
 | Ivy | 64 | Frost macht Maschinen schwächer, bis sie einfrieren und aussetzen. |
-| Ava | 68 | Karten mit Echo wirken im nächsten Zug nochmals, mit halber Kraft. |
+| Ava | 74 | Karten mit Echo wirken im nächsten Zug nochmals, mit halber Kraft. |
 | Tschiggi | 74 | Vergräbt Karten. Zwei Züge später tauchen sie verstärkt und gratis wieder auf. |
 
 Du beginnst mit Ronja. Wer einen Boss zum ersten Mal besiegt, bekommt einen neuen Hund dazu, sonst alle zwei beendeten Läufe. Besiegte Bosse öffnen ausserdem neue Orte: Wald, Bach und Pass.
@@ -41,7 +42,7 @@ Du beginnst mit Ronja. Wer einen Boss zum ersten Mal besiegt, bekommt einen neue
 | Kampf | Knochen, eine von drei Karten, manchmal ein Leckerli |
 | Harter Kampf | stärkere Maschinen, dafür zusätzlich ein Relikt |
 | Schlafplatz | Kraft zurück oder eine Karte ausbauen |
-| Marktstand | Karten, Relikte und Leckerli gegen Knochen; Karten loswerden |
+| Marktstand | Karten, günstige kleine Relikte und Leckerli gegen Knochen, manchmal etwas Seltenes; Karten loswerden |
 | Fundkiste | ein Relikt |
 | Spur | eine Begegnung, meistens mit Wahl |
 

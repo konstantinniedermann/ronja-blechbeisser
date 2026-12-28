@@ -158,7 +158,7 @@ Feste oder leicht zufällige Muster, die man lernen kann, nie dreimal dieselbe H
 | 2 | dazu Maschinen aus Akt 1 | | in gemischten Gruppen; die Mikrowelle gibt anderen 8 Schutz |
 | 2 hart | Kühlschrank | 130 | Eisfach: erste Karte jedes Zugs kostet +1; wirft 2 Toaster aus |
 | 2 Boss | Die Kehrmaschine | 390 | saugt jede 3. Runde 2 Handkarten ein, sie kommen zurück, wenn sie 12 Schaden nimmt; ruft Toaster und bekommt dabei 3 Biss |
-| 3 | verstärkte Fassungen und neue Gruppen | bis ×1.9 | dazu Laufband (109, beschleunigt andere) und Presse (160, droht zwei Runden, dann 44), beides bei Stärke 1.6 |
+| 3 | verstärkte Fassungen und neue Gruppen | bis ×2 | dazu Laufband (109, beschleunigt andere) und Presse (160, droht zwei Runden, dann 44), beides bei Stärke 1.6 |
 | 3 hart | Doppelschicht (Backofen und Boiler) | 2× 100 | stirbt einer, bekommt der andere 5 Biss |
 | 3 Boss | Das Werk | 450 | beginnt sanft und wird immer stärker: Phase 1 Schild (10 Schutz je Runde), Phase 2 wirft Maschinen aus, Phase 3 ohne Schutz, 5 Biss mehr je Runde |
 
@@ -179,7 +179,8 @@ Die Zahlen gelten bei Stärke 1. Jede Gruppe hat eine eigene Stärke (`staerke` 
 - Es kommen nur gemessene Fassungen vor, die höchstens 15 % (mindestens 2 Punkte) vom Ziel abweichen. Zuerst wird die Gruppe gewählt, nichts Gesehenes, solange es Neues gibt, dann ihre Fassung.
 - 60 bis 75 % der gewöhnlichen Kämpfe haben Attribute, am Anfang weniger. Früh überwiegt Schwächendes, spät Stärkendes.
 - Eine Spur, aus der ein Kampf wird, bringt die Gruppe aus ihrer Geschichte, wenn sie zur Reihe passt, sonst eine mit derselben Maschine, sonst eine beliebige passende.
-- Im Endlos gelten die Ziele von Akt 3, der Zuschlag kommt obendrauf. Sind dort weniger als drei Gruppen passend, dürfen sie bis 25 % abweichen. Stufen und Eigene Regeln ebenso.
+- Im Endlos gelten die Ziele von Akt 3, der Zuschlag kommt obendrauf. Sind dort weniger als drei Gruppen passend, dürfen sie bis 25 % abweichen. Die Zuschläge aus Stufen und Eigenen Regeln kommen ebenfalls obendrauf, das weite Band gilt für sie nicht.
+
 **Stufen (Etappe 1: 0 bis 5, Etappe 2: bis 10):** Jede gewonnene Stufe öffnet die nächste. 1 mehr harte Kämpfe und alle Maschinen ausser den Bossen +10 % Schaden, 2 Gegner +4 % Kraft, 3 Bosse +10 % Schaden, 4 Schlafen heilt 15 %, 5 Start mit einem Fluch; 6 bis 10 legt Etappe 2 fest.
 
 ## 9. Bedienung und Bild
