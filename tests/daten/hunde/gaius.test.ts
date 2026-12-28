@@ -67,8 +67,8 @@ describe('Rempler: [Karte, Schutz, Schaden je Maschine, Schutz danach]', () => {
     ['schubs+', 10, [10, 0, 0], 5],
     ['abrissbirne', 20, [30, 0, 0], 10],
     ['abrissbirne+', 20, [40, 0, 0], 10],
-    ['erdrutsch', 10, [22, 22, 22], 5],
-    ['erdrutsch+', 10, [26, 26, 26], 5],
+    ['erdrutsch', 10, [24, 24, 24], 5],
+    ['erdrutsch+', 10, [29, 29, 29], 5],
   ])('%s bei %i Schutz', (id, schutz, verlust, rest) => {
     const p = nach(id, { ...DREI, schutz })
     expect([p.verlust(), p.k.schutz]).toEqual([verlust, rest])
@@ -87,11 +87,11 @@ describe('Rempler: [Karte, Schutz, Schaden je Maschine, Schutz danach]', () => {
     expect([p.verlust(), p.k.schutz]).toEqual([[16], 5])
   })
 
-  it('Unbeirrbar gilt für alle Rempler dieses Zugs, danach nicht mehr; ausgebaut bleibt er', () => {
+  it('Unbeirrbar gilt für alle Rempler dieses Zugs, danach nicht mehr; ausgebaut dazu 5 Schutz', () => {
     const p = gaius({ hand: ['unbeirrbar+', 'schubs', 'schubs'], schutz: 10 })
     expect(kostenVon(p.l, p.k.hand[0]!)).toBe(0)
     p.spiele('unbeirrbar').spiele('schubs').spiele('schubs')
-    expect([p.verlust(), p.k.schutz, p.ids('verbraucht')]).toEqual([[14], 10, []])
+    expect([p.verlust(), p.k.schutz, p.ids('verbraucht')]).toEqual([[20], 15, []])
     expect(wuchtJetzt(p.zugEnde().l)).toEqual({ schutz: 5, wucht: 5 })
   })
 

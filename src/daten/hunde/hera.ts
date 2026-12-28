@@ -213,7 +213,7 @@ export const KARTEN: readonly KarteDef[] = [
       verbraucht: true,
     },
   ),
-  selten.angriff('grosseKlappe', 'Grosse Klappe', 3, [schaden(je('hand', 6, 1), 'alle')], ['heulen', 'zahn']),
+  selten.angriff('grosseKlappe', 'Grosse Klappe', 2, [schaden(je('hand', 5, 1), 'alle')], ['heulen', 'zahn']),
 ]
 
 const relikt = (

@@ -30,7 +30,7 @@ Goldener Ball (1): 7 Schaden. / Rückweg: 7 Schaden. Du: 1 Biss. / Ball.  +  10 
 Spielstunde (1, ausgebaut 0): Hole alle Bälle zurück. / Bälle kosten diesen Zug 1 weniger. / Verbraucht.
 Siebzehn Bälle (2): Zugende: 3 Schaden je liegender Ball an alle.  +  Zugende: 4 Schaden je liegender Ball an alle.
 Überall Bälle (0): 1 Puste je 2 liegende Bälle. / Verbraucht.  +  2 Puste je 2 liegende Bälle. / Verbraucht.
-Grosse Klappe (3): 6 Schaden je Handkarte an alle.  +  7 Schaden je Handkarte an alle."
+Grosse Klappe (2): 5 Schaden je Handkarte an alle.  +  6 Schaden je Handkarte an alle."
 `;
 
 exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `

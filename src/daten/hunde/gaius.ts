@@ -214,12 +214,11 @@ export const KARTEN: readonly KarteDef[] = [
     'erdrutsch',
     'Erdrutsch',
     3,
-    [rempeln(schaden(dazu(z(12, 4), je('wucht', 2)), 'alle'))],
+    [rempeln(schaden(dazu(z(14, 5), je('wucht', 2)), 'alle'))],
     ['graben', 'stampfer'],
   ),
   selten.trick('unbeirrbar', 'Unbeirrbar', 0, [gib('unbeirrbar', z(1))], ['lauf', 'zustand_unbeirrbar'], {
-    ...WEG,
-    plus: { verbraucht: false },
+    plus: { tu: [gib('unbeirrbar', z(1)), schutz(z(5))] },
   }),
   selten.talent('denkmal', 'Denkmal', 2, [gib('denkmal', z(1))], ['sitz', 'zustand_denkmal'], {
     plus: { tu: [gib('denkmalPlus', z(1))] },

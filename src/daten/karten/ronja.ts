@@ -267,8 +267,9 @@ export const RONJA: readonly KarteDef[] = [
     'kuschelkoenigin',
     'Kuschelkönigin',
     2,
-    [gib('kuschelkoenigin', z(3, 1))],
+    [gib('kuschelkoenigin', z(3))],
     ['schmusen', 'krone'],
+    { kostenPlus: 1 },
   ),
   selten.angriff(
     'letzteRunde',

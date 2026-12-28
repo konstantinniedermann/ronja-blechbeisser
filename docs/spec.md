@@ -102,7 +102,7 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Dauerdreher S | Talent | 1/0 | Pirouetten setzen Schwung auf 2 statt 0 |
 | Nicht zu bremsen S | Talent | 2/1 | In Fahrt zu Zugbeginn: +1 Puste, 5 Schutz |
 | Zugluft M | Talent | 1 | Je 4 (3) gespielte Karten: 3 Schaden an alle |
-| Kuschelkönigin S | Talent | 2 | Zugende: 3 (4) Schutz. Bis zu 8 Schutz verfallen nie |
+| Kuschelkönigin S | Talent | 2/1 | Zugende: 3 Schutz. Bis zu 8 Schutz verfallen nie |
 | Letzte Runde S | Angriff | 3 | Entladen: 8 (10) Schaden je Schwung an ein Ziel, Verbraucht |
 
 Dazu **8 neutrale Karten** (jeder Hund): Leckerli teilen, Bellen, Tief durchatmen, Alter Knochen, Gute Nase, Sturkopf, Mittagsschlaf, Ausreisser. Wirkung legt Task 2 fest, einfach gehalten.

@@ -66,8 +66,8 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 | nachtragend | Nachtragend | M | Talent | 1 | Bei jedem Treffer gegen dich: 1 (2) Schutz. |
 | stachelwalze | Stachelwalze | M | Angriff | 2 | 3 (4) Schaden je Struppig an alle. |
 | festbeissen | Festbeissen | M | Angriff | 2 | 9 (12) Schaden, 2 Struppig. |
-| erdrutsch | Erdrutsch | S | Angriff | 3 | Rempeln: 12 (16) Schaden an alle, dazu 2 je Wucht. |
-| unbeirrbar | Unbeirrbar | S | Trick | 0 | Bis Zugende kosten Rempler keinen Schutz. Verbraucht (ausgebaut nicht). |
+| erdrutsch | Erdrutsch | S | Angriff | 3 | Rempeln: 14 (19) Schaden an alle, dazu 2 je Wucht. |
+| unbeirrbar | Unbeirrbar | S | Trick | 0 | Bis Zugende kosten Rempler keinen Schutz. Ausgebaut dazu 5 Schutz. |
 | denkmal | Denkmal | S | Talent | 2 | Zugende: 1 Schaden je 4 (3) Schutz an alle. |
 | machtwort | Machtwort | S | Trick | 1 | 1 Matt an alle je 8 (6) Schutz. Verbraucht. |
 | mieseLaune | Miese Laune | S | Talent | 1/0 | Beim ersten Treffer je Zug: 1 Biss. |
@@ -139,7 +139,7 @@ Drei Spielweisen: **Dauerwurf** (werfen, holen, werfen), **Ballmeer** (viele Bä
 | spielstunde | Spielstunde | S | Trick | 1/0 | Hole alle Bälle zurück. Bälle kosten diesen Zug 1 weniger. Verbraucht. |
 | siebzehnBaelle | Siebzehn Bälle | S | Talent | 2 | Zugende: 3 (4) Schaden je liegender Ball an alle. |
 | ueberallBaelle | Überall Bälle | S | Trick | 0 | 1 (2) Puste je 2 liegende Bälle. Verbraucht. |
-| grosseKlappe | Grosse Klappe | S | Angriff | 3 | 6 (7) Schaden je Handkarte an alle. |
+| grosseKlappe | Grosse Klappe | S | Angriff | 2 | 5 (6) Schaden je Handkarte an alle. |
 
 | Spielweise | Karten |
 |---|---|
@@ -706,7 +706,7 @@ Vorhanden: 8. «Tief durchatmen» und «Gute Nase» brauchen Schwung und erschei
 | unschuldsblick | Unschuldsblick | M | Trick | 1 | 1 (2) Matt an alle. Reiss allen den Schutz weg. |
 | letzteReserve | Letzte Reserve | M | Trick | 0 | Unter 50 % Kraft: 2 Puste. Sonst: Ziehe 1 (2) Karte. Verbraucht. |
 | jagdfieber | Jagdfieber | S | Talent | 1 | Fällt eine Maschine aus: 1 (2) Biss. |
-| volleBreitseite | Volle Breitseite | S | Angriff | 3 | 16 (21) Schaden an alle, 10 (12) Schutz. |
+| volleBreitseite | Volle Breitseite | S | Angriff | 3 | 15 (20) Schaden an alle, 8 (10) Schutz. |
 
 ## 13. Relikte, Leckerli
 **Relikte.** Vorhanden: 31. Discokugel, Trillerpfeife, Brummkreisel, Windrad, Megafon und Wärmflasche brauchen Schwung, Pirouetten oder Rufkarten und bekommen `held: 'ronja'`. Neu: 36 der Hunde (§2 bis §7) und diese 10 für alle:

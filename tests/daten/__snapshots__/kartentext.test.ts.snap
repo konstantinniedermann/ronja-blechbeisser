@@ -140,7 +140,7 @@ Ruf: Ava (0): Die nächste Karte wirkt zweimal. / Verbraucht.  +  Die nächsten 
 Leitwölfin (1): Je verbrauchte Karte: 2 Schwung.  +  Je verbrauchte Karte: 3 Schwung.
 Dauerdreher (1, ausgebaut 0): Pirouetten setzen den Schwung auf 2 statt 0.
 Nicht zu bremsen (2, ausgebaut 1): Beginnt dein Zug in Fahrt: 1 Puste und 5 Schutz.
-Kuschelkönigin (2): Zugende: 3 Schutz. / Bis zu 8 Schutz verfallen nie.  +  Zugende: 4 Schutz. / Bis zu 8 Schutz verfallen nie.
+Kuschelkönigin (2, ausgebaut 1): Zugende: 3 Schutz. / Bis zu 8 Schutz verfallen nie.
 Letzte Runde (3): Entladen: 8 Schaden je Schwung. / Verbraucht.  +  Entladen: 10 Schaden je Schwung. / Verbraucht.
 Leckerli teilen (0): Heile 3 Kraft, ziehe 1 Karte. / Verbraucht.  +  Heile 5 Kraft, ziehe 1 Karte. / Verbraucht.
 Bellen (1): 1 Matt und 1 Markiert an alle.  +  2 Matt und 1 Markiert an alle.
@@ -163,7 +163,7 @@ Vorfreude (1): 4 Schutz. / Im nächsten Zug 1 Puste mehr. / Im nächsten Zug 1 K
 Unschuldsblick (1): 1 Matt an alle. Reiss allen den Schutz weg.  +  2 Matt an alle. Reiss allen den Schutz weg.
 Letzte Reserve (0): Unter 50 % Kraft: 2 Puste. Sonst: Ziehe 1 Karte. / Verbraucht.  +  Unter 50 % Kraft: 2 Puste. Sonst: Ziehe 2 Karten. / Verbraucht.
 Jagdfieber (1): Fällt eine Maschine aus: 1 Biss.  +  Fällt eine Maschine aus: 2 Biss.
-Volle Breitseite (3): 16 Schaden an alle und 10 Schutz.  +  21 Schaden an alle und 12 Schutz.
+Volle Breitseite (3): 15 Schaden an alle und 8 Schutz.  +  20 Schaden an alle und 10 Schutz.
 Schraube (-): Unspielbar.
 Russ (-): Unspielbar. Flüchtig.
 Ölfleck (1): Zugende auf der Hand: Du nimmst 2 Schaden. / Verbraucht.

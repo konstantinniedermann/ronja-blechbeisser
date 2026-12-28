@@ -352,7 +352,7 @@ describe('Volle Schnauze', () => {
   it('Maul voll und Grosse Klappe je Handkarte', () => {
     const p = hera({ gegner: ZWEI, hand: ['maulVoll', 'grosseKlappe', ...voll(3)] })
     expect(p.spiele('maulVoll', p.g[0]).verlust()).toEqual([8, 0])
-    expect(p.spiele('grosseKlappe').verlust()).toEqual([8 + 18, 18])
+    expect(p.spiele('grosseKlappe').verlust()).toEqual([8 + 15, 15])
   })
 
   it('Spurt und Hopser ab 6 Handkarten', () => {
