@@ -85,6 +85,27 @@ Verlorene Bosskämpfe des Suchbots, alle sieben Hunde zusammen, Reihe `G`:
 | 2 | Kehrmaschine 11 von 181 | Pumpe 16 von 124 |
 | 3 | Werk 24 von 121 | Vorhut 8 von 64 |
 
+## Händler und seltene Karten
+Stand vom 28. Dezember 2026. Die Tabellen darüber und darunter sind älter und nicht neu gemessen.
+
+Suchbot, Stufe 0, ohne Freischaltungen, Neigung «frei», gleiche Seeds (Reihe `A`, 400 Läufe, ± 5 Punkte). Yuki, Ava, Ivy und Tschiggi sind mit einem Zwischenstand gemessen, in dem Volle Breitseite noch etwas stärker und Kuschelkönigin ausgebaut anders war.
+
+| Sieg | Ronja | Gaius | Hera | Yuki | Ava | Ivy | Tschiggi |
+|---|---|---|---|---|---|---|---|
+| vorher | 26.3 % | 46.5 % | 28.8 % | 51.5 % | 42.5 % | 75.3 % | 74.8 % |
+| nachher | 34.3 % | 47.3 % | 39.5 % | 50.0 % | 54.0 % | 73.0 % | 80.8 % |
+
+Mittlerer Sieg mit einer Karte oder einem Relikt mehr ab Start (`--zugabe`, je 200 Läufe):
+
+| | Ronja vorher → nachher | Gaius | Hera |
+|---|---|---|---|
+| mittlere Karten | 30.6 → 36.6 % | 47.8 → 49.1 % | 30.8 → 42.0 % |
+| seltene Karten | 34.5 → 42.7 % | 47.4 → 50.5 % | 27.1 → 41.8 % |
+| mittlere Relikte | 32.7 → 42.8 % | 54.4 → 53.7 % | 38.9 → 48.5 % |
+| seltene Relikte | 35.4 → 44.9 % | 58.3 → 57.9 % | 36.4 → 49.8 % |
+
+Klar über den mittleren liegen die seltenen Karten nur bei Ronja. `--zugabe` unterschätzt Karten, die der Bot ohnehin oft bekommt: Letzte Runde, Denkmal und Überschäumen sahen dort schwach oder unauffällig aus, schon kleine Verstärkungen hoben den Sieg aber um 9 bis 26 Punkte. Sie blieben deshalb unverändert.
+
 ## Was die Spielerinnen in Akt 2 und 3 entlastet
 Gleichmässig weniger Schaden und Kraft hilft dem Suchbot fast so sehr wie ihnen. Diese Hebel wirken bei ihnen stärker:
 
