@@ -9,6 +9,7 @@ export const AKT1: readonly MaschineDef[] = [
   maschine(
     'toaster',
     'Toaster',
+    'm',
     [13, 17],
     'klein',
     'Allein harmlos. Je länger er heizt, desto fester beisst er.',
@@ -27,6 +28,7 @@ export const AKT1: readonly MaschineDef[] = [
   maschine(
     'waschmaschine',
     'Waschmaschine',
+    'f',
     [46, 50],
     'mittel',
     'Schleudert und weicht ein, immer im Wechsel. Nass und zerzaust schützt du dich schlechter.',
@@ -39,6 +41,7 @@ export const AKT1: readonly MaschineDef[] = [
   maschine(
     'drohne',
     'Drohne',
+    'f',
     [30, 34],
     'klein',
     'Peilt an, stösst zu, weicht aus. Beim Ausweichen nimmt sie nur halben Schaden.',
@@ -52,6 +55,7 @@ export const AKT1: readonly MaschineDef[] = [
   maschine(
     'tumbler',
     'Tumbler',
+    'm',
     [42, 46],
     'mittel',
     'Wird vier Runden lang schneller und muss dann verschnaufen.',
@@ -67,6 +71,7 @@ export const AKT1: readonly MaschineDef[] = [
   maschine(
     'maehroboter',
     'Mähroboter',
+    'm',
     94,
     'mittel',
     'Getarnt verliert er je Karte nur wenig Kraft. Viele kleine Treffer helfen. Oder du wartest, bis er mäht.',
@@ -80,6 +85,7 @@ export const AKT1: readonly MaschineDef[] = [
   maschine(
     'mikrowelle',
     'Mikrowelle',
+    'f',
     92,
     'mittel',
     `Zählt drei Runden herunter, dann knallt es. ${ABBRUCH} Schaden in einem Zug, und sie fängt von vorne an.`,
@@ -95,6 +101,7 @@ export const AKT1: readonly MaschineDef[] = [
   maschine(
     'schnitter',
     'Der Schnitter',
+    'm',
     174,
     'gross',
     'Wirft den Motor an, mäht, sprintet. Bei halber Kraft wirft er den Plan weg und wird schneller.',

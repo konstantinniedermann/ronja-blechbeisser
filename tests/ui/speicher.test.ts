@@ -46,6 +46,7 @@ beforeEach(() => {
   MASCHINEN.mixer = {
     id: 'mixer',
     name: 'Mixer',
+    geschlecht: 'm',
     kraft: [9, 9],
     groesse: 'klein',
     zuege: { hieb: { id: 'hieb', name: 'Hieb', absicht: ['angriff'], tu: [] } },

@@ -6,6 +6,7 @@ export const WALD: readonly MaschineDef[] = [
   maschine(
     'laubblaeser',
     'Laubbläser',
+    'm',
     [34, 38],
     'klein',
     'Wirbelt Russ in deinen Nachziehstapel und dreht dann auf. Erledige ihn schnell, oder lebe mit dem Dreck.',
@@ -19,6 +20,7 @@ export const WALD: readonly MaschineDef[] = [
   maschine(
     'holzspalter',
     'Holzspalter',
+    'm',
     [48, 52],
     'mittel',
     'Legt einen Klotz auf und spaltet dann, was davor steht. Halte für diese Runde Schutz bereit.',
@@ -32,6 +34,7 @@ export const WALD: readonly MaschineDef[] = [
   maschine(
     'haecksler',
     'Der Häcksler',
+    'm',
     170,
     'gross',
     'Häckselt jede Runde schneller, bis er verstopft. Dann ist er offen.',

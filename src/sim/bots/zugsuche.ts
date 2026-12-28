@@ -66,13 +66,14 @@ function kennung(l: Lauf): string {
 function schadenVon(l: Lauf, g: Gegner, tu: MaschinenBaustein[], oel: number, frostWeg = 0): number {
   const mehr = regelAus(g.zustaende, 'schadenPlus') + frostWeg
   const nass = g.zustaende.nass ? regel(l, 'nassDaempft') : 0
+  const roh = (b: Extract<MaschinenBaustein, { t: 'angriff' }>) =>
+    maschinenSchaden(l, g.id, b.schaden + (b.je ? b.je.schaden * oel : 0), g.attribute)
   let s = 0
   for (const b of tu) {
     if (b.t === 'angriff')
       s +=
         // Frost und Nass machen einen Treffer schwächer, nie zu Gewinn.
-        Math.max(0, maschinenSchaden(l, g.id, b.schaden + (b.je ? b.je.schaden * oel : 0)) + mehr - nass) *
-        Math.max(1, b.mal ?? 1)
+        Math.max(0, roh(b) + mehr - nass) * Math.max(1, b.mal ?? 1)
     else if (b.t === 'ruf') s += 5 * b.anzahl
     else if (b.t === 'karte') s += 1.5 * b.anzahl
     else if (b.t === 'einsaugen') s += 3

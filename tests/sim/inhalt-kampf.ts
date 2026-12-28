@@ -105,6 +105,7 @@ const maschine = (
 ): MaschineDef => ({
   id,
   name: id,
+  geschlecht: 'm',
   kraft: typeof kraft === 'number' ? [kraft, kraft] : kraft,
   groesse: 'mittel',
   zuege: Object.fromEntries(

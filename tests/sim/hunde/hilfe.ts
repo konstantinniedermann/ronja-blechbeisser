@@ -78,6 +78,7 @@ export function maschine(
   MASCHINEN[id] = {
     id,
     name: id,
+    geschlecht: 'm',
     kraft: [kraft, kraft],
     groesse: 'mittel',
     zuege: Object.fromEntries(

@@ -1,6 +1,6 @@
 // Haken und Regeln in Worten, daraus die Texte von Relikten, Talenten und Zuständen.
 import { maschinenSchaden } from '../../sim/rechnen.ts'
-import type { Haken, Lauf, Regeln, SchalterDef, Zustand } from '../../sim/typen.ts'
+import type { Gegner, Haken, Lauf, Regeln, SchalterDef, Zustand } from '../../sim/typen.ts'
 import { MASCHINEN, maschine, zustand } from '../index.ts'
 import { naechsterZug, zeilen } from './bausteine.ts'
 import { bedingungsanhang } from './zaehler.ts'
@@ -156,20 +156,16 @@ export function beginnsaetze({ knochen, deck, relikte }: NonNullable<SchalterDef
   return saetze
 }
 
+export type Traeger = Pick<Gegner, 'id' | 'attribute'>
 /** Schaden beim Ausfallen, im Kampf so verstärkt wie die Maschine; sonst der Grundwert der Art, die diesen Zustand trägt */
-export function platzen(id: Zustand, lauf?: Lauf | null, maschinenart?: string): Wert {
-  const d = maschinenart ? maschine(maschinenart) : Object.values(MASCHINEN).find((m) => m.beimKo?.z === id)
+export function platzen(id: Zustand, lauf?: Lauf | null, traeger?: Traeger): Wert {
+  const d = traeger ? maschine(traeger.id) : Object.values(MASCHINEN).find((m) => m.beimKo?.z === id)
   const n = d?.beimKo?.schaden ?? 0
-  return { wert: lauf?.kampf && d ? maschinenSchaden(lauf, d.id, n) : n, basis: n }
+  return { wert: lauf?.kampf && d ? maschinenSchaden(lauf, d.id, n, traeger?.attribute) : n, basis: n }
 }
 
-/** Zustand mit Höhe als Sätze. `lauf` und `maschinenart`: an welcher Maschine er hängt */
-export function zustandssaetze(
-  id: Zustand,
-  hoehe: Wert,
-  lauf?: Lauf | null,
-  maschinenart?: string,
-): string[] {
+/** Zustand mit Höhe als Sätze. `lauf` und `traeger`: an welcher Maschine er hängt */
+export function zustandssaetze(id: Zustand, hoehe: Wert, lauf?: Lauf | null, traeger?: Traeger): string[] {
   const d = zustand(id)
   if (d.erklaerung) {
     return [
@@ -178,7 +174,7 @@ export function zustandssaetze(
           mehrzahl(hoehe.wert, eins, viele),
         )
         .replaceAll('{n}', marke(hoehe))
-        .replaceAll('{platzen}', marke(platzen(id, lauf, maschinenart))),
+        .replaceAll('{platzen}', marke(platzen(id, lauf, traeger))),
     ]
   }
   const spaeter = naechsterZug(id, { ...OHNE, stapel: hoehe })

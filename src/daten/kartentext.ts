@@ -44,6 +44,7 @@ import {
 
 export { BEGRIFFE, type Begriff } from './begriffe.ts'
 export { absichttext } from './text/absicht.ts'
+export { attributname, attributtext, maschinenname } from './text/attribute.ts'
 export { alsText, mitBegriffen } from './text/fachwoerter.ts'
 export { folgetext, moeglichkeitstext } from './text/folgen.ts'
 
@@ -412,6 +413,6 @@ export function leckerlitext(id: string): Textzeile {
 
 /** Was ein Zustand mit Höhe `n` gerade tut. Hängt er an einer Maschine, gehören `lauf` und ihre Nummer dazu. */
 export function zustandstext(id: Zustand, n: number, lauf?: Lauf | null, gegnerNr?: number): Textzeile {
-  const art = lauf?.kampf?.gegner.find((g) => g.nr === gegnerNr)?.id
-  return mitBegriffen(zustandssaetze(id, fest(n), lauf, art).join(' '), id)
+  const traeger = lauf?.kampf?.gegner.find((g) => g.nr === gegnerNr)
+  return mitBegriffen(zustandssaetze(id, fest(n), lauf, traeger).join(' '), id)
 }

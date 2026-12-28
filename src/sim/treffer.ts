@@ -133,6 +133,14 @@ export function verletze(x: Lage, g: Gegner, grund: number, quelle: 'struppig' |
   nachTreffer(x, g, maschineVerliert(x, g, schadenOhneAngriff(grund, g), quelle))
 }
 
+/** Kraftverlust ohne Schaden: Schutz, Ausweichen und Tarnung helfen nicht. */
+export function verliertKraft(x: Lage, g: Gegner, n: number): void {
+  const kraft = Math.min(g.kraft, n)
+  g.kraft -= kraft
+  melde(x, { art: 'schaden', wer: g.nr, kraft, schutz: 0, quelle: 'sonst' })
+  nachTreffer(x, g, kraft)
+}
+
 /** Verlorene Kraft */
 function maschineVerliert(x: Lage, g: Gegner, n: number, quelle: Quelle): number {
   const schutz = Math.min(g.schutz, n)
@@ -182,7 +190,7 @@ function faelltAus(x: Lage, g: Gegner): void {
   if (beimKo && (!beimKo.z || g.zustaende[beimKo.z])) {
     if (beimKo.schaden) {
       melde(x, { art: 'geplatzt', nr: g.nr })
-      heldVerliert(x, maschinenSchaden(x.l, g.id, beimKo.schaden), 'sonst', { von: g.id })
+      heldVerliert(x, maschinenSchaden(x.l, g.id, beimKo.schaden, g.attribute), 'sonst', { von: g.id })
     }
     if (beimKo.tu) maschineTut(x, g, beimKo.tu, true)
   }

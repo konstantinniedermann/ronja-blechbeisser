@@ -7,6 +7,7 @@ type Zug = [name: string, absicht: AbsichtArt | [AbsichtArt, AbsichtArt], ...tu:
 export function maschine(
   id: string,
   name: string,
+  geschlecht: MaschineDef['geschlecht'],
   kraft: number | [number, number],
   groesse: MaschineDef['groesse'],
   tipp: string,
@@ -17,6 +18,7 @@ export function maschine(
   return {
     id,
     name,
+    geschlecht,
     kraft: typeof kraft === 'number' ? [kraft, kraft] : kraft,
     groesse,
     tipp,

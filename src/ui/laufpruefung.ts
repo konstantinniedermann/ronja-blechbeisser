@@ -1,5 +1,6 @@
 // Strenge Formprüfung eines gespeicherten Laufs: Beschädigtes und Fremdes fällt hier auf, nicht erst im Spiel.
 import {
+  ATTRIBUTE,
   GEBIETE,
   GRUPPEN,
   HELDEN,
@@ -12,6 +13,7 @@ import {
   ZUSTAENDE,
 } from '../daten/index.ts'
 import { FASSUNG } from '../sim/lauf.ts'
+import { ATTRIBUTE_HOECHSTENS } from '../sim/attribute.ts'
 import { EIGEN } from '../sim/wirkung.ts'
 import type {
   Anlass,
@@ -280,6 +282,7 @@ const GEGNER_FORM = objekt<Gegner>({
   schadenImZug: nummer,
   schadenJeKarte: darf(nummer),
   schwelle: darf(ganzzahl),
+  attribute: darf(liste(id(ATTRIBUTE))),
   eingesaugt: darf(
     objekt<NonNullable<Gegner['eingesaugt']>>({ karten: KARTEN_LISTE, rest: ganzzahl, offen: darf(nummer) }),
   ),
@@ -287,6 +290,9 @@ const GEGNER_FORM = objekt<Gegner>({
 const GEGNER: Pruefer = (x) => {
   GEGNER_FORM(x)
   const g = x as Gegner
+  const { attribute = [] } = g
+  if (attribute.length > ATTRIBUTE_HOECHSTENS || new Set(attribute).size < attribute.length)
+    nein('beschaedigt')
   id(MASCHINEN[g.id]!.zuege)(g.absicht.zug)
 }
 const KAMPF_FORM = objekt<Kampf>({

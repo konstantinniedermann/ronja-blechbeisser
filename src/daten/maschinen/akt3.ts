@@ -24,6 +24,7 @@ export const AKT3: readonly MaschineDef[] = [
   maschine(
     'laufband',
     'Laufband',
+    'n',
     kraftImWerk(108),
     'mittel',
     'Macht alle anderen schneller, und das bleibt. Zuerst abschalten.',
@@ -37,6 +38,7 @@ export const AKT3: readonly MaschineDef[] = [
   maschine(
     'presse',
     'Presse',
+    'f',
     kraftImWerk(160),
     'gross',
     'Droht zwei Runden lang, dann kommt sie herunter. Bis dahin hast du Zeit.',
@@ -50,6 +52,7 @@ export const AKT3: readonly MaschineDef[] = [
   maschine(
     'schichtofen',
     'Backofen, Frühschicht',
+    'm',
     100,
     'mittel',
     'Fällt die Spätschicht aus, wird er wütend. Am besten fallen beide kurz nacheinander aus.',
@@ -64,6 +67,7 @@ export const AKT3: readonly MaschineDef[] = [
   maschine(
     'schichtboiler',
     'Boiler, Spätschicht',
+    'm',
     100,
     'mittel',
     'Fällt die Frühschicht aus, wird er wütend. Am besten fallen beide kurz nacheinander aus.',
@@ -78,6 +82,7 @@ export const AKT3: readonly MaschineDef[] = [
   maschine(
     'werk',
     'Das Werk',
+    'n',
     450,
     'gross',
     'Zuerst schirmt es sich jede Runde ab. Dann wirft es Maschinen aus. Am Ende ist es offen und wird immer heisser.',

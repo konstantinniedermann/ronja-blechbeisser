@@ -1,22 +1,39 @@
 // Maschinen: Aufstellen, Muster und Absicht, ihr Zug.
-import { maschine, ZUSTAENDE } from '../daten/index.ts'
+import { attribut, maschine, ZUSTAENDE } from '../daten/index.ts'
 import { taueAuf } from './frost.ts'
 import { loeseAus } from './haken.ts'
 import { type Lage, lebende, melde } from './lage.ts'
-import { angriffSchaden, GEGNER_HOECHSTENS, hatZustand, maschinenKraft, regel, regelAus } from './rechnen.ts'
+import {
+  angriffSchaden,
+  GEGNER_HOECHSTENS,
+  hatZustand,
+  maschinenKraft,
+  regel,
+  regelAus,
+  wartetNoch,
+} from './rechnen.ts'
 import { neueKarte } from './stapel.ts'
-import { baueAb, gibSchutz, heile, heldVerliert, legeZustand, nimmSchutz, verletze } from './treffer.ts'
+import {
+  baueAb,
+  gibSchutz,
+  heile,
+  heldVerliert,
+  legeZustand,
+  nimmSchutz,
+  verletze,
+  verliertKraft,
+} from './treffer.ts'
 import type { Anlass, Baustein, Gegner, Lauf, MaschinenBaustein, Muster } from './typen.ts'
 import { ganz, gewichtet } from './zufall.ts'
 
 /** Wirkungen von Maschinen, für die es keinen Baustein gibt. Etappe 1 braucht keine. */
 export const EIGEN_MASCHINE: Record<string, (x: Lage, g: Gegner, n: number) => void> = {}
 
-/** `versatz`: Stelle im Muster, an der sie beginnt */
-export function stelleAuf(x: Lage, id: string, versatz = 0): Gegner {
+/** `versatz`: Stelle im Muster, an der sie beginnt. Gerufene bekommen keine Attribute. */
+export function stelleAuf(x: Lage, id: string, versatz = 0, attribute: string[] = []): Gegner {
   const { k, l } = x
   const def = maschine(id)
-  const kraft = maschinenKraft(l, id, ganz(l, 'kampf', ...def.kraft))
+  const kraft = maschinenKraft(l, id, ganz(l, 'kampf', ...def.kraft), attribute)
   const g: Gegner = {
     nr: k.naechsteNr++,
     id,
@@ -29,6 +46,12 @@ export function stelleAuf(x: Lage, id: string, versatz = 0): Gegner {
     verlauf: [],
     phase: 0,
     schadenImZug: 0,
+    ...(attribute.length > 0 ? { attribute: [...attribute] } : {}),
+  }
+  for (const a of attribute) {
+    const { start } = attribut(a)
+    g.schutz += start?.schutz ?? 0
+    for (const [z, n] of Object.entries(start?.zustaende ?? {})) g.zustaende[z] = (g.zustaende[z] ?? 0) + n
   }
   const biss = regel(l, 'maschinenBiss')
   if (biss > 0) g.zustaende.biss = (g.zustaende.biss ?? 0) + biss
@@ -114,7 +137,10 @@ function fuehreAus(x: Lage, g: Gegner, b: MaschinenBaustein, zug: string): void 
       for (let i = 0; i < b.anzahl; i++) rufe(x, b.maschine)
       return
     case 'heilen':
-      return heile(x, g, b.n)
+      for (const o of b.ziel === 'andere' ? andere(x, g) : [g]) heile(x, o, b.n)
+      return
+    case 'verlust':
+      return verliertKraft(x, g, b.n)
     case 'einsaugen':
       // Jetzt ist die Hand schon abgelegt: Geholt wird nach dem nächsten Ziehen (stapel.ts, saugeEin).
       g.eingesaugt = { karten: g.eingesaugt?.karten ?? [], rest: b.bis, offen: b.anzahl }
@@ -172,7 +198,7 @@ export function gegnerzug(x: Lage): void {
   }
   for (const g of dran) {
     if (x.ende) break
-    if (g.kraft <= 0) continue
+    if (g.kraft <= 0 || wartetNoch(x.k, g)) continue
     // Die angezeigte Handlung fällt aus, das Muster geht mit der nächsten weiter.
     if (hatZustand(g, 'eingefroren')) {
       taueAuf(x, g)
@@ -192,6 +218,9 @@ export function gegnerzug(x: Lage): void {
     hakenDerMaschine(x, g, 'zugEnde')
     baueAb(x, g, 'zugEnde')
   }
+  // Erst jetzt, nach allen Handlungen: So ändert nichts davon eine Zahl, die schon angezeigt war, und Schutz für andere
+  // steht im nächsten Zug des Helden noch da.
+  for (const g of dran) for (const id of g.attribute ?? []) maschineTut(x, g, attribut(id).rundenende ?? [])
   x.gegnerzug = false
 }
 

@@ -9,6 +9,7 @@ export const BACH: readonly MaschineDef[] = [
   maschine(
     'hochdruckreiniger',
     'Hochdruckreiniger',
+    'm',
     90,
     'mittel',
     'Spült dich zuerst zerzaust, dann kommt der Strahl. Dein Schutz reicht dann weniger weit.',
@@ -22,6 +23,7 @@ export const BACH: readonly MaschineDef[] = [
   maschine(
     'tauchsieder',
     'Tauchsieder',
+    'm',
     62,
     'mittel',
     'Solange er heiss ist, tut jeder Angriff auch dir weh. Nach dem Abkühlen kannst du ihn anfassen.',
@@ -35,6 +37,7 @@ export const BACH: readonly MaschineDef[] = [
   maschine(
     'pumpe',
     'Die Pumpe',
+    'f',
     270,
     'gross',
     `Baut Druck auf und läuft dann über. ${ABBRUCH} Schaden in einem Zug, und sie fängt von vorne an.`,

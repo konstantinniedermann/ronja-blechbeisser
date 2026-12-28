@@ -1,5 +1,6 @@
 // Verzeichnis aller Inhalte. Die Tabellen sind bewusst einfache Objekte: Tests dürfen eigene Einträge ergänzen.
 import type {
+  AttributDef,
   GebietDef,
   GruppeDef,
   HeldDef,
@@ -13,6 +14,7 @@ import type {
   SpurDef,
   ZustandDef,
 } from '../sim/typen.ts'
+import { ATTRIBUTLISTE } from './attribute.ts'
 import { GEBIETLISTE } from './gebiete.ts'
 import { GRUPPENLISTE } from './gruppen.ts'
 import { HELDENLISTE } from './helden.ts'
@@ -50,6 +52,7 @@ export const RELIKTE: Record<string, ReliktDef> = tafel(RELIKTLISTE, ...eigene('
 export const LECKERLI: Record<string, LeckerliDef> = tafel(LECKERLILISTE, ...eigene('LECKERLI'))
 export const ZUSTAENDE: Record<string, ZustandDef> = tafel(ZUSTANDSLISTE, ...eigene('ZUSTAENDE'))
 export const MASCHINEN: Record<string, MaschineDef> = tafel(AKT1, WALD, AKT2, BACH, AKT3, PASS)
+export const ATTRIBUTE: Record<string, AttributDef> = tafel(ATTRIBUTLISTE)
 export const GRUPPEN: Record<string, GruppeDef> = tafel(GRUPPENLISTE)
 export const SPUREN: Record<string, SpurDef> = tafel(SPURENLISTE)
 export const GEBIETE: Record<string, GebietDef> = tafel(GEBIETLISTE)
@@ -73,6 +76,7 @@ export const relikt = hol(RELIKTE, 'Relikt')
 export const leckerli = hol(LECKERLI, 'Leckerli')
 export const zustand = hol(ZUSTAENDE, 'Zustand')
 export const maschine = hol(MASCHINEN, 'Maschine')
+export const attribut = hol(ATTRIBUTE, 'Attribut')
 export const gruppe = hol(GRUPPEN, 'Gruppe')
 export const spur = hol(SPUREN, 'Spur')
 export const schalter = hol(SCHALTER, 'Schalter')

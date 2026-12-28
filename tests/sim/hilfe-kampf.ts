@@ -17,6 +17,8 @@ export interface Aufbau {
   /** Maschinen oder der Name einer Gruppe mit `gruppe` */
   gegner?: string[]
   gruppe?: string
+  /** Attribute je Maschine */
+  attribute?: string[][]
   art?: Kampfart
   held?: HeldId
   stufe?: number
@@ -85,7 +87,7 @@ export class Probe {
     if (!o.gruppe) {
       GRUPPEN.probe = { id: 'probe', akt: 1, art: o.art ?? 'normal', maschinen: o.gegner ?? ['puppe'] }
     }
-    starteKampf(this.l, gruppe, this.e)
+    starteKampf(this.l, gruppe, this.e, o.attribute)
     const { k } = this
     for (const stapel of ['hand', 'zug', 'ablage'] as const) {
       const ids = o[stapel] ?? (o.hand ? [] : null)

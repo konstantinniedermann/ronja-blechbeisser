@@ -1,6 +1,6 @@
 // Ablauf des Kampfs: Beginn, Befehle, eigener Zug, Ende. Alle Funktionen verändern den übergebenen Lauf
 // (Arbeitskopie aus lauf.ts), ausser wo «Kopie» steht.
-import { gruppe, karte as karteDef, leckerli, maschine } from '../daten/index.ts'
+import { attribut, gruppe, karte as karteDef, leckerli, maschine } from '../daten/index.ts'
 import { hallen } from './echo.ts'
 import { gegnerzug, stelleAuf } from './gegner.ts'
 import { zaehleGrubenHerunter } from './gruben.ts'
@@ -9,7 +9,7 @@ import { istBall, wirktAufEins, zieltAufEins } from './kartenart.ts'
 import { kopiere, kopiereKampf } from './kopie.ts'
 import { type Lage, lebende, lebender, melde, neueLage } from './lage.ts'
 import { nachSieg } from './lohn.ts'
-import { angriffSchaden, hatZustand, regel, regelAus, standfest } from './rechnen.ts'
+import { angriffSchaden, hatZustand, regel, regelAus, standfest, wartetNoch } from './rechnen.ts'
 import { nimmAus, saugeEin, verbrauche, wirfAb, ziehe } from './stapel.ts'
 import { baueAb, nimmSchutz } from './treffer.ts'
 import type { Befehl, Ereignis, Kampf, Karte, Lauf } from './typen.ts'
@@ -23,7 +23,8 @@ const KARTEN_JE_ZUG = 5
 const KARTEN_OBERGRENZE = 60
 
 // ---------- Beginn und Ende ----------
-export function starteKampf(l: Lauf, id: string, e: Ereignis[]): void {
+/** `attribute`: je Maschine der Gruppe eine Liste von ids aus ATTRIBUTE; ohne sie hat keine eines. */
+export function starteKampf(l: Lauf, id: string, e: Ereignis[], attribute: string[][] = []): void {
   const g = gruppe(id)
   const karten = mische(
     l,
@@ -57,7 +58,12 @@ export function starteKampf(l: Lauf, id: string, e: Ereignis[]): void {
   l.phase = 'kampf'
   for (const r of l.relikte) if (r.stand > 0) r.stand = 0
   const x = neueLage(l, e)
-  g.maschinen.forEach((m, i) => stelleAuf(x, m, g.versatz?.[i]))
+  g.maschinen.forEach((m, i) => stelleAuf(x, m, g.versatz?.[i], attribute[i]))
+  for (const geber of k.gegner)
+    for (const a of geber.attribute ?? []) {
+      const { schutz = 0 } = attribut(a).startAndere ?? {}
+      for (const o of k.gegner) if (o !== geber) o.schutz += schutz
+    }
   melde(x, { art: 'kampfBeginn', gruppe: id })
   loeseAus(x, 'kampfBeginn')
   zugBeginn(x)
@@ -321,10 +327,11 @@ export function absichten(l: Lauf): Map<number, AbsichtSchaden | null> {
   if (!l.kampf) return ergebnis
   const angriffe = lebende(l.kampf).map((g) => ({
     g,
-    // Eingefrorene lassen die angezeigte Handlung aus.
-    b: hatZustand(g, 'eingefroren')
-      ? undefined
-      : maschine(g.id).zuege[g.absicht.zug]?.tu.find((b) => b.t === 'angriff'),
+    // Eingefrorene lassen die angezeigte Handlung aus, Träge tun noch nichts.
+    b:
+      hatZustand(g, 'eingefroren') || wartetNoch(l.kampf, g)
+        ? undefined
+        : maschine(g.id).zuege[g.absicht.zug]?.tu.find((b) => b.t === 'angriff'),
   }))
   let voraus: Lage['voraus'] = null
   if (angriffe.some((a) => a.b)) voraus = rechneZugende(l, null)

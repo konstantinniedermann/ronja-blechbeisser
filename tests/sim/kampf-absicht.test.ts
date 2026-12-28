@@ -3,31 +3,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { KARTEN, MASCHINEN, RELIKTE } from '../../src/daten/index.ts'
 import { absichtSchaden, absichten, kommtDurch } from '../../src/sim/kampf.ts'
 import type { ReliktDef } from '../../src/sim/typen.ts'
+import { pruefeRunde } from './hilfe-absicht.ts'
 import { type Aufbau, type Probe, probe } from './hilfe-kampf.ts'
 import { frist } from '../../tools/grenzen.ts'
 
 const angezeigt = (p: Probe) => p.g.map((g) => absichtSchaden(p.l, g.nr)?.schaden ?? null)
 
-/** Beendet den Zug und vergleicht jeden Treffer (vor Schutz) mit der Anzeige davor. */
-function pruefeRunde(p: Probe, was: string): void {
-  const vorher = structuredClone(p.l)
-  const gezeigt = new Map(p.g.map((g) => [g.nr, absichtSchaden(p.l, g.nr)]))
-  const durch = kommtDurch(p.l)
-  expect(p.l).toEqual(vorher)
-  p.zugEnde()
-  expect(Math.max(0, vorher.kraft - p.l.kraft), `${was}, Kraftverlust`).toBe(durch.verlust)
-  const treffer = new Map<number, number[]>()
-  p.e.forEach((e, i) => {
-    if (e.art !== 'angriff' || e.wer === 'held') return
-    const s = p.e[i + 1]!
-    if (s.art !== 'schaden') throw new Error('Auf einen Angriff folgt sein Schaden')
-    treffer.set(e.wer, [...(treffer.get(e.wer) ?? []), s.kraft + s.schutz])
-  })
-  for (const [nr, a] of gezeigt) {
-    const soll = a ? Array<number>(a.mal).fill(a.schaden) : []
-    expect(treffer.get(nr) ?? [], `${was}, Runde ${p.k.runde - 1}, Maschine ${nr}`).toEqual(soll)
-  }
-}
 function pruefe(o: Aufbau, runden: number): void {
   const p = probe(o)
   for (let i = 0; i < runden; i++) {

@@ -274,7 +274,10 @@ export type MaschinenBaustein =
   | { t: 'zustand'; z: Zustand; n: number; ziel: 'selbst' | 'held' | 'andere' }
   | { t: 'karte'; id: string; anzahl: number; nach: 'hand' | 'ablage' | 'zug' }
   | { t: 'ruf'; maschine: string; anzahl: number }
-  | { t: 'heilen'; n: number }
+  /** Ohne `ziel` sich selbst */
+  | { t: 'heilen'; n: number; ziel?: 'andere' }
+  /** Eigener Kraftverlust, geht an Schutz vorbei */
+  | { t: 'verlust'; n: number }
   /** Handkarten einsaugen; sie kommen zurück, wenn die Maschine danach `bis` Schaden nimmt oder fällt */
   | { t: 'einsaugen'; anzahl: number; bis: number }
   | { t: 'eigen'; id: string; n?: number }
@@ -295,6 +298,8 @@ export type Muster =
 export interface MaschineDef {
   id: string
   name: string
+  /** Beugt die Attribute vor dem Namen */
+  geschlecht: 'm' | 'f' | 'n'
   /** Bildname in public/assets/figuren, falls anders als id */
   bild?: string
   kraft: [number, number]
@@ -312,6 +317,27 @@ export interface MaschineDef {
   wennAndereFaellt?: MaschinenBaustein[]
   /** Ein bis zwei Sätze für das Antippen, wenn die Maschine eine Besonderheit hat */
   tipp?: string
+}
+/** Eigenschaft einer Maschine in einem Kampf. Der Text entsteht aus diesen Werten (text/attribute.ts). */
+export interface AttributDef {
+  id: string
+  /** Eigenschaftswort ohne Endung */
+  stamm: string
+  art: 'schwach' | 'stark' | 'gruppe'
+  /** Faktoren auf Kraft und Schaden */
+  kraft?: number
+  schaden?: number
+  /** So viel mehr Schaden nimmt sie je Treffer aus Angriffen. */
+  trefferPlus?: number
+  /** Handelt in der ersten Runde nicht, ihr Muster beginnt eine Runde später. */
+  wartet?: true
+  start?: NonNullable<MaschineDef['start']>
+  /** Womit die anderen beginnen */
+  startAndere?: { schutz: number }
+  /** Nachdem alle Maschinen gehandelt haben */
+  rundenende?: MaschinenBaustein[]
+  /** Hebt sich damit auf; ein Eintrag gilt in beiden Richtungen */
+  gegen?: string[]
 }
 export type Kampfart = 'normal' | 'hart' | 'boss'
 export interface GruppeDef {
@@ -462,6 +488,8 @@ export interface Gegner {
   schadenJeKarte?: number
   /** Bei so viel Frost friert sie ein; fehlt: 6 */
   schwelle?: number
+  /** Bis zu zwei ids aus ATTRIBUTE; fehlt: keine */
+  attribute?: string[]
 }
 /** Ein Ball liegt bei seinem Ziel. */
 export interface Ball {

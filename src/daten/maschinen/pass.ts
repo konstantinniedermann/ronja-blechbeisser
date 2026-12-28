@@ -10,6 +10,7 @@ export const PASS: readonly MaschineDef[] = [
   maschine(
     'schneekanone',
     'Schneekanone',
+    'f',
     kraftImWerk(112),
     'gross',
     'Schneit dich ein, danach triffst du schwächer. Schlag vorher zu, und halte Schutz für die Lawine bereit.',
@@ -23,6 +24,7 @@ export const PASS: readonly MaschineDef[] = [
   maschine(
     'seilwinde',
     'Seilwinde',
+    'f',
     kraftImWerk(120),
     'gross',
     'Schützt die anderen und macht sie stärker. Allein ist sie nur eine Winde mit schlechter Laune.',
@@ -36,6 +38,7 @@ export const PASS: readonly MaschineDef[] = [
   maschine(
     'vorhutSpaeher',
     'Späher',
+    'm',
     95,
     'klein',
     VORHUT_TIPP,
@@ -50,6 +53,7 @@ export const PASS: readonly MaschineDef[] = [
   maschine(
     'vorhutRamme',
     'Ramme',
+    'f',
     190,
     'gross',
     VORHUT_TIPP,
@@ -64,6 +68,7 @@ export const PASS: readonly MaschineDef[] = [
   maschine(
     'vorhutNachschub',
     'Nachschub',
+    'm',
     150,
     'mittel',
     VORHUT_TIPP,

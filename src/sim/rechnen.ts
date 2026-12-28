@@ -1,6 +1,6 @@
 // Alle Zahlen des Kampfs: Regelwerte, Zähler, Schaden, Schutz. Nichts hier verändert etwas.
 // Kartentext, Vorschau, Absicht und wirklicher Treffer benutzen dieselben Funktionen.
-import { GRUPPEN, HELDEN, RELIKTE, SCHALTER, ZUSTAENDE } from '../daten/index.ts'
+import { attribut, GRUPPEN, HELDEN, RELIKTE, SCHALTER, ZUSTAENDE } from '../daten/index.ts'
 import { lebende, lebender } from './lage.ts'
 import type {
   Auftrag,
@@ -171,6 +171,7 @@ export function schadenGerechnet(
   if (!l?.kampf) return grund
   let mehr = ersterTreffer && !l.kampf.haken[ERSTER_ANGRIFF] ? regel(l, 'ersterAngriff') : 0
   if (ziel && hatZustand(ziel, 'eingefroren')) mehr += regel(l, 'eisbruch')
+  for (const id of ziel?.attribute ?? []) mehr += attribut(id).trefferPlus ?? 0
   return schadenFormel(grund + mehr, l.kampf.zustaende, ziel ? ziel.zustaende : null)
 }
 
@@ -250,28 +251,45 @@ const istBoss = (l: Lauf, id: string): boolean => {
   return g?.art === 'boss' && g.maschinen.includes(id)
 }
 
-/** Kraft einer Maschine nach Verstärkung und Stufe. In harten Kämpfen zählt auch, was gerufen wird. */
-export function maschinenKraft(l: Lauf, id: string, grund: number): number {
+/** Faktor aller Attribute zusammen */
+const mitAttributen = (attribute: string[] | undefined, was: 'kraft' | 'schaden'): number =>
+  attribute?.reduce((faktor, id) => faktor * (attribut(id)[was] ?? 1), 1) ?? 1
+
+/** Kraft einer Maschine nach Verstärkung, Stufe und Attributen. In harten Kämpfen zählt auch, was gerufen wird. */
+export function maschinenKraft(l: Lauf, id: string, grund: number, attribute?: string[]): number {
   const g = GRUPPEN[l.kampf?.gruppe ?? '']
   let stufe = l.stufe >= 2 ? 1.04 : 1
   if (l.stufe >= 6 && g?.art === 'hart') stufe *= 1.15
   if (l.stufe >= 8 && istBoss(l, id)) stufe *= 1.08
-  return Math.round(grund * staerkeVon(l) * mitSchalter(l, 'maschinenKraft') * stufe)
+  const faktor = mitAttributen(attribute, 'kraft')
+  const kraft = Math.round(grund * staerkeVon(l) * mitSchalter(l, 'maschinenKraft') * stufe * faktor)
+  return faktor < 1 ? Math.max(1, kraft) : kraft
 }
 
-/** Grundschaden einer Maschine nach Verstärkung und Stufe, vor Biss */
-export function maschinenSchaden(l: Lauf, id: string, roh: number): number {
+/** Grundschaden einer Maschine nach Verstärkung, Stufe und Attributen, vor Biss. Schwächende Attribute lassen mindestens 1
+ * übrig, ausser es war nie etwas da (Backofen ohne Ölflecke). */
+export function maschinenSchaden(l: Lauf, id: string, roh: number, attribute?: string[]): number {
   const grund = roh * mitSchalter(l, 'maschinenSchaden')
   const staerke = staerkeVon(l)
   const stufe = (l.stufe >= (istBoss(l, id) ? 3 : 1) ? 1.1 : 1) * (l.stufe >= 10 ? 1.1 : 1)
-  return Math.round(grund * (staerke > 1 ? 1 + (staerke - 1) / 2 : 1) * stufe)
+  const faktor = mitAttributen(attribute, 'schaden')
+  const schaden = Math.round(grund * (staerke > 1 ? 1 + (staerke - 1) / 2 : 1) * stufe * faktor)
+  return faktor < 1 && roh > 0 ? Math.max(1, schaden) : schaden
 }
+
+/** Träge: In der ersten Runde handelt sie nicht. Ihre Absicht steht schon da und gilt erst für die zweite. */
+export const wartetNoch = (k: Kampf | null, g: Gegner): boolean =>
+  (k?.runde ?? 0) <= 1 && (g.attribute ?? []).some((id) => attribut(id).wartet)
 
 /** Schaden je Treffer eines Angriffs, so wie Held und Maschine jetzt dastehen */
 export function angriffSchaden(l: Lauf, g: Gegner, b: Angriff): number {
   const grund = b.schaden + (b.je && l.kampf ? b.je.schaden * oelflecke(l.kampf) : 0)
   const weniger = hatZustand(g, 'nass') ? regel(l, 'nassDaempft') : 0
-  return schadenFormel(maschinenSchaden(l, g.id, grund) - weniger, g.zustaende, l.kampf?.zustaende ?? {})
+  return schadenFormel(
+    maschinenSchaden(l, g.id, grund, g.attribute) - weniger,
+    g.zustaende,
+    l.kampf?.zustaende ?? {},
+  )
 }
 
 /** Neue Höhe eines Zustands. 'abgewehrt': Dickes Blech fängt ihn ab. */
