@@ -32,11 +32,19 @@ export class Kampfseite {
 
   async oeffne(m: Muster = {}): Promise<void> {
     await this.page.goto(`${this.url}?m=${encodeURIComponent(JSON.stringify(m))}`)
-    await this.ruhe()
+    await this.steht()
   }
   /** Zeigt nach `oeffne` einen anderen Kampf auf derselben Seite. Viel schneller als neu laden. */
   async wechsle(m: Muster): Promise<void> {
     await this.page.evaluate((neu) => window.muster.zeige(neu), m)
+    await this.steht()
+  }
+  /** Spult den Einstieg vor, sonst wartet jeder Aufbau 0,7 s auf die Balken. Am Ende steht dasselbe da. */
+  private async steht(): Promise<void> {
+    await this.page.evaluate(() => {
+      for (const a of document.getAnimations())
+        if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish()
+    })
     await this.ruhe()
   }
   /** Bis die Karten liegen und nichts mehr vorgeführt wird */

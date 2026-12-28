@@ -10,7 +10,6 @@ Belege und was niemand geprüft hat: `docs/nachweise.md`.
 
 **Offen**
 - Die Balance ist bewusst nur grob, bekannte Abweichungen stehen in `docs/balance.md`. Nach Änderungen an Karten, Relikten oder Maschinen `make schwierigkeit` laufen lassen: Nichts warnt vor einer veralteten Tabelle.
-- Die Browsertests sollen kürzer werden, zuerst `tests/e2e/kampf.spec.ts`.
 - Auf einem echten Telefon prüfen, ob das Fenster steht und Listen rollen, und den Ton anhören.
 
 **Nächster Schritt:** spielen, dann nach den Eindrücken nachstellen.
