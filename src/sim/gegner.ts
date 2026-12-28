@@ -220,7 +220,13 @@ export function gegnerzug(x: Lage): void {
   }
   // Erst jetzt, nach allen Handlungen: So ändert nichts davon eine Zahl, die schon angezeigt war, und Schutz für andere
   // steht im nächsten Zug des Helden noch da.
-  for (const g of dran) for (const id of g.attribute ?? []) maschineTut(x, g, attribut(id).rundenende ?? [])
+  for (const g of dran)
+    for (const id of g.attribute ?? []) {
+      const vorher = x.e?.length ?? 0
+      maschineTut(x, g, attribut(id).rundenende ?? [])
+      // Gemeldet wird nur, was etwas bewirkt hat, und zwar davor.
+      if (x.e && x.e.length > vorher) x.e.splice(vorher, 0, { art: 'attribut', nr: g.nr, attribut: id })
+    }
   x.gegnerzug = false
 }
 

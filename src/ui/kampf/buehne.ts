@@ -1,6 +1,6 @@
 // Bühne: Ort, Maschinen, Ronja, ihre Anzeigen. Zeigt einzelne Ereignisse und gleicht sich danach dem Zustand an.
 // Was hier steht, darf dem echten Zustand hinterherlaufen; entschieden wird nie anhand der Anzeige.
-import { GEBIETE, GRUPPEN, heldDef, MASCHINEN } from '../../daten/index.ts'
+import { attribut, GEBIETE, GRUPPEN, heldDef, MASCHINEN } from '../../daten/index.ts'
 import { maschinenname } from '../../daten/kartentext.ts'
 import { absichten, type AbsichtSchaden } from '../../sim/kampf.ts'
 import { SCHWELLE_ANFANG, schwelleVon, wartetNoch } from '../../sim/rechnen.ts'
@@ -19,7 +19,7 @@ import {
 } from '../bild.ts'
 import { el, schreibe, setzeStil } from '../dom.ts'
 import { KAMPF } from '../texte.ts'
-import { attributschilder, type Geber } from './attribute.ts'
+import { attributschilder } from './attribute.ts'
 import type { Bewegung } from './bewegung.ts'
 import type { Punkt } from './hand.ts'
 import { zeigeHundeereignis } from './hundeereignisse.ts'
@@ -571,6 +571,21 @@ export function erstelleBuehne(
         )
         return 170
       }
+      // Schild und Maschine melden sich, kurz bevor sie den anderen hilft. Was nur sie selbst betrifft, sieht man an ihr.
+      case 'attribut': {
+        const a = finde(e.nr)
+        if (!a || attribut(e.attribut).art !== 'gruppe' || bewegung.ruhig()) return 0
+        const huepft = (was: Element | null, gross: string) =>
+          was &&
+          bewegung.spiele(
+            was,
+            ['none', gross, 'none'].map((transform) => ({ transform })),
+            GEBER_MS,
+          )
+        huepft(a.schilder.querySelector(`[data-attribut="${e.attribut}"]`), 'scale(1.35)')
+        huepft(a.stand, 'translateY(-6px) scale(1.05)')
+        return GEBER_MS / 2
+      }
       case 'angriff': {
         if (e.wer === 'held') {
           const nochmals = letztesZiel === e.ziel
@@ -811,21 +826,6 @@ export function erstelleBuehne(
       richte()
     },
     pose: stelleHeld,
-    /** Kurz bevor ihr Gruppen-Attribut den anderen hilft: Schild und Maschine melden sich. Gibt die Wartezeit (ms) zurück. */
-    zeigeGeber({ nr, attribut }: Geber): number {
-      const a = finde(nr)
-      if (!a || bewegung.ruhig()) return 0
-      const huepft = (e: Element | null, bilder: string[]) =>
-        e &&
-        bewegung.spiele(
-          e,
-          bilder.map((transform) => ({ transform })),
-          GEBER_MS,
-        )
-      huepft(a.schilder.querySelector(`[data-attribut="${attribut}"]`), ['none', 'scale(1.35)', 'none'])
-      huepft(a.stand, ['none', 'translateY(-6px) scale(1.05)', 'none'])
-      return GEBER_MS / 2
-    },
     /** Nach dem letzten Schlag: Der Hund hüpft, und es regnet Schrauben. */
     feiere() {
       const m = o.masse()

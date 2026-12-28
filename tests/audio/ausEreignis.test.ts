@@ -49,6 +49,7 @@ const BEISPIELE: { [A in Ereignis['art']]: Extract<Ereignis, { art: A }> } = {
   vergraben: { art: 'vergraben', karte: karte('biss'), zuege: 2 },
   aufgetaucht: { art: 'aufgetaucht', karte: karte('biss'), selbst: true },
   gegnerZug: { art: 'gegnerZug', nr: 1, zug: 'x' },
+  attribut: { art: 'attribut', nr: 1, attribut: 'anfeuernd' },
   gegnerNeu: { art: 'gegnerNeu', nr: 2, id: 'toaster' },
   gegnerPhase: { art: 'gegnerPhase', nr: 1, phase: 1 },
   abgebrochen: { art: 'abgebrochen', nr: 1 },

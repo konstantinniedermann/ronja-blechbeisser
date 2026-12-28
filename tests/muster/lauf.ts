@@ -37,7 +37,13 @@ export interface Muster {
   /** Attribute je Maschine, von links */
   attribute?: string[][]
   /** Abweichungen je Maschine, von links */
-  maschinen?: { kraft?: number; schutz?: number; schwelle?: number; zustaende?: Record<string, number> }[]
+  maschinen?: {
+    kraft?: number
+    schutz?: number
+    schwelle?: number
+    zustaende?: Record<string, number>
+    absicht?: { zug: string }
+  }[]
   schnell?: boolean
   wenigerBewegung?: 'system' | 'an' | 'aus'
   hinweise?: boolean

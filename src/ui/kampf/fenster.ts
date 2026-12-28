@@ -26,7 +26,7 @@ import {
 import { grosseKarte, kartenname, kleineKarte, textzeile, type Kartenwahl } from '../karte.ts'
 import { schwelleVon, wartetNoch } from '../../sim/rechnen.ts'
 import { KAMPF, ORTSREGEL } from '../texte.ts'
-import { attributzeichen } from './attribute.ts'
+import { attributzeichen, grundform } from './attribute.ts'
 import { eintrag } from './zeichen/bau.ts'
 
 const zu = KAMPF.schliessen
@@ -115,12 +115,11 @@ export function zeigeGegner(wohin: HTMLElement, lauf: Lauf, g: Gegner): Fenster 
         'div',
         'scroll',
         ...(g.attribute ?? []).map((id) => {
-          const { art, stamm } = attribut(id)
           return el(
             'div',
             'eintrag attributzeile',
-            attributzeichen(art),
-            el('p', {}, el('strong', {}, stamm), attributtext(id)),
+            attributzeichen(attribut(id).art),
+            el('p', {}, el('strong', {}, grundform(id)), attributtext(id)),
           )
         }),
         d?.tipp ? el('p', '', d.tipp) : null,

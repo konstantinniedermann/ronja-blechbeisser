@@ -103,6 +103,8 @@ const KLAENGE: Tafel = {
   vergraben: () => 'karteTrick',
   aufgetaucht: () => 'karteZiehen',
   gegnerZug: (e, lage) => (lage.zaehltHerunter(e.nr, e.zug) ? 'countdown' : null),
+  // Es klingt, was danach folgt.
+  attribut: stumm,
   gegnerNeu: () => 'schrott',
   gegnerPhase: () => 'countdown',
   abgebrochen: () => 'zustandGut',

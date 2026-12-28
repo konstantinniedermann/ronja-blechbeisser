@@ -8,7 +8,7 @@ export const ATTRIBUTLISTE: readonly AttributDef[] = [
   { id: 'stumpf', stamm: 'stumpf', art: 'schwach', schaden: 0.8 },
   // Je Treffer statt in Prozent: So lohnen sich viele kleine Treffer, und es ist nicht dasselbe wie verbeult.
   { id: 'rostig', stamm: 'rostig', art: 'schwach', trefferPlus: 2 },
-  { id: 'traege', stamm: 'träg', art: 'schwach', wartet: true, gegen: ['wacklig'] },
+  { id: 'traege', stamm: 'träg', grundform: 'träge', art: 'schwach', wartet: true, gegen: ['wacklig'] },
   { id: 'wacklig', stamm: 'wacklig', art: 'schwach', start: { zustaende: { matt: 3 } } },
   { id: 'undicht', stamm: 'undicht', art: 'schwach', rundenende: [{ t: 'verlust', n: 3 }] },
 

@@ -11,7 +11,6 @@ import { wirktAufEins } from '../../sim/wirkung.ts'
 import { symbol } from '../bild.ts'
 import { beobachteVerborgene, el, knopf, schliesseFenster, schreibe, type Fenster } from '../dom.ts'
 import { fuerHund, KAMPF } from '../texte.ts'
-import { geberAmRundenende } from './attribute.ts'
 import { erstelleBewegung, type Kampfeinstellungen } from './bewegung.ts'
 import { erstelleBuehne } from './buehne.ts'
 import {
@@ -71,7 +70,7 @@ const LANGSAM = new Set<Ereignis['art']>([
   ...(['gespielt', 'entladen', 'angriff', 'schaden', 'schutz', 'schutzWeg', 'heilen', 'zustand'] as const),
   ...(['abgewehrt', 'besiegt', 'geplatzt', 'karteNeu', 'abgebrochen', 'gegnerPhase', 'rempelt'] as const),
   ...(['ballLiegt', 'ballZurueck', 'kurzschluss', 'eingefroren', 'echoWartet', 'echoHallt'] as const),
-  ...(['vergraben', 'aufgetaucht'] as const),
+  ...(['vergraben', 'aufgetaucht', 'attribut'] as const),
 ])
 /** Liegt über den Handkarten und behält seine Berührungen. */
 const UEBER_DER_HAND = '.k-lese, .vorhang, .k-hinweis, .k-zurueck'
@@ -448,16 +447,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     const frist = (ms: number) => performance.now() + ms * bewegung.tempo()
     let bis = ['spiele', 'leckerli', 'waehle'].includes(befehl.art) ? frist(KARTE_HOECHSTENS) : Infinity
     let offen = ereignisse.filter((e) => LANGSAM.has(e.art)).length
-    const geber = zugwechsel ? geberAmRundenende(vorher.kampf?.gegner ?? [], ereignisse) : null
-    let zuletzt = ''
-    for (const [i, e] of ereignisse.entries()) {
-      const von = geber?.get(i)
-      // Einmal je Maschine und Attribut, nicht für jede, der sie hilft
-      if (von && zuletzt !== `${von.nr} ${von.attribut}`) {
-        zuletzt = `${von.nr} ${von.attribut}`
-        await bewegung.warte(buehne.zeigeGeber(von))
-        if (gang !== mein) return
-      }
+    for (const e of ereignisse) {
       o.ton?.ereignis(e, lage)
       let ms = buehne.zeige(e, nurEffekt)
       if (e.art === 'zugEnde') {

@@ -323,6 +323,8 @@ export interface AttributDef {
   id: string
   /** Eigenschaftswort ohne Endung */
   stamm: string
+  /** Allein stehend, wenn das nicht der Stamm ist: «träge» */
+  grundform?: string
   art: 'schwach' | 'stark' | 'gruppe'
   /** Faktoren auf Kraft und Schaden */
   kraft?: number
@@ -738,6 +740,8 @@ export type Ereignis =
   /** Auf der Hand als Fundstück; `selbst`: ohne Ausbuddeln, kostet 0 */
   | { art: 'aufgetaucht'; karte: Karte; selbst: boolean }
   | { art: 'gegnerZug'; nr: number; zug: string }
+  /** Das Attribut dieser Maschine wirkt am Rundenende; was es tut, folgt. */
+  | { art: 'attribut'; nr: number; attribut: string }
   | { art: 'gegnerNeu'; nr: number; id: string }
   | { art: 'gegnerPhase'; nr: number; phase: number }
   | { art: 'abgebrochen'; nr: number }

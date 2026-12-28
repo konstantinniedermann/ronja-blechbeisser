@@ -94,6 +94,7 @@ test('Vorlesename und Fenster nennen den vollen Namen und erklären jedes Attrib
 
 test('eine träge Maschine zeigt in Runde 1 die Pause, danach ihre Handlung', async ({ kampf }) => {
   await kampf.oeffne({ hand: ['ducken'], gegner: ['waschmaschine'], attribute: [['traege']] })
+  await expect(kampf.gegner(0).locator('.attribut')).toHaveText(['träge'])
   const g = kampf.gegner(0)
   await expect(g.locator('.absicht img')).toHaveAttribute('src', /absicht_pause/)
   await expect(g.locator('.absicht b')).toHaveCount(0)
@@ -156,3 +157,30 @@ for (const ruhig of [false, true])
       [0, 1],
     ])
   })
+
+test('Impuls am Geber erst bei der Hilfe, nicht bei der eigenen Handlung der letzten Maschine', async ({
+  kampf,
+}) => {
+  const { page } = kampf
+  await kampf.oeffne({
+    hand: ['ducken'],
+    gegner: ['toaster', 'waschmaschine'],
+    attribute: [['fuersorglich'], ['robust']],
+    maschinen: [{}, { absicht: { zug: 'einweichen' } }],
+  })
+  // Merkt sich den Schutz auf der Tafel der Waschmaschine, sobald sich das Schild des Toasters bewegt.
+  await page.evaluate(() => {
+    const w = window as unknown as { schutz: string[] }
+    w.schutz = []
+    const { animate } = Element.prototype
+    Element.prototype.animate = function (bilder, o) {
+      if ((this as HTMLElement).dataset?.attribut)
+        w.schutz.push(document.querySelectorAll('.gegner')[1]!.querySelector('.balken-schutz')!.textContent)
+      return animate.call(this, bilder, o)
+    }
+  })
+  await kampf.zugEnde.click()
+  await kampf.ruhe()
+  expect(await page.evaluate(() => (window as unknown as { schutz: string[] }).schutz)).toEqual(['8'])
+  expect((await kampf.maschinen())[1]!.schutz).toBe(13)
+})
