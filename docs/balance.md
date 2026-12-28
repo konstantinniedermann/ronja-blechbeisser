@@ -1,6 +1,13 @@
 # Balance
 
-**Die Zahlen auf dieser Seite sind von vor der Auswahl nach Schwierigkeit (ADR 0002) und gelten nicht mehr.** Akt 2 und 3 sind seither leichter. Neu gemessen wird, wenn Karten und Relikte feststehen.
+**Die Zahlen auf dieser Seite sind von vor der Auswahl nach Schwierigkeit (ADR 0002) und gelten nicht mehr.** Neu gemessen wird, wenn Karten und Relikte feststehen. Eine erste kurze Kontrolle (Ronja, Stufe 0, ohne Freischaltungen, gleiche Seeds vorher und nachher, Spielerin 600 und Suchbot 100 Läufe):
+
+| | Akt 1 | Akt 2 | Sieg |
+|---|---|---|---|
+| Umsichtige, vorher → nachher | 80.0 → 79.7 % | 38.2 → 20.5 % | 4.0 → 1.8 % |
+| Suchbot, vorher → nachher | 100 → 98 % | 91 → 73 % | 29 → 26 % |
+
+Die gewöhnlichen Kämpfe in Akt 2 und 3 sind leichter geworden, der Boss von Akt 2 aber schwerer (Zielwert 55, vorher gemessen 36). An ihm scheitern jetzt die meisten Läufe.
 
 Stand vom 26. Dezember 2026. **Die Feinabstimmung ist bewusst abgebrochen.** Die Zahlen unten sagen, was gemessen ist und was offen bleibt.
 
