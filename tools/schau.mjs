@@ -47,6 +47,11 @@ const RELIKTE = [
   ...['kuscheldecke', 'tennisball', 'trinknapf', 'quietschball', 'halsband', 'zeckenzange', 'futtersack'],
   ...['discokugel', 'megafon', 'werkzeugkasten'],
 ].map((id) => ({ id, stand: 0 }))
+/** Ein Relikt je Stufe */
+const STUFEN = ['kuscheldecke', 'tennisball', 'discokugel', 'goldzahn', 'batterie'].map((id) => ({
+  id,
+  stand: 0,
+}))
 const VOLL = { knochen: 1234, relikte: RELIKTE, leckerli: ['klette', null, 'wurstzipfel'], kraft: 41 }
 const GROSSES_DECK = [
   ...['schnapper', 'schnapper', 'ducken', 'pirouette', 'anlauf', 'doppelschnapper', 'ausVollemLauf'],
@@ -389,6 +394,51 @@ const ANSICHTEN = {
       await tippe(page, '[data-ware="0"] button')
     },
   },
+  // Jede Seltenheit nebeneinander, dazu Ausgebautes: Rahmen, Schild und Namen auf einen Blick
+  'lohn-seltenheit': {
+    async zeige(page) {
+      await an(page, 'boss', { ...VOLL, relikte: STUFEN })
+      await page.evaluate(() => {
+        window.__blech.gewinne()
+        const l = window.__blech.lauf()
+        const wahl = [
+          { id: 'wadenbeisser', plus: true },
+          { id: 'wirbelwind', plus: false },
+          { id: 'nichtZuBremsen', plus: true },
+        ]
+        l.lohn.posten = [
+          { art: 'karte', wahl },
+          { art: 'reliktWahl', wahl: ['tennisball', 'discokugel', 'goldzahn'] },
+          { art: 'relikt', id: 'batterie' },
+        ]
+        window.__blech.setze(l)
+      })
+      await ruhe(page)
+    },
+  },
+  ...Object.fromEntries(
+    [false, true].map((unten) => [
+      `stand-seltenheit${unten ? '-unten' : ''}`,
+      {
+        async zeige(page) {
+          await an(page, 'stand', { ...VOLL, relikte: STUFEN })
+          await page.evaluate(() => {
+            const l = window.__blech.lauf()
+            const ids = ['tennisball', 'discokugel', 'goldzahn']
+            const relikte = l.stand.waren.filter((w) => w.art === 'relikt')
+            relikte.forEach((w, i) => (w.id = ids[i]))
+            for (const [i, w] of l.stand.waren.entries()) if (w.art === 'karte') w.plus = i % 2 === 0
+            window.__blech.setze(l)
+          })
+          await ruhe(page)
+          const zu = page.getByRole('button', { name: 'Verstanden' })
+          if (await zu.isVisible()) await zu.click()
+          if (unten) await nachUnten(page)
+          await ruhe(page)
+        },
+      },
+    ]),
+  ),
   rast: { zeige: (page) => an(page, 'rast', { ...VOLL, relikte: RELIKTE.slice(0, 3) }) },
   'rast-gesperrt': {
     zeige: (page) => an(page, 'rast', { ...VOLL, deck: GROSSES_DECK.map((k) => ({ ...k, plus: true })) }),
@@ -617,6 +667,33 @@ const KAEMPFE = {
       hand: ['ausVollemLauf', 'imVorbeirennen', 'schlechtesGewissen', 'nichtZuBremsen', 'kuschelkoenigin'],
       gegner: ['waschmaschine'],
     },
+  ],
+  seltenheit: [
+    {
+      hand: ['schnapper+', 'wadenbeisser', 'wirbelwind+', 'nichtZuBremsen', 'kuschelkoenigin+'],
+      gegner: ['waschmaschine'],
+      relikte: STUFEN.map((r) => r.id),
+    },
+  ],
+  'seltenheit-relikt': [
+    { hand: FUENF, gegner: ['waschmaschine'], relikte: STUFEN.map((r) => r.id) },
+    (page) => page.locator('[data-relikt=goldzahn]').click(),
+  ],
+  ...Object.fromEntries(
+    [6, 8, 10].flatMap((n) => {
+      const hand = ZEHN.toReversed()
+        .slice(0, n)
+        .map((id, i) => (i % 3 === 2 ? id : `${id}+`))
+      const muster = { hand, gegner: ['waschmaschine'] }
+      return [
+        [`seltenheit${n}`, [muster]],
+        [`seltenheit${n}-gewaehlt`, [muster, taste('4')]],
+      ]
+    }),
+  ),
+  'seltenheit-lesen': [
+    { hand: ['schnapper', 'wadenbeisser', 'nichtZuBremsen+'], gegner: ['waschmaschine'] },
+    taste('3'),
   ],
   vier: [{ hand: FUENF, gegner: ['toaster', 'toaster', 'toaster', 'toaster'], schwung: 3 }],
   boss: [{ hand: FUENF, gegner: ['schnitter'], art: 'boss' }],

@@ -15,6 +15,7 @@ import {
   type Fortschritt,
 } from '../fortschritt.ts'
 import { kleineKarte } from '../karte.ts'
+import { reliktrahmen } from '../relikt.ts'
 import { EIGEN, ENDE, ENDLOS, fuerHund, HUNDE, TAG, trenne } from '../texte.ts'
 import { deckFenster } from './deck.ts'
 import { kartenFenster, reliktFenster } from './fenster.ts'
@@ -38,7 +39,7 @@ export function paketinhalt(app: App, p: PaketDef): HTMLElement {
           [symbol(`relikt_${id}`), el('span', '', trenne(relikt(id).name))],
           () => reliktFenster(app, id),
           {
-            klasse: 'blank warending',
+            klasse: `blank warending ${reliktrahmen(relikt(id))}`,
           },
         ),
       ),

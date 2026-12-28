@@ -92,6 +92,7 @@ export const RELIKTTEXT = {
   selten: 'Seltenes Relikt',
   boss: 'Relikt vom Boss',
   ereignis: 'Fundstück',
+  stand: 'Ware vom Marktstand',
 }
 export const MENUE = {
   titel: 'Pause',
@@ -492,7 +493,7 @@ export const HILFE = {
 
 export const KARTE = {
   art: { angriff: 'Angriff', trick: 'Trick', talent: 'Talent', schrott: 'Schrott', fluch: 'Fluch' },
-  selten: { klein: 'klein', mittel: 'mittel', selten: 'selten' },
+  selten: { start: 'Start', klein: 'klein', mittel: 'mittel', selten: 'selten' },
   kosten: (n: number) => `kostet ${n} Puste`,
   unspielbar: 'nicht spielbar',
   /** Hinter einer Zahl, die je Schwung oder je Schutz gilt */

@@ -6,6 +6,7 @@ import type { Folge, LohnPosten, Moeglichkeit, Textzeile, Ware } from '../../sim
 import { bild, bildpfad, symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
 import { kleineKarte, textzeile } from '../karte.ts'
+import { reliktbild, reliktrahmen } from '../relikt.ts'
 import { ALLG, EIGEN, fuerHund, KISTE, LOHN, RAST, SPUR, STAND, trenne } from '../texte.ts'
 import { frage, kartenFenster, leckerliFenster, reliktFenster } from './fenster.ts'
 import { hinweisTafel } from './hinweise.ts'
@@ -34,7 +35,7 @@ const ort = (app: App, e: HTMLElement): Schirmbau => ({
 
 /** Zeile mit Bild, Name und kleinem Text, als Knopf */
 function zeile(o: {
-  bild: string
+  bild: string | HTMLElement
   text: string
   klein?: Kind | Kind[]
   rechts?: Kind
@@ -44,7 +45,7 @@ function zeile(o: {
 }): HTMLElement {
   return knopf(
     [
-      symbol(o.bild, 'zeilenbild'),
+      typeof o.bild === 'string' ? symbol(o.bild, 'zeilenbild') : o.bild,
       el(
         'span',
         '',
@@ -75,7 +76,7 @@ function ergebnis(app: App): HTMLElement | null {
     'ul',
     'ergebnis',
     ...zeilen.map(({ symbol: bildchen, text, lesen }, i) => {
-      const teile = [symbol(bildchen), el('span', '', text)]
+      const teile = [lesen?.was === 'relikt' ? reliktbild(lesen.id) : symbol(bildchen), el('span', '', text)]
       if (!lesen) return el('li', '', ...teile)
       const tipp = () => lies(lesen)
       return el('li', '', knopf(teile, tipp, { klasse: 'blank', attr: { 'data-f': `lesen-${i}` } }))
@@ -99,7 +100,7 @@ export function lohnSchirm(app: App): Schirmbau {
     if (p.art === 'knochen') return zeile({ bild: 'knochen', text: ALLG.knochen(p.n), f, tipp: nimm(`${i}`) })
     if (p.art === 'relikt')
       return zeile({
-        bild: `relikt_${p.id}`,
+        bild: reliktbild(p.id),
         text: relikt(p.id).name,
         klein: textzeile(relikttext(p.id)),
         f,
@@ -121,7 +122,7 @@ export function lohnSchirm(app: App): Schirmbau {
         el('h2', '', LOHN.relikt),
         ...p.wahl.map((id, j) =>
           zeile({
-            bild: `relikt_${id}`,
+            bild: reliktbild(id),
             text: relikt(id).name,
             klein: textzeile(relikttext(id)),
             f: `${f}-${j}`,
@@ -220,7 +221,7 @@ export function standSchirm(app: App): Schirmbau {
       'div',
       { klasse, attr: { 'data-ware': i } },
       knopf([symbol(`${w.art}_${w.id}`), el('span', '', trenne(name))], () => oeffne(app, w.id, handlungen), {
-        klasse: 'blank warending',
+        klasse: `blank warending${w.art === 'relikt' ? ` ${reliktrahmen(relikt(w.id))}` : ''}`,
         attr: { 'data-f': f, disabled: w.verkauft },
       }),
       preis(w),
@@ -363,7 +364,7 @@ export function kisteSchirm(app: App): Schirmbau {
               'div',
               'liste',
               zeile({
-                bild: `relikt_${id}`,
+                bild: reliktbild(id),
                 text: relikt(id).name,
                 klein: textzeile(relikttext(id)),
                 f: 'relikt',

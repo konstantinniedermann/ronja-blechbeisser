@@ -89,7 +89,7 @@
   width: 32px;
   height: 32px;
 }
-.k-relikte .leer img {
+.k-relikte .leer .reliktbild {
   opacity: 0.35;
 }
 .k-relikte b {
@@ -788,13 +788,50 @@
 .k-huelle .karte {
   touch-action: none;
 }
+/* In der Hand wächst der Rahmen nach innen: Die Karte bleibt genau so breit, wie hand.ts für Tipps rechnet. */
+.k-huelle .karte.klein .karte-flaeche {
+  inset: 0;
+}
+.k-huelle .karte.klein .karte-schild {
+  top: 0;
+  /* Endet über der obersten von drei Wirkungen. */
+  height: calc(var(--breite) * 0.25);
+}
+/* Volle Hand: Sichtbar ist nur der linke Streifen. Das Schild liegt flach unter den Kosten, und drei Wirkungen rücken
+   zusammen, damit es dazwischen Platz hat. Ihre Zahlen bleiben gleich gross. */
+.voll .karte.klein .karte-schild {
+  top: calc(var(--breite) * 0.295);
+  left: calc(var(--breite) * 0.035);
+  width: calc(var(--breite) * 0.23);
+  height: calc(var(--breite) * 0.165);
+  border-width: 1.5px;
+  border-radius: calc(var(--breite) * 0.05);
+  background:
+    linear-gradient(#fff, #fff) 50% 50% / 52% 22% no-repeat,
+    linear-gradient(#fff, #fff) 50% 50% / 17% 76% no-repeat,
+    linear-gradient(#2fb457, #11722f);
+  box-shadow: none;
+}
+.voll .ausgebaut .karte-wirkungen:has(> :nth-child(3)) {
+  gap: 0;
+}
+.voll .ausgebaut .karte-wirkungen:has(> :nth-child(3)) .karte-wirkung {
+  padding-block: 0;
+}
+.voll .ausgebaut .karte-wirkungen:has(> :nth-child(3)) .karte-wirkung + .karte-wirkung {
+  margin-top: -1.5px;
+}
+.voll .ausgebaut .karte-wirkungen:has(> :nth-child(3)) img {
+  width: 1.05em;
+  height: 1.05em;
+}
 /* Der Name beginnt links im sichtbaren Streifen und wird kleiner, bis er hineinpasst. */
 .k-huelle .karte.klein .karte-name {
   /* Rahmen und Abstand links, dazu Luft bis zur Nachbarin */
   --platz: calc(var(--streifen, var(--breite)) - 11px);
   justify-content: start;
-  height: calc(var(--breite) * 0.31);
-  padding: 0 0 0 3px;
+  height: calc(var(--breite) * 0.31 - var(--dazu));
+  padding: 0 0 0 calc(3px - var(--dazu));
   /*
    * Zwei Zeilen haben Platz, je Zeichen reichlich gerechnet. Unter 9 px wird knapper gerechnet statt kleiner
    * geschrieben. Reicht auch das nicht (mehr als fünf Karten), zählt nur noch der Anfang des Namens.
@@ -1073,6 +1110,12 @@
   align-items: center;
   margin: 0;
   font-size: 1.08rem;
+}
+.eintrag.gross .reliktbild {
+  --band: 5px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 .fenster .begriff {
   font-weight: 800;

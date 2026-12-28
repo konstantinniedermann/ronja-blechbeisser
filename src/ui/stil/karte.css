@@ -36,16 +36,150 @@ button.karte {
   --rahmen: var(--fluch);
   --grund: var(--fluch-grund);
 }
+/* ---------- Seltenheit ----------
+   Karten (`selten-…`) und Relikte (`stufe-…`) folgen derselben Ordnung. Jede Stufe hat Farbe und Form: Start schlicht,
+   Blech genietet, Silber mit doppelter Linie, Gold mit Eckbeschlägen und Schein. */
+.karte,
+.reliktrahmen {
+  /* Um so viel wächst der Rahmen kleiner Karten nach aussen: Das Schild mit dem Namen behält seine Breite. */
+  --dazu: 0px;
+  --metall: linear-gradient(#4a4660, #2b2739);
+  --metall-hell: var(--papier-dunkel);
+  --linie: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.selten-klein,
+.stufe-klein {
+  --dazu: 2px;
+  --metall: linear-gradient(160deg, #b3b8c0, #7d838e 55%, #949aa5);
+  --metall-hell: #c3c7ce;
+  --linie: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+.selten-mittel,
+.stufe-mittel {
+  --dazu: 2px;
+  --metall: linear-gradient(135deg, #f4faff, #a9c4e6 28%, #eef6ff 48%, #7fa3d4 72%, #dcebff);
+  --metall-hell: #d3e3f7;
+  --linie: inset 0 0 0 1px #fff, inset 0 0 0 2.25px #3f5f92;
+}
+.selten-selten,
+.stufe-selten {
+  --dazu: 2px;
+  --metall: linear-gradient(135deg, #fff3b0, #f2b52c 26%, #ffe98a 46%, #c47a0c 74%, #ffd75e);
+  --metall-hell: #ffd96b;
+  --linie: inset 0 0 0 1px #fff6c9, 0 0 9px 2px rgb(255 196 61 / 0.6);
+}
+/* Kupfer: Händlerware, schlicht */
+.stufe-stand {
+  --metall: linear-gradient(160deg, #e39a6c, #a85a32 60%, #c47748);
+}
+/* Fundstücke aus Ereignissen: Holz */
+.stufe-ereignis {
+  --metall: repeating-linear-gradient(90deg, #8d6239 0 5px, #6d4825 5px 7px);
+}
+/* Boss: Warnstreifen, harte Ecken */
+.stufe-boss {
+  --metall: repeating-linear-gradient(135deg, #c22a2a 0 5px, #3a0d14 5px 10px);
+  --linie: 0 0 7px 1px rgb(214 40 40 / 0.5);
+}
+
+/* Nieten am Blech, rundum */
+.karte.selten-klein {
+  --niete: radial-gradient(circle, #f6f8fb 0.6px, #3c414b 1.5px, transparent 1.9px);
+  --form:
+    var(--niete) 0 0 / var(--band) 16.6% repeat-y, var(--niete) 100% 0 / var(--band) 16.6% repeat-y,
+    var(--niete) 0 0 / 20% var(--band) repeat-x, var(--niete) 0 100% / 20% var(--band) repeat-x;
+}
+.karte.klein {
+  --band: calc(var(--breite) * 0.03 + var(--dazu));
+}
+.karte.gross {
+  --band: 7px;
+}
+/* Eckbeschläge: aussen Kugeln unter der Karte, innen Winkel über dem Bild */
+.karte.selten-selten::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--dazu) * -1 - 3px);
+  --kugel: radial-gradient(circle, #fff0a6 1px, #e9a51f 3.6px, var(--umriss) 4px 5.2px, transparent 5.6px);
+  background:
+    var(--kugel) 0 0 / 12px 12px no-repeat,
+    var(--kugel) 100% 0 / 12px 12px no-repeat,
+    var(--kugel) 0 100% / 12px 12px no-repeat,
+    var(--kugel) 100% 100% / 12px 12px no-repeat;
+  pointer-events: none;
+}
+.karte.selten-selten .karte-flaeche::before {
+  --w: min(calc(var(--breite) * 0.17), 26px);
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--umriss) 50% 58%, #f7c23f 58%) 100% 0 / var(--w) var(--w)
+      no-repeat,
+    linear-gradient(225deg, transparent 62%, var(--umriss) 62% 69%, #d99318 69%) 0 100% / var(--w) var(--w)
+      no-repeat;
+  pointer-events: none;
+}
+
+.reliktrahmen {
+  position: relative;
+  border: var(--band, 3px) solid transparent;
+  border-radius: 10px;
+  background:
+    linear-gradient(#36436a, #1d2540) padding-box,
+    var(--metall) border-box;
+  box-shadow:
+    0 0 0 1.5px var(--umriss),
+    var(--linie);
+}
+.stufe-klein::before,
+.stufe-selten::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--band, 3px) * -1 - var(--vor, 0px));
+  background:
+    var(--ecke-bild) 0 0 / var(--eck) var(--eck) no-repeat,
+    var(--ecke-bild) 100% 0 / var(--eck) var(--eck) no-repeat,
+    var(--ecke-bild) 0 100% / var(--eck) var(--eck) no-repeat,
+    var(--ecke-bild) 100% 100% / var(--eck) var(--eck) no-repeat;
+  pointer-events: none;
+}
+.stufe-klein::before {
+  --eck: 9px;
+  --ecke-bild: radial-gradient(circle at 55% 55%, #f6f8fb 0.8px, #3c414b 1.8px, transparent 2.3px);
+}
+.stufe-selten::before {
+  --vor: 2px;
+  --eck: 11px;
+  --ecke-bild: radial-gradient(circle, #fff0a6 1px, #e9a51f 3px, var(--umriss) 3.4px 4.6px, transparent 5px);
+}
+.stufe-boss {
+  border-radius: 3px;
+}
+.reliktbild {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+}
+.reliktbild.reliktrahmen > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .karte-flaeche {
   position: absolute;
+  isolation: isolate;
   inset: 0;
   display: flex;
   flex-direction: column;
   border: 2px solid var(--umriss);
   border-radius: calc(var(--breite) * 0.085);
-  background: var(--rahmen);
+  background: var(--form, none), var(--metall);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    var(--linie),
     0 2px 5px rgb(5 8 18 / 0.5);
   overflow: hidden;
 }
@@ -127,16 +261,25 @@ button.karte {
 .karte-kosten .zahl::after {
   transform: scaleY(-1);
 }
-.karte-plus {
-  color: var(--besser-tinte);
+/* Ausgebaut: grünes Schild mit «+» an der oberen Kante, gleich neben den Kosten. Rechts deckte es die Nachbarin zu. */
+.karte-schild {
+  position: absolute;
+  border: 1.5px solid var(--umriss);
+  border-top-width: 2px;
+  border-radius: 0 0 45% 45%;
+  background:
+    linear-gradient(#fff, #fff) 50% 46% / 62% 18% no-repeat,
+    linear-gradient(#fff, #fff) 50% 46% / 18% 58% no-repeat,
+    linear-gradient(#2fb457, #11722f);
+  box-shadow:
+    inset 0 0 0 1px rgb(214 255 220 / 0.55),
+    0 1px 3px rgb(5 8 18 / 0.6);
+  pointer-events: none;
 }
 
 /* Fundstück: Erde am Rand, bis die Karte die Hand verlässt */
 .fund .karte-flaeche {
-  border-color: #3d2413;
-  box-shadow:
-    inset 0 0 0 calc(var(--breite) * 0.035) #8a5a30,
-    0 2px 5px rgb(5 8 18 / 0.5);
+  border-color: #8a5a30;
 }
 .fund .karte-flaeche::after {
   content: '';
@@ -156,7 +299,8 @@ button.karte {
   font-size: calc(var(--breite) * 0.125);
 }
 .klein .karte-flaeche {
-  padding: calc(var(--breite) * 0.03);
+  inset: calc(var(--dazu) * -1);
+  padding: calc(var(--breite) * 0.03 + var(--dazu));
 }
 .klein .karte-bild {
   border-radius: calc(var(--breite) * 0.05) calc(var(--breite) * 0.05) 0 0;
@@ -174,6 +318,16 @@ button.karte {
   border-top: 1.5px solid var(--umriss);
   border-radius: 0 0 calc(var(--breite) * 0.05) calc(var(--breite) * 0.05);
   background: var(--papier);
+}
+.klein.ausgebaut .karte-name {
+  background: linear-gradient(#dcf5cd, #bfe8ae);
+  color: #0d5423;
+}
+.klein .karte-schild {
+  top: calc(var(--dazu) * -1);
+  left: calc(var(--breite) * 0.315);
+  width: calc(var(--breite) * 0.27);
+  height: calc(var(--breite) * 0.29);
 }
 .klein .karte-name.eng {
   font-size: 0.74em;
@@ -263,6 +417,10 @@ button.karte {
 .karte.gesperrt .karte-flaeche {
   filter: brightness(0.52) saturate(0.7);
 }
+.karte.gesperrt::before,
+.karte.gesperrt .karte-schild {
+  filter: brightness(0.7) saturate(0.8);
+}
 .karte.gesperrt .karte-kosten {
   filter: saturate(0.25) brightness(0.8);
 }
@@ -279,31 +437,43 @@ button.karte {
   font-size: 1rem;
 }
 .gross .karte-flaeche {
-  padding: 5px;
+  padding: var(--band);
   border-width: 3px;
   border-radius: 14px;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.35),
-    var(--schatten);
+  box-shadow: var(--linie), var(--schatten);
 }
 .gross .karte-kopf {
   display: grid;
   place-items: center;
-  min-height: 38px;
-  padding: 0 4px 4px 36px;
+  min-height: 36px;
+  padding: 2px 4px 3px 34px;
+  border: solid var(--umriss);
+  border-width: 2px 2px 0;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(color-mix(in srgb, var(--rahmen) 65%, var(--grund)), var(--grund) 85%);
   color: #fff;
+  text-wrap: balance;
   font-size: 1.18rem;
   text-shadow: 0 2px 0 rgb(0 0 0 / 0.45);
 }
 .gross .karte-name.eng {
   font-size: 0.88em;
 }
-.gross .karte-plus {
-  color: #a8f5b1;
+.gross.ausgebaut .karte-kopf {
+  padding-right: 18px;
+  background: linear-gradient(#17803a, #0b4a20);
+  color: #d3ffd8;
+}
+.gross .karte-schild {
+  top: -9px;
+  right: -7px;
+  width: 34px;
+  height: 36px;
+  border-width: 3px;
+  border-radius: 9px 9px 48% 48%;
 }
 .gross .karte-bild {
   border: 2px solid var(--umriss);
-  border-radius: 8px 8px 0 0;
 }
 .gross .karte-symbol {
   top: 6%;
@@ -318,7 +488,7 @@ button.karte {
   height: 24px;
   border: solid var(--umriss);
   border-width: 0 2px;
-  background: var(--papier-dunkel);
+  background: var(--metall-hell);
   font-size: 0.8rem;
 }
 .karte-leiste img {

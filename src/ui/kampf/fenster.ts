@@ -24,8 +24,9 @@ import {
   zustandstext,
 } from '../../daten/kartentext.ts'
 import { grosseKarte, kartenname, kleineKarte, textzeile, type Kartenwahl } from '../karte.ts'
+import { reliktbild } from '../relikt.ts'
 import { schwelleVon, wartetNoch } from '../../sim/rechnen.ts'
-import { KAMPF, ORTSREGEL } from '../texte.ts'
+import { KAMPF, ORTSREGEL, RELIKTTEXT } from '../texte.ts'
 import { attributzeichen, grundform } from './attribute.ts'
 import { eintrag } from './zeichen/bau.ts'
 
@@ -185,7 +186,19 @@ export function zeigeRelikt(wohin: HTMLElement, id: string): Fenster {
   return oeffneFenster(wohin, {
     titel: relikt(id).name,
     zu,
-    inhalt: [el('div', 'eintrag gross', symbol(`relikt_${id}`), el('p', {}, ...textzeile(relikttext(id))))],
+    inhalt: [
+      el(
+        'div',
+        'eintrag gross',
+        reliktbild(id),
+        el(
+          'div',
+          '',
+          el('p', 'leise', RELIKTTEXT[relikt(id).stufe]),
+          el('p', '', ...textzeile(relikttext(id))),
+        ),
+      ),
+    ],
   })
 }
 
