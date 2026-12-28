@@ -26,10 +26,10 @@ Schaumbad (1): Nach jedem Kurzschluss: 4 Schutz.  +  Nach jedem Kurzschluss: 6 S
 Aufwischen (1): 3 Schutz, dazu 1 je Nass am Ziel.  +  5 Schutz, dazu 1 je Nass am Ziel.
 Seifenblase (1): Du bekommst 1 Dickes Blech. / Ziel: 3 Nass.  +  Du bekommst 1 Dickes Blech. / Ziel: 5 Nass.
 Glatt (1): Nasse Maschinen machen je Treffer 1 Schaden weniger.  +  Nasse Maschinen machen je Treffer 2 Schaden weniger.
-Gewitterfront (3, ausgebaut 2): Kurzschluss an allen: 2 Schaden je Nass.
-Regentanz (1): 3 Nass an alle. / Ab 3 nassen Maschinen: 2 Puste. / Verbraucht.  +  4 Nass an alle. / Ab 3 nassen Maschinen: 2 Puste. / Verbraucht.
-Hochspannung (2, ausgebaut 1): Kurzschlüsse machen 1 Schaden je Nass mehr.
-Donnerwetter (2): Ab 8 Nass am Ziel: 30 Schaden. Sonst: 5 Nass.  +  Ab 8 Nass am Ziel: 40 Schaden. Sonst: 6 Nass.
+Gewitterfront (2, ausgebaut 1): Kurzschluss an allen: 2 Schaden je Nass.
+Regentanz (1): 4 Nass an alle. / Ab 3 nassen Maschinen: 2 Puste. / Verbraucht.  +  5 Nass an alle. / Ab 3 nassen Maschinen: 2 Puste. / Verbraucht.
+Hochspannung (1, ausgebaut 0): Kurzschlüsse machen 1 Schaden je Nass mehr.
+Donnerwetter (2): Ab 8 Nass am Ziel: 40 Schaden. Sonst: 6 Nass.  +  Ab 8 Nass am Ziel: 52 Schaden. Sonst: 8 Nass.
 Überschäumen (2): Zugende: 3 Schutz je nasse Maschine.  +  Zugende: 4 Schutz je nasse Maschine."
 `;
 
@@ -39,7 +39,7 @@ Badeente: Jeder 5. Trick: 2 Nass an alle.
 Gummistiefel: Nasse Maschinen machen je Treffer 1 Schaden weniger.
 Kupferdraht: Nach jedem Kurzschluss: 1 Nass an alle.
 Blitzableiter: Jeder 3. Kurzschluss: 1 Puste.
-Regentonne: Nach einem Kurzschluss bleiben 2 Nass am Ziel.
+Regentonne: Nach einem Kurzschluss bleiben 3 Nass am Ziel.
 Badesalz: 4 Nass an alle.
 Undicht: Jeder 3. Trick: 1 Nass an alle.
 Schaumbad: Nach jedem Kurzschluss: 1 Schutz.

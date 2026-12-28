@@ -180,9 +180,9 @@ export const KARTEN: readonly KarteDef[] = [
     'goldenerBall',
     'Goldener Ball',
     1,
-    [schaden(z(5, 3))],
+    [schaden(z(7, 3))],
     ['wurf', 'krone'],
-    zurueck(schaden(z(5, 3)), gib('biss', z(1))),
+    zurueck(schaden(z(7, 3)), gib('biss', z(1))),
   ),
   selten.trick(
     'spielstunde',
@@ -206,14 +206,14 @@ export const KARTEN: readonly KarteDef[] = [
   selten.trick(
     'ueberallBaelle',
     'Überall Bälle',
-    1,
+    0,
     [puste(je('baelle', 1, 1, 2))],
     ['schuetteln', 'puste'],
     {
       verbraucht: true,
     },
   ),
-  selten.angriff('grosseKlappe', 'Grosse Klappe', 3, [schaden(je('hand', 4, 1), 'alle')], ['heulen', 'zahn']),
+  selten.angriff('grosseKlappe', 'Grosse Klappe', 3, [schaden(je('hand', 6, 1), 'alle')], ['heulen', 'zahn']),
 ]
 
 const relikt = (
@@ -233,10 +233,10 @@ export const RELIKTE: readonly ReliktDef[] = [
     haken: [{ wann: 'zugEnde', tu: [ab('hand', 4, [schutz(z(4))])] }],
   }),
   relikt('selten', 'flutlicht', 'Flutlicht', {
-    haken: [{ wann: 'rueckweg', jeZugEinmal: true, tu: [ziehen(z(1))] }],
+    haken: [{ wann: 'rueckweg', jeZugEinmal: true, tu: [ziehen(z(2))] }],
   }),
   relikt('selten', 'ersatzball', 'Ersatzball', {
-    haken: [{ wann: 'rueckweg', jede: 8, tu: [gib('biss', z(1))] }],
+    haken: [{ wann: 'rueckweg', jede: 6, tu: [gib('biss', z(1))] }],
   }),
 ]
 
@@ -256,7 +256,7 @@ export const ZUSTAENDE: readonly ZustandDef[] = [
   { id: 'warmgespielt', name: 'Warmgespielt', art: 'talent', abbau: 'nie', regeln: { rueckwegPlus: 1 } },
   ...zugende('ballbesitz', 'Ballbesitz', (n) => schutz(jeStapel(je('baelle', n))), 1),
   ...zugende('hamsterbacken', 'Hamsterbacken', (n) => schaden(jeStapel(je('hand', n)), 'alle'), 1),
-  ...zugende('siebzehnBaelle', 'Siebzehn Bälle', (n) => schaden(jeStapel(je('baelle', n)), 'alle'), 2),
+  ...zugende('siebzehnBaelle', 'Siebzehn Bälle', (n) => schaden(jeStapel(je('baelle', n)), 'alle'), 3),
   { id: 'spielstunde', name: 'Spielstunde', art: 'gut', abbau: 'ganzZugEnde', regeln: { ballRabatt: 1 } },
 ]
 

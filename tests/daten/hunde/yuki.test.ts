@@ -58,8 +58,8 @@ pruefeHund('yuki', {
     },
     regentonne: () => {
       const p = yuki([5, 1], { relikte: ['regentonne'], hand: kurz })
-      expect(nass(p.spiele('funkenschlag', p.g[0]))).toEqual([2, 1])
-      expect(nass(p.spiele('funkenschlag', p.g[1]))).toEqual([2, 1])
+      expect(nass(p.spiele('funkenschlag', p.g[0]))).toEqual([3, 1])
+      expect(nass(p.spiele('funkenschlag', p.g[1]))).toEqual([3, 1])
     },
   },
 })
@@ -84,9 +84,9 @@ describe('Karten mit eigener Regel', () => {
     ['nassforsch', [5, 1, 0], [9, 0, 0], [5, 1, 0]],
     ['nassePfote', [1, 0, 0], [4, 0, 0], [3, 0, 0]],
     ['reinspringen', [1, 0, 0], [5, 5, 5], [2, 1, 1]],
-    ['donnerwetter', [8, 0, 0], [30, 0, 0], [8, 0, 0]],
-    ['donnerwetter+', [8, 0, 0], [40, 0, 0], [8, 0, 0]],
-    ['donnerwetter', [7, 0, 0], [0, 0, 0], [12, 0, 0]],
+    ['donnerwetter', [8, 0, 0], [40, 0, 0], [8, 0, 0]],
+    ['donnerwetter+', [8, 0, 0], [52, 0, 0], [8, 0, 0]],
+    ['donnerwetter', [7, 0, 0], [0, 0, 0], [13, 0, 0]],
     ['ueberschwemmung', [5, 1, 0], [0, 0, 0], [8, 4, 3]],
     ['ueberschwemmung+', [5, 1, 0], [0, 0, 0], [9, 5, 4]],
   ])('%s auf %j: Schaden %j, danach Nass %j', (name, vorher, schaden, nachher) => {

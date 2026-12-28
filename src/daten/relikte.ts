@@ -73,13 +73,13 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
     { wann: 'getroffen', nurErste: true, tu: [gib('matt', z(2), 'alle')] },
   ]),
 
-  selten('adressbuch', 'Adressbuch', [{ wann: 'verbraucht', jeZugEinmal: true, tu: [ziehen(z(1))] }]),
+  selten('adressbuch', 'Adressbuch', [{ wann: 'verbraucht', jeZugEinmal: true, tu: [ziehen(z(2))] }]),
   nurRonja(selten('windrad', 'Windrad', [{ wann: 'zugBeginn', tu: [inFahrt([ziehen(z(1))])] }])),
-  selten('daunenjacke', 'Daunenjacke', { schutzBleibt: 4 }),
+  selten('daunenjacke', 'Daunenjacke', { schutzBleibt: 6 }),
   selten('napfgold', 'Goldener Napf', beginn(gib('biss', z(1)), gib('flink', z(1)))),
-  selten('notfallkeks', 'Notfallkeks', { aufstehen: 30 }),
+  selten('notfallkeks', 'Notfallkeks', { aufstehen: 40 }),
   selten('goldzahn', 'Goldzahn', [
-    { wann: 'karteGespielt', art: 'angriff', jede: 5, tu: [schaden(z(4), 'alle')] },
+    { wann: 'karteGespielt', art: 'angriff', jede: 5, tu: [schaden(z(5), 'alle')] },
   ]),
   selten('fotokopie', 'Fotokopie', beginn(gib('doppelt', z(1)))),
 

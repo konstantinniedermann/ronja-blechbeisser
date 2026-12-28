@@ -35,11 +35,11 @@ biss flink matt markiert zerzaust struppig erholung decke blech; für Karten: vo
 | naehkorb | Nähkorb | mittel, Decke | jeder 6. Trick im Kampf: 1 Kuscheldecke |
 | megafon | Megafon | mittel, Ruf | Ruf-Karten kosten 1 weniger |
 | rudelfoto | Rudelfoto | mittel, Ruf | je verbrauchte Karte 2 Schaden an alle, 1 Schutz |
-| adressbuch | Adressbuch | selten, Ruf | erste verbrauchte Karte je Zug: 1 Karte ziehen |
+| adressbuch | Adressbuch | selten, Ruf | erste verbrauchte Karte je Zug: 2 Karten ziehen |
 | windrad | Windrad | selten, Wirbel | In Fahrt zu Zugbeginn: 1 Karte ziehen |
-| daunenjacke | Daunenjacke | selten, Decke | bis zu 4 Schutz verfallen nie |
+| daunenjacke | Daunenjacke | selten, Decke | bis zu 6 Schutz verfallen nie |
 | napfgold | Goldener Napf | selten | Kampfbeginn: 1 Biss, 1 Flink |
-| notfallkeks | Notfallkeks | selten | einmal je Lauf statt einschlafen: 30 % Kraft |
+| notfallkeks | Notfallkeks | selten | einmal je Lauf statt einschlafen: 40 % Kraft |
 | werkzeugkasten | Werkzeugkasten | Boss | +1 Puste, Kampfbeginn: 2 Ölflecke im Nachziehstapel |
 | batterie | Batterie | Boss | +1 Puste, Kampfbeginn: 1 Wackelkontakt im Nachziehstapel |
 | kette | Schwere Kette | Boss | +1 Puste, 1 Karte weniger je Zug |

@@ -136,11 +136,11 @@ Ruf: Yuki (1): 6 Schaden an alle. / In Fahrt: 2 Markiert an alle. / Verbraucht. 
 Ruf: Ivy (1): 3 Matt an alle. / Verbraucht.  +  4 Matt an alle. / Verbraucht.
 Ruf: Tschiggi (1, ausgebaut 0): Nimm 1 Karte aus der Ablage auf die Hand. Sie kostet 0. / Verbraucht.
 Zugluft (1): Jede 4. Karte: 3 Schaden an alle.  +  Jede 3. Karte: 3 Schaden an alle.
-Ruf: Ava (1): Die nächste Karte wirkt zweimal. / Verbraucht.  +  Die nächsten 2 Karten wirken zweimal. / Verbraucht.
+Ruf: Ava (0): Die nächste Karte wirkt zweimal. / Verbraucht.  +  Die nächsten 2 Karten wirken zweimal. / Verbraucht.
 Leitwölfin (1): Je verbrauchte Karte: 2 Schwung.  +  Je verbrauchte Karte: 3 Schwung.
 Dauerdreher (1, ausgebaut 0): Pirouetten setzen den Schwung auf 2 statt 0.
-Nicht zu bremsen (2, ausgebaut 1): Beginnt dein Zug in Fahrt: 1 Puste und 3 Schutz.
-Kuschelkönigin (2): Zugende: 2 Schutz. / Bis zu 8 Schutz verfallen nie.  +  Zugende: 3 Schutz. / Bis zu 8 Schutz verfallen nie.
+Nicht zu bremsen (2, ausgebaut 1): Beginnt dein Zug in Fahrt: 1 Puste und 5 Schutz.
+Kuschelkönigin (2): Zugende: 3 Schutz. / Bis zu 8 Schutz verfallen nie.  +  Zugende: 4 Schutz. / Bis zu 8 Schutz verfallen nie.
 Letzte Runde (3): Entladen: 8 Schaden je Schwung. / Verbraucht.  +  Entladen: 10 Schaden je Schwung. / Verbraucht.
 Leckerli teilen (0): Heile 3 Kraft, ziehe 1 Karte. / Verbraucht.  +  Heile 5 Kraft, ziehe 1 Karte. / Verbraucht.
 Bellen (1): 1 Matt und 1 Markiert an alle.  +  2 Matt und 1 Markiert an alle.
@@ -163,7 +163,7 @@ Vorfreude (1): 4 Schutz. / Im nächsten Zug 1 Puste mehr. / Im nächsten Zug 1 K
 Unschuldsblick (1): 1 Matt an alle. Reiss allen den Schutz weg.  +  2 Matt an alle. Reiss allen den Schutz weg.
 Letzte Reserve (0): Unter 50 % Kraft: 2 Puste. Sonst: Ziehe 1 Karte. / Verbraucht.  +  Unter 50 % Kraft: 2 Puste. Sonst: Ziehe 2 Karten. / Verbraucht.
 Jagdfieber (1): Fällt eine Maschine aus: 1 Biss.  +  Fällt eine Maschine aus: 2 Biss.
-Volle Breitseite (3): 13 Schaden an alle und 8 Schutz.  +  17 Schaden an alle und 10 Schutz.
+Volle Breitseite (3): 16 Schaden an alle und 10 Schutz.  +  21 Schaden an alle und 12 Schutz.
 Schraube (-): Unspielbar.
 Russ (-): Unspielbar. Flüchtig.
 Ölfleck (1): Zugende auf der Hand: Du nimmst 2 Schaden. / Verbraucht.
@@ -201,12 +201,12 @@ Rudelfoto: Je verbrauchte Karte: 2 Schaden an alle und 1 Schutz.
 Rabattmarken: Der Marktstand ist 30 % billiger.
 Eieruhr: Jedes 3. Zugende: 6 Schutz.
 Wetterhahn: Beim ersten Treffer gegen dich: 2 Matt an alle.
-Adressbuch: Erste verbrauchte Karte je Zug: Ziehe 1 Karte.
+Adressbuch: Erste verbrauchte Karte je Zug: Ziehe 2 Karten.
 Windrad: Beginnt dein Zug in Fahrt: Ziehe 1 Karte.
-Daunenjacke: Bis zu 4 Schutz verfallen nie.
+Daunenjacke: Bis zu 6 Schutz verfallen nie.
 Goldener Napf: Kampfbeginn: 1 Biss und 1 Flink.
-Notfallkeks: Einmal je Lauf: Statt einzuschlafen, stehst du mit 30 % Kraft auf.
-Goldzahn: Jeder 5. Angriff: 4 Schaden an alle.
+Notfallkeks: Einmal je Lauf: Statt einzuschlafen, stehst du mit 40 % Kraft auf.
+Goldzahn: Jeder 5. Angriff: 5 Schaden an alle.
 Fotokopie: Kampfbeginn: Die nächste Karte wirkt zweimal.
 Werkzeugkasten: 1 Puste mehr je Zug. Kampfbeginn: 2 Ölflecke in den Nachziehstapel.
 Batterie: 1 Puste mehr je Zug. Kampfbeginn: 1 Wackelkontakt in den Nachziehstapel.
@@ -260,7 +260,7 @@ Angetäuscht: Die nächste Pirouette behält die Hälfte des Schwungs.  3:  Die 
 Doppelt: Die nächste Karte wirkt zweimal.  3:  Die nächsten 3 Karten wirken zweimal.
 Leitwölfin: Je verbrauchte Karte: 1 Schwung.  3:  Je verbrauchte Karte: 3 Schwung.
 Dauerdreher: Pirouetten setzen den Schwung auf 2 statt 0.  3:  Pirouetten setzen den Schwung auf 2 statt 0.
-Nicht zu bremsen: Beginnt dein Zug in Fahrt: 1 Puste und 3 Schutz.  3:  Beginnt dein Zug in Fahrt: 3 Puste und 9 Schutz.
+Nicht zu bremsen: Beginnt dein Zug in Fahrt: 1 Puste und 5 Schutz.  3:  Beginnt dein Zug in Fahrt: 3 Puste und 15 Schutz.
 Zugluft: Jede 4. Karte: 3 Schaden an alle.  3:  Jede 4. Karte: 9 Schaden an alle.
 Zugluft: Jede 3. Karte: 3 Schaden an alle.  3:  Jede 3. Karte: 9 Schaden an alle.
 Kuschelkönigin: Zugende: 1 Schutz. Bis zu 8 Schutz verfallen nie.  3:  Zugende: 3 Schutz. Bis zu 8 Schutz verfallen nie.

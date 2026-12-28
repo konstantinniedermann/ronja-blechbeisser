@@ -193,12 +193,12 @@ export const KARTEN: readonly KarteDef[] = [
     TIEF,
   ),
 
-  selten.angriff('dinoknochen', 'Dinoknochen', 4, [schaden(z(30, 8))], ['fall', 'knochen']),
+  selten.angriff('dinoknochen', 'Dinoknochen', 4, [schaden(z(36, 10))], ['fall', 'knochen']),
   selten.trick(
     'allesVerstecken',
     'Alles verstecken',
     2,
-    [schutz(z(9, 4)), vergraben(z(10))],
+    [schutz(z(12, 4)), vergraben(z(10))],
     ['liegen', 'huegel'],
     WEG,
   ),
@@ -222,7 +222,7 @@ export const KARTEN: readonly KarteDef[] = [
     'familienerbstueck',
     'Familienerbstück',
     1,
-    [alsFundstueck([schaden(z(12, 4))], [schaden(z(8, 2))])],
+    [alsFundstueck([schaden(z(15, 5))], [schaden(z(10, 3))])],
     ['heulen', 'krone'],
     TIEF,
   ),

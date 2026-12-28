@@ -28,9 +28,9 @@ Eisbahn (1): Ist das Ziel Eingefroren: Ziehe 3 Karten. Sonst: Ziehe 2 Karten.  +
 Tauwetter (1, ausgebaut 0): 2 Puste je eingefrorene Maschine. / Verbraucht.
 Eiszeit (3, ausgebaut 2): 6 Frost an alle. / Verbraucht.
 Ewiges Eis (2): Beim Einfrieren bleiben 3 Frost.  +  Beim Einfrieren bleiben 4 Frost.
-Nordwind (2): 6 Schaden und 2 Frost an alle. / Alle Schwellen steigen um 2.  +  8 Schaden und 2 Frost an alle. / Alle Schwellen steigen um 2.
-Bruchkante (1): Eingefrorene nehmen je Treffer 4 Schaden mehr.  +  Eingefrorene nehmen je Treffer 6 Schaden mehr.
-Schneepflug (2): 1 Puste je eingefrorene Maschine und 10 Schaden an alle. / Verbraucht.  +  1 Puste je eingefrorene Maschine und 14 Schaden an alle. / Verbraucht."
+Nordwind (2): 8 Schaden und 2 Frost an alle. / Alle Schwellen steigen um 2.  +  11 Schaden und 2 Frost an alle. / Alle Schwellen steigen um 2.
+Bruchkante (1): Eingefrorene nehmen je Treffer 5 Schaden mehr.  +  Eingefrorene nehmen je Treffer 7 Schaden mehr.
+Schneepflug (2): 1 Puste je eingefrorene Maschine und 13 Schaden an alle. / Verbraucht.  +  1 Puste je eingefrorene Maschine und 18 Schaden an alle. / Verbraucht."
 `;
 
 exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `

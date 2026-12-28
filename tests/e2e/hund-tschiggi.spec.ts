@@ -155,8 +155,8 @@ for (const [breite, hoehe] of [
         await page.locator('.k-zeichen').tap()
         const eintraege = page.getByRole('dialog').locator('.eintrag')
         await expect(eintraege.first()).toContainText('Dinoknochen, im nächsten Zug')
-        // 30 × 1.5: Dort steht schon, was das Fundstück kann.
-        await expect(eintraege.first()).toContainText('45')
+        // 36 × 1.5: Dort steht schon, was das Fundstück kann.
+        await expect(eintraege.first()).toContainText('54')
         await expect(eintraege.filter({ hasText: 'Dinoknochen' })).toHaveCount(7)
       },
     )

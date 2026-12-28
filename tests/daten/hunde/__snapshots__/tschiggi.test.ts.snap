@@ -26,11 +26,11 @@ Umgraben (1, ausgebaut 0): Buddle alle Karten aus. Vergrabe 1 Karte.
 Treuer Stock (1): 3× 3 Schaden. / Vergräbt sich.  +  3× 4 Schaden. / Vergräbt sich.
 Rostige Falle (1): 1 Markiert an alle. / Vergräbt sich.  +  2 Markiert an alle. / Vergräbt sich.
 Rohdiamant (2): 7 Schaden. / Als Fundstück: 1 Biss. / Vergräbt sich.  +  10 Schaden. / Als Fundstück: 1 Biss. / Vergräbt sich.
-Dinoknochen (4): 30 Schaden.  +  38 Schaden.
-Alles verstecken (2): 9 Schutz. Vergrabe alle Handkarten. / Verbraucht.  +  13 Schutz. Vergrabe alle Handkarten. / Verbraucht.
+Dinoknochen (4): 36 Schaden.  +  46 Schaden.
+Alles verstecken (2): 12 Schutz. Vergrabe alle Handkarten. / Verbraucht.  +  16 Schutz. Vergrabe alle Handkarten. / Verbraucht.
 Erdarbeiten (2, ausgebaut 1): Taucht je Zug die erste Karte auf: 1 Puste.
 Zeitkapsel (2, ausgebaut 1): Vergrabenes taucht 1 Zug früher auf.
-Familienerbstück (1): Als Fundstück: 12 Schaden. Sonst: 8 Schaden. / Vergräbt sich.  +  Als Fundstück: 16 Schaden. Sonst: 10 Schaden. / Vergräbt sich."
+Familienerbstück (1): Als Fundstück: 15 Schaden. Sonst: 10 Schaden. / Vergräbt sich.  +  Als Fundstück: 20 Schaden. Sonst: 13 Schaden. / Vergräbt sich."
 `;
 
 exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `

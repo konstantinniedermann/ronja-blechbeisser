@@ -220,7 +220,7 @@ export const NEUTRAL: readonly KarteDef[] = [
     art: 'angriff',
     selten: 'selten',
     kosten: 3,
-    tu: [schaden(z(13, 4), 'alle'), schutz(z(8, 2))],
+    tu: [schaden(z(16, 5), 'alle'), schutz(z(10, 2))],
     bild: { pose: 'wurf', symbol: 'stampfer' },
   }),
 ]

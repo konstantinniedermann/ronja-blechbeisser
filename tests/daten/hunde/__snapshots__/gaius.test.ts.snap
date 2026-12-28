@@ -26,11 +26,11 @@ Igelfell (2, ausgebaut 1): Zugende ab 15 Schutz: 1 Struppig.
 Nachtragend (1): Bei jedem Treffer gegen dich: 1 Schutz.  +  Bei jedem Treffer gegen dich: 2 Schutz.
 Stachelwalze (2): 3 Schaden je Struppig an alle.  +  4 Schaden je Struppig an alle.
 Festbeissen (2): 9 Schaden. / Du bekommst 2 Struppig.  +  12 Schaden. / Du bekommst 2 Struppig.
-Erdrutsch (3): Rempeln: 8 Schaden an alle, dazu 2 je Wucht.  +  Rempeln: 12 Schaden an alle, dazu 2 je Wucht.
-Unbeirrbar (1, ausgebaut 0): Bis Zugende kosten Rempler keinen Schutz. / Verbraucht.
+Erdrutsch (3): Rempeln: 12 Schaden an alle, dazu 2 je Wucht.  +  Rempeln: 16 Schaden an alle, dazu 2 je Wucht.
+Unbeirrbar (0): Bis Zugende kosten Rempler keinen Schutz. / Verbraucht.  +  Bis Zugende kosten Rempler keinen Schutz.
 Denkmal (2): Zugende: 1 Schaden je 4 Schutz an alle.  +  Zugende: 1 Schaden je 3 Schutz an alle.
-Machtwort (1): 1 Matt an alle je 10 Schutz. / Verbraucht.  +  1 Matt an alle je 8 Schutz. / Verbraucht.
-Miese Laune (2, ausgebaut 1): Beim ersten Treffer je Zug: 1 Biss."
+Machtwort (1): 1 Matt an alle je 8 Schutz. / Verbraucht.  +  1 Matt an alle je 6 Schutz. / Verbraucht.
+Miese Laune (1, ausgebaut 0): Beim ersten Treffer je Zug: 1 Biss."
 `;
 
 exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `
@@ -39,7 +39,7 @@ Türstopper: Jeder Rempler hat 2 Wucht mehr.
 Sandsack: Standfest hält 5 Schutz mehr.
 Igelkissen: Beim ersten Treffer je Zug: 3 Schaden an alle.
 Grundstein: Zugende ab 20 Schutz: Im nächsten Zug 1 Puste mehr.
-Stossstange: Erster Rempler je Zug: Ziehe 1 Karte.
+Stossstange: Erster Rempler je Zug: Ziehe 2 Karten.
 Kraftbrühe: 8 Schutz. Bis Zugende kosten Rempler keinen Schutz.
 Übergewicht: Jeder Rempler hat 1 Wucht mehr.
 Schwerpunkt: Standfest hält 1 Schutz mehr.

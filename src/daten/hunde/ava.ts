@@ -127,34 +127,35 @@ export const KARTEN: readonly KarteDef[] = [
   selten.talent(
     'doppelecho',
     'Doppelecho',
-    3,
+    2,
     [gib('doppelecho', z(1))],
     ['schuetteln', 'zustand_doppelecho'],
-    { kostenPlus: 2 },
+    { kostenPlus: 1 },
   ),
   selten.talent(
     'grosseBuehne',
     'Grosse Bühne',
-    2,
+    1,
     [gib('grosseBuehne', z(1))],
     ['sprung', 'zustand_grosseBuehne'],
-    { kostenPlus: 1 },
+    { kostenPlus: 0 },
   ),
   selten.angriff(
     'arie',
     'Arie',
     3,
-    [schaden(z(8, 4), 'alle'), gib('markiert', z(2), 'alle')],
+    [schaden(z(10, 4), 'alle'), gib('markiert', z(2), 'alle')],
     ['heulen', 'krone'],
     ECHO,
   ),
-  selten.trick('selbstbewusst', 'Selbstbewusst', 1, [gib('biss', z(1, 1))], ['wache', 'zustand_biss'], {
+  selten.trick('selbstbewusst', 'Selbstbewusst', 1, [gib('biss', z(2))], ['wache', 'zustand_biss'], {
     ...ECHO,
     ...WEG,
+    kostenPlus: 0,
   }),
-  selten.trick('schlussakkord', 'Schlussakkord', 2, [{ t: 'hallen', mal: 2 }], ['pirouette', 'stern'], {
+  selten.trick('schlussakkord', 'Schlussakkord', 1, [{ t: 'hallen', mal: 2 }], ['pirouette', 'stern'], {
     ...WEG,
-    kostenPlus: 1,
+    kostenPlus: 0,
   }),
 ]
 
@@ -171,9 +172,9 @@ export const RELIKTE: readonly ReliktDef[] = [
   relikt('klein', 'notenheft', 'Notenheft', { haken: beginn(gib('vorsingen', z(1))) }),
   relikt('mittel', 'kopfhoerer', 'Kopfhörer', { regeln: { echoPlus: 1 } }),
   relikt('mittel', 'metronom', 'Metronom', { haken: [{ wann: 'echo', jede: 6, tu: [puste(z(1))] }] }),
-  relikt('selten', 'kirchenglocke', 'Kirchenglocke', { haken: beginn(gib('bergecho', z(3))) }),
+  relikt('selten', 'kirchenglocke', 'Kirchenglocke', { haken: beginn(gib('bergecho', z(4))) }),
   relikt('selten', 'schallplatte', 'Schallplatte', {
-    haken: [{ wann: 'echo', jede: 5, tu: [gib('biss', z(1))] }],
+    haken: [{ wann: 'echo', jede: 4, tu: [gib('biss', z(1))] }],
   }),
 ]
 

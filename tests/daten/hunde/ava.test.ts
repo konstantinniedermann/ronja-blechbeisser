@@ -46,11 +46,12 @@ pruefeHund('ava', {
       const p = ava({ hand: [...Array<string>(4).fill('summen'), 'dacapo'], relikte: ['kirchenglocke'] })
       for (let i = 0; i < 4; i++) p.spiele('summen')
       p.spiele('dacapo')
-      expect([p.k.schutz, p.k.zustaende]).toEqual([4 * 2 + 3 * 2 + 1, {}])
+      expect([p.k.schutz, p.k.zustaende]).toEqual([4 * 2 + 4 * 2, {}])
     },
     schallplatte: () => {
-      const p = ava({ hand: [...Array<string>(5).fill('summen'), 'dacapo'], relikte: ['schallplatte'] })
-      for (let i = 0; i < 5; i++) p.spiele('summen')
+      const p = ava({ hand: [...Array<string>(4).fill('summen'), 'dacapo'], relikte: ['schallplatte'] })
+      for (let i = 0; i < 4; i++) p.spiele('summen')
+      expect(p.k.zustaende).toEqual({})
       p.spiele('dacapo')
       expect(p.k.zustaende).toEqual({ biss: 1 })
     },
@@ -101,10 +102,10 @@ describe('Karten mit Echo', () => {
 
   it('arie: 2 Markiert, das Echo trifft schon Markierte', () => {
     const p = ava({ gegner: ['puppe', 'puppe'], hand: ['arie'] }).spiele('arie')
-    expect([p.verlust(), p.g[0]?.zustaende]).toEqual([[8, 8], { markiert: 2 }])
+    expect([p.verlust(), p.g[0]?.zustaende]).toEqual([[10, 10], { markiert: 2 }])
     for (const g of p.g) g.zustaende = { markiert: 5 }
     p.zugEnde()
-    expect(p.verlust()).toEqual([14, 14])
+    expect(p.verlust()).toEqual([10 + 7, 10 + 7])
   })
 
   it('wiegenlied und selbstbewusst: verbraucht, hallen aber', () => {

@@ -66,11 +66,11 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 | nachtragend | Nachtragend | M | Talent | 1 | Bei jedem Treffer gegen dich: 1 (2) Schutz. |
 | stachelwalze | Stachelwalze | M | Angriff | 2 | 3 (4) Schaden je Struppig an alle. |
 | festbeissen | Festbeissen | M | Angriff | 2 | 9 (12) Schaden, 2 Struppig. |
-| erdrutsch | Erdrutsch | S | Angriff | 3 | Rempeln: 8 (12) Schaden an alle, dazu 2 je Wucht. |
-| unbeirrbar | Unbeirrbar | S | Trick | 1/0 | Bis Zugende kosten Rempler keinen Schutz. Verbraucht. |
+| erdrutsch | Erdrutsch | S | Angriff | 3 | Rempeln: 12 (16) Schaden an alle, dazu 2 je Wucht. |
+| unbeirrbar | Unbeirrbar | S | Trick | 0 | Bis Zugende kosten Rempler keinen Schutz. Verbraucht (ausgebaut nicht). |
 | denkmal | Denkmal | S | Talent | 2 | Zugende: 1 Schaden je 4 (3) Schutz an alle. |
-| machtwort | Machtwort | S | Trick | 1 | 1 Matt an alle je 10 (8) Schutz. Verbraucht. |
-| mieseLaune | Miese Laune | S | Talent | 2/1 | Beim ersten Treffer je Zug: 1 Biss. |
+| machtwort | Machtwort | S | Trick | 1 | 1 Matt an alle je 8 (6) Schutz. Verbraucht. |
+| mieseLaune | Miese Laune | S | Talent | 1/0 | Beim ersten Treffer je Zug: 1 Biss. |
 
 | Spielweise | Karten |
 |---|---|
@@ -89,7 +89,7 @@ Drei Spielweisen: **Rammbock** (Schutz aufbauen und in Rempler stecken), **Fels*
 | sandsack | Sandsack | mittel | Standfest hält 5 Schutz mehr. |
 | igelkissen | Igelkissen | mittel | Beim ersten Treffer je Zug: 3 Schaden an alle. |
 | grundstein | Grundstein | selten | Zugende ab 20 Schutz: Im nächsten Zug 1 Puste mehr. |
-| stossstange | Stossstange | selten | Erster Rempler je Zug: Ziehe 1 Karte. |
+| stossstange | Stossstange | selten | Erster Rempler je Zug: Ziehe 2 Karten. |
 
 ## 3. Hera
 66 Kraft. **Bälle** bleiben nach dem Spielen beim Ziel liegen. **«Bring!»** holt sie zurück auf die Hand, und jeder **Rückweg** trifft nochmals. Die Spannung: Bälle liegen lassen oder die Hand füllen?
@@ -135,11 +135,11 @@ Drei Spielweisen: **Dauerwurf** (werfen, holen, werfen), **Ballmeer** (viele Bä
 | kreuzfeuer | Kreuzfeuer | M | Trick | 2/1 | Alle Rückwege wirken. Die Bälle bleiben liegen. |
 | frechdachs | Frechdachs | M | Trick | 0 | Wirf 1 Karte ab. Hole 1 (2) Ball zurück. |
 | hamsterbacken | Hamsterbacken | M | Talent | 1 | Zugende: 1 (2) Schaden je Handkarte an alle. |
-| goldenerBall | Goldener Ball | S | Angriff | 1 | 5 (8) Schaden. Rückweg: 5 (8) Schaden, 1 Biss. Ball. |
+| goldenerBall | Goldener Ball | S | Angriff | 1 | 7 (10) Schaden. Rückweg: 7 (10) Schaden, 1 Biss. Ball. |
 | spielstunde | Spielstunde | S | Trick | 1/0 | Hole alle Bälle zurück. Bälle kosten diesen Zug 1 weniger. Verbraucht. |
-| siebzehnBaelle | Siebzehn Bälle | S | Talent | 2 | Zugende: 2 (3) Schaden je liegender Ball an alle. |
-| ueberallBaelle | Überall Bälle | S | Trick | 1 | 1 (2) Puste je 2 liegende Bälle. Verbraucht. |
-| grosseKlappe | Grosse Klappe | S | Angriff | 3 | 4 (5) Schaden je Handkarte an alle. |
+| siebzehnBaelle | Siebzehn Bälle | S | Talent | 2 | Zugende: 3 (4) Schaden je liegender Ball an alle. |
+| ueberallBaelle | Überall Bälle | S | Trick | 0 | 1 (2) Puste je 2 liegende Bälle. Verbraucht. |
+| grosseKlappe | Grosse Klappe | S | Angriff | 3 | 6 (7) Schaden je Handkarte an alle. |
 
 | Spielweise | Karten |
 |---|---|
@@ -157,8 +157,8 @@ Drei Spielweisen: **Dauerwurf** (werfen, holen, werfen), **Ballmeer** (viele Bä
 | wurfarm | Wurfarm | klein | Rückwege machen 2 Schaden mehr. |
 | ballkiste | Ballkiste | mittel | Zugende ab 3 Bällen: 6 Schutz. |
 | backentasche | Backentasche | mittel | Zugende ab 4 Handkarten: 4 Schutz. |
-| flutlicht | Flutlicht | selten | Erster Rückweg je Zug: Ziehe 1 Karte. |
-| ersatzball | Ersatzball | selten | Jeder 8. Rückweg: 1 Biss. |
+| flutlicht | Flutlicht | selten | Erster Rückweg je Zug: Ziehe 2 Karten. |
+| ersatzball | Ersatzball | selten | Jeder 6. Rückweg: 1 Biss. |
 
 ## 4. Yuki
 70 Kraft. **Nass** stapelt sich auf Maschinen und tut allein nichts. Ein **Kurzschluss** verbraucht das Nass am Ziel; der Schaden je Stapel springt auf alle nassen Maschinen über. Die Spannung: verteilen oder bündeln?
@@ -205,10 +205,10 @@ Drei Spielweisen: **Regenwetter** (alle nass halten), **Volle Ladung** (viel Nas
 | aufwischen | Aufwischen | M | Trick | 1 | 3 (5) Schutz, dazu 1 je Nass am Ziel. |
 | seifenblase | Seifenblase | M | Trick | 1 | 1 Dickes Blech, 3 (5) Nass. |
 | glatt | Glatt | M | Talent | 1 | Nasse Maschinen machen je Treffer 1 (2) Schaden weniger. |
-| gewitterfront | Gewitterfront | S | Angriff | 3/2 | Kurzschluss an allen: 2 Schaden je Nass. |
-| regentanz | Regentanz | S | Trick | 1 | 3 (4) Nass an alle. Ab 3 nassen Maschinen: 2 Puste. Verbraucht. |
-| hochspannung | Hochspannung | S | Talent | 2/1 | Kurzschlüsse machen 1 Schaden je Nass mehr. |
-| donnerwetter | Donnerwetter | S | Angriff | 2 | Ab 8 Nass am Ziel: 30 (40) Schaden. Sonst: 5 (6) Nass. |
+| gewitterfront | Gewitterfront | S | Angriff | 2/1 | Kurzschluss an allen: 2 Schaden je Nass. |
+| regentanz | Regentanz | S | Trick | 1 | 4 (5) Nass an alle. Ab 3 nassen Maschinen: 2 Puste. Verbraucht. |
+| hochspannung | Hochspannung | S | Talent | 1/0 | Kurzschlüsse machen 1 Schaden je Nass mehr. |
+| donnerwetter | Donnerwetter | S | Angriff | 2 | Ab 8 Nass am Ziel: 40 (52) Schaden. Sonst: 6 (8) Nass. |
 | ueberschaeumen | Überschäumen | S | Talent | 2 | Zugende: 3 (4) Schutz je nasse Maschine. |
 
 | Spielweise | Karten |
@@ -229,7 +229,7 @@ Drei Spielweisen: **Regenwetter** (alle nass halten), **Volle Ladung** (viel Nas
 | gummistiefel | Gummistiefel | mittel | Nasse Maschinen machen je Treffer 1 Schaden weniger. |
 | kupferdraht | Kupferdraht | mittel | Nach jedem Kurzschluss: 1 Nass an alle. |
 | blitzableiter | Blitzableiter | selten | Jeder 3. Kurzschluss: 1 Puste. |
-| regentonne | Regentonne | selten | Nach einem Kurzschluss bleiben 2 Nass am Ziel. |
+| regentonne | Regentonne | selten | Nach einem Kurzschluss bleiben 3 Nass am Ziel. |
 
 ## 5. Ivy
 64 Kraft. **Frost:** Je Stapel macht die Maschine 1 Schaden weniger je Treffer. Bei 6 Stapeln **friert sie ein** und setzt aus, danach steigt ihre **Schwelle** um 3. Die Spannung: jetzt einfrieren oder vor dem grossen Schlag?
@@ -279,9 +279,9 @@ Drei Spielweisen: **Schockfrost** (schnell und oft einfrieren), **Dauerfrost** (
 | tauwetter | Tauwetter | M | Trick | 1/0 | 2 Puste je eingefrorene Maschine. Verbraucht. |
 | eiszeit | Eiszeit | S | Trick | 3/2 | 6 Frost an alle. Verbraucht. |
 | ewigesEis | Ewiges Eis | S | Talent | 2 | Beim Einfrieren bleiben 3 (4) Frost. |
-| nordwind | Nordwind | S | Angriff | 2 | 6 (8) Schaden und 2 Frost an alle. Alle Schwellen steigen um 2. |
-| bruchkante | Bruchkante | S | Talent | 1 | Eingefrorene nehmen je Treffer 4 (6) Schaden mehr. |
-| schneepflug | Schneepflug | S | Angriff | 2 | 1 Puste je eingefrorene Maschine. 10 (14) Schaden an alle. Verbraucht. |
+| nordwind | Nordwind | S | Angriff | 2 | 8 (11) Schaden und 2 Frost an alle. Alle Schwellen steigen um 2. |
+| bruchkante | Bruchkante | S | Talent | 1 | Eingefrorene nehmen je Treffer 5 (7) Schaden mehr. |
+| schneepflug | Schneepflug | S | Angriff | 2 | 1 Puste je eingefrorene Maschine. 13 (18) Schaden an alle. Verbraucht. |
 
 | Spielweise | Karten |
 |---|---|
@@ -349,11 +349,11 @@ Drei Spielweisen: **Kanon** (viele Echos auf einmal warten lassen), **Nachhall**
 | paukenschlag | Paukenschlag | M | Angriff | 2 | 8 (12) Schaden. Alle Echos wirken sofort. |
 | hohesC | Hohes C | M | Angriff | 1 | 8 (11) Schaden. 1 Echo wirkt sofort. |
 | mehrstimmig | Mehrstimmig | M | Talent | 1 | Jedes Echo: 1 (2) Schaden an alle. |
-| doppelecho | Doppelecho | S | Talent | 3/2 | Neue Echos hallen 1 Zug länger. |
-| grosseBuehne | Grosse Bühne | S | Talent | 2/1 | Zugbeginn ab 3 Echos: Ziehe 2 Karten. |
-| arie | Arie | S | Angriff | 3 | 8 (12) Schaden und 2 Markiert an alle. Echo. |
-| selbstbewusst | Selbstbewusst | S | Trick | 1 | 1 (2) Biss. Echo. Verbraucht. |
-| schlussakkord | Schlussakkord | S | Trick | 2/1 | Alle Echos wirken sofort zweimal. Verbraucht. |
+| doppelecho | Doppelecho | S | Talent | 2/1 | Neue Echos hallen 1 Zug länger. |
+| grosseBuehne | Grosse Bühne | S | Talent | 1/0 | Zugbeginn ab 3 Echos: Ziehe 2 Karten. |
+| arie | Arie | S | Angriff | 3 | 10 (14) Schaden und 2 Markiert an alle. Echo. |
+| selbstbewusst | Selbstbewusst | S | Trick | 1/0 | 2 Biss. Echo. Verbraucht. |
+| schlussakkord | Schlussakkord | S | Trick | 1/0 | Alle Echos wirken sofort zweimal. Verbraucht. |
 
 | Spielweise | Karten |
 |---|---|
@@ -373,8 +373,8 @@ Drei Spielweisen: **Kanon** (viele Echos auf einmal warten lassen), **Nachhall**
 | notenheft | Notenheft | klein | Kampfbeginn: Die nächste Karte hat Echo. |
 | kopfhoerer | Kopfhörer | mittel | Echos machen 1 Schaden und Schutz mehr. |
 | metronom | Metronom | mittel | Jedes 6. Echo: 1 Puste. |
-| kirchenglocke | Kirchenglocke | selten | Kampfbeginn: Die nächsten 3 Echos wirken mit voller Kraft. |
-| schallplatte | Schallplatte | selten | Jedes 5. Echo: 1 Biss. |
+| kirchenglocke | Kirchenglocke | selten | Kampfbeginn: Die nächsten 4 Echos wirken mit voller Kraft. |
+| schallplatte | Schallplatte | selten | Jedes 4. Echo: 1 Biss. |
 
 ## 7. Tschiggi
 74 Kraft. **Vergraben:** Eine Karte verschwindet verdeckt im Boden. Nach 2 Zügen taucht sie von selbst auf, kostet 0 und ist verstärkt. **«Ausbuddeln»** holt sie früher: verstärkt, aber zum normalen Preis. Die Spannung: heute verzichten für übermorgen.
@@ -421,11 +421,11 @@ Drei Spielweisen: **Vorrat** (Grosses vergraben und warten), **Wühler** (dauern
 | treuerStock | Treuer Stock | M | Angriff | 1 | 3× 3 (4) Schaden. Vergräbt sich. |
 | rostigeFalle | Rostige Falle | M | Trick | 1 | 1 (2) Markiert an alle. Vergräbt sich. |
 | rohdiamant | Rohdiamant | M | Angriff | 2 | 7 (10) Schaden. Als Fundstück: 1 Biss. Vergräbt sich. |
-| dinoknochen | Dinoknochen | S | Angriff | 4 | 30 (38) Schaden. |
-| allesVerstecken | Alles verstecken | S | Trick | 2 | 9 (13) Schutz. Vergrabe alle Handkarten. Verbraucht. |
+| dinoknochen | Dinoknochen | S | Angriff | 4 | 36 (46) Schaden. |
+| allesVerstecken | Alles verstecken | S | Trick | 2 | 12 (16) Schutz. Vergrabe alle Handkarten. Verbraucht. |
 | erdarbeiten | Erdarbeiten | S | Talent | 2/1 | Taucht je Zug die erste Karte auf: 1 Puste. |
 | zeitkapsel | Zeitkapsel | S | Talent | 2/1 | Vergrabenes taucht 1 Zug früher auf. |
-| familienerbstueck | Familienerbstück | S | Angriff | 1 | Als Fundstück: 12 (16) Schaden. Sonst: 8 (10) Schaden. Vergräbt sich. |
+| familienerbstueck | Familienerbstück | S | Angriff | 1 | Als Fundstück: 15 (20) Schaden. Sonst: 10 (13) Schaden. Vergräbt sich. |
 
 | Spielweise | Karten |
 |---|---|
@@ -706,7 +706,7 @@ Vorhanden: 8. «Tief durchatmen» und «Gute Nase» brauchen Schwung und erschei
 | unschuldsblick | Unschuldsblick | M | Trick | 1 | 1 (2) Matt an alle. Reiss allen den Schutz weg. |
 | letzteReserve | Letzte Reserve | M | Trick | 0 | Unter 50 % Kraft: 2 Puste. Sonst: Ziehe 1 (2) Karte. Verbraucht. |
 | jagdfieber | Jagdfieber | S | Talent | 1 | Fällt eine Maschine aus: 1 (2) Biss. |
-| volleBreitseite | Volle Breitseite | S | Angriff | 3 | 13 (17) Schaden an alle, 8 (10) Schutz. |
+| volleBreitseite | Volle Breitseite | S | Angriff | 3 | 16 (21) Schaden an alle, 10 (12) Schutz. |
 
 ## 13. Relikte, Leckerli
 **Relikte.** Vorhanden: 31. Discokugel, Trillerpfeife, Brummkreisel, Windrad, Megafon und Wärmflasche brauchen Schwung, Pirouetten oder Rufkarten und bekommen `held: 'ronja'`. Neu: 36 der Hunde (§2 bis §7) und diese 10 für alle:
@@ -719,7 +719,7 @@ Vorhanden: 8. «Tief durchatmen» und «Gute Nase» brauchen Schwung und erschei
 | rabattmarken | Rabattmarken | mittel | Der Marktstand ist 30 % billiger. |
 | eieruhr | Eieruhr | mittel | Jedes 3. Zugende: 6 Schutz. |
 | wetterhahn | Wetterhahn | mittel | Beim ersten Treffer gegen dich: 2 Matt an alle. |
-| goldzahn | Goldzahn | selten | Jeder 5. Angriff: 4 Schaden an alle. |
+| goldzahn | Goldzahn | selten | Jeder 5. Angriff: 5 Schaden an alle. |
 | fotokopie | Fotokopie | selten | Kampfbeginn: Die nächste Karte wirkt zweimal. |
 | baustrahler | Baustrahler | Boss | 1 Puste mehr je Zug. Kampfbeginn: Du bekommst 2 Markiert. |
 | wanderrucksack | Wanderrucksack | Boss | 2 Karten mehr je Zug. Deine volle Kraft sinkt um 12. |
