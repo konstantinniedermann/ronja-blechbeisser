@@ -92,6 +92,7 @@ export const RELIKTTEXT = {
   selten: 'Seltenes Relikt',
   boss: 'Relikt vom Boss',
   ereignis: 'Fundstück',
+  stand: 'Relikt vom Marktstand',
 }
 export const MENUE = {
   titel: 'Pause',

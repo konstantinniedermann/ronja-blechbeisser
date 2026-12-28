@@ -14,6 +14,7 @@ const klein = von('klein')
 const mittel = von('mittel')
 const selten = von('selten')
 const boss = von('boss')
+const stand = von('stand')
 /** Braucht Schwung, Pirouetten oder Rufkarten */
 const nurRonja = (d: ReliktDef): ReliktDef => ({ ...d, held: 'ronja' })
 
@@ -98,4 +99,17 @@ export const RELIKTLISTE: readonly ReliktDef[] = [
   boss('magnet', 'Magnet', { pusteJeZug: 1, maxKraft: -14 }),
   boss('baustrahler', 'Baustrahler', beginn(gib('markiert', z(2))), { pusteJeZug: 1 }),
   boss('wanderrucksack', 'Wanderrucksack', { kartenJeZug: 2, maxKraft: -12 }),
+
+  // Nur am Marktstand: schwächer als kleine, dafür billig und in jedem Deck zu brauchen
+  stand('fussmatte', 'Fussmatte', beginn(schutz(z(4)))),
+  stand('stoeckchen', 'Stöckchen', { ersterAngriff: 5 }),
+  stand('keksdose', 'Keksdose', { heilenNachKampf: 2 }),
+  stand('blumentopf', 'Blumentopf', { maxKraft: 4 }),
+  stand('gartenzwerg', 'Gartenzwerg', beginn(schaden(z(3), 'alle'))),
+  stand('topfkratzer', 'Topfkratzer', beginn(gib('struppig', z(1)))),
+  stand('taschenlampe', 'Taschenlampe', [{ wann: 'zugEnde', nurErste: true, tu: [gib('nachschub', z(1))] }]),
+  stand('waescheklammer', 'Wäscheklammer', [{ wann: 'zugEnde', jede: 3, tu: [schutz(z(3))] }]),
+  stand('fahrradklingel', 'Fahrradklingel', [
+    { wann: 'karteGespielt', jede: 10, tu: [schaden(z(3), 'alle')] },
+  ]),
 ]

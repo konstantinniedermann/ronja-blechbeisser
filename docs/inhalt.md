@@ -46,6 +46,33 @@ biss flink matt markiert zerzaust struppig erholung decke blech; für Karten: vo
 | alarmanlage | Alarmanlage | Boss | +1 Puste, Kampfbeginn: 1 Struppig an alle Maschinen |
 | magnet | Magnet | Boss | +1 Puste, volle Kraft sinkt um 14 |
 
+## Relikte vom Marktstand (9)
+Stufe `stand`, für alle Hunde. Es gibt sie nur am Marktstand, nie in Lohn, Kiste oder Ereignis. Sie sind schwächer als kleine Relikte, dafür billig und in jedem Deck zu brauchen.
+
+| id | Name | Wirkung | verwandtes kleines Relikt |
+|---|---|---|---|
+| fussmatte | Fussmatte | Kampfbeginn: 4 Schutz | Quietschball |
+| stoeckchen | Stöckchen | erster Angriff je Kampf +5 Schaden | Tennisball (+10) |
+| keksdose | Keksdose | nach jedem Kampf 2 Kraft | Trinknapf (4) |
+| blumentopf | Blumentopf | volle Kraft steigt um 4 | Voller Futtersack (8) |
+| gartenzwerg | Gartenzwerg | Kampfbeginn: 3 Schaden an alle | – |
+| topfkratzer | Topfkratzer | Kampfbeginn: 1 Struppig | Klettenkranz (2, dazu 4 Schutz) |
+| taschenlampe | Taschenlampe | im 2. Zug 1 Karte mehr | Thermosflasche (dazu 1 Puste) |
+| waescheklammer | Wäscheklammer | jedes 3. Zugende: 3 Schutz | – |
+| fahrradklingel | Fahrradklingel | jede 10. Karte im Kampf: 3 Schaden an alle | – |
+
+## Preise und Chancen
+| Ware | Stand | klein | mittel | selten |
+|---|---|---|---|---|
+| Karte | – | 45–55 | 75–90 | 190–230 |
+| Relikt | 60–85 | 100–125 | 170–200 | 290–330 |
+| Leckerli | – | 48–56 | 60–68 | 72–80 |
+
+- Eine der fünf eigenen Karten kostet die Hälfte, die neutrale 30 % weniger, eine ausgebaute 25 % mehr.
+- Von drei Relikten sind zwei von der Stufe `stand`. Das dritte ist zu 75 % klein, zu 15 % mittel, zu 10 % selten. Ist eine Stufe leer, rückt die nächste nach.
+- Schon ausgebaut ist eine Karte am Stand zu 10, 25 und 40 % (Akt 1, 2, 3; Endlos wie Akt 3), nach Kämpfen zu 0, 20 und 35 %. Ab Stufe 7 nirgends.
+- Karten: 62 % klein, 34 % mittel, 4 % selten; jede nicht seltene im Lohn hebt die Chance um 1 Punkt. Relikte in Lohn, Kiste und Ereignis: 55 / 35 / 10 %.
+
 ## Leckerli (10)
 kauknochen (10 Schutz) · quietschente (3 Matt an alle) · rinderohr (1 Puste, 8 Schutz) · wurstzipfel (15 Kraft, auch ausserhalb des Kampfs) · knallerbse (12 Schaden an alle) · traubenzucker (2 Karten ziehen, 1 Puste) · drehwurm (6 Schwung, nur Ronja) · pfefferkeks (1 Biss, 3 Struppig) · buerste (2 Dickes Blech) · klette (4 Struppig)
 

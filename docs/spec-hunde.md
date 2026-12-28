@@ -724,6 +724,8 @@ Vorhanden: 8. «Tief durchatmen» und «Gute Nase» brauchen Schwung und erschei
 | baustrahler | Baustrahler | Boss | 1 Puste mehr je Zug. Kampfbeginn: Du bekommst 2 Markiert. |
 | wanderrucksack | Wanderrucksack | Boss | 2 Karten mehr je Zug. Deine volle Kraft sinkt um 12. |
 
+Dazu 9 Relikte, die es nur am Marktstand gibt (Stufe `stand`): `docs/inhalt.md`, «Relikte vom Marktstand».
+
 **Leckerli.** Vorhanden: 10, davon Drehwurm nur für Ronja. Neu: 8. Die sechs der Hunde stehen in ihren eigenen Dateien.
 
 | id | Leckerli | Stufe | nur für | Wirkung |
@@ -813,8 +815,8 @@ Kein Hund begegnet sich selbst: Kommt ein Hund in Name, Text oder Bild vor, steh
 | Eigene Karten der Hunde | 38 | 6 × 30 = 180 | 218 |
 | Neutrale Karten | 8 | 14 | 22 |
 | Schrott und Flüche | 7 | 0 | 7 |
-| Relikte | 31 | 6 × 6 + 10 = 46 | 77 |
-| davon für alle | 25 | 10 | 35 |
+| Relikte | 31 | 6 × 6 + 10 + 9 = 55 | 86 |
+| davon für alle | 25 | 10 + 9 = 19 | 44 |
 | davon nur für einen Hund | 6 (Ronja) | 6 × 6 = 36 | 42 |
 | Leckerli | 10 | 8 | 18 |
 | Ereignisse | 12 | 12 | 24 |

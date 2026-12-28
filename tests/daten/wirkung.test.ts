@@ -493,6 +493,42 @@ describe('Relikte', () => {
       expect(mit('wanderrucksack').k.hand).toHaveLength(7)
       expect(ausKiste('wanderrucksack')).toMatchObject({ kraft: 60, maxKraft: 60 })
     },
+    fussmatte: () => expect(mit('fussmatte').k.schutz).toBe(4),
+    stoeckchen: () => {
+      const p = mit('stoeckchen', { hand: ['schnapper', 'schnapper'] }).spiele('schnapper')
+      expect(p.g0.kraft).toBe(1000 - 11)
+      expect(p.spiele('schnapper').g0.kraft).toBe(1000 - 17)
+    },
+    keksdose: () => expect(nachKampf('keksdose').kraft).toBe(42),
+    blumentopf: () => expect(ausKiste('blumentopf')).toMatchObject({ kraft: 76, maxKraft: 76 }),
+    gartenzwerg: () => {
+      const treffer = mit('gartenzwerg', { gegner: ['puppe', 'puppe'] }).finde('schaden')
+      expect(treffer.map((e) => e.kraft + e.schutz)).toEqual([3, 3])
+    },
+    topfkratzer: () => expect(mit('topfkratzer').k.zustaende).toEqual({ struppig: 1 }),
+    taschenlampe: () => {
+      const p = mit('taschenlampe').zugEnde()
+      expect(p.k.hand).toHaveLength(6)
+      expect(p.zugEnde().k.hand).toHaveLength(5)
+    },
+    waescheklammer: () => {
+      const p = mit('waescheklammer')
+      const schutz = [1, 2, 3, 4].map(() =>
+        summe(
+          p
+            .zugEnde()
+            .finde('schutz')
+            .map((e) => e.n),
+        ),
+      )
+      expect(schutz).toEqual([0, 0, 3, 0])
+    },
+    fahrradklingel: () => {
+      const p = mit('fahrradklingel', { gegner: ['puppe', 'puppe'], hand: Array<string>(10).fill('anlauf') })
+      for (let i = 0; i < 9; i++) p.spiele('anlauf')
+      expect(p.g.map((g) => g.kraft)).toEqual([1000, 1000])
+      expect(p.spiele('anlauf').g.map((g) => g.kraft)).toEqual([997, 997])
+    },
   }
 
   it('jedes Relikt hat eine Probe', () => {

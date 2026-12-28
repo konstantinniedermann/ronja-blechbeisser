@@ -214,7 +214,16 @@ Schwere Kette: 1 Puste mehr je Zug. 1 Karte weniger je Zug.
 Alarmanlage: 1 Puste mehr je Zug. Kampfbeginn: 1 Struppig an alle Maschinen.
 Magnet: 1 Puste mehr je Zug. Deine volle Kraft sinkt um 14.
 Baustrahler: 1 Puste mehr je Zug. Kampfbeginn: Du bekommst 2 Markiert.
-Wanderrucksack: 2 Karten mehr je Zug. Deine volle Kraft sinkt um 12."
+Wanderrucksack: 2 Karten mehr je Zug. Deine volle Kraft sinkt um 12.
+Fussmatte: Kampfbeginn: 4 Schutz.
+Stöckchen: Der erste Angriff je Kampf macht 5 Schaden mehr.
+Keksdose: Nach jedem Kampf: Heile 2 Kraft.
+Blumentopf: Deine volle Kraft steigt um 4.
+Gartenzwerg: Kampfbeginn: 3 Schaden an alle.
+Topfkratzer: Kampfbeginn: 1 Struppig.
+Taschenlampe: Im 2. Zug: 1 Karte mehr.
+Wäscheklammer: Jedes 3. Zugende: 3 Schutz.
+Fahrradklingel: Jede 10. Karte: 3 Schaden an alle."
 `;
 
 exports[`Wortlaut > Relikte, Leckerli, Zustände 2`] = `
