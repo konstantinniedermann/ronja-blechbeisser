@@ -97,12 +97,13 @@ Techstack: [ADR 0001](adr/0001-techstack.md). Alles Kleinere: [entscheide.md](en
 | Was | Befehl |
 |---|---|
 | Regeln, Inhalte, Speicher | `make test` |
-| Browser, Chromium und WebKit | `make e2e`, einzeln `make e2e ARGS="kampf.spec.ts"` |
-| Alles, streng | `make abnahme` |
+| Browser: Chromium ganz, WebKit das Wichtigste | `make e2e`, einzeln `make e2e ARGS="kampf.spec.ts"`, beide ganz mit `BLECH_ALLES=1` |
+| Alles, streng, beide Browser ganz; einmal vor dem Veröffentlichen | `make abnahme` |
 | Veröffentlichte Seite | `BLECH_URL=https://konstantinniedermann.github.io/ronja-blechbeisser/ make e2e ARGS="start.spec.ts zusammenspiel.spec.ts offline.spec.ts"` |
 | Bilder aller Schirme zum Ansehen | `make schau`, einzeln `make schau FILTER="lohn 360"` |
 
 - Gegen die veröffentlichte Seite laufen `start.spec.ts` und die Tests mit `AUCH_LIVE` (`tests/e2e/fremd.ts`).
+- Während der Arbeit genügen `make test` und die betroffenen E2E-Dateien.
 - `BLECH_PORT` trennt parallele Läufe, `BLECH_URL` prüft eine veröffentlichte Seite, `BLECH_BROWSER=webkit` gilt für die Bilder.
 - `?test` in der Adresse öffnet `window.__blech`: Lauf setzen, Kampf entscheiden. Er benutzt einen eigenen Speicherbereich.
 - `tests/muster/` ist eine Seite für einzelne Kämpfe mit fester Hand. Sie wird nie ausgeliefert.
