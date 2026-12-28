@@ -189,6 +189,16 @@ test('Hustenbonbon lässt alle wartenden Echos sofort wirken', async ({ page, ko
   expect([nachher.echos ?? [], nachher.schutz]).toEqual([[], vorher.schutz + 2 + 1])
 })
 
+test('das Ergebnis einer Spur verspricht keine Maschinen, nur einen Kampf', async ({ page, konsole }) => {
+  void konsole
+  await anSpur(page, 'werkstatt', { akt: 2, gebiet: 'bach', kraft: 40 })
+  await tippe(page.locator('[data-option="0"]'))
+  const zeile = page.locator('.spurschirm p.mitte')
+  await expect(zeile).toHaveText('Kampf')
+  await tippe(page.getByRole('button', { name: SPUR.kampf }))
+  await expect(page.locator('.kampf')).toBeVisible()
+})
+
 test('im Ereignis steht der gespielte Hund, nicht immer Ronja', async ({ page, konsole }) => {
   void konsole
   for (const [id, held, pose] of [

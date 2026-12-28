@@ -1,6 +1,6 @@
 // Lohn, Marktstand, Schlafplatz, Kiste und Spur
-import { karte as karteDef, leckerli, maschine, relikt, SPUREN, gruppe } from '../../daten/index.ts'
-import { alsText, leckerlitext, moeglichkeitstext, relikttext } from '../../daten/kartentext.ts'
+import { karte as karteDef, leckerli, relikt, SPUREN } from '../../daten/index.ts'
+import { alsText, folgetext, leckerlitext, moeglichkeitstext, relikttext } from '../../daten/kartentext.ts'
 import { entfernKosten } from '../../sim/orte.ts'
 import type { Folge, LohnPosten, Moeglichkeit, Textzeile, Ware } from '../../sim/typen.ts'
 import { bild, bildpfad, symbol } from '../bild.ts'
@@ -431,9 +431,8 @@ export function spurSchirm(app: App): Schirmbau {
   }
   const lesen = offen ? d.wahl.flatMap((m) => nachlesbar(m.folgen)) : []
   const gesperrt = offen && d.wahl.every((m) => spurGrund(l, m))
-  const kampf = s.kampf
-    ? [...new Set(gruppe(s.kampf).maschinen)].map((id) => maschine(id).name).join(', ')
-    : ''
+  // Wer kommt, entscheidet erst die Auswahl beim Weitergehen: Hier steht dasselbe wie bei der Wahl.
+  const kampf = s.kampf ? alsText(folgetext({ t: 'kampf', gruppe: s.kampf })) : ''
   return ort(
     app,
     laufschirm(kopf(app), {

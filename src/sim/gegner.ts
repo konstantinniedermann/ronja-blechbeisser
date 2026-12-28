@@ -170,9 +170,10 @@ function greiftHeldAn(
   if (x.ende) return
   const dornen = regelAus(x.k.zustaende, 'dornen')
   if (dornen) verletze(x, g, dornen, 'struppig')
+  loeseAus(x, 'getroffen', { ziel: g.nr })
+  // Erst jetzt: Auch ein Relikt kann zurückschlagen.
   const kommt = x.voraus?.get(g.nr)
   if (kommt && g.kraft <= 0) kommt.faellt = true
-  loeseAus(x, 'getroffen', { ziel: g.nr })
 }
 
 /** Höchstens vier Maschinen stehen gleichzeitig da. Die neue räumt die ausgefallenen weg und handelt erst nächste Runde. */

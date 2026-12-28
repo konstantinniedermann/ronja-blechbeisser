@@ -137,6 +137,22 @@ describe('ohne passende Messung', () => {
   })
 })
 
+describe('im Endlos ohne passenden Endlos-Wert', () => {
+  const alt = { ...VARIANTEN }
+  afterEach(() => void Object.assign(VARIANTEN, alt))
+  const imEndlos = () => ({ ...an('X', 1, 8), endlos: 1 })
+  const hart = Object.values(GRUPPEN).filter((g) => g.akt === 1 && g.art === 'hart' && !g.gebiet)
+
+  it('gilt die Gruppe mit dem nächstliegenden Wert, statt dass der Lauf hängen bleibt', () => {
+    hart.forEach((g, i) => (VARIANTEN[g.id] = [['', [10 + i, 10 + i, 10 + i]]]))
+    expect(waehleBegegnung(imEndlos(), 'hart').gruppe).toBe(hart.at(-1)!.id)
+  })
+  it('auch wenn gar nichts gemessen ist', () => {
+    for (const g of hart) VARIANTEN[g.id] = []
+    expect(hart.map((g) => g.id)).toContain(waehleBegegnung(imEndlos(), 'hart').gruppe)
+  })
+})
+
 describe('Kämpfe aus Spuren', () => {
   const spurkampf = (akt: number, reihe: number, gruppe: string, gebiet?: string, seed = 'SPUR') => {
     const l = an(seed, akt, reihe, gebiet)

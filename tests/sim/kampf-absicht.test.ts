@@ -80,6 +80,12 @@ describe('Anzeige gleich Treffer', () => {
     expect(absichtSchaden(p.l, p.g0.nr)).toEqual({ schaden: 5, mal: 2 })
     pruefeRunde(p, 'Struppig')
   })
+  it('ebenso, wenn ein Relikt beim Getroffenwerden zurückschlägt', () => {
+    const p = probe({ gegner: ['waschmaschine', 'puppe'], relikte: ['igelkissen'], held: 'gaius' })
+    p.g0.kraft = 3
+    expect(absichtSchaden(p.l, p.g0.nr)).toEqual({ schaden: 5, mal: 1 })
+    pruefeRunde(p, 'Igelkissen')
+  })
   it('fällt die linke Maschine, sinkt die Anzeige sofort', () => {
     const p = probe({ gegner: ['drohne', 'hammer'], hand: ['wucht'] })
     p.spiele('wucht', p.g0)

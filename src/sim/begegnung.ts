@@ -73,13 +73,18 @@ interface Angebot {
 /** Gruppen mit den Fassungen, die im Band liegen. Eine Gruppe ohne Messung gilt als passend. */
 export function angebot(l: Stelle, art: Kampfart): Angebot[] {
   const ziel = zielHier(l, art)
-  const alle = gruppenHier(l, art).map((g) => ({
-    id: g.id,
-    gewicht: g.gewicht ?? 1,
-    fassungen: VARIANTEN[g.id]
-      ? fassungen(l, g)
-      : [{ attribute: leseAttribute('', g.maschinen.length), wert: ziel }],
-  }))
+  const mache = (werte: (g: GruppeDef) => Fassung[]) =>
+    gruppenHier(l, art).map((g) => ({
+      id: g.id,
+      gewicht: g.gewicht ?? 1,
+      fassungen: VARIANTEN[g.id]?.length
+        ? werte(g)
+        : [{ attribute: leseAttribute('', g.maschinen.length), wert: ziel }],
+    }))
+  let alle = mache((g) => fassungen(l, g))
+  // Hat im Endlos keine Gruppe einen eigenen Wert, zählen die aus ihrem Akt: Ein Lauf darf nie hängen bleiben.
+  if (alle.every((a) => a.fassungen.length === 0))
+    alle = mache((g) => fassungen({ akt: g.akt, reihe: l.reihe }, g))
   const passend = alle.map((a) => ({ ...a, fassungen: a.fassungen.filter((f) => imBand(f.wert, ziel)) }))
   if (passend.some((a) => a.fassungen.length > 0)) return passend.filter((a) => a.fassungen.length > 0)
   // Kommt mit der gelieferten Tabelle nicht vor (tests/daten/varianten.test.ts). Sonst das Nächstbeste.
