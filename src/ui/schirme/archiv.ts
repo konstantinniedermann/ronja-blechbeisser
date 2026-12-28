@@ -6,6 +6,7 @@ import { bild, bildpfad, kartenbild, maschinenbild, symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
 import { heldStand, HUNDEFOLGE, zeigbareLaeufe, type LaufEintrag } from '../fortschritt.ts'
 import { kleineKarte } from '../karte.ts'
+import { reliktbild, reliktrahmen } from '../relikt.ts'
 import { ALLG, ENDE, KOPF, LETZTE, MENUE, MODUS, SAMMLUNG, trenne, WAHL } from '../texte.ts'
 import { deckFenster, reiterleiste } from './deck.ts'
 import { kartenFenster, reliktFenster } from './fenster.ts'
@@ -48,7 +49,7 @@ export function sammlungSchirm(app: App): Schirmbau {
   const relikt = (d: ReliktDef) =>
     f.gesehen.relikte.includes(d.id)
       ? knopf([symbol(`relikt_${d.id}`), el('span', '', trenne(d.name))], () => reliktFenster(app, d.id), {
-          klasse: 'blank warending',
+          klasse: `blank warending ${reliktrahmen(d)}`,
         })
       : unbekannt(d.id, symbol(`relikt_${d.id}`))
   const maschine = (d: MaschineDef) => {
@@ -164,9 +165,9 @@ function laufFenster(app: App, e: LaufEintrag): void {
         el('h3', '', KOPF.relikte),
         el(
           'div',
-          'dingreihe',
+          'reliktreihe',
           ...e.relikte.map((id) =>
-            knopf(symbol(`relikt_${id}`), () => reliktFenster(app, id), {
+            knopf(reliktbild(id), () => reliktFenster(app, id), {
               klasse: 'blank kopf-ding',
               sagt: RELIKTE[id]?.name,
             }),

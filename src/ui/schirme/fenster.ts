@@ -5,6 +5,7 @@ import type { GebietDef, Textzeile } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
 import { grosseKarte, kartenname, textzeile } from '../karte.ts'
+import { reliktbild } from '../relikt.ts'
 import { DECK, fuerHund, LECKERLITEXT, ORTSREGEL, RELIKTTEXT } from '../texte.ts'
 import { ausbaubar, darf, hundename, type Deckkarte } from './logik.ts'
 import type { App } from './schirm.ts'
@@ -80,7 +81,7 @@ export function kartenFenster(
 /** Symbol gross, Name im Titel, Text darunter */
 function dingFenster(
   app: App,
-  o: { titel: string; bild: string; art?: string; text: Kind[]; handlungen: Handlung[] },
+  o: { titel: string; bild: HTMLElement; art?: string; text: Kind[]; handlungen: Handlung[] },
 ): void {
   const { gruende, knoepfe } = fussVon(o.handlungen, () => f.schliesse())
   const f = app.fenster({
@@ -89,7 +90,7 @@ function dingFenster(
       el(
         'div',
         'ding',
-        symbol(o.bild, 'ding-bild'),
+        o.bild,
         el('div', '', o.art ? el('p', 'leise', o.art) : null, el('p', '', ...o.text)),
       ),
       ...gruende,
@@ -104,7 +105,7 @@ export function reliktFenster(app: App, id: string, handlungen: Handlung[] = [])
   const d = relikt(id)
   dingFenster(app, {
     titel: d.name,
-    bild: `relikt_${id}`,
+    bild: reliktbild(id, 'ding-bild'),
     art: RELIKTTEXT[d.stufe],
     text: mitBegriffen(app, relikttext(id)),
     handlungen,
@@ -115,7 +116,7 @@ export function reliktFenster(app: App, id: string, handlungen: Handlung[] = [])
 export function ortsregelFenster(app: App, { id, name, regel = '' }: GebietDef): void {
   dingFenster(app, {
     titel: ORTSREGEL.titel(name, regel),
-    bild: `gebiet_${id}`,
+    bild: symbol(`gebiet_${id}`, 'ding-bild'),
     art: ORTSREGEL.art,
     text: mitBegriffen(app, gebiettext(id)),
     handlungen: [],
@@ -125,7 +126,7 @@ export function ortsregelFenster(app: App, { id, name, regel = '' }: GebietDef):
 export function leckerliFenster(app: App, id: string, handlungen: Handlung[] = []): void {
   dingFenster(app, {
     titel: leckerli(id).name,
-    bild: `leckerli_${id}`,
+    bild: symbol(`leckerli_${id}`, 'ding-bild'),
     text: mitBegriffen(app, leckerlitext(id)),
     handlungen,
   })

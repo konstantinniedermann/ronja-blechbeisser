@@ -16,6 +16,7 @@ import {
   type Fortschritt,
 } from '../fortschritt.ts'
 import { kleineKarte, textzeile } from '../karte.ts'
+import { reliktbild } from '../relikt.ts'
 import { EIGEN, HUNDE, MODUS, TAG, WAHL } from '../texte.ts'
 import { kartenFenster, reliktFenster } from './fenster.ts'
 import { datumstext, hundename, startkarten, tagesdatum } from './logik.ts'
@@ -63,7 +64,7 @@ const ausruestung = (app: App, d: HeldDef): Kind[] => [
   el('h2', '', WAHL.relikt),
   knopf(
     [
-      symbol(`relikt_${d.relikt}`, 'zeilenbild'),
+      reliktbild(d.relikt),
       el('span', '', relikt(d.relikt).name, el('small', '', ...textzeile(relikttext(d.relikt)))),
     ],
     () => reliktFenster(app, d.relikt),

@@ -65,6 +65,9 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.ergebnis .reliktbild {
+  margin: 0 -3px;
+}
 .ergebnis img {
   flex: none;
   width: 32px;
@@ -90,14 +93,20 @@
   width: 100%;
   min-height: 92px;
   padding: 8px 4px;
-  border: 2px solid var(--umriss);
-  border-radius: var(--ecke);
-  background: linear-gradient(var(--blech-hell), #2e3957);
   font-size: 0.8rem;
   font-weight: 800;
   line-height: 1.15;
   text-align: center;
   hyphens: manual;
+}
+.warending:not(.reliktrahmen) {
+  border: 2px solid var(--umriss);
+  border-radius: var(--ecke);
+  background: linear-gradient(var(--blech-hell), #2e3957);
+}
+.warending.reliktrahmen {
+  --band: 4px;
+  padding: 6px 2px;
 }
 .ware .warending {
   flex: 1;

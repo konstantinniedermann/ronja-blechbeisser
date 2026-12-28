@@ -89,7 +89,7 @@
   width: 32px;
   height: 32px;
 }
-.k-relikte .leer img {
+.k-relikte .leer .reliktbild {
   opacity: 0.35;
 }
 .k-relikte b {
@@ -967,6 +967,12 @@
   align-items: center;
   margin: 0;
   font-size: 1.08rem;
+}
+.eintrag.gross .reliktbild {
+  --band: 5px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 .fenster .begriff {
   font-weight: 800;
