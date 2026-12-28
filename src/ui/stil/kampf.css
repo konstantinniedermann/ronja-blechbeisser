@@ -682,13 +682,20 @@
 .k-huelle .karte {
   touch-action: none;
 }
+/* In der Hand wächst der Rahmen nach innen: Die Karte bleibt genau so breit, wie hand.ts für Tipps rechnet. */
+.k-huelle .karte.klein .karte-flaeche {
+  inset: 0;
+}
+.k-huelle .karte.klein .karte-schild {
+  top: 0;
+}
 /* Der Name beginnt links im sichtbaren Streifen und wird kleiner, bis er hineinpasst. */
 .k-huelle .karte.klein .karte-name {
   /* Rahmen und Abstand links, dazu Luft bis zur Nachbarin */
   --platz: calc(var(--streifen, var(--breite)) - 11px);
   justify-content: start;
-  height: calc(var(--breite) * 0.31);
-  padding: 0 0 0 3px;
+  height: calc(var(--breite) * 0.31 - var(--dazu));
+  padding: 0 0 0 calc(3px - var(--dazu));
   /*
    * Zwei Zeilen haben Platz, je Zeichen reichlich gerechnet. Unter 9 px wird knapper gerechnet statt kleiner
    * geschrieben. Reicht auch das nicht (mehr als fünf Karten), zählt nur noch der Anfang des Namens.
