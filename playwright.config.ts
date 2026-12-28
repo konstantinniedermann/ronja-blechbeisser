@@ -4,6 +4,10 @@ import { defineConfig, devices } from '@playwright/test'
 const port = Number(process.env.BLECH_PORT ?? 4173)
 const extern = process.env.BLECH_URL?.replace(/\/*$/, '/')
 const url = extern ?? `http://localhost:${port}/ronja-blechbeisser/`
+// Im Alltag prüft Chromium alles und WebKit nur, was dort erfahrungsgemäss anders ist oder jeden Lauf trägt.
+// BLECH_ALLES=1 (in `make abnahme`) prüft beides ganz, ebenso ein Lauf gegen die veröffentlichte Seite.
+const alles = Boolean(process.env.BLECH_ALLES ?? extern)
+const WEBKIT = /\/(abnahme|attribute|fenster|offline|seltenheit|start|zusammenspiel)\.spec\.ts$/
 const handy = { viewport: { width: 390, height: 844 }, hasTouch: true }
 
 export default defineConfig({
@@ -25,7 +29,11 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], ...handy } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'], ...handy } },
+    {
+      name: 'webkit',
+      ...(alles ? {} : { testMatch: WEBKIT }),
+      use: { ...devices['Desktop Safari'], ...handy },
+    },
   ],
   webServer: extern
     ? undefined

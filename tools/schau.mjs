@@ -47,6 +47,11 @@ const RELIKTE = [
   ...['kuscheldecke', 'tennisball', 'trinknapf', 'quietschball', 'halsband', 'zeckenzange', 'futtersack'],
   ...['discokugel', 'megafon', 'werkzeugkasten'],
 ].map((id) => ({ id, stand: 0 }))
+/** Ein Relikt je Stufe */
+const STUFEN = ['kuscheldecke', 'tennisball', 'discokugel', 'goldzahn', 'batterie'].map((id) => ({
+  id,
+  stand: 0,
+}))
 const VOLL = { knochen: 1234, relikte: RELIKTE, leckerli: ['klette', null, 'wurstzipfel'], kraft: 41 }
 const GROSSES_DECK = [
   ...['schnapper', 'schnapper', 'ducken', 'pirouette', 'anlauf', 'doppelschnapper', 'ausVollemLauf'],
@@ -322,6 +327,12 @@ const ANSICHTEN = {
         .evaluate((e) => e.scrollIntoView())
     },
   },
+  'hilfe-schilder': {
+    async zeige(page) {
+      await ANSICHTEN.hilfe.zeige(page)
+      await page.locator('.hilfe h3', { hasText: 'Schilder' }).evaluate((e) => e.scrollIntoView())
+    },
+  },
   weg: { zeige: (page) => lauf(page).then(() => weiter(page)) },
   'weg-mitte': { zeige: unterwegs(1, 5) },
   'weg-akt2': { zeige: unterwegs(2, 3) },
@@ -383,6 +394,51 @@ const ANSICHTEN = {
       await tippe(page, '[data-ware="0"] button')
     },
   },
+  // Jede Seltenheit nebeneinander, dazu Ausgebautes: Rahmen, Schild und Namen auf einen Blick
+  'lohn-seltenheit': {
+    async zeige(page) {
+      await an(page, 'boss', { ...VOLL, relikte: STUFEN })
+      await page.evaluate(() => {
+        window.__blech.gewinne()
+        const l = window.__blech.lauf()
+        const wahl = [
+          { id: 'wadenbeisser', plus: true },
+          { id: 'wirbelwind', plus: false },
+          { id: 'nichtZuBremsen', plus: true },
+        ]
+        l.lohn.posten = [
+          { art: 'karte', wahl },
+          { art: 'reliktWahl', wahl: ['tennisball', 'discokugel', 'goldzahn'] },
+          { art: 'relikt', id: 'batterie' },
+        ]
+        window.__blech.setze(l)
+      })
+      await ruhe(page)
+    },
+  },
+  ...Object.fromEntries(
+    [false, true].map((unten) => [
+      `stand-seltenheit${unten ? '-unten' : ''}`,
+      {
+        async zeige(page) {
+          await an(page, 'stand', { ...VOLL, relikte: STUFEN })
+          await page.evaluate(() => {
+            const l = window.__blech.lauf()
+            const ids = ['tennisball', 'discokugel', 'goldzahn']
+            const relikte = l.stand.waren.filter((w) => w.art === 'relikt')
+            relikte.forEach((w, i) => (w.id = ids[i]))
+            for (const [i, w] of l.stand.waren.entries()) if (w.art === 'karte') w.plus = i % 2 === 0
+            window.__blech.setze(l)
+          })
+          await ruhe(page)
+          const zu = page.getByRole('button', { name: 'Verstanden' })
+          if (await zu.isVisible()) await zu.click()
+          if (unten) await nachUnten(page)
+          await ruhe(page)
+        },
+      },
+    ]),
+  ),
   rast: { zeige: (page) => an(page, 'rast', { ...VOLL, relikte: RELIKTE.slice(0, 3) }) },
   'rast-gesperrt': {
     zeige: (page) => an(page, 'rast', { ...VOLL, deck: GROSSES_DECK.map((k) => ({ ...k, plus: true })) }),
@@ -567,7 +623,42 @@ const VIER = {
     { schutz: 24, zustaende: { matt: 2, frost: 14, markiert: 13, nass: 14 }, schwelle: 18 },
   ],
 }
+/** Attribute an einer, zwei und vier Maschinen; die längsten Wörter zu viert */
+const ATTRIBUTE = {
+  1: { gegner: ['waschmaschine'], attribute: [['verbeult', 'stumpf']] },
+  2: { gegner: ['toaster', 'waschmaschine'], attribute: [['fuersorglich'], ['rostig', 'ueberhitzt']] },
+  4: {
+    gegner: VIER.gegner,
+    attribute: [
+      ['fuersorglich', 'gepanzert'],
+      ['reparierend', 'ueberhitzt'],
+      ['anfeuernd', 'schuetzend'],
+      ['verbeult', 'stachlig'],
+    ],
+  },
+}
 const KAEMPFE = {
+  ...Object.fromEntries(
+    Object.entries(ATTRIBUTE).map(([n, m]) => [`attribute-${n}`, [{ hand: FUENF, ...m }]]),
+  ),
+  'attribute-eines': [{ hand: FUENF, gegner: ['toaster'], attribute: [['robust']] }],
+  'attribute-voll': [{ hand: FUENF, ...VIER, ...ATTRIBUTE[4] }],
+  'attribute-ivy': [{ held: 'ivy', hand: FROST.hand, ...VIER, ...ATTRIBUTE[4] }],
+  'attribute-hera': [{ held: 'hera', ...BAELLE, ...ATTRIBUTE[4] }],
+  'attribute-lesen': [{ hand: FUENF, ...ATTRIBUTE[4] }, taste('1')],
+  'attribute-traege': [{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], attribute: [['traege'], []] }],
+  'attribute-fenster': [
+    { hand: FUENF, gegner: ['waschmaschine', 'toaster'], attribute: [['fuersorglich', 'traege'], []] },
+    (page) => page.locator('.gegner').first().click(),
+  ],
+  'attribute-impuls': [
+    { hand: ['ducken'], gegner: DREI, attribute: [['traege'], ['traege', 'anfeuernd'], ['traege']] },
+    async (page) => {
+      await page.locator('.k-zugende').click()
+      await page.waitForTimeout(400)
+    },
+    true,
+  ],
   hand1: [{ hand: ['schnapper'], gegner: ['toaster'] }],
   hand5: [{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], leckerli: ['kauknochen'] }],
   hand10: [{ hand: ZEHN, gegner: ['toaster', 'drohne', 'toaster'], schwung: 6 }],
@@ -576,6 +667,33 @@ const KAEMPFE = {
       hand: ['ausVollemLauf', 'imVorbeirennen', 'schlechtesGewissen', 'nichtZuBremsen', 'kuschelkoenigin'],
       gegner: ['waschmaschine'],
     },
+  ],
+  seltenheit: [
+    {
+      hand: ['schnapper+', 'wadenbeisser', 'wirbelwind+', 'nichtZuBremsen', 'kuschelkoenigin+'],
+      gegner: ['waschmaschine'],
+      relikte: STUFEN.map((r) => r.id),
+    },
+  ],
+  'seltenheit-relikt': [
+    { hand: FUENF, gegner: ['waschmaschine'], relikte: STUFEN.map((r) => r.id) },
+    (page) => page.locator('[data-relikt=goldzahn]').click(),
+  ],
+  ...Object.fromEntries(
+    [6, 8, 10].flatMap((n) => {
+      const hand = ZEHN.toReversed()
+        .slice(0, n)
+        .map((id, i) => (i % 3 === 2 ? id : `${id}+`))
+      const muster = { hand, gegner: ['waschmaschine'] }
+      return [
+        [`seltenheit${n}`, [muster]],
+        [`seltenheit${n}-gewaehlt`, [muster, taste('4')]],
+      ]
+    }),
+  ),
+  'seltenheit-lesen': [
+    { hand: ['schnapper', 'wadenbeisser', 'nichtZuBremsen+'], gegner: ['waschmaschine'] },
+    taste('3'),
   ],
   vier: [{ hand: FUENF, gegner: ['toaster', 'toaster', 'toaster', 'toaster'], schwung: 3 }],
   boss: [{ hand: FUENF, gegner: ['schnitter'], art: 'boss' }],
@@ -621,15 +739,18 @@ const KAEMPFE = {
   ),
   'hinweis-karte': [{ hand: FUENF, gegner: ['waschmaschine'], hinweise: true }, taste('1')],
   ...Object.fromEntries(
-    ['droht', 'mehrere', 'schwung', 'pirouette', 'bedingt', 'zustand', 'leckerli', 'stapel'].map((t) => [
-      `tipp-${t}`,
-      [
-        {
-          ...{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], schwung: 4, leckerli: ['wurstzipfel'] },
-          ...{ zug: [], ablage: ZEHN, maschinen: [{ zustaende: { matt: 2 } }], tipps: [t] },
-        },
+    ['droht', 'mehrere', 'schwung', 'pirouette', 'bedingt', 'attribut', 'zustand', 'leckerli', 'stapel'].map(
+      (t) => [
+        `tipp-${t}`,
+        [
+          {
+            ...{ hand: FUENF, gegner: ['toaster', 'waschmaschine'], schwung: 4, leckerli: ['wurstzipfel'] },
+            ...{ zug: [], ablage: ZEHN, maschinen: [{ zustaende: { matt: 2 } }], tipps: [t] },
+            attribute: [['verbeult'], ['anfeuernd']],
+          },
+        ],
       ],
-    ]),
+    ),
   ),
   toedlich: [{ hand: FUENF, gegner: ['waschmaschine', 'waschmaschine'], kraft: 6, schutz: 0 }],
   sieg: [

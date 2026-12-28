@@ -106,8 +106,9 @@ export function kartensatz(o: Kartenwahl): string {
     .join('. ')
 }
 
-const klassen = (d: KarteDef, k: Kartenwahl['karte'], groesse: string) =>
-  `karte ${groesse} art-${d.art}${k.plus ? ' ausgebaut' : ''}${k.fund ? ' fund' : ''}`
+/** Art und Seltenheit bestimmen Grundfarbe und Rahmen (karte.css). */
+export const kartenklassen = (d: KarteDef, k: Kartenwahl['karte'], groesse: 'klein' | 'gross') =>
+  `karte ${groesse} art-${d.art} selten-${d.selten}${k.plus ? ' ausgebaut' : ''}${k.fund ? ' fund' : ''}`
 
 function kostenmarke(d: KarteDef, jetzt: number | null | undefined): HTMLElement | null {
   const kosten = jetzt === undefined ? d.kosten : jetzt
@@ -171,6 +172,10 @@ function namensschild(d: KarteDef, plus: boolean): HTMLElement {
 const zeichen = (art: Kartenart) => symbol(`art_${art}`, 'karte-art')
 const seltenheit = (s: Seltenheit) => (s === 'start' ? null : symbol(`selten_${s}`, 'karte-selten'))
 
+/** Grünes Schild mit «+». Gezeichnet in karte.css; der Name daneben sagt es der Vorlesehilfe. */
+const ausbauschild = (plus: boolean) =>
+  plus ? el('span', { klasse: 'karte-schild', attr: { 'aria-hidden': 'true' } }) : null
+
 function wirkungsmarke(w: Wirkung, haupt: boolean): HTMLElement {
   const { zahl: n } = w
   const vor = w.art === 'selbstschaden' ? '−' : w.art === 'heilen' ? '+' : null
@@ -198,12 +203,13 @@ export function kleineKarte(o: Kartenwahl & { tipp?: (e: MouseEvent) => void }):
   const d = def(o.karte)
   const kann = wirkungen(d, o.karte.plus, o.lauf ?? null, o.ziel ?? null, lage(o))
   const angaben = {
-    klasse: klassen(d, o.karte, 'klein'),
+    klasse: kartenklassen(d, o.karte, 'klein'),
     sagt: kartensatz(o),
     attr: { 'data-karte': d.id, 'data-nr': o.karte.nr },
   }
   const teile = [
     el('span', 'karte-flaeche', malerei(d), namensschild(d, o.karte.plus)),
+    ausbauschild(o.karte.plus),
     kostenmarke(d, o.kosten),
     wirkungsreihe(kann),
     el('span', 'karte-zeichen', zeichen(d.art), seltenheit(d.selten)),
@@ -232,11 +238,10 @@ export function grosseKarte(o: Kartenwahl): HTMLElement {
     erklaerung.replaceChildren(el('strong', {}, b.name), ' ', b.text)
     erklaerung.hidden = false
   }
-  const selten = d.selten === 'start' ? '' : `, ${KARTE.selten[d.selten]}`
   return el(
     'article',
     {
-      klasse: klassen(d, o.karte, 'gross'),
+      klasse: kartenklassen(d, o.karte, 'gross'),
       sagt: kartenname(o.karte),
       attr: { 'data-karte': d.id, 'data-nr': o.karte.nr },
     },
@@ -245,10 +250,17 @@ export function grosseKarte(o: Kartenwahl): HTMLElement {
       'karte-flaeche',
       el('div', 'karte-kopf', namensschild(d, plus)),
       malerei(d),
-      el('div', 'karte-leiste', zeichen(d.art), KARTE.art[d.art] + selten, seltenheit(d.selten)),
+      el(
+        'div',
+        'karte-leiste',
+        zeichen(d.art),
+        `${KARTE.art[d.art]}, ${KARTE.selten[d.selten]}`,
+        seltenheit(d.selten),
+      ),
       el('div', 'karte-text auf-papier', ...zeilen(o).map((z) => el('p', {}, ...textzeile(z, erklaere)))),
       erklaerung,
     ),
+    ausbauschild(plus),
     kostenmarke(d, o.kosten),
   )
 }

@@ -6,6 +6,7 @@ import type { Lauf } from '../../sim/typen.ts'
 import { symbol, zustandssymbol } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
 import { hinweisGesehen } from '../fortschritt.ts'
+import { attributzeichen } from '../kampf/attribute.ts'
 import { HILFE, KAMPF, SCHIRMTIPPS } from '../texte.ts'
 import type { App } from './schirm.ts'
 
@@ -94,6 +95,10 @@ export function hilfeFenster(app: App): void {
         el('h3', '', HILFE.absichten),
         ...HILFE.absichtListe.map(([bild, text]) =>
           el('div', 'zeile', symbol(`absicht_${bild}`, 'zeilenbild'), el('span', '', text)),
+        ),
+        el('h3', '', HILFE.attribute),
+        ...HILFE.attributListe.map(([art, text]) =>
+          el('div', 'zeile', attributzeichen(art), el('span', '', text)),
         ),
         el('h3', '', HILFE.zustaende),
         el('p', '', HILFE.zustaendeText),

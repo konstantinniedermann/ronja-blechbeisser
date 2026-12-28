@@ -450,6 +450,105 @@ def magnet():
         strich([(0, 0.2), (0, 0.29)], 0.02, "#ffd23a")
 
 
+# --- Relikte vom Marktstand ---------------------------------------------------------------------
+
+
+def fussmatte():
+    """Borstige Matte mit Pfote, schräg hingelegt."""
+    with gruppe((0, 0, 0), (0, -10, 0)):
+        for i in range(7):
+            for s in (-1, 1):
+                strich([(s * 0.27, -0.165 + 0.055 * i), (s * 0.335, -0.165 + 0.055 * i)], 0.018, "#f4d9a0", 0.0, L)
+        kiste((0, 0, 0), (0.56, 0.08, 0.42), stoff("#b8743a", schatten=0.8), rund=0.02, linie=L)
+        kiste((0, -0.04, 0), (0.46, 0.02, 0.32), flach("#e2a860"), rund=0.01, linie=0)
+        pfote("#5a3218", 0, 0.0, 0.85, -0.07, 0)
+
+
+def stoeckchen():
+    """Ast mit Gabel und Blatt."""
+    with gruppe((0, 0, 0), (0, -40, 0)):
+        holz = stoff("#a8683a", schatten=0.76)
+        rohr([(0.06, 0, 0), (0.15, -0.01, 0.1), (0.19, -0.01, 0.19)], [0.045, 0.036, 0.03], holz, linie=L, je=3)
+        rohr([(-0.33, 0, 0.0), (-0.12, 0, 0.025), (0.1, 0, -0.01), (0.33, 0, 0.015)], [0.062, 0.056, 0.056, 0.048], holz, linie=L, je=4)
+        kugel((-0.335, -0.02, 0.0), (0.03, 0.05, 0.052), stoff("#f0cf98"), linie=L)
+        form([(-0.13, 0.05), (-0.2, 0.12), (-0.2, 0.22), (-0.1, 0.19), (-0.07, 0.1)], GRUEN, 0.04, y=-0.04)
+
+
+def keksdose():
+    """Bauchiges Glas mit Deckel, darin Knochenkekse."""
+    kiste((0, 0, -0.07), (0.48, 0.18, 0.44), stoff("#bfe6f5", schatten=0.88), rund=0.08, linie=L)
+    for x, z, d in ((-0.09, -0.16, 12), (0.1, -0.13, -18), (0.0, -0.02, 8)):
+        with gruppe((x, -0.11, z), (0, d, 0)):
+            kiste((0, 0, 0), (0.12, 0.03, 0.055), stoff("#d98f4e"), rund=0.012, linie=L * 0.7)
+            for s in (-1, 1):
+                for t in (-1, 1):
+                    kugel((s * 0.065, 0, t * 0.028), (0.036, 0.02, 0.036), stoff("#d98f4e"), linie=L * 0.7)
+    kiste((0, 0, 0.19), (0.42, 0.18, 0.1), stoff(ROT), rund=0.03, linie=L)
+    kugel((0, 0, 0.275), 0.05, stoff(GOLD), linie=L)
+
+
+def blumentopf():
+    """Tontopf mit einer Blume."""
+    rohr([(0, 0.03, -0.08), (0.01, 0.03, 0.12)], 0.028, stoff("#4a9a2c"), linie=L, je=1)
+    for s in (-1, 1):
+        form([(s * x, z) for x, z in ((0.0, 0.0), (0.09, 0.09), (0.21, 0.08), (0.13, -0.01))][::-s], GRUEN, 0.04, y=0.0)
+    for i in range(6):
+        w = TAU * i / 6
+        kugel((0.105 * math.cos(w), 0, 0.2 + 0.105 * math.sin(w)), (0.068, 0.035, 0.068), stoff("#ffffff", schatten=0.86), linie=L)
+    kugel((0, -0.04, 0.2), (0.066, 0.03, 0.066), stoff(GOLD), linie=L * 0.8)
+    form([(-0.17, -0.07), (0.17, -0.07), (0.12, -0.32), (-0.12, -0.32)], "#d9683a", 0.14, rund=0.015)
+    kiste((0, -0.02, -0.07), (0.42, 0.18, 0.095), stoff("#e8804e"), rund=0.02, linie=L)
+
+
+def gartenzwerg():
+    """Rote Zipfelmütze, weisser Bart, sonst kaum etwas."""
+    kiste((0, 0.03, -0.24), (0.36, 0.12, 0.18), stoff(BLAU), rund=0.05, linie=L)
+    kugel((0, 0, 0.0), (0.16, 0.09, 0.14), stoff("#f6c49a"), linie=L)
+    form([(-0.19, 0.02), (-0.1, -0.02), (0.1, -0.02), (0.19, 0.02), (0.15, -0.16), (0.0, -0.31), (-0.15, -0.16)], "#fffaf0", 0.08, y=-0.07, rund=0.02, schatten=0.86)
+    form([(-0.22, 0.05), (0.22, 0.05), (0.09, 0.24), (0.03, 0.39), (-0.08, 0.25)], ROT, 0.14, y=-0.05, rund=0.02)
+    kugel((0, -0.15, -0.01), (0.052, 0.04, 0.046), stoff("#f0956a"), linie=L * 0.8)
+
+
+def topfkratzer():
+    """Knäuel aus krausen Stahlspänen."""
+    stahl = stoff("#a9b6c4", schatten=0.72)
+    for i in range(11):
+        w = TAU * i / 11
+        ring((0.2 * math.cos(w), 0.03, 0.17 * math.sin(w)), 0.075, 0.026, stahl, dreh=(90, 0, 0), linie=L)
+    kugel((0, 0, 0), (0.2, 0.1, 0.17), stahl, linie=0)
+    for x, z, r, von in ((-0.08, 0.05, 0.075, 20), (0.08, 0.06, 0.07, 160), (0.0, -0.07, 0.08, 270)):
+        strich(bogen(x, z, r, von, von + 290, 14), 0.02, "#f4f8fc", -0.13, L * 0.8)
+
+
+def taschenlampe():
+    """Lampe mit Lichtkegel."""
+    with gruppe((0, 0, 0), (0, -40, 0)):
+        form([(0.1, 0.09), (0.38, 0.21), (0.38, -0.21), (0.1, -0.09)], "#fff0a0", 0.03, y=0.06, schatten=0.95)
+        kiste((-0.19, 0, 0), (0.32, 0.13, 0.14), stoff("#3a4656", schatten=0.76), rund=0.03, linie=L)
+        form([(-0.05, 0.07), (0.1, 0.135), (0.1, -0.135), (-0.05, -0.07)], ROT, 0.13, rund=0.015)
+        kiste((-0.19, -0.075, 0.0), (0.1, 0.03, 0.055), flach(GOLD), rund=0.012, linie=L * 0.6)
+
+
+def waescheklammer():
+    """Holzklammer mit Feder an der Leine."""
+    strich([(-0.33, 0.13), (0.0, 0.09), (0.33, 0.13)], 0.022, "#ffffff", 0.1, L, je=4)
+    for s in (-1, 1):
+        form([(s * x, z) for x, z in ((0.015, 0.16), (0.085, 0.3), (0.15, 0.3), (0.13, 0.05), (0.15, -0.3), (0.065, -0.3), (0.015, -0.06))][::-s], "#e8b468", 0.12, rund=0.015)
+    kiste((0, -0.08, 0.05), (0.3, 0.03, 0.05), stoff("#9aa7b4"), rund=0.012, linie=L * 0.8)
+    kiste((0, -0.08, -0.02), (0.28, 0.03, 0.04), stoff("#9aa7b4"), rund=0.012, linie=L * 0.8)
+
+
+def fahrradklingel():
+    """Blanke Glocke mit Hebel."""
+    kiste((0, 0.02, -0.23), (0.2, 0.12, 0.1), stoff("#3a4656"), rund=0.03, linie=L)
+    kiste((0.24, 0.0, -0.13), (0.2, 0.07, 0.07), stoff(ROT), rund=0.03, linie=L)
+    form([(-0.25, -0.15), (0.25, -0.15), *bogen(0, -0.08, 0.25, 0, 180, 16)], "#cfd8e2", 0.14, rund=0.02, schatten=0.74)
+    kugel((0, -0.03, 0.18), (0.05, 0.05, 0.036), stoff(GOLD), linie=L)
+    glanz(-0.11, 0.05, 0.03, 0.075, -35, -0.14)
+    for s in (-1, 1):
+        strich(bogen(0, -0.02, 0.33, 60 if s > 0 else 120, 35 if s > 0 else 145, 6), 0.024, GOLD, 0.02)
+
+
 # --- Leckerli -----------------------------------------------------------------------------------
 
 
@@ -787,6 +886,10 @@ SYMBOLE = {
     "relikt_rudelfoto": rudelfoto, "relikt_adressbuch": adressbuch, "relikt_windrad": windrad, "relikt_daunenjacke": daunenjacke,
     "relikt_napfgold": napfgold, "relikt_notfallkeks": notfallkeks, "relikt_werkzeugkasten": werkzeugkasten, "relikt_batterie": batterie,
     "relikt_kette": kette, "relikt_alarmanlage": alarmanlage, "relikt_magnet": magnet,
+    # Relikte vom Marktstand
+    "relikt_fussmatte": fussmatte, "relikt_stoeckchen": stoeckchen, "relikt_keksdose": keksdose, "relikt_blumentopf": blumentopf,
+    "relikt_gartenzwerg": gartenzwerg, "relikt_topfkratzer": topfkratzer, "relikt_taschenlampe": taschenlampe,
+    "relikt_waescheklammer": waescheklammer, "relikt_fahrradklingel": fahrradklingel,
     # Leckerli
     "leckerli_kauknochen": kauknochen, "leckerli_quietschente": quietschente, "leckerli_rinderohr": rinderohr, "leckerli_wurstzipfel": wurstzipfel,
     "leckerli_knallerbse": knallerbse, "leckerli_traubenzucker": traubenzucker, "leckerli_drehwurm": drehwurm, "leckerli_pfefferkeks": pfefferkeks,

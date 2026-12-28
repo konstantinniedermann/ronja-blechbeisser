@@ -19,11 +19,11 @@ function zufallsbefehl(l: Lauf, w: MitZufall): Befehl {
   return waehleAus(w, 'weg', besser.length > 0 ? besser : alle)
 }
 
-it('300 Zufallsläufe ohne Fehler, mit allen Gruppen, Maschinen und Spuren', () => {
+it('400 Zufallsläufe ohne Fehler, mit allen Gruppen, Maschinen und Spuren', () => {
   const w = { zufall: stroeme('INHALT') }
   const gesehen = { gruppen: new Set<string>(), maschinen: new Set<string>(), spuren: new Set<string>() }
   const enden = { sieg: 0, niederlage: 0 }
-  for (let i = 0; i < 300; i++) {
+  for (let i = 0; i < 400; i++) {
     let l = neuerLauf({ seed: `Z${i}`, held: 'ronja', stufe: i % 11, frei: i % 2 ? alleFrei : [] })
     // Jeder dritte Lauf ist zäh genug für alle drei Akte: Zufall allein kommt selten so weit.
     if (i % 3 === 0) l = { ...l, kraft: 20_000, maxKraft: 20_000 }

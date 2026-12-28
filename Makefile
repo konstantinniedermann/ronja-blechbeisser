@@ -16,13 +16,13 @@ build: ## Spiel nach dist/ bauen
 test: ## Schnelle Tests (Regeln, Daten, Werkzeuge)
 	npm test
 
-e2e: ## Bauen und im Browser prüfen (Chromium und WebKit; ARGS="start.spec.ts", BLECH_PORT=…, BLECH_URL=…)
+e2e: ## Bauen und im Browser prüfen (Chromium ganz, WebKit das Wichtigste; BLECH_ALLES=1 beides ganz, ARGS="start.spec.ts", BLECH_PORT=…, BLECH_URL=…)
 	npm run e2e -- $(ARGS)
 
 abnahme: ## Alles streng: Lint, Tests, Bau, Browser, Veröffentlichung
 	npm run lint
 	npm test
-	env -u BLECH_URL BLECH_STRENG=1 npm run e2e
+	env -u BLECH_URL BLECH_STRENG=1 BLECH_ALLES=1 npm run e2e
 	BLECH_STRENG=1 node tools/pages-check.mjs dist
 
 schau: ## Bildschirmfotos in allen Prüfgrössen (FILTER="titel 390", ORDNER=…, BLECH_BROWSER=webkit)

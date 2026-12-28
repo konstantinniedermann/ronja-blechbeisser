@@ -424,7 +424,7 @@ test('Lauf aufgeben, auch aus dem Kampf: Rückfrage, Schlussbild, Vermerk', asyn
   await expect(page.locator('[data-lauf]')).toHaveCount(2)
   for (const e of await page.locator('[data-lauf]').all()) await expect(e).toContainText(LETZTE.aufgegeben)
   await tippe(page.locator('[data-lauf]').first())
-  await expect(fenster(page).locator('.dingreihe button')).not.toHaveCount(0)
+  await expect(fenster(page).locator('.reliktreihe button')).not.toHaveCount(0)
   await tippe(fenster(page).getByRole('button', { name: new RegExp(ENDE.deck) }))
   await expect(fenster(page).locator('.karte')).not.toHaveCount(0)
 })

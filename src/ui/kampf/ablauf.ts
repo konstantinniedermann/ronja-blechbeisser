@@ -70,7 +70,7 @@ const LANGSAM = new Set<Ereignis['art']>([
   ...(['gespielt', 'entladen', 'angriff', 'schaden', 'schutz', 'schutzWeg', 'heilen', 'zustand'] as const),
   ...(['abgewehrt', 'besiegt', 'geplatzt', 'karteNeu', 'abgebrochen', 'gegnerPhase', 'rempelt'] as const),
   ...(['ballLiegt', 'ballZurueck', 'kurzschluss', 'eingefroren', 'echoWartet', 'echoHallt'] as const),
-  ...(['vergraben', 'aufgetaucht'] as const),
+  ...(['vergraben', 'aufgetaucht', 'attribut'] as const),
 ])
 /** Liegt über den Handkarten und behält seine Berührungen. */
 const UEBER_DER_HAND = '.k-lese, .vorhang, .k-hinweis, .k-zurueck'
@@ -852,6 +852,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
     const { tipps } = o
     const aufHand = k.hand.map((c) => karteDef(c.id, c.plus))
     const mitZustand = lebende().find((g) => Object.values(g.zustaende).some((n) => n > 0))
+    const mitAttribut = lebende().find((g) => g.attribute?.length)
     const schrottKarte = hand.flaeche.querySelector('.art-schrott, .art-fluch')
     const da: [Kampftipp, boolean, () => Stelle][] = [
       ['droht', !droht.hidden, () => ({ ...zugknopfStelle(droht), y: masse.zeile - 28 })],
@@ -863,6 +864,7 @@ export function zeigeKampf(wurzel: HTMLElement, o: Kampfangaben): Kampfschirm {
         ueberDerHand,
       ],
       ['bedingt', hand.flaeche.querySelector('.bedingt') !== null, ueberDerHand],
+      ['attribut', mitAttribut !== undefined, () => anMaschine('.g-attribute', mitAttribut?.nr)],
       ['zustand', mitZustand !== undefined, () => anMaschine('.zustaende', mitZustand?.nr)],
       ['schrott', schrottKarte !== null, ueberDerHand],
       [

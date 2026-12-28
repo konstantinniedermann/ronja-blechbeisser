@@ -132,7 +132,7 @@
   width: 34px;
   height: 34px;
 }
-.kopf-ding.verbraucht img {
+.kopf-ding.verbraucht .reliktbild {
   opacity: 0.4;
   filter: grayscale(1);
 }
@@ -324,7 +324,7 @@ button.zeile:not(:disabled) {
 button.zeile:active:not(:disabled) {
   transform: translateY(1px);
 }
-.zeile > span:not(.wippe, .marke) {
+.zeile > span:not(.wippe, .marke, .reliktbild) {
   flex: 1;
   min-width: 0;
 }
@@ -362,6 +362,10 @@ button.zeile:active:not(:disabled) {
   width: 40px;
   height: 40px;
   object-fit: contain;
+}
+.zeile .reliktbild {
+  width: 48px;
+  height: 48px;
 }
 .zeile.hoch {
   flex-wrap: wrap;
@@ -471,6 +475,7 @@ button.zeile:active:not(:disabled) {
 .vergleich .karte.gross {
   --kb: min(190px, calc((100vw - 66px) / 2));
   --kh: 300px;
+  --band: 5px;
   font-size: 0.92rem;
 }
 .vergleich .karte-kopf {
@@ -478,6 +483,7 @@ button.zeile:active:not(:disabled) {
   font-size: 0.9rem;
 }
 .vergleich .karte-leiste {
+  gap: 4px;
   font-size: 0.7rem;
   white-space: nowrap;
 }
@@ -505,13 +511,17 @@ button.zeile:active:not(:disabled) {
   height: 88px;
   object-fit: contain;
 }
+.ding-bild.reliktrahmen {
+  --band: 5px;
+  padding: 3px;
+}
 .ding-bild.gross {
   width: 112px;
   height: 112px;
   /* Maschinenbilder haben viel Rand. */
   scale: 1.45;
 }
-.dingreihe {
+.reliktreihe {
   display: flex;
   flex-wrap: wrap;
 }

@@ -3,6 +3,7 @@ import { GEBIETE, leckerli, RELIKTE } from '../../daten/index.ts'
 import type { Lauf } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, schreibe, verborgene } from '../dom.ts'
+import { reliktbild } from '../relikt.ts'
 import { KAMPF, ORTSREGEL } from '../texte.ts'
 import { ortWirktIn, zeigeKarten, zeigeOrt, zeigeRelikt } from './fenster.ts'
 
@@ -85,7 +86,7 @@ export function erstelleKopfzeile(
           : []),
         ...lauf.relikte.map((r) =>
           knopf(
-            [symbol(`relikt_${r.id}`), r.stand > 0 ? el('b', '', r.stand) : null],
+            [reliktbild(r.id), r.stand > 0 ? el('b', '', r.stand) : null],
             () => zeigeRelikt(schirm, r.id),
             {
               klasse: `blank tippbar${r.stand < 0 ? ' leer' : ''}`,

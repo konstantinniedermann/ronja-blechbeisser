@@ -26,11 +26,11 @@ Bällebad (1): 1 Matt an alle. / Ab 3 Bällen: 1 Markiert an alle.  +  1 Matt an
 Kreuzfeuer (2, ausgebaut 1): Alle Rückwege wirken. Die Bälle bleiben liegen.
 Frechdachs (0): Wirf 1 Karte ab. Hole 1 Ball zurück.  +  Wirf 1 Karte ab. Hole 2 Bälle zurück.
 Hamsterbacken (1): Zugende: 1 Schaden je Handkarte an alle.  +  Zugende: 2 Schaden je Handkarte an alle.
-Goldener Ball (1): 5 Schaden. / Rückweg: 5 Schaden. Du: 1 Biss. / Ball.  +  8 Schaden. / Rückweg: 8 Schaden. Du: 1 Biss. / Ball.
+Goldener Ball (1): 7 Schaden. / Rückweg: 7 Schaden. Du: 1 Biss. / Ball.  +  10 Schaden. / Rückweg: 10 Schaden. Du: 1 Biss. / Ball.
 Spielstunde (1, ausgebaut 0): Hole alle Bälle zurück. / Bälle kosten diesen Zug 1 weniger. / Verbraucht.
-Siebzehn Bälle (2): Zugende: 2 Schaden je liegender Ball an alle.  +  Zugende: 3 Schaden je liegender Ball an alle.
-Überall Bälle (1): 1 Puste je 2 liegende Bälle. / Verbraucht.  +  2 Puste je 2 liegende Bälle. / Verbraucht.
-Grosse Klappe (3): 4 Schaden je Handkarte an alle.  +  5 Schaden je Handkarte an alle."
+Siebzehn Bälle (2): Zugende: 3 Schaden je liegender Ball an alle.  +  Zugende: 4 Schaden je liegender Ball an alle.
+Überall Bälle (0): 1 Puste je 2 liegende Bälle. / Verbraucht.  +  2 Puste je 2 liegende Bälle. / Verbraucht.
+Grosse Klappe (2): 5 Schaden je Handkarte an alle.  +  6 Schaden je Handkarte an alle."
 `;
 
 exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `
@@ -38,15 +38,15 @@ exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `
 Wurfarm: Rückwege machen 2 Schaden mehr.
 Ballkiste: Zugende ab 3 Bällen: 6 Schutz.
 Backentasche: Zugende ab 4 Handkarten: 4 Schutz.
-Flutlicht: Erster Rückweg je Zug: Ziehe 1 Karte.
-Ersatzball: Jeder 8. Rückweg: 1 Biss.
+Flutlicht: Erster Rückweg je Zug: Ziehe 2 Karten.
+Ersatzball: Jeder 6. Rückweg: 1 Biss.
 Apportierholz: Hole alle Bälle zurück. Ziehe 1 Karte.
 Warmgespielt: Rückwege machen 1 Schaden mehr.
 Ballbesitz: Zugende: 1 Schutz je liegender Ball.
 Ballbesitz: Zugende: 2 Schutz je liegender Ball.
 Hamsterbacken: Zugende: 1 Schaden je Handkarte an alle.
 Hamsterbacken: Zugende: 2 Schaden je Handkarte an alle.
-Siebzehn Bälle: Zugende: 2 Schaden je liegender Ball an alle.
 Siebzehn Bälle: Zugende: 3 Schaden je liegender Ball an alle.
+Siebzehn Bälle: Zugende: 4 Schaden je liegender Ball an alle.
 Spielstunde: Bälle kosten diesen Zug 1 weniger."
 `;

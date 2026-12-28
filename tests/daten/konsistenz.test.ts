@@ -164,15 +164,28 @@ describe('Mengen', () => {
     })
   })
 
-  it('41 Relikte, 12 Leckerli, 24 Spuren', () => {
+  it('50 Relikte, 12 Leckerli, 24 Spuren', () => {
     expect(zaehle(gemeinsame(RELIKTE).map((r) => r.stufe))).toEqual({
       start: 1,
       klein: 15,
       mittel: 11,
       selten: 7,
       boss: 7,
+      stand: 9,
     })
     expect([gemeinsame(LECKERLI).length, spuren.length]).toEqual([12, 24])
+  })
+
+  it('Relikte vom Marktstand sind für alle Hunde, in keinem Paket und in keinem Ereignis', () => {
+    const stand = relikte.filter((r) => r.stufe === 'stand')
+    expect(stand.filter((r) => r.held !== undefined || r.karten !== undefined)).toEqual([])
+    const vergeben = [
+      ...PAKETE.flatMap((p) => p.relikte),
+      ...alleFolgen(spuren.flatMap((s) => s.wahl.flatMap((m) => m.folgen))).flatMap((f) =>
+        f.t === 'relikt' && f.id ? [f.id] : [],
+      ),
+    ]
+    expect(stand.map((r) => r.id).filter((id) => vergeben.includes(id))).toEqual([])
   })
 
   it('was Schwung braucht, gibt es nur bei Ronja', () => {
@@ -189,7 +202,7 @@ describe('Mengen', () => {
         .map((r) => r.id)
         .sort(),
     ).toEqual(['brummkreisel', 'discokugel', 'megafon', 'trillerpfeife', 'waermflasche', 'windrad'])
-    expect(gemeinsame(RELIKTE).filter((r) => r.held === undefined && r.stufe !== 'start')).toHaveLength(34)
+    expect(gemeinsame(RELIKTE).filter((r) => r.held === undefined && r.stufe !== 'start')).toHaveLength(43)
     expect(
       gemeinsame(LECKERLI)
         .filter(nurRonja)

@@ -18,7 +18,7 @@ function spiele(l: Lauf, name: string, bisEndlos = 0): Lauf {
   return l
 }
 const alle = SCHALTERLISTE.map((s) => s.id)
-const stark = (l: Lauf, kraft = 3000): Lauf => ({ ...l, kraft, maxKraft: kraft })
+const stark = (l: Lauf, kraft = 6000): Lauf => ({ ...l, kraft, maxKraft: kraft })
 
 it('gewöhnliche Läufe auf jeder Stufe, mit Schaltern und am Tag', { timeout: frist(60_000) }, () => {
   for (let i = 0; i < 24; i++) {

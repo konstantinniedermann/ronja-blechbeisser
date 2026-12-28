@@ -97,12 +97,12 @@ Schreibweise: 1/0 heisst Kosten 1, ausgebaut 0. Zahl in Klammern gilt ausgebaut.
 | Ruf: Yuki M | Angriff | 1 | 6 (9) Schaden an alle. In Fahrt: 2 Markiert an alle, Verbraucht |
 | Ruf: Ivy M | Trick | 1 | 3 (4) Matt an alle, Verbraucht |
 | Ruf: Tschiggi M | Trick | 1/0 | 1 Karte aus der Ablage auf die Hand, sie kostet 0, Verbraucht |
-| Ruf: Ava S | Trick | 1 | Die nächste Karte wirkt (ausgebaut: die nächsten 2 Karten wirken) zweimal, Verbraucht |
+| Ruf: Ava S | Trick | 0 | Die nächste Karte wirkt (ausgebaut: die nächsten 2 Karten wirken) zweimal, Verbraucht |
 | Leitwölfin S | Talent | 1 | Je verbrauchte Karte 2 (3) Schwung |
 | Dauerdreher S | Talent | 1/0 | Pirouetten setzen Schwung auf 2 statt 0 |
-| Nicht zu bremsen S | Talent | 2/1 | In Fahrt zu Zugbeginn: +1 Puste, 3 Schutz |
+| Nicht zu bremsen S | Talent | 2/1 | In Fahrt zu Zugbeginn: +1 Puste, 5 Schutz |
 | Zugluft M | Talent | 1 | Je 4 (3) gespielte Karten: 3 Schaden an alle |
-| Kuschelkönigin S | Talent | 2 | Zugende: 2 (3) Schutz. Bis zu 8 Schutz verfallen nie |
+| Kuschelkönigin S | Talent | 2/1 | Zugende: 3 Schutz. Bis zu 8 Schutz verfallen nie |
 | Letzte Runde S | Angriff | 3 | Entladen: 8 (10) Schaden je Schwung an ein Ziel, Verbraucht |
 
 Dazu **8 neutrale Karten** (jeder Hund): Leckerli teilen, Bellen, Tief durchatmen, Alter Knochen, Gute Nase, Sturkopf, Mittagsschlaf, Ausreisser. Wirkung legt Task 2 fest, einfach gehalten.
@@ -116,12 +116,12 @@ Drei Akte zu 9 Reihen plus Boss, 4 bis 5 Spalten, verzweigte Wege ohne Kreuzunge
 | Kampf | Reihe 1 immer. 10 bis 20 Knochen, 1 von 3 Karten, manchmal Leckerli |
 | Harter Kampf | ab Reihe 4, 25 bis 35 Knochen, Relikt, 1 von 3 Karten |
 | Schlafplatz | Reihe 9 immer, sonst ab Reihe 4. **Schlafen** (50 % Kraft) oder **Üben** (Karte ausbauen) |
-| Marktstand | 5 eigene Karten, 1 neutrale (30 % billiger), 3 Relikte, 3 Leckerli, Karte entfernen (75, danach +25) |
+| Marktstand | 5 eigene Karten, 1 neutrale (30 % billiger), 3 Relikte, 3 Leckerli, Karte entfernen (75, danach +25); Preise und Chancen in `docs/inhalt.md` |
 | Fundkiste | Reihe 5 immer: 1 Relikt |
 | Spur (Fragezeichen) | Ereignis; seltener Kampf, Stand oder Kiste |
 
 Anteile ohne feste Reihen: Kampf 45, Spur 22, harter Kampf 14, Schlafplatz 12, Marktstand 7. Nie zwei gleiche besondere Orte hintereinander. Jeder Akt hat mindestens einen Weg mit einem Marktstand.
-**Nach dem Boss:** volle Kraft, 1 von 3 seltenen Karten, 1 von 3 Bossrelikten. Karten erscheinen mit 60 % K, 34 % M, 6 % S; jede nicht seltene Karte hebt die Chance auf S um 1 Punkt, eine seltene setzt sie zurück.
+**Nach dem Boss:** volle Kraft, 1 von 3 seltenen Karten, 1 von 3 Bossrelikten. Karten erscheinen mit 62 % K, 34 % M, 4 % S; jede nicht seltene Karte hebt die Chance auf S um 1 Punkt, eine seltene setzt sie zurück.
 **Leckerli** (Einmalhilfe, 3 Plätze): 10 Sorten in Etappe 1, zum Beispiel Kauknochen (10 Schutz), Quietschente (3 Matt an alle), Rinderohr (1 Puste, 8 Schutz), Wurstzipfel (15 Kraft), Knallerbse (12 Schaden an alle).
 
 ## 7. Relikte

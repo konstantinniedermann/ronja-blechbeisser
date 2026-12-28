@@ -62,7 +62,7 @@ pruefeHund('hera', {
     flutlicht: () => {
       const p = hera({ hand: ['bring', 'dribbeln'], relikte: ['flutlicht'], liegt: gelb(3) })
       p.spiele('dribbeln').spiele('bring')
-      expect(p.ids('hand').filter((id) => id === 'ducken')).toHaveLength(1)
+      expect(p.ids('hand').filter((id) => id === 'ducken')).toHaveLength(2)
     },
     ersatzball: () => {
       const p = hera({ hand: ['bring'], relikte: ['ersatzball'], liegt: gelb(8) }).spiele('bring')
@@ -130,7 +130,7 @@ describe('Bälle mit eigenem Rückweg', () => {
         ['gelberBall', 0],
       ],
     }).spiele('bring')
-    expect([p.verlust(), p.k.zustaende]).toEqual([[5 + 5], { biss: 1 }])
+    expect([p.verlust(), p.k.zustaende]).toEqual([[7 + 5], { biss: 1 }])
   })
 })
 
@@ -282,7 +282,7 @@ describe('Bälle liegen lassen', () => {
       return p.k.puste
     }
     expect([puste('ueberallBaelle', 1), puste('ueberallBaelle', 5), puste('ueberallBaelle+', 5)]).toEqual([
-      0, 2, 4,
+      1, 3, 5,
     ])
   })
 
@@ -300,8 +300,8 @@ describe('Bälle liegen lassen', () => {
     }
     expect(ende('ballbesitz')).toEqual([[3], [0, 0]])
     expect(ende('ballbesitz+')).toEqual([[6], [0, 0]])
-    expect(ende('siebzehnBaelle')).toEqual([[], [6, 6]])
-    expect(ende('siebzehnBaelle+')).toEqual([[], [9, 9]])
+    expect(ende('siebzehnBaelle')).toEqual([[], [9, 9]])
+    expect(ende('siebzehnBaelle+')).toEqual([[], [12, 12]])
   })
 
   it('ohne Ball oder mit leerer Hand trifft das Zugende niemanden, auch nicht mit 0', () => {
@@ -322,7 +322,7 @@ describe('Bälle liegen lassen', () => {
   it('zwei gleiche Talente wirken doppelt, normal und ausgebaut nebeneinander', () => {
     const p = hera({ hand: ['siebzehnBaelle', 'siebzehnBaelle', 'siebzehnBaelle+'], liegt: gelb(3) })
     p.spiele('siebzehnBaelle').spiele('siebzehnBaelle').spiele('siebzehnBaelle')
-    expect(p.zugEnde().verlust()).toEqual([2 * 6 + 9])
+    expect(p.zugEnde().verlust()).toEqual([2 * 9 + 12])
     const q = hera({ hand: ['ballbesitz', 'ballbesitz'], liegt: gelb(3) })
     q.spiele('ballbesitz').spiele('ballbesitz').zugEnde()
     expect(
@@ -352,7 +352,7 @@ describe('Volle Schnauze', () => {
   it('Maul voll und Grosse Klappe je Handkarte', () => {
     const p = hera({ gegner: ZWEI, hand: ['maulVoll', 'grosseKlappe', ...voll(3)] })
     expect(p.spiele('maulVoll', p.g[0]).verlust()).toEqual([8, 0])
-    expect(p.spiele('grosseKlappe').verlust()).toEqual([8 + 12, 12])
+    expect(p.spiele('grosseKlappe').verlust()).toEqual([8 + 15, 15])
   })
 
   it('Spurt und Hopser ab 6 Handkarten', () => {

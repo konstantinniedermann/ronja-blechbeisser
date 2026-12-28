@@ -26,11 +26,11 @@ Dacapo (1, ausgebaut 0): Alle Echos wirken sofort.
 Paukenschlag (2): 8 Schaden. / Alle Echos wirken sofort.  +  12 Schaden. / Alle Echos wirken sofort.
 Hohes C (1): 8 Schaden. / 1 Echo wirkt sofort.  +  11 Schaden. / 1 Echo wirkt sofort.
 Mehrstimmig (1): Jedes Echo: 1 Schaden an alle.  +  Jedes Echo: 2 Schaden an alle.
-Doppelecho (3, ausgebaut 2): Neue Echos hallen 1 Zug länger.
-Grosse Bühne (2, ausgebaut 1): Zugbeginn ab 3 Echos: Ziehe 2 Karten.
-Arie (3): 8 Schaden und 2 Markiert an alle. / Echo.  +  12 Schaden und 2 Markiert an alle. / Echo.
-Selbstbewusst (1): 1 Biss. / Echo. Verbraucht.  +  2 Biss. / Echo. Verbraucht.
-Schlussakkord (2, ausgebaut 1): Alle Echos wirken sofort zweimal. / Verbraucht."
+Doppelecho (2, ausgebaut 1): Neue Echos hallen 1 Zug länger.
+Grosse Bühne (1, ausgebaut 0): Zugbeginn ab 3 Echos: Ziehe 2 Karten.
+Arie (3): 10 Schaden und 2 Markiert an alle. / Echo.  +  14 Schaden und 2 Markiert an alle. / Echo.
+Selbstbewusst (1, ausgebaut 0): 2 Biss. / Echo. Verbraucht.
+Schlussakkord (1, ausgebaut 0): Alle Echos wirken sofort zweimal. / Verbraucht."
 `;
 
 exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `
@@ -38,8 +38,8 @@ exports[`Texte > Wortlaut > Relikte, Leckerli, Zustände 1`] = `
 Notenheft: Kampfbeginn: Die nächste Karte hat Echo.
 Kopfhörer: Echos machen 1 Schaden und Schutz mehr.
 Metronom: Jedes 6. Echo: 1 Puste.
-Kirchenglocke: Kampfbeginn: Die nächsten 3 Echos wirken mit voller Kraft.
-Schallplatte: Jedes 5. Echo: 1 Biss.
+Kirchenglocke: Kampfbeginn: Die nächsten 4 Echos wirken mit voller Kraft.
+Schallplatte: Jedes 4. Echo: 1 Biss.
 Hustenbonbon: Alle Echos wirken sofort.
 Vorsingen: Die nächste Karte hat Echo.
 Bergecho: Das nächste Echo wirkt mit voller Kraft.

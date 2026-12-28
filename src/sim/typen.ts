@@ -245,7 +245,8 @@ export interface ZustandDef {
 export interface ReliktDef {
   id: string
   name: string
-  stufe: 'start' | 'klein' | 'mittel' | 'selten' | 'boss' | 'ereignis'
+  /** `stand`: nur am Marktstand, nie in Lohn, Kiste oder Ereignis */
+  stufe: 'start' | 'klein' | 'mittel' | 'selten' | 'boss' | 'ereignis' | 'stand'
   held?: HeldId
   haken?: Haken[]
   regeln?: Regeln
@@ -323,6 +324,8 @@ export interface AttributDef {
   id: string
   /** Eigenschaftswort ohne Endung */
   stamm: string
+  /** Allein stehend, wenn das nicht der Stamm ist: «träge» */
+  grundform?: string
   art: 'schwach' | 'stark' | 'gruppe'
   /** Faktoren auf Kraft und Schaden */
   kraft?: number
@@ -399,7 +402,7 @@ export type Folge =
   | { t: 'knochen'; n: number }
   | { t: 'karte'; id: string; plus?: boolean }
   | { t: 'zufallskarte'; selten?: Seltenheit; anzahl: number; plus?: boolean }
-  | { t: 'relikt'; id?: string; stufe?: ReliktDef['stufe'] }
+  | { t: 'relikt'; id?: string; stufe?: Exclude<ReliktDef['stufe'], 'stand'> }
   | { t: 'leckerli'; id?: string }
   | { t: 'deck'; tat: 'entfernen' | 'ausbauen' | 'verwandeln' | 'verdoppeln'; anzahl: number }
   | { t: 'ausbauenZufall'; anzahl: number }
@@ -741,6 +744,8 @@ export type Ereignis =
   /** Auf der Hand als Fundstück; `selbst`: ohne Ausbuddeln, kostet 0 */
   | { art: 'aufgetaucht'; karte: Karte; selbst: boolean }
   | { art: 'gegnerZug'; nr: number; zug: string }
+  /** Das Attribut dieser Maschine wirkt am Rundenende; was es tut, folgt. */
+  | { art: 'attribut'; nr: number; attribut: string }
   | { art: 'gegnerNeu'; nr: number; id: string }
   | { art: 'gegnerPhase'; nr: number; phase: number }
   | { art: 'abgebrochen'; nr: number }

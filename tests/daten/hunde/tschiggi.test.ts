@@ -97,7 +97,7 @@ describe('Startdeck', () => {
     p.spiele('ausbuddeln')
     // Ausgebuddelt kostet sie den normalen Preis.
     expect(kostenVon(p.l, p.k.hand[0]!)).toBe(4)
-    expect(p.spiele('dinoknochen').verlust()).toEqual([45])
+    expect(p.spiele('dinoknochen').verlust()).toEqual([54])
   })
 })
 
@@ -106,16 +106,16 @@ describe('Karten mit besonderer Regel', () => {
     const p = tsch({ hand: ['einbuddeln', 'dinoknochen'], puste: 3 })
     expect(p.tu({ art: 'spiele', nr: p.nr('dinoknochen') })).toBe(false)
     p.spiele('einbuddeln').zugEnde().zugEnde()
-    expect(p.spiele('dinoknochen').verlust()).toEqual([45])
+    expect(p.spiele('dinoknochen').verlust()).toEqual([54])
     expect(p.k.puste).toBe(3)
   })
 
-  it('Familienerbstück: 8, als Fundstück 18; auf der Karte steht 18', () => {
-    expect(spiele('familienerbstueck').verlust()).toEqual([8])
-    expect(spiele('familienerbstueck+', true).verlust()).toEqual([24])
+  it('Familienerbstück: 10, als Fundstück 23; auf der Karte steht 23', () => {
+    expect(spiele('familienerbstueck').verlust()).toEqual([10])
+    expect(spiele('familienerbstueck+', true).verlust()).toEqual([30])
     const p = mit('familienerbstueck', true)
-    expect(alsText(kartentext(p.k.hand[0]!, false, p.l)[0]!)).toContain('18 Schaden')
-    expect([p.spiele('familienerbstueck').verlust(), p.gruben()]).toEqual([[18], [['familienerbstueck', 2]]])
+    expect(alsText(kartentext(p.k.hand[0]!, false, p.l)[0]!)).toContain('23 Schaden')
+    expect([p.spiele('familienerbstueck').verlust(), p.gruben()]).toEqual([[23], [['familienerbstueck', 2]]])
   })
 
   it('Morscher Ast, Dreckspritzer, Eiserne Reserve, Rohdiamant', () => {
@@ -162,7 +162,7 @@ describe('Karten mit besonderer Regel', () => {
     expect([p.k.wahl, p.k.gruben?.length, p.k.schutz, p.ids('verbraucht')]).toEqual([
       null,
       2,
-      9,
+      12,
       ['allesVerstecken'],
     ])
     const q = tsch({ hand: ['aufVorrat', 'ducken', 'schnapper'] }).spiele('aufVorrat')

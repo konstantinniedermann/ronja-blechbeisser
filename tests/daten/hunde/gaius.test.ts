@@ -48,8 +48,8 @@ pruefeHund('gaius', {
     },
     stossstange: () => {
       const p = gaius({ relikte: ['stossstange'], hand: ['schubs', 'schubs'], zug: SECHS })
-      expect(p.spiele('schubs').ids('hand')).toEqual(['schubs', 'ducken'])
-      expect(p.spiele('schubs').ids('hand')).toEqual(['ducken'])
+      expect(p.spiele('schubs').ids('hand')).toEqual(['schubs', 'ducken', 'ducken'])
+      expect(p.spiele('schubs').ids('hand')).toEqual(['ducken', 'ducken'])
     },
   },
 })
@@ -67,8 +67,8 @@ describe('Rempler: [Karte, Schutz, Schaden je Maschine, Schutz danach]', () => {
     ['schubs+', 10, [10, 0, 0], 5],
     ['abrissbirne', 20, [30, 0, 0], 10],
     ['abrissbirne+', 20, [40, 0, 0], 10],
-    ['erdrutsch', 10, [18, 18, 18], 5],
-    ['erdrutsch+', 10, [22, 22, 22], 5],
+    ['erdrutsch', 10, [24, 24, 24], 5],
+    ['erdrutsch+', 10, [29, 29, 29], 5],
   ])('%s bei %i Schutz', (id, schutz, verlust, rest) => {
     const p = nach(id, { ...DREI, schutz })
     expect([p.verlust(), p.k.schutz]).toEqual([verlust, rest])
@@ -87,11 +87,11 @@ describe('Rempler: [Karte, Schutz, Schaden je Maschine, Schutz danach]', () => {
     expect([p.verlust(), p.k.schutz]).toEqual([[16], 5])
   })
 
-  it('Unbeirrbar gilt für alle Rempler dieses Zugs, danach nicht mehr; ausgebaut gratis', () => {
+  it('Unbeirrbar gilt für alle Rempler dieses Zugs, danach nicht mehr; ausgebaut dazu 5 Schutz', () => {
     const p = gaius({ hand: ['unbeirrbar+', 'schubs', 'schubs'], schutz: 10 })
     expect(kostenVon(p.l, p.k.hand[0]!)).toBe(0)
     p.spiele('unbeirrbar').spiele('schubs').spiele('schubs')
-    expect([p.verlust(), p.k.schutz, p.ids('verbraucht')]).toEqual([[14], 10, ['unbeirrbar']])
+    expect([p.verlust(), p.k.schutz, p.ids('verbraucht')]).toEqual([[20], 15, []])
     expect(wuchtJetzt(p.zugEnde().l)).toEqual({ schutz: 5, wucht: 5 })
   })
 
@@ -179,13 +179,13 @@ describe('Schutz', () => {
     expect(alsText(zustandstext('denkmal', 2))).toBe('Zugende: 2 Schaden je 4 Schutz an alle.')
   })
 
-  it('Machtwort: je 10, ausgebaut je 8 Schutz', () => {
+  it('Machtwort: je 8, ausgebaut je 6 Schutz', () => {
     const matt = (id: string, schutz: number) =>
       nach(id, { ...DREI, schutz }).k.gegner.map((g) => g.zustaende.matt ?? 0)
-    expect([matt('machtwort', 9), matt('machtwort', 24), matt('machtwort+', 24)]).toEqual([
+    expect([matt('machtwort', 7), matt('machtwort', 24), matt('machtwort+', 24)]).toEqual([
       [0, 0, 0],
-      [2, 2, 2],
       [3, 3, 3],
+      [4, 4, 4],
     ])
   })
 

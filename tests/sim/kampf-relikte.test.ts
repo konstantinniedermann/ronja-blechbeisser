@@ -95,9 +95,9 @@ describe('Haken mit Zähler', () => {
   it('Adressbuch: einmal je Zug', () => {
     const p = mit('adressbuch', { hand: ['anknurren', 'anknurren'], zug: zehn('anknurren') })
     p.spiele('anknurren').spiele('anknurren')
-    expect(p.k.hand).toHaveLength(1)
+    expect(p.k.hand).toHaveLength(2)
     p.zugEnde().spiele('anknurren')
-    expect(p.k.hand).toHaveLength(5)
+    expect(p.k.hand).toHaveLength(6)
   })
 
   it('nur das erste Mal, besiegt, gemischt', () => {
@@ -125,10 +125,10 @@ describe('Zugende und Zugbeginn', () => {
     expect(mitSchutz.finde('ausgeloest').map((e) => e.id)).toEqual(['flickendecke', 'nachschub'])
   })
 
-  it('Windrad zieht nur in Fahrt, Daunenjacke hält 5 Schutz', () => {
+  it('Windrad zieht nur in Fahrt, Daunenjacke hält 6 Schutz', () => {
     expect(mit('windrad', { schwung: 4 }).zugEnde().k.hand).toHaveLength(5)
     expect(mit('windrad', { schwung: 5 }).zugEnde().k.hand).toHaveLength(6)
-    expect(mit('daunenjacke', { schutz: 15 }).zugEnde().k.schutz).toBe(4)
+    expect(mit('daunenjacke', { schutz: 15 }).zugEnde().k.schutz).toBe(6)
   })
 })
 
@@ -164,8 +164,8 @@ describe('Regeln', () => {
 
   it('Notfallkeks: einmal je Lauf aufstehen', () => {
     const p = mit('notfallkeks', { gegner: ['hammer'], kraft: 5 }).zugEnde()
-    expect([p.l.kraft, p.l.relikte[0]!.stand, p.l.phase]).toEqual([21, -1, 'kampf'])
-    expect(p.finde('aufgestanden')).toEqual([{ art: 'aufgestanden', kraft: 21 }])
+    expect([p.l.kraft, p.l.relikte[0]!.stand, p.l.phase]).toEqual([28, -1, 'kampf'])
+    expect(p.finde('aufgestanden')).toEqual([{ art: 'aufgestanden', kraft: 28 }])
     p.l.kraft = 5
     expect(p.zugEnde().l.phase).toBe('niederlage')
   })

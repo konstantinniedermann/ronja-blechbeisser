@@ -1,8 +1,9 @@
 // Bühne: Ort, Maschinen, Ronja, ihre Anzeigen. Zeigt einzelne Ereignisse und gleicht sich danach dem Zustand an.
 // Was hier steht, darf dem echten Zustand hinterherlaufen; entschieden wird nie anhand der Anzeige.
-import { GEBIETE, GRUPPEN, heldDef, MASCHINEN } from '../../daten/index.ts'
+import { attribut, GEBIETE, GRUPPEN, heldDef, MASCHINEN } from '../../daten/index.ts'
+import { maschinenname } from '../../daten/kartentext.ts'
 import { absichten, type AbsichtSchaden } from '../../sim/kampf.ts'
-import { SCHWELLE_ANFANG, schwelleVon } from '../../sim/rechnen.ts'
+import { SCHWELLE_ANFANG, schwelleVon, wartetNoch } from '../../sim/rechnen.ts'
 import type { Ereignis, Gegner, HeldId, Lauf, Wer } from '../../sim/typen.ts'
 import {
   bild,
@@ -18,6 +19,7 @@ import {
 } from '../bild.ts'
 import { el, schreibe, setzeStil } from '../dom.ts'
 import { KAMPF } from '../texte.ts'
+import { attributschilder } from './attribute.ts'
 import type { Bewegung } from './bewegung.ts'
 import type { Punkt } from './hand.ts'
 import { zeigeHundeereignis } from './hundeereignisse.ts'
@@ -31,6 +33,8 @@ import { erstelleFunken, leitung, zeigeSchlag } from './zeichen/yuki-funken.ts'
 interface Ansicht {
   nr: number
   id: string
+  /** Voller Name mit Attributen */
+  name: string
   phase: number
   kraft: number
   max: number
@@ -48,6 +52,8 @@ interface Ansicht {
   ballreihe: HTMLElement
   schwelle: number
   thermometer: HTMLElement
+  /** Attribute, unter der Tafel; leer ohne */
+  schilder: HTMLElement
   /** Breite für die Zustände, ohne die Nachbarin zu berühren */
   platz: number
   /** Mitte und Masse der Figur */
@@ -80,6 +86,8 @@ const ABSICHT_MITTE = 12
 const SPALTE = 84
 /** Unter so viel Luft zwischen vier Maschinen rücken Absicht und Schutz zusammen. */
 const ENG = 18
+/** Impuls der Maschine, die den anderen am Rundenende hilft */
+const GEBER_MS = 360
 
 export function erstelleBuehne(
   wohin: HTMLElement,
@@ -145,7 +153,7 @@ export function erstelleBuehne(
 
   // ---------- Aufbau ----------
   function baue(g: Gegner): Ansicht {
-    const name = MASCHINEN[g.id]?.name ?? g.id
+    const name = maschinenname(g.id, g.attribute)
     const bilder = {
       '0': bild(maschinenbild(g, '0'), 'g0'),
       '1': bild(maschinenbild(g, '1'), 'g1'),
@@ -159,6 +167,7 @@ export function erstelleBuehne(
     const tafelE = el('span', 'g-tafel', absicht, balken.e, zeile, marke)
     const ballreihe = el('span', 'g-baelle')
     const thermometer = el('span', { klasse: 'thermometer', attr: { 'data-z': 'frost' } })
+    const schilder = el('span', 'g-attribute', ...attributschilder(g.attribute ?? []))
     const e = el(
       'button',
       {
@@ -170,12 +179,14 @@ export function erstelleBuehne(
       el('span', 'g-figur', el('span', 'schatten'), stand),
       tafelE,
       thermometer,
+      schilder,
       ballreihe,
     )
     for (const b of Object.values(bilder)) b.addEventListener('load', () => richte())
     return {
       nr: g.nr,
       id: g.id,
+      name,
       phase: g.phase,
       kraft: g.kraft,
       max: g.maxKraft,
@@ -192,6 +203,7 @@ export function erstelleBuehne(
       ballreihe,
       schwelle: g.schwelle ?? SCHWELLE_ANFANG,
       thermometer,
+      schilder,
       platz: SPALTE,
       x: 0,
       oben: 0,
@@ -234,7 +246,10 @@ export function erstelleBuehne(
       a.x = x + spalte / 2
       const boden = m.boden * (n > 2 && i % 2 ? 1.045 : 1.01)
       a.oben = boden - a.h
-      const tafelUnten = Math.max(m.kopf + TAFEL_H, Math.min(a.oben + 4, m.tafelBis) - unterTafel)
+      // Ein bis zwei Zeilen, je nachdem, was in der Spalte nebeneinander Platz hat.
+      setzeStil(a.schilder, { 'max-width': `${n === 1 ? m.b * 0.6 : a.platz}px` })
+      const schilderH = a.schilder.offsetHeight
+      const tafelUnten = Math.max(m.kopf + TAFEL_H, Math.min(a.oben + 4, m.tafelBis) - unterTafel - schilderH)
       const oben = tafelUnten - TAFEL_H
       setzeStil(a.e, {
         left: `${x}px`,
@@ -245,7 +260,7 @@ export function erstelleBuehne(
         '--fh': `${a.h}px`,
         '--tiefe': boden > m.boden * 1.02 ? '2' : '1',
         // Oben auf der Maschine: Weiter unten stünde der Hund davor.
-        '--ball': `${Math.min(Math.max(a.oben, tafelUnten + THERMOMETER_H) + 2, m.heldBoden - hh - BALL_H - 2) - oben}px`,
+        '--ball': `${Math.min(Math.max(a.oben, tafelUnten + THERMOMETER_H + schilderH) + 2, m.heldBoden - hh - BALL_H - 2) - oben}px`,
       })
       x += spalte + luft
     })
@@ -280,7 +295,7 @@ export function erstelleBuehne(
     a.e.classList.toggle('eis', eis)
     a.e.classList.toggle('aus', aus)
     a.e.disabled = aus
-    const name = MASCHINEN[a.id]?.name ?? a.id
+    const { name } = a
     a.e.setAttribute(
       'aria-label',
       [
@@ -310,9 +325,10 @@ export function erstelleBuehne(
     zeichenSagt = zeichen.zeichne?.(l) ?? ''
     schild?.setAttribute('aria-label', zeichenSagt)
   }
-  function zeichneAbsicht(a: Ansicht, g: Gegner, schaden: AbsichtSchaden | null) {
+  /** `wartet`: Eine träge Maschine tut diese Runde nichts, ihre Handlung kommt erst nächste. */
+  function zeichneAbsicht(a: Ansicht, g: Gegner, schaden: AbsichtSchaden | null, wartet: boolean) {
     const zug = MASCHINEN[g.id]?.zuege[g.absicht.zug]
-    const arten = (zug?.absicht ?? []).slice(0, 2)
+    const arten = wartet ? ['pause'] : (zug?.absicht ?? []).slice(0, 2)
     // Ungleiche Treffer stehen als Summe da, die Reihe hätte neben drei anderen Maschinen nicht Platz.
     const einzeln = schaden?.treffer
     const zahl = !schaden
@@ -328,7 +344,10 @@ export function erstelleBuehne(
     a.absicht.classList.toggle('angriff', Boolean(schaden))
     a.absicht.classList.remove('vorbei')
     a.absicht.hidden = arten.length === 0
-    a.absicht.setAttribute('aria-label', zug ? `${KAMPF.hatVor}: ${zug.name}${sagt ? ` ${sagt}` : ''}` : '')
+    a.absicht.setAttribute(
+      'aria-label',
+      wartet ? KAMPF.wartetNoch : zug ? `${KAMPF.hatVor}: ${zug.name}${sagt ? ` ${sagt}` : ''}` : '',
+    )
   }
 
   function stelleHeld(b: Heldenbild) {
@@ -552,6 +571,21 @@ export function erstelleBuehne(
         )
         return 170
       }
+      // Schild und Maschine melden sich, kurz bevor sie den anderen hilft. Was nur sie selbst betrifft, sieht man an ihr.
+      case 'attribut': {
+        const a = finde(e.nr)
+        if (!a || attribut(e.attribut).art !== 'gruppe' || bewegung.ruhig()) return 0
+        const huepft = (was: Element | null, gross: string) =>
+          was &&
+          bewegung.spiele(
+            was,
+            ['none', gross, 'none'].map((transform) => ({ transform })),
+            GEBER_MS,
+          )
+        huepft(a.schilder.querySelector(`[data-attribut="${e.attribut}"]`), 'scale(1.35)')
+        huepft(a.stand, 'translateY(-6px) scale(1.05)')
+        return GEBER_MS / 2
+      }
       case 'angriff': {
         if (e.wer === 'held') {
           const nochmals = letztesZiel === e.ziel
@@ -773,7 +807,7 @@ export function erstelleBuehne(
             tausche(a.bilder['0'], maschinenbild(g, '0'))
             tausche(a.bilder['1'], maschinenbild(g, '1'))
           }
-          if (g.kraft > 0) zeichneAbsicht(a, g, zahlen.get(g.nr) ?? null)
+          if (g.kraft > 0) zeichneAbsicht(a, g, zahlen.get(g.nr) ?? null, wartetNoch(kampf, g))
           return a
         })
         for (const a of alt.values()) a.e.remove()

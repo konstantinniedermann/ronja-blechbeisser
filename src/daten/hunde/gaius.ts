@@ -214,22 +214,21 @@ export const KARTEN: readonly KarteDef[] = [
     'erdrutsch',
     'Erdrutsch',
     3,
-    [rempeln(schaden(dazu(z(8, 4), je('wucht', 2)), 'alle'))],
+    [rempeln(schaden(dazu(z(14, 5), je('wucht', 2)), 'alle'))],
     ['graben', 'stampfer'],
   ),
-  selten.trick('unbeirrbar', 'Unbeirrbar', 1, [gib('unbeirrbar', z(1))], ['lauf', 'zustand_unbeirrbar'], {
-    ...WEG,
-    kostenPlus: 0,
+  selten.trick('unbeirrbar', 'Unbeirrbar', 0, [gib('unbeirrbar', z(1))], ['lauf', 'zustand_unbeirrbar'], {
+    plus: { tu: [gib('unbeirrbar', z(1)), schutz(z(5))] },
   }),
   selten.talent('denkmal', 'Denkmal', 2, [gib('denkmal', z(1))], ['sitz', 'zustand_denkmal'], {
     plus: { tu: [gib('denkmalPlus', z(1))] },
   }),
-  selten.trick('machtwort', 'Machtwort', 1, machtwort(10), ['bellen', 'schall'], {
+  selten.trick('machtwort', 'Machtwort', 1, machtwort(8), ['bellen', 'schall'], {
     ...WEG,
-    plus: { tu: machtwort(8) },
+    plus: { tu: machtwort(6) },
   }),
-  selten.talent('mieseLaune', 'Miese Laune', 2, [gib('mieseLaune', z(1))], ['bellen', 'zustand_mieseLaune'], {
-    kostenPlus: 1,
+  selten.talent('mieseLaune', 'Miese Laune', 1, [gib('mieseLaune', z(1))], ['bellen', 'zustand_mieseLaune'], {
+    kostenPlus: 0,
   }),
 ]
 
@@ -255,7 +254,7 @@ export const RELIKTE: readonly ReliktDef[] = [
     haken: [{ wann: 'zugEnde', tu: [ab('schutz', 20, [gib('vorrat', z(1))])] }],
   }),
   relikt('selten', 'stossstange', 'Stossstange', {
-    haken: [{ wann: 'rempler', jeZugEinmal: true, tu: [ziehen(z(1))] }],
+    haken: [{ wann: 'rempler', jeZugEinmal: true, tu: [ziehen(z(2))] }],
   }),
 ]
 

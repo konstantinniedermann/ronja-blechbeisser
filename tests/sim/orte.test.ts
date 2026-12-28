@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { KARTEN, LECKERLI, RELIKTE, SPUREN } from '../../src/daten/index.ts'
 import { erlaubt, tu } from '../../src/sim/lauf.ts'
 import { entfernKosten, erhalteRelikt } from '../../src/sim/orte.ts'
-import type { Befehl, Ereignis, Folge, Lauf, Moeglichkeit } from '../../src/sim/typen.ts'
+import type { Befehl, Ereignis, Folge, Lauf, Moeglichkeit, Ware } from '../../src/sim/typen.ts'
 import { ganz, stroeme, waehleAus } from '../../src/sim/zufall.ts'
 import { lauf, moeglichkeit, probeInhalt, vor } from '../fixtures/orte.ts'
 import { frist } from '../../tools/grenzen.ts'
@@ -86,16 +86,20 @@ describe('Relikt erhalten', () => {
 describe('Marktstand', () => {
   const reich = (seed = 'TEST') => an('stand', seed, { knochen: 2000 })
 
+  const PREISE: Record<string, [number, number]> = {
+    karteklein: [45, 55],
+    kartemittel: [75, 90],
+    karteselten: [190, 230],
+    reliktstand: [60, 85],
+    reliktklein: [100, 125],
+    reliktmittel: [170, 200],
+    reliktselten: [290, 330],
+  }
+  const stufeVon = (w: Ware) => RELIKTE[w.id]!.stufe
+
   it('hat 5 eigene und 1 neutrale Karte, 3 Relikte, 3 Leckerli zu den richtigen Preisen', () => {
-    const spannen: Record<string, [number, number]> = {
-      karteklein: [45, 55],
-      kartemittel: [68, 82],
-      karteselten: [135, 165],
-      reliktklein: [140, 160],
-      reliktmittel: [230, 270],
-      reliktselten: [280, 320],
-    }
-    for (let i = 0; i < 300; i++) {
+    const gesehen: Record<string, number[]> = {}
+    for (let i = 0; i < 1500; i++) {
       const w = reich(`M${i}`).stand!.waren
       expect(w.map((x) => x.art).join()).toBe(
         [
@@ -107,17 +111,108 @@ describe('Marktstand', () => {
       expect(new Set(w.map((x) => x.id)).size).toBe(12)
       expect(w.slice(0, 5).every((x) => KARTEN[x.id]!.held === 'ronja')).toBe(true)
       expect(KARTEN[w[5]!.id]!.held).toBe('neutral')
-      expect(w[5]!.preis >= 31 && w[5]!.preis <= 39).toBe(true)
       let billig = 0
-      for (const x of [...w.slice(0, 5), ...w.slice(6, 9)]) {
-        const [von, bis] = spannen[x.art + (x.art === 'karte' ? KARTEN[x.id]!.selten : RELIKTE[x.id]!.stufe)]!
-        if (x.preis < von) {
+      w.slice(0, 9).forEach((x, stelle) => {
+        const art = x.art + (x.art === 'karte' ? KARTEN[x.id]!.selten : stufeVon(x))
+        const mal = (stelle === 5 ? 0.7 : 1) * (x.art === 'karte' && x.plus ? 1.25 : 1)
+        const [von, bis] = PREISE[art]!.map((n) => n * mal) as [number, number]
+        if (x.preis < Math.floor(von)) {
           billig++
+          expect(stelle).toBeLessThan(5)
           expect(x.preis >= Math.floor(von / 2) && x.preis <= Math.ceil(bis / 2)).toBe(true)
-        } else expect(x.preis).toBeLessThanOrEqual(bis)
-      }
+        } else {
+          expect(x.preis).toBeLessThanOrEqual(Math.ceil(bis))
+          if (mal === 1) (gesehen[art] ??= []).push(x.preis)
+        }
+      })
       expect(billig).toBe(1)
       for (const x of w.slice(9)) expect(x.preis >= 48 && x.preis <= 80).toBe(true)
+    }
+    // Die Spannen werden ausgeschöpft.
+    for (const [art, [von, bis]] of Object.entries(PREISE)) {
+      expect(Math.min(...gesehen[art]!), art).toBeLessThanOrEqual(von + 3)
+      expect(Math.max(...gesehen[art]!), art).toBeGreaterThanOrEqual(bis - 3)
+    }
+  })
+
+  it('zwei Relikte gibt es nur hier, das dritte ist zu 75 % klein, 15 % mittel, 10 % selten', () => {
+    const zahl: Record<string, number> = {}
+    for (let i = 0; i < 3000; i++) {
+      const w = reich(`R${i}`).stand!.waren.slice(6, 9)
+      expect(w.slice(0, 2).map(stufeVon)).toEqual(['stand', 'stand'])
+      zahl[stufeVon(w[2]!)] = (zahl[stufeVon(w[2]!)] ?? 0) + 1 / 30
+    }
+    expect(Object.keys(zahl).sort()).toEqual(['klein', 'mittel', 'selten'])
+    for (const [s, n] of Object.entries({ klein: 75, mittel: 15, selten: 10 }))
+      expect(Math.abs(zahl[s]! - n), s).toBeLessThan(3)
+  })
+
+  it('ist eine Stufe leer, rückt die nächste nach', () => {
+    const stufen = (weg: string[], seed: string) => {
+      const relikte = Object.values(RELIKTE).flatMap((r) => (weg.includes(r.stufe) ? [r.id] : []))
+      const l = lauf(seed)
+      l.gesehen.relikte.push(...relikte)
+      return ja(l, vor(l, 'stand')).stand!.waren.flatMap((w) => (w.art === 'relikt' ? [stufeVon(w)] : []))
+    }
+    for (let i = 0; i < 60; i++) {
+      expect(stufen(['stand'], `S${i}`).slice(0, 2)).toEqual(['klein', 'klein'])
+      expect(stufen(['stand', 'klein'], `S${i}`).slice(0, 2)).toEqual(['mittel', 'mittel'])
+      expect(stufen(['klein', 'selten'], `S${i}`)).toEqual(['stand', 'stand', 'mittel'])
+      expect(stufen(['mittel', 'selten'], `S${i}`)).toEqual(['stand', 'stand', 'klein'])
+      expect(stufen(['klein', 'mittel'], `S${i}`)).toEqual(['stand', 'stand', 'selten'])
+      expect(stufen(['klein', 'mittel', 'selten'], `S${i}`)).toEqual(['stand', 'stand'])
+    }
+  })
+
+  it('ausgebaute Karten: 10 % in Akt 1, 25 % in Akt 2, 40 % in Akt 3, ab Stufe 7 keine', () => {
+    for (const [akt, stufe, soll, endlos] of [
+      [1, 0, 10],
+      [2, 0, 25],
+      [3, 6, 40],
+      [1, 0, 40, 1],
+      [3, 7, 0],
+      [2, 10, 0],
+    ] as const) {
+      let plus = 0
+      for (let i = 0; i < 600; i++) {
+        const l = Object.assign(lauf(`A${i}`), { akt, stufe }, endlos ? { endlos } : {})
+        plus += ja(l, vor(l, 'stand')).stand!.waren.filter((w) => w.art === 'karte' && w.plus).length / 36
+      }
+      expect(Math.abs(plus - soll), `Akt ${akt}, Stufe ${stufe}`).toBeLessThan(soll ? 3 : 0.001)
+    }
+  })
+
+  it('eine ausgebaute Karte kostet ein Viertel mehr und kommt ausgebaut ins Deck', () => {
+    let geprueft = 0
+    for (let i = 0; i < 60; i++) {
+      // Gleicher Seed, nur die Stufe verbietet das Plus: Alles andere ist gleich.
+      const [mit, ohne] = [6, 7].map((stufe) => {
+        const l = Object.assign(lauf(`K${i}`), { akt: 3, stufe, knochen: 2000 })
+        return ja(l, vor(l, 'stand'))
+      }) as [Lauf, Lauf]
+      mit.stand!.waren.forEach((w, nr) => {
+        const grund = ohne.stand!.waren[nr]!
+        expect(w.id).toBe(grund.id)
+        if (w.art !== 'karte' || !w.plus) return expect(w.preis).toBe(grund.preis)
+        geprueft++
+        // Gerundet wird bis zu dreimal.
+        expect(Math.abs(w.preis - grund.preis * 1.25)).toBeLessThanOrEqual(1.5)
+        const danach = ja(mit, { art: 'kaufe', was: `${nr}` })
+        expect(danach.deck.at(-1)).toMatchObject({ id: w.id, plus: true })
+        expect(danach.knochen).toBe(2000 - w.preis)
+      })
+    }
+    expect(geprueft).toBeGreaterThan(60)
+  })
+
+  it('Relikte vom Marktstand liegen in keiner Kiste und kommen in keinem Ereignis vor', () => {
+    SPUREN.s9 = { ...SPUREN.s1!, id: 's9', wahl: [moeglichkeit([{ t: 'relikt' }])] }
+    for (let i = 0; i < 400; i++) {
+      const kiste = an('kiste', `K${i}`).kiste!.relikt!
+      expect(RELIKTE[kiste]!.stufe).not.toBe('stand')
+      const l = Object.assign(lauf(`E${i}`), { phase: 'spur', spur: { id: 's9', ergebnis: null } })
+      const id = ja(l, { art: 'option', nr: 0 }).relikte.at(-1)!.id
+      expect(RELIKTE[id]!.stufe).not.toBe('stand')
     }
   })
 

@@ -1,5 +1,6 @@
 // Fenster im Kampf: Stapel, Maschine, Ronja, Relikt, Leckerli, offene Wahl.
 import {
+  attribut,
   GEBIETE,
   heldDef,
   karte as karteDef,
@@ -13,16 +14,20 @@ import { symbol, zustandssymbol } from '../bild.ts'
 import { el, knopf, oeffneFenster, type Fenster, type Kind } from '../dom.ts'
 import {
   absichttext,
+  attributtext,
   gebiettext,
   kartentext,
   leckerlitext,
+  maschinenname,
   relikttext,
   rueckwegtext,
   zustandstext,
 } from '../../daten/kartentext.ts'
 import { grosseKarte, kartenname, kleineKarte, textzeile, type Kartenwahl } from '../karte.ts'
-import { schwelleVon } from '../../sim/rechnen.ts'
-import { KAMPF, ORTSREGEL } from '../texte.ts'
+import { reliktbild } from '../relikt.ts'
+import { schwelleVon, wartetNoch } from '../../sim/rechnen.ts'
+import { KAMPF, ORTSREGEL, RELIKTTEXT } from '../texte.ts'
+import { attributzeichen, grundform } from './attribute.ts'
 import { eintrag } from './zeichen/bau.ts'
 
 const zu = KAMPF.schliessen
@@ -97,7 +102,7 @@ export function zeigeGegner(wohin: HTMLElement, lauf: Lauf, g: Gegner): Fenster 
   const d = MASCHINEN[g.id]
   const zug = d?.zuege[g.absicht.zug]
   return oeffneFenster(wohin, {
-    titel: d?.name ?? g.id,
+    titel: maschinenname(g.id, g.attribute),
     zu,
     inhalt: [
       el(
@@ -110,12 +115,20 @@ export function zeigeGegner(wohin: HTMLElement, lauf: Lauf, g: Gegner): Fenster 
       el(
         'div',
         'scroll',
+        ...(g.attribute ?? []).map((id) => {
+          return el(
+            'div',
+            'eintrag attributzeile',
+            attributzeichen(attribut(id).art),
+            el('p', {}, el('strong', {}, grundform(id)), attributtext(id)),
+          )
+        }),
         d?.tipp ? el('p', '', d.tipp) : null,
         zug
           ? el(
               'div',
               'eintrag',
-              symbol(`absicht_${zug.absicht[0]}`),
+              symbol(`absicht_${wartetNoch(lauf.kampf, g) ? 'pause' : zug.absicht[0]}`),
               el('p', {}, el('strong', {}, KAMPF.hatVor), ...textzeile(absichttext(lauf, g.nr))),
             )
           : null,
@@ -173,7 +186,19 @@ export function zeigeRelikt(wohin: HTMLElement, id: string): Fenster {
   return oeffneFenster(wohin, {
     titel: relikt(id).name,
     zu,
-    inhalt: [el('div', 'eintrag gross', symbol(`relikt_${id}`), el('p', {}, ...textzeile(relikttext(id))))],
+    inhalt: [
+      el(
+        'div',
+        'eintrag gross',
+        reliktbild(id),
+        el(
+          'div',
+          '',
+          el('p', 'leise', RELIKTTEXT[relikt(id).stufe]),
+          el('p', '', ...textzeile(relikttext(id))),
+        ),
+      ),
+    ],
   })
 }
 

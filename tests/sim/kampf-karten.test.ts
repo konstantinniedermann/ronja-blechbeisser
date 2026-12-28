@@ -236,7 +236,7 @@ describe('Ruf: Ava', () => {
     const p = probe({ hand: ['rufAva', 'schnapper', 'schnapper'] })
       .spiele('rufAva')
       .spiele('schnapper')
-    expect([p.g0.kraft, p.k.puste, p.k.schwung, p.k.gespieltImZug]).toEqual([88, 1, 2, 2])
+    expect([p.g0.kraft, p.k.puste, p.k.schwung, p.k.gespieltImZug]).toEqual([88, 2, 2, 2])
     expect(p.spiele('schnapper').g0.kraft).toBe(82)
   })
 
@@ -257,7 +257,7 @@ describe('Ruf: Ava', () => {
 
   it('ausgebaut wirken die nächsten 2 Karten zweimal; Verbraucht ist sie immer', () => {
     const p = probe({ hand: ['rufAva+', 'pfotenhieb', 'pfotenhieb', 'pfotenhieb'] }).spiele('rufAva')
-    expect([p.ids('verbraucht'), p.k.puste]).toEqual([['rufAva'], 2])
+    expect([p.ids('verbraucht'), p.k.puste]).toEqual([['rufAva'], 3])
     const kraft = [1, 2, 3].map(() => p.spiele('pfotenhieb').g0.kraft)
     expect(kraft).toEqual([92, 84, 80])
     expect(
@@ -289,7 +289,11 @@ describe('Talente', () => {
     expect(p.k.schwung).toBe(2)
   })
 
-  it('Nicht zu bremsen gibt nur in Fahrt Puste', () => {
+  it('Nicht zu bremsen gibt nur in Fahrt Puste und 5 Schutz', () => {
+    expect(probe({ zustaende: { nichtZuBremsen: 1 }, schwung: 5 }).zugEnde().k).toMatchObject({
+      puste: 4,
+      schutz: 5,
+    })
     expect(probe({ zustaende: { nichtZuBremsen: 1 }, schwung: 4 }).zugEnde().k.puste).toBe(3)
     expect(probe({ zustaende: { nichtZuBremsen: 2 }, schwung: 5 }).zugEnde().k.puste).toBe(5)
   })
@@ -311,7 +315,7 @@ describe('Talente', () => {
     const p = probe({ hand: ['kuschelkoenigin'] })
       .spiele('kuschelkoenigin')
       .zugEnde()
-    expect(p.k.schutz).toBe(2)
+    expect(p.k.schutz).toBe(3)
     for (let i = 0; i < 6; i++) p.zugEnde()
     expect(p.k.schutz).toBe(8)
   })

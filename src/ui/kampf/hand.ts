@@ -118,6 +118,8 @@ export function erstelleHand(wohin: HTMLElement, h: Handwerk) {
     const m = h.masse()
     const wahl = stelle(gewaehlt)
     const plaetze = faecher(huellen.length, m, wahl)
+    // Mehr Karten, schmalere Streifen: Das «+» rückt unter die Kosten (kampf.css).
+    flaeche.classList.toggle('voll', huellen.length > BEQUEM)
     wo.clear()
     huellen.forEach((k, i) => {
       let p = plaetze[i] as Platz

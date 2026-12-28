@@ -4,6 +4,7 @@ import { aktNummer } from '../../sim/punkte.ts'
 import type { Lauf } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, verborgene } from '../dom.ts'
+import { reliktbild } from '../relikt.ts'
 import { KOPF } from '../texte.ts'
 import { deckFenster } from './deck.ts'
 import { reliktFenster, vorratFenster } from './fenster.ts'
@@ -26,7 +27,7 @@ export function kopfzeile(o: Kopfwahl): HTMLElement {
     'div',
     { klasse: 'kopf-relikte', sagt: KOPF.relikte, attr: { role: 'group', 'data-scroll': 'relikte' } },
     ...l.relikte.map((r) =>
-      knopf(symbol(`relikt_${r.id}`), () => o.relikt(r.id), {
+      knopf(reliktbild(r.id), () => o.relikt(r.id), {
         klasse: `blank kopf-ding${r.stand < 0 ? ' verbraucht' : ''}`,
         sagt: relikt(r.id).name,
         attr: { 'data-relikt': r.id, 'data-f': `relikt-${r.id}` },
