@@ -20,19 +20,20 @@ import { ganz, gewichtet, mische, waehleAus, wuerfel, type MitZufall, type Strom
 const KNOCHEN = { normal: [10, 20], hart: [25, 35], boss: [100, 100] } as const
 /** Statt eines Relikts, wenn keines mehr übrig ist */
 export const RELIKT_ERSATZ = 25
-const KARTEN_CHANCE = { mittel: 34, selten: 6 }
-const RELIKT_CHANCE = { klein: 50, mittel: 33, selten: 17 }
+const KARTEN_CHANCE = { mittel: 34, selten: 4 }
+const RELIKT_CHANCE = { klein: 55, mittel: 35, selten: 10 }
 const LECKERLI_CHANCE = { klein: 65, mittel: 25, selten: 10 }
 const LECKERLI_SCHRITT = 10
-/** Chance in Prozent, dass eine Lohnkarte schon ausgebaut ist, je Akt */
-const PLUS_JE_AKT = [0, 20, 35]
+/** Chance in Prozent, dass eine Karte schon ausgebaut ist, je Akt */
+const PLUS_JE_AKT = { lohn: [0, 20, 35], orte: [10, 25, 40] }
 /** Ab dieser Stufe nie */
 const OHNE_PLUS = 7
 const AUSWAHL = 3
 const LETZTER_AKT = 3
 
 /** Im Endlos bleibt sie wie in Akt 3. */
-const plusChance = (l: Lauf) => PLUS_JE_AKT[l.endlos === undefined ? l.akt - 1 : LETZTER_AKT - 1] ?? 0
+const plusChance = (l: Lauf, wo: keyof typeof PLUS_JE_AKT) =>
+  PLUS_JE_AKT[wo][l.endlos === undefined ? l.akt - 1 : LETZTER_AKT - 1] ?? 0
 
 // ---------- Töpfe ----------
 type Topfwahl = Pick<Lauf, 'held' | 'frei'>
@@ -51,7 +52,7 @@ function kartenTopf(l: Lauf, von: KarteDef['held'], selten: Seltenheit, ohne: st
   )
 }
 
-/** Eine Karte mit 60/34/6 (und `zuschlag` für seltene) oder nur aus `nur`. null: nichts mehr da */
+/** Eine Karte mit 62/34/4 (und `zuschlag` für seltene) oder nur aus `nur`. null: nichts mehr da */
 export function ziehKarte(
   l: Lauf,
   strom: Strom,
@@ -74,7 +75,7 @@ export function ziehKarte(
   return toepfe.length > 0 ? waehleAus(l, strom, gewichtet(l, strom, toepfe).karten) : null
 }
 
-/** Ein Relikt, das der Lauf noch nicht gesehen hat: 50/33/17 oder nur aus `stufe`. null: keines mehr da */
+/** Ein Relikt, das der Lauf noch nicht gesehen hat: 55/35/10 oder nur aus `stufe`. null: keines mehr da */
 export function ziehRelikt(
   l: Lauf,
   strom: Strom,
@@ -181,9 +182,9 @@ export function sieheRelikt(l: Lauf, id: string): void {
   if (!l.gesehen.relikte.includes(id)) l.gesehen.relikte.push(id)
 }
 
-/** Gewürfelt wird auch, wenn es nie gelingt: Der Rest des Lohns bleibt so auf jeder Stufe gleich. */
-const schonAusgebaut = (l: Lauf): boolean =>
-  wuerfel(l, 'lohn') * 100 < (l.stufe >= OHNE_PLUS ? 0 : plusChance(l))
+/** Im Lohn oder am Marktstand (`orte`). Gewürfelt wird auch, wenn es nie gelingt: Der Rest bleibt so auf jeder Stufe gleich. */
+export const schonAusgebaut = (l: Lauf, wo: keyof typeof PLUS_JE_AKT): boolean =>
+  wuerfel(l, wo) * 100 < (l.stufe >= OHNE_PLUS ? 0 : plusChance(l, wo))
 
 function kartenLohn(l: Lauf): LohnPosten[] {
   const ids: string[] = []
@@ -195,7 +196,7 @@ function kartenLohn(l: Lauf): LohnPosten[] {
     if (k.selten === 'selten') l.seltenPlus = 0
     else if (gibtSeltene) l.seltenPlus++
     ids.push(k.id)
-    wahl.push({ id: k.id, plus: schonAusgebaut(l) })
+    wahl.push({ id: k.id, plus: schonAusgebaut(l, 'lohn') })
   }
   return wahl.length > 0 ? [{ art: 'karte', wahl }] : []
 }
@@ -205,7 +206,7 @@ function bossKarten(l: Lauf): LohnPosten[] {
   const karten = (['selten', 'mittel', 'klein'] as const)
     .flatMap((s) => mische(l, 'lohn', kartenTopf(l, l.held, s, [])))
     .slice(0, AUSWAHL)
-  const wahl = karten.map((k) => ({ id: k.id, plus: schonAusgebaut(l) }))
+  const wahl = karten.map((k) => ({ id: k.id, plus: schonAusgebaut(l, 'lohn') }))
   return wahl.length > 0 ? [{ art: 'karte', wahl }] : []
 }
 

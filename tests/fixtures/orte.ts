@@ -73,6 +73,7 @@ export function probeInhalt(): void {
     ...relikte(8, 'mittel'),
     ...relikte(5, 'selten'),
     ...relikte(5, 'boss'),
+    ...relikte(9, 'stand'),
     { id: 'ereignisR', name: 'E', stufe: 'ereignis', regeln: { maxKraft: 8 }, karten: ['fluch'] },
     { id: 'gesperrtR', name: 'G', stufe: 'klein' },
     { id: 'fremdR', name: 'F', stufe: 'klein', held: 'gaius' },

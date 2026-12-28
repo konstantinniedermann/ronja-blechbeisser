@@ -9,6 +9,7 @@ import {
   erhalteLeckerli,
   heile,
   reliktRegel,
+  schonAusgebaut,
   sieheRelikt,
   verliereKraft,
   ziehKarte,
@@ -27,6 +28,7 @@ import type {
   LohnPosten,
   Moeglichkeit,
   Ortsart,
+  ReliktDef,
   Ware,
 } from './typen.ts'
 import { baueWeg, merke, reihum, waehleGruppe } from './weg.ts'
@@ -35,14 +37,29 @@ import { ganz, gewichtet, mische, waehleAus, wuerfel } from './zufall.ts'
 // ---------- Zahlen ----------
 type Spanne = readonly [number, number]
 const PREISE = {
-  karte: { start: [45, 55], klein: [45, 55], mittel: [68, 82], selten: [135, 165] },
-  relikt: { klein: [140, 160], mittel: [230, 270], selten: [280, 320] },
+  karte: { start: [45, 55], klein: [45, 55], mittel: [75, 90], selten: [190, 230] },
+  relikt: { stand: [60, 85], klein: [100, 125], mittel: [170, 200], selten: [290, 330] },
   leckerli: { klein: [48, 56], mittel: [60, 68], selten: [72, 80] },
 } satisfies Record<string, Record<string, Spanne>>
 /** Neutrale Karten sind Zugaben: gut zu haben, aber keine Grundlage für ein Deck. */
 const NEUTRAL_ANTEIL = 0.7
+/** Eine ausgebaute Karte kostet so viel mal ihren Preis. */
+const PLUS_AUFSCHLAG = 1.25
 const ENTFERNEN_AUFSCHLAG = 25
-const ANGEBOT = { karten: 5, relikte: 3, leckerli: 3 }
+const ANGEBOT = { karten: 5, eigeneRelikte: 2, leckerli: 3 }
+/** Das dritte Relikt */
+const GUTES_RELIKT = [
+  { stufe: 'klein', gewicht: 75 },
+  { stufe: 'mittel', gewicht: 15 },
+  { stufe: 'selten', gewicht: 10 },
+] as const
+/** Ist eine Stufe leer, rückt die nächste nach. */
+const NACHRUECKEN = {
+  stand: ['stand', 'klein', 'mittel', 'selten'],
+  klein: ['klein', 'mittel', 'selten'],
+  mittel: ['mittel', 'klein', 'selten'],
+  selten: ['selten', 'mittel', 'klein'],
+} as const satisfies Partial<Record<ReliktDef['stufe'], readonly ReliktDef['stufe'][]>>
 
 export const schlafProzent = (l: Lauf) => (l.stufe >= 4 ? 15 : 50)
 
@@ -54,7 +71,7 @@ const SPUR_ORTE = [
 ] as const
 
 // ---------- Deck ----------
-const istLast = (k: Karte) => ['schrott', 'fluch'].includes(karte(k.id).art)
+const istLast = (k: Pick<Karte, 'id'>) => ['schrott', 'fluch'].includes(karte(k.id).art)
 const PASST: Record<DeckWahl['tat'], (k: Karte) => boolean> = {
   entfernen: (k) => !karte(k.id).fest,
   verwandeln: (k) => !karte(k.id).fest,
@@ -147,8 +164,9 @@ function baueStand(l: Lauf): Ware[] {
   const legeKarte = (von: Lauf['held'] | 'neutral', anteil: number) => {
     const k = ziehKarte(l, 'orte', { von, ohne: ids })
     if (!k) return
-    const p = Math.round(preis(PREISE.karte[k.selten]) * anteil)
-    lege({ art: 'karte', id: k.id, plus: false, preis: p, verkauft: false })
+    const plus = schonAusgebaut(l, 'orte') && !istLast(k)
+    const p = Math.round(preis(PREISE.karte[k.selten]) * anteil * (plus ? PLUS_AUFSCHLAG : 1))
+    lege({ art: 'karte', id: k.id, plus, preis: p, verkauft: false })
   }
   for (let i = 0; i < ANGEBOT.karten; i++) legeKarte(l.held, 1)
   if (waren.length > 0) {
@@ -156,12 +174,15 @@ function baueStand(l: Lauf): Ware[] {
     billig.preis = Math.round(billig.preis / 2)
   }
   legeKarte('neutral', NEUTRAL_ANTEIL)
-  for (let i = 0; i < ANGEBOT.relikte; i++) {
-    const id = ziehRelikt(l, 'orte', { ohne: ids })
-    if (id === null) break
-    const stufe = relikt(id).stufe as keyof typeof PREISE.relikt
-    lege({ art: 'relikt', id, preis: preis(PREISE.relikt[stufe]), verkauft: false })
+  const legeRelikt = (wunsch: keyof typeof NACHRUECKEN) => {
+    for (const stufe of NACHRUECKEN[wunsch]) {
+      const id = ziehRelikt(l, 'orte', { stufe, ohne: ids })
+      if (id === null) continue
+      return lege({ art: 'relikt', id, preis: preis(PREISE.relikt[stufe]), verkauft: false })
+    }
   }
+  for (let i = 0; i < ANGEBOT.eigeneRelikte; i++) legeRelikt('stand')
+  legeRelikt(gewichtet(l, 'orte', GUTES_RELIKT).stufe)
   for (let i = 0; i < ANGEBOT.leckerli; i++) {
     const d = ziehLeckerli(l, 'orte', ids)
     if (!d) break

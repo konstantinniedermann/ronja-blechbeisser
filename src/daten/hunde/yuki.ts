@@ -145,30 +145,30 @@ export const KARTEN: readonly KarteDef[] = [
   mittel.trick('seifenblase', 'Seifenblase', 1, [gib('blech', z(1)), nass(z(3, 2))], ['sitz', 'seife']),
   mittel.talent('glatt', 'Glatt', 1, [gib('glatt', z(1, 1))], ['lauf', 'zustand_glatt']),
 
-  selten.angriff('gewitterfront', 'Gewitterfront', 3, [kurzschluss(z(2), 'alle')], ['heulen', 'stern'], {
-    kostenPlus: 2,
+  selten.angriff('gewitterfront', 'Gewitterfront', 2, [kurzschluss(z(2), 'alle')], ['heulen', 'stern'], {
+    kostenPlus: 1,
   }),
   selten.trick(
     'regentanz',
     'Regentanz',
     1,
-    [nass(z(3, 1), 'alle'), ab('maschinenMit', 3, [puste(z(2))], undefined, 'nass')],
+    [nass(z(4, 1), 'alle'), ab('maschinenMit', 3, [puste(z(2))], undefined, 'nass')],
     ['pirouette', 'puste'],
     WEG,
   ),
   selten.talent(
     'hochspannung',
     'Hochspannung',
-    2,
+    1,
     [gib('hochspannung', z(1))],
     ['wache', 'zustand_hochspannung'],
-    { kostenPlus: 1 },
+    { kostenPlus: 0 },
   ),
   selten.angriff(
     'donnerwetter',
     'Donnerwetter',
     2,
-    [ab('amZiel', 8, [schaden(z(30, 10))], [nass(z(5, 1))], 'nass')],
+    [ab('amZiel', 8, [schaden(z(40, 12))], [nass(z(6, 2))], 'nass')],
     ['bellen', 'schall'],
   ),
   selten.talent(
@@ -204,7 +204,7 @@ export const RELIKTE: readonly ReliktDef[] = [
     held: 'yuki',
     haken: [{ wann: 'kurzschluss', jede: 3, tu: [puste(z(1))] }],
   },
-  { id: 'regentonne', name: 'Regentonne', stufe: 'selten', held: 'yuki', regeln: { nassRest: 2 } },
+  { id: 'regentonne', name: 'Regentonne', stufe: 'selten', held: 'yuki', regeln: { nassRest: 3 } },
 ]
 
 const talent = (id: string, name: string, mehr: Pick<ZustandDef, 'haken' | 'regeln'>): ZustandDef => ({

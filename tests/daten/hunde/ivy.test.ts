@@ -190,7 +190,7 @@ describe('Karten mit besonderer Regel', () => {
   it('Nordwind: Schaden, Frost, dann steigen alle Schwellen', () => {
     const p = ivy(['nordwind'], zwei).spiele('nordwind')
     expect([p.verlust(), frost(p), schwellen(p)]).toEqual([
-      [6, 6],
+      [8, 8],
       [2, 2],
       [8, 8],
     ])
@@ -209,7 +209,7 @@ describe('Karten mit besonderer Regel', () => {
     p.spiele('tauwetter')
     expect(p.k.puste).toBe(9 - 1 - 1 + 4)
     p.spiele('schneepflug')
-    expect([p.verlust(), p.k.puste]).toEqual([[24, 24, 24], 11 - 2 + 2])
+    expect([p.verlust(), p.k.puste]).toEqual([[27, 27, 27], 11 - 2 + 2])
     expect(p.ids('verbraucht')).toEqual(['tauwetter', 'schneepflug'])
   })
 
@@ -270,7 +270,7 @@ describe('Talente', () => {
     const p = ivy(['bruchkante', 'schneeball', 'schneeball'], { ...zwei, relikte: ['streusalz'] })
     gefroren(p, 0).spiele('bruchkante')
     p.spiele('schneeball', p.g[0]).spiele('schneeball', p.g[1])
-    expect(p.verlust()).toEqual([2 * (2 + 4 + 2), 4])
+    expect(p.verlust()).toEqual([2 * (2 + 5 + 2), 4])
   })
 })
 

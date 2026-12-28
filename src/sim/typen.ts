@@ -245,7 +245,8 @@ export interface ZustandDef {
 export interface ReliktDef {
   id: string
   name: string
-  stufe: 'start' | 'klein' | 'mittel' | 'selten' | 'boss' | 'ereignis'
+  /** `stand`: nur am Marktstand, nie in Lohn, Kiste oder Ereignis */
+  stufe: 'start' | 'klein' | 'mittel' | 'selten' | 'boss' | 'ereignis' | 'stand'
   held?: HeldId
   haken?: Haken[]
   regeln?: Regeln
@@ -398,7 +399,7 @@ export type Folge =
   | { t: 'knochen'; n: number }
   | { t: 'karte'; id: string; plus?: boolean }
   | { t: 'zufallskarte'; selten?: Seltenheit; anzahl: number; plus?: boolean }
-  | { t: 'relikt'; id?: string; stufe?: ReliktDef['stufe'] }
+  | { t: 'relikt'; id?: string; stufe?: Exclude<ReliktDef['stufe'], 'stand'> }
   | { t: 'leckerli'; id?: string }
   | { t: 'deck'; tat: 'entfernen' | 'ausbauen' | 'verwandeln' | 'verdoppeln'; anzahl: number }
   | { t: 'ausbauenZufall'; anzahl: number }

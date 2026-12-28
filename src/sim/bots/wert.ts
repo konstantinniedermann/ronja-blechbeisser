@@ -506,7 +506,8 @@ export function reliktwert(l: Lauf, id: string, v: Vorliebe, b = deckbild(l)): n
   const eigen = d.held && d.held !== 'ronja' && RELIKT_WERT[id] === undefined
   let w = eigen
     ? Math.min(16, 4 + 0.8 * RUNDEN * dauerwert(d, 1, b))
-    : (RELIKT_WERT[id] ?? { klein: 9, mittel: 9, selten: 12, boss: 12, start: 9, ereignis: 9 }[stufe])
+    : (RELIKT_WERT[id] ??
+      { klein: 9, mittel: 9, selten: 12, boss: 12, start: 9, ereignis: 9, stand: 6 }[stufe])
   w += LAUNE.relikt * laune(v, id)
   const weise = RELIKT_WEISE[id]
   if (weise) w += Math.min(5, b.weisen[weise]) + (weise === v.neigung ? 4 : 0)

@@ -1,0 +1,451 @@
+{
+  "ronja-blechbeisser:lauf": {
+    "zaehler": 1,
+    "lauf": {
+      "v": 1,
+      "seed": "STAND1",
+      "eigenerSeed": false,
+      "zufall": {
+        "weg": 4113837703,
+        "kampf": 70883799,
+        "lohn": 1585399757,
+        "orte": 1691329486
+      },
+      "held": "ronja",
+      "stufe": 0,
+      "frei": [],
+      "akt": 2,
+      "weg": {
+        "knoten": [
+          {
+            "reihe": 1,
+            "spalte": 0,
+            "art": "kampf",
+            "nach": [1]
+          },
+          {
+            "reihe": 1,
+            "spalte": 1,
+            "art": "kampf",
+            "nach": [1]
+          },
+          {
+            "reihe": 1,
+            "spalte": 2,
+            "art": "kampf",
+            "nach": [2]
+          },
+          {
+            "reihe": 1,
+            "spalte": 4,
+            "art": "kampf",
+            "nach": [4]
+          },
+          {
+            "reihe": 2,
+            "spalte": 1,
+            "art": "kampf",
+            "nach": [0, 1, 2]
+          },
+          {
+            "reihe": 2,
+            "spalte": 2,
+            "art": "spur",
+            "nach": [2]
+          },
+          {
+            "reihe": 2,
+            "spalte": 4,
+            "art": "kampf",
+            "nach": [4]
+          },
+          {
+            "reihe": 3,
+            "spalte": 0,
+            "art": "kampf",
+            "nach": [1]
+          },
+          {
+            "reihe": 3,
+            "spalte": 1,
+            "art": "kampf",
+            "nach": [1]
+          },
+          {
+            "reihe": 3,
+            "spalte": 2,
+            "art": "kampf",
+            "nach": [1]
+          },
+          {
+            "reihe": 3,
+            "spalte": 4,
+            "art": "kampf",
+            "nach": [4]
+          },
+          {
+            "reihe": 4,
+            "spalte": 1,
+            "art": "kampf",
+            "nach": [0, 1, 2]
+          },
+          {
+            "reihe": 4,
+            "spalte": 4,
+            "art": "kampf",
+            "nach": [3]
+          },
+          {
+            "reihe": 5,
+            "spalte": 0,
+            "art": "kiste",
+            "nach": [0]
+          },
+          {
+            "reihe": 5,
+            "spalte": 1,
+            "art": "kiste",
+            "nach": [0, 2]
+          },
+          {
+            "reihe": 5,
+            "spalte": 2,
+            "art": "kiste",
+            "nach": [3]
+          },
+          {
+            "reihe": 5,
+            "spalte": 3,
+            "art": "kiste",
+            "nach": [4]
+          },
+          {
+            "reihe": 6,
+            "spalte": 0,
+            "art": "spur",
+            "nach": [1]
+          },
+          {
+            "reihe": 6,
+            "spalte": 2,
+            "art": "rast",
+            "nach": [2]
+          },
+          {
+            "reihe": 6,
+            "spalte": 3,
+            "art": "rast",
+            "nach": [2]
+          },
+          {
+            "reihe": 6,
+            "spalte": 4,
+            "art": "spur",
+            "nach": [3]
+          },
+          {
+            "reihe": 7,
+            "spalte": 1,
+            "art": "kampf",
+            "nach": [0]
+          },
+          {
+            "reihe": 7,
+            "spalte": 2,
+            "art": "hart",
+            "nach": [1]
+          },
+          {
+            "reihe": 7,
+            "spalte": 3,
+            "art": "stand",
+            "nach": [4]
+          },
+          {
+            "reihe": 8,
+            "spalte": 0,
+            "art": "hart",
+            "nach": [0, 1]
+          },
+          {
+            "reihe": 8,
+            "spalte": 1,
+            "art": "spur",
+            "nach": [1]
+          },
+          {
+            "reihe": 8,
+            "spalte": 4,
+            "art": "spur",
+            "nach": [3]
+          },
+          {
+            "reihe": 9,
+            "spalte": 0,
+            "art": "rast",
+            "nach": [2]
+          },
+          {
+            "reihe": 9,
+            "spalte": 1,
+            "art": "rast",
+            "nach": [2]
+          },
+          {
+            "reihe": 9,
+            "spalte": 3,
+            "art": "rast",
+            "nach": [2]
+          },
+          {
+            "reihe": 10,
+            "spalte": 2,
+            "art": "boss",
+            "nach": []
+          }
+        ],
+        "boss": "bossKehrmaschine"
+      },
+      "reihe": 7,
+      "spalte": 3,
+      "kraft": 60,
+      "maxKraft": 72,
+      "knochen": 629,
+      "deck": [
+        {
+          "nr": 1,
+          "id": "schnapper",
+          "plus": false
+        },
+        {
+          "nr": 2,
+          "id": "schnapper",
+          "plus": false
+        },
+        {
+          "nr": 3,
+          "id": "schnapper",
+          "plus": false
+        },
+        {
+          "nr": 4,
+          "id": "schnapper",
+          "plus": false
+        },
+        {
+          "nr": 5,
+          "id": "ducken",
+          "plus": false
+        },
+        {
+          "nr": 6,
+          "id": "ducken",
+          "plus": false
+        },
+        {
+          "nr": 7,
+          "id": "ducken",
+          "plus": false
+        },
+        {
+          "nr": 8,
+          "id": "ducken",
+          "plus": false
+        },
+        {
+          "nr": 9,
+          "id": "pirouette",
+          "plus": false
+        },
+        {
+          "nr": 10,
+          "id": "anlauf",
+          "plus": true
+        },
+        {
+          "nr": 11,
+          "id": "schuetteln",
+          "plus": false
+        },
+        {
+          "nr": 12,
+          "id": "wirbelwind",
+          "plus": false
+        },
+        {
+          "nr": 13,
+          "id": "kuschelkoenigin",
+          "plus": false
+        },
+        {
+          "nr": 14,
+          "id": "unterDieDecke",
+          "plus": false
+        },
+        {
+          "nr": 15,
+          "id": "letzteRunde",
+          "plus": false
+        },
+        {
+          "nr": 16,
+          "id": "wirbelwind",
+          "plus": true
+        },
+        {
+          "nr": 17,
+          "id": "doppelschnapper",
+          "plus": false
+        },
+        {
+          "nr": 18,
+          "id": "rempler",
+          "plus": false
+        },
+        {
+          "nr": 19,
+          "id": "rempler",
+          "plus": false
+        }
+      ],
+      "naechsteNr": 20,
+      "relikte": [
+        {
+          "id": "kuscheldecke",
+          "stand": 0
+        },
+        {
+          "id": "klettenkranz",
+          "stand": 0
+        },
+        {
+          "id": "flickendecke",
+          "stand": 0
+        },
+        {
+          "id": "magnet",
+          "stand": 0
+        },
+        {
+          "id": "rudelfoto",
+          "stand": 0
+        }
+      ],
+      "leckerli": [null, null, null],
+      "phase": "stand",
+      "kampf": null,
+      "lohn": null,
+      "stand": {
+        "waren": [
+          {
+            "art": "karte",
+            "id": "rufIvy",
+            "plus": false,
+            "preis": 36,
+            "verkauft": false
+          },
+          {
+            "art": "karte",
+            "id": "doppelschnapper",
+            "plus": false,
+            "preis": 51,
+            "verkauft": false
+          },
+          {
+            "art": "karte",
+            "id": "schuetteln",
+            "plus": false,
+            "preis": 55,
+            "verkauft": false
+          },
+          {
+            "art": "karte",
+            "id": "deckenwurf",
+            "plus": false,
+            "preis": 69,
+            "verkauft": false
+          },
+          {
+            "art": "karte",
+            "id": "pfotenhieb",
+            "plus": false,
+            "preis": 45,
+            "verkauft": false
+          },
+          {
+            "art": "karte",
+            "id": "nickerchen",
+            "plus": false,
+            "preis": 39,
+            "verkauft": false
+          },
+          {
+            "art": "relikt",
+            "id": "halsband",
+            "preis": 151,
+            "verkauft": false
+          },
+          {
+            "art": "relikt",
+            "id": "wetterhahn",
+            "preis": 246,
+            "verkauft": false
+          },
+          {
+            "art": "relikt",
+            "id": "naehkorb",
+            "preis": 231,
+            "verkauft": false
+          },
+          {
+            "art": "leckerli",
+            "id": "quietschente",
+            "preis": 55,
+            "verkauft": false
+          },
+          {
+            "art": "leckerli",
+            "id": "knallerbse",
+            "preis": 53,
+            "verkauft": false
+          },
+          {
+            "art": "leckerli",
+            "id": "traubenzucker",
+            "preis": 52,
+            "verkauft": false
+          }
+        ],
+        "entfernt": false
+      },
+      "kiste": null,
+      "spur": null,
+      "rast": null,
+      "wahl": null,
+      "seltenPlus": 2,
+      "leckerliChance": 50,
+      "entfernPreis": 75,
+      "gesehen": {
+        "gruppen": [
+          "bossKehrmaschine",
+          "drohnenMitToaster",
+          "einBackofen",
+          "boilerMitToaster",
+          "trockenraum"
+        ],
+        "spuren": ["warmerToaster", "yukiImBach", "vogelhaus"],
+        "relikte": ["kuscheldecke", "klettenkranz", "flickendecke", "magnet", "rudelfoto"]
+      },
+      "zaehler": {
+        "karten": 165,
+        "reihen": 17,
+        "harte": 1,
+        "bosse": 1,
+        "kaempfeImAkt": 4,
+        "zuege": 53
+      },
+      "ende": null,
+      "bosse": ["bossSchnitter"]
+    }
+  }
+}

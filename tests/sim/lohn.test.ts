@@ -34,7 +34,7 @@ describe('Lohn', () => {
     expect([Math.min(...knochen), Math.max(...knochen)]).toEqual([10, 20])
   })
 
-  it('harter Kampf: 25 bis 35 Knochen und ein Relikt, 50/33/17', () => {
+  it('harter Kampf: 25 bis 35 Knochen und ein Relikt, 55/35/10', () => {
     const stufen: Record<string, number> = {}
     viele(2000, (l) => {
       siege(l, 'hart')
@@ -45,7 +45,7 @@ describe('Lohn', () => {
       stufen[RELIKTE[id]!.stufe] = (stufen[RELIKTE[id]!.stufe] ?? 0) + 1 / 20
       expect(l.zaehler.harte).toBe(1)
     })
-    for (const [s, n] of Object.entries({ klein: 50, mittel: 33, selten: 17 }))
+    for (const [s, n] of Object.entries({ klein: 55, mittel: 35, selten: 10 }))
       expect(Math.abs(stufen[s]! - n)).toBeLessThan(4)
   })
 
@@ -62,7 +62,7 @@ describe('Lohn', () => {
     expect(gefunden).not.toContain('fremdR')
   })
 
-  it('Seltenheit 60/34/6; die Chance steigt je Karte um 1 und fällt mit einer seltenen zurück', () => {
+  it('Seltenheit 62/34/4; die Chance steigt je Karte um 1 und fällt mit einer seltenen zurück', () => {
     const zahl: Record<string, number> = {}
     viele(3000, (l) => {
       siege(l, 'normal')
@@ -70,10 +70,10 @@ describe('Lohn', () => {
       zahl[s[0]!] = (zahl[s[0]!] ?? 0) + 1 / 30
       expect(l.seltenPlus).toBe(2 - s.lastIndexOf('selten'))
     })
-    for (const [s, n] of Object.entries({ klein: 60, mittel: 34, selten: 6 }))
+    for (const [s, n] of Object.entries({ klein: 62, mittel: 34, selten: 4 }))
       expect(Math.abs(zahl[s]! - n)).toBeLessThan(3)
     const l = lauf()
-    l.seltenPlus = 94
+    l.seltenPlus = 96
     siege(l, 'normal')
     expect(KARTEN[posten(l, 'karte')!.wahl[0]!.id]!.selten).toBe('selten')
   })
@@ -90,8 +90,8 @@ describe('Lohn', () => {
       }
       expect(l.seltenPlus).toBe(50)
     })
-    // 60 zu 34 ohne die seltenen
-    expect(Math.abs(klein - 63.8)).toBeLessThan(4)
+    // 62 zu 34 ohne die seltenen
+    expect(Math.abs(klein - 64.6)).toBeLessThan(4)
   })
 
   it('ausgebaute Karten: Akt 1 nie, Akt 2 20 %, Akt 3 35 %', () => {
@@ -152,6 +152,19 @@ describe('Lohn', () => {
     siege(l, 'hart')
     expect(posten(l, 'relikt')).toBeUndefined()
     expect(l.lohn!.posten).toContainEqual({ art: 'knochen', n: 25 })
+  })
+
+  it('Relikte vom Marktstand kommen in keinem Lohn vor, auch nicht, wenn sonst keines mehr da ist', () => {
+    for (const art of ['hart', 'boss'] as const) {
+      const l = lauf()
+      for (let i = 0; i < 40; i++) {
+        siege(l, art)
+        for (const p of l.lohn!.posten) {
+          const ids = p?.art === 'relikt' ? [p.id] : p?.art === 'reliktWahl' ? p.wahl : []
+          for (const id of ids) expect(RELIKTE[id]!.stufe).not.toBe('stand')
+        }
+      }
+    }
   })
 
   it('leere Töpfe geben weniger Karten statt eines Absturzes', () => {
