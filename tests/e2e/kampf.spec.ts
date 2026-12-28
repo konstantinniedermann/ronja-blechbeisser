@@ -113,6 +113,15 @@ test.describe('Lesen spielt nie (Spec §13.7)', () => {
       await expect(kampf.lesekarte).toHaveAttribute('data-nr', String(hand[i]!.nr))
     }
     await page.mouse.up()
+    // Ab sechs Karten rücken die Nachbarinnen. Weg und zurück auf die gewählte ist trotzdem kein zweiter Tipp.
+    await kampf.tippe(1)
+    const p = await kampf.punkt(1)
+    await page.mouse.move(p.x, p.y)
+    await page.mouse.down()
+    await page.mouse.move(p.x + 60, p.y, { steps: 5 })
+    await page.mouse.move(p.x, p.y, { steps: 5 })
+    await page.mouse.up()
+    await page.waitForTimeout(400)
     expect(await kampf.befehle()).toEqual([])
   })
 })
@@ -218,7 +227,7 @@ test.describe('Zwei Tipps auf verschiedene Karten spielen nie (vorab gemessene P
             await k.page.waitForTimeout(pause)
             // Ein Finger trifft nie genau gleich.
             await k.page.touchscreen.tap(
-              p.x + (wo === 'links' ? 2 : -2),
+              p.x + (wo === 'links' || (wo === 'rechts' && versatz % 2) ? 2 : -2),
               p.y + (hoehe > 8 || hoehe < 1 ? 3 : -3),
             )
             const befehle = await k.befehle()

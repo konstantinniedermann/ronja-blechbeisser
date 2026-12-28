@@ -1,4 +1,4 @@
-// Abnahme Etappe 2 (Spec §13.1): mit jedem Hund und in jedem Modus ein ganzer Lauf vom Titel an, nur über Tippen und
+// Abnahme Etappe 2 (Spec §13.1): mit jedem Hund und in jedem Modus ein ganzer Lauf vom Titel an (Ronja: zusammenspiel.spec.ts), nur über Tippen und
 // Ziehen, mit echten Kämpfen. Die einzige Hilfe ist mehr Kraft gleich nach dem Start (KRAFT), über den gespeicherten Stand.
 import type { Page } from '@playwright/test'
 import { tageswahl } from '../../src/sim/lauf.ts'
@@ -85,7 +85,7 @@ async function spiele(
 }
 
 /**
- * Ronjas Lauf steht in zusammenspiel.spec.ts, Ava spielt unten den Endlos-Lauf und Tschiggi den mit eigenen Regeln.
+ * Ronjas Lauf steht in zusammenspiel.spec.ts, Ava spielt unten den Endlos-Lauf.
  * `wurf` bestimmt den Lauf. `kommtVor`: Mit Ronjas Lauf sind das alle sechs Gebiete. Ändern sich Karten oder Maschinen, kann ein
  * Lauf anders verlaufen und später andere Gebiete treffen; dann hier einen passenden Wurf suchen.
  */
@@ -94,6 +94,7 @@ const HUNDE: Partial<Record<HeldId, { wurf: number; kommtVor: string[] }>> = {
   hera: { wurf: 0.08, kommtVor: [] },
   yuki: { wurf: 0.28, kommtVor: ['wald', 'bach', 'pass'] },
   ivy: { wurf: 0.46, kommtVor: [] },
+  tschiggi: { wurf: 0.13, kommtVor: [] },
 }
 for (const [held, { wurf, kommtVor }] of Object.entries(HUNDE) as [
   HeldId,

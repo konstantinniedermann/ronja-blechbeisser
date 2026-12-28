@@ -63,6 +63,8 @@ Die Läufe zeigen, dass alles über die Oberfläche geht, **nicht, dass das Spie
 - **Dauerfrost** war nicht durch einen Test gesichert. Jetzt spielt Ivy mit schlankem Frostdeck 24 Kämpfe gegen das Werk: Höchstens 8 Handlungen fallen nacheinander aus. Senkt Frostluft die Schwelle wie früher um 2, wird der Test rot.
 
 ## Übrige Browsertests
+Seit dem 29. Dezember 2026 zusammengelegt: Ronjas ganzer Lauf steht nur noch in `zusammenspiel.spec.ts`, Avas ist der Anfang des Endlos-Laufs. Um alle Läufe oben zu wiederholen, `laeufe.spec.ts zusammenspiel.spec.ts` angeben.
+
 Ganze Browserreihe in Chromium und WebKit vor den Schlusskorrekturen: 668 von 668 grün in 35 Minuten, ohne die Tests dieser Abnahme.
 
 Wiederholt auf dem veröffentlichten Stand 5c91baf, mit den Tests dieser Abnahme: **733 von 734 grün, einer rot.** Rot war «Namen in der Stapelliste» bei 390 Breite in WebKit. Der Name «Überschwemmung» füllt seine Zeile genau, und der Test mass, während das Fenster noch aufging und skaliert war. In Ruhe passt der Name. Der Test wartet jetzt das Ende der Bewegung ab: 120 von 120 grün. Am Spiel ist nichts geändert. Die ganze Reihe ist danach nicht noch einmal gelaufen.

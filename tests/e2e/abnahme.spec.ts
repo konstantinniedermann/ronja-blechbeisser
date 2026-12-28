@@ -1,5 +1,5 @@
 // Abnahme Etappe 2 je Hund (Spec §13.2 und §13.7) und mit Ständen aus Etappe 1: neu laden mitten im Kampf mit der eigenen
-// Mechanik auf dem Feld, Lesen spielt nie, alte Läufe gehen weiter. Ganze Läufe stehen in laeufe.spec.ts.
+// Mechanik auf dem Feld, Lesen spielt nie, alte Läufe gehen weiter. Ganze Läufe stehen in laeufe.spec.ts und zusammenspiel.spec.ts.
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { HELDEN, KARTEN, MASCHINEN, RELIKTE } from '../../src/daten/index.ts'

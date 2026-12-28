@@ -41,7 +41,21 @@ export class Kampfseite {
   }
   /** Spult den Einstieg vor, sonst wartet jeder Aufbau 0,7 s auf die Balken. Am Ende steht dasselbe da. */
   private async steht(): Promise<void> {
-    await this.page.evaluate(() => {
+    await this.page.evaluate(async () => {
+      // Ohne Bild rechnet die Bühne mit Ersatzmassen. Fehlende Bilder meldet `lausche`.
+      const laedt = () =>
+        [...document.querySelectorAll<HTMLImageElement>('.kampf img')].filter((b) => !b.complete)
+      for (let offen = laedt(); offen.length; offen = laedt())
+        await Promise.all(
+          offen.map(
+            (b) =>
+              new Promise((ok) => {
+                b.addEventListener('load', ok, { once: true })
+                b.addEventListener('error', ok, { once: true })
+              }),
+          ),
+        )
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))
       for (const a of document.getAnimations())
         if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish()
     })
