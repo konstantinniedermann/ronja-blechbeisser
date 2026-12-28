@@ -73,6 +73,13 @@ describe('Anzeige gleich Treffer', () => {
     expect(angezeigt(probe({ gegner: ['drohne', 'drohne', 'hammer'], zustaende: { blech: 1 } }))[2]).toBe(15)
   })
 
+  it('fällt eine Maschine mitten im Angriff an Struppig aus, zeigt sie nur, was noch kommt', () => {
+    const p = probe({ gegner: ['waschmaschine', 'puppe'], zustaende: { struppig: 4 } })
+    expect(absichtSchaden(p.l, p.g0.nr)).toEqual({ schaden: 5, mal: 3 })
+    p.g0.kraft = 8
+    expect(absichtSchaden(p.l, p.g0.nr)).toEqual({ schaden: 5, mal: 2 })
+    pruefeRunde(p, 'Struppig')
+  })
   it('fällt die linke Maschine, sinkt die Anzeige sofort', () => {
     const p = probe({ gegner: ['drohne', 'hammer'], hand: ['wucht'] })
     p.spiele('wucht', p.g0)

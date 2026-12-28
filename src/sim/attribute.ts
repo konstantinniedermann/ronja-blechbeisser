@@ -1,8 +1,15 @@
-// Welche Attribute zu welcher Maschine passen. Nur Auskunft für die Auswahl, im Kampf prüft das niemand mehr.
+// Welche Attribute zu welcher Maschine passen. passtAttribut ist nur Auskunft für die Auswahl.
 import { attribut, GRUPPEN, maschine } from '../daten/index.ts'
 import type { AttributDef, MaschineDef, MaschinenBaustein, Muster } from './typen.ts'
 
 export const ATTRIBUTE_HOECHSTENS = 2
+
+/** Wirft bei zu vielen, doppelten oder unbekannten Attributen einer Maschine. */
+export function pruefeAttribute(ids: readonly string[]): void {
+  ids.forEach(attribut)
+  if (ids.length > ATTRIBUTE_HOECHSTENS || new Set(ids).size < ids.length)
+    throw new Error(`Höchstens ${ATTRIBUTE_HOECHSTENS} verschiedene Attribute je Maschine: ${ids.join(', ')}`)
+}
 
 const istBoss = (id: string): boolean =>
   Object.values(GRUPPEN).some((g) => g.art === 'boss' && g.maschinen.includes(id))

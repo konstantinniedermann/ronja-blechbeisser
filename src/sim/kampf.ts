@@ -1,6 +1,7 @@
 // Ablauf des Kampfs: Beginn, Befehle, eigener Zug, Ende. Alle Funktionen verändern den übergebenen Lauf
 // (Arbeitskopie aus lauf.ts), ausser wo «Kopie» steht.
 import { attribut, gruppe, karte as karteDef, leckerli, maschine } from '../daten/index.ts'
+import { pruefeAttribute } from './attribute.ts'
 import { hallen } from './echo.ts'
 import { gegnerzug, stelleAuf } from './gegner.ts'
 import { zaehleGrubenHerunter } from './gruben.ts'
@@ -23,9 +24,11 @@ const KARTEN_JE_ZUG = 5
 const KARTEN_OBERGRENZE = 60
 
 // ---------- Beginn und Ende ----------
-/** `attribute`: je Maschine der Gruppe eine Liste von ids aus ATTRIBUTE; ohne sie hat keine eines. */
+/** `attribute`: je Maschine der Gruppe eine Liste von ids aus ATTRIBUTE; ohne sie hat keine eines. Wirft, wenn eine
+ * Maschine zu viele oder zweimal dasselbe hätte: Ein so gespeicherter Lauf liesse sich nicht mehr laden. */
 export function starteKampf(l: Lauf, id: string, e: Ereignis[], attribute: string[][] = []): void {
   const g = gruppe(id)
+  attribute.forEach(pruefeAttribute)
   const karten = mische(
     l,
     'kampf',
@@ -340,9 +343,11 @@ export function absichten(l: Lauf): Map<number, AbsichtSchaden | null> {
       ergebnis.set(g.nr, null)
       continue
     }
-    const mal = b.mal ?? 1
+    const voll = b.mal ?? 1
     const kommt = voraus?.get(g.nr)
-    const treffer = kommt?.zug === g.absicht.zug ? kommt.treffer.slice(0, mal) : []
+    const treffer = kommt?.zug === g.absicht.zug ? kommt.treffer.slice(0, voll) : []
+    // Fällt sie mitten im Angriff an Struppig aus, kommen die übrigen Treffer nicht mehr.
+    const mal = kommt?.faellt && treffer.length > 0 ? treffer.length : voll
     // Käme die Maschine gar nicht mehr dazu, gilt, was sie jetzt anrichten würde.
     const schaden = treffer[0] ?? angriffSchaden(l, g, b)
     const verschieden = treffer.some((n) => n !== schaden)

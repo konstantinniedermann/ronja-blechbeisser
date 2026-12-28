@@ -170,6 +170,8 @@ function greiftHeldAn(
   if (x.ende) return
   const dornen = regelAus(x.k.zustaende, 'dornen')
   if (dornen) verletze(x, g, dornen, 'struppig')
+  const kommt = x.voraus?.get(g.nr)
+  if (kommt && g.kraft <= 0) kommt.faellt = true
   loeseAus(x, 'getroffen', { ziel: g.nr })
 }
 

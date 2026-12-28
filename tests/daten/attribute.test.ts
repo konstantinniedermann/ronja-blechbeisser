@@ -57,7 +57,7 @@ it('Texte entstehen aus den Werten', () => {
     verbeult: 'Hat 20\u00a0% weniger Kraft.',
     stumpf: 'Macht 20\u00a0% weniger Schaden.',
     rostig: 'Nimmt aus Angriffen je Treffer 2 Schaden mehr.',
-    traege: 'Tut in der ersten Runde nichts.',
+    traege: 'Handelt in der ersten Runde nicht.',
     wacklig: 'Beginnt mit 3 Matt.',
     undicht: 'Am Rundenende: verliert 3 Kraft.',
     robust: 'Hat 20\u00a0% mehr Kraft.',

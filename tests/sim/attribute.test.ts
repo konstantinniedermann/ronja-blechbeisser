@@ -36,6 +36,23 @@ describe('Jedes Attribut wirkt wie im Text', () => {
     expect(() => mit('hammer', ['gibtsnicht'])).toThrow('gibtsnicht')
   })
 
+  it('mehr als zwei oder doppelte je Maschine wirft der Kampf sofort zurück', () => {
+    expect(() => mit('hammer', ['verbeult', 'stumpf', 'rostig'])).toThrow('Höchstens 2')
+    expect(() => mit('hammer', ['stumpf', 'stumpf'])).toThrow('Höchstens 2')
+    expect(() => probe({ gegner: ['hammer', 'puppe'], attribute: [[], ['robust', 'robust']] })).toThrow(
+      'Höchstens 2',
+    )
+    // Je Maschine gezählt, nicht je Gruppe
+    const { g } = probe({
+      gegner: ['hammer', 'puppe'],
+      attribute: [
+        ['verbeult', 'stumpf'],
+        ['verbeult', 'rostig'],
+      ],
+    })
+    expect(g.map((x) => x.attribute?.length)).toEqual([2, 2])
+  })
+
   it('verbeult und robust ändern die Kraft', () => {
     for (const [id, vorzeichen] of [
       ['verbeult', -1],

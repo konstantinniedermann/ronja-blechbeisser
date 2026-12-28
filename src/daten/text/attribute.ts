@@ -33,7 +33,7 @@ export function attributtext(id: string): string {
   if (d.kraft !== undefined) saetze.push(`Hat ${prozent(d.kraft, 'Kraft')}.`)
   if (d.schaden !== undefined) saetze.push(`Macht ${prozent(d.schaden, 'Schaden')}.`)
   if (d.trefferPlus) saetze.push(`Nimmt aus Angriffen je Treffer ${d.trefferPlus} Schaden mehr.`)
-  if (d.wartet) saetze.push('Tut in der ersten Runde nichts.')
+  if (d.wartet) saetze.push('Handelt in der ersten Runde nicht.')
   if (d.start) saetze.push(`Beginnt mit ${anfang(d.start)}.`)
   if (d.startAndere) saetze.push(`Die anderen beginnen mit ${anfang(d.startAndere)}.`)
   // Angriffe am Rundenende gibt es nicht: Ihre Zahl stünde sonst in keiner Absicht.
