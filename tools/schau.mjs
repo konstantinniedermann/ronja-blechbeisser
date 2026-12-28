@@ -638,7 +638,18 @@ const KAEMPFE = {
     { hand: FUENF, gegner: ['waschmaschine'], relikte: STUFEN.map((r) => r.id) },
     (page) => page.locator('[data-relikt=goldzahn]').click(),
   ],
-  seltenheit10: [{ hand: ZEHN.map((id, i) => (i % 3 ? id : `${id}+`)), gegner: ['waschmaschine'] }],
+  ...Object.fromEntries(
+    [6, 8, 10].flatMap((n) => {
+      const hand = ZEHN.toReversed()
+        .slice(0, n)
+        .map((id, i) => (i % 3 === 2 ? id : `${id}+`))
+      const muster = { hand, gegner: ['waschmaschine'] }
+      return [
+        [`seltenheit${n}`, [muster]],
+        [`seltenheit${n}-gewaehlt`, [muster, taste('4')]],
+      ]
+    }),
+  ),
   'seltenheit-lesen': [
     { hand: ['schnapper', 'wadenbeisser', 'nichtZuBremsen+'], gegner: ['waschmaschine'] },
     taste('3'),

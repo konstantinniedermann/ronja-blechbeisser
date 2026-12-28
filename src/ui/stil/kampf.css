@@ -688,6 +688,36 @@
 }
 .k-huelle .karte.klein .karte-schild {
   top: 0;
+  /* Endet über der obersten von drei Wirkungen. */
+  height: calc(var(--breite) * 0.25);
+}
+/* Volle Hand: Sichtbar ist nur der linke Streifen. Das Schild liegt flach unter den Kosten, und drei Wirkungen rücken
+   zusammen, damit es dazwischen Platz hat. Ihre Zahlen bleiben gleich gross. */
+.voll .karte.klein .karte-schild {
+  top: calc(var(--breite) * 0.295);
+  left: calc(var(--breite) * 0.035);
+  width: calc(var(--breite) * 0.23);
+  height: calc(var(--breite) * 0.165);
+  border-width: 1.5px;
+  border-radius: calc(var(--breite) * 0.05);
+  background:
+    linear-gradient(#fff, #fff) 50% 50% / 52% 22% no-repeat,
+    linear-gradient(#fff, #fff) 50% 50% / 17% 76% no-repeat,
+    linear-gradient(#2fb457, #11722f);
+  box-shadow: none;
+}
+.voll .ausgebaut .karte-wirkungen:has(> :nth-child(3)) {
+  gap: 0;
+}
+.voll .ausgebaut .karte-wirkungen:has(> :nth-child(3)) .karte-wirkung {
+  padding-block: 0;
+}
+.voll .ausgebaut .karte-wirkungen:has(> :nth-child(3)) .karte-wirkung + .karte-wirkung {
+  margin-top: -1.5px;
+}
+.voll .ausgebaut .karte-wirkungen:has(> :nth-child(3)) img {
+  width: 1.05em;
+  height: 1.05em;
 }
 /* Der Name beginnt links im sichtbaren Streifen und wird kleiner, bis er hineinpasst. */
 .k-huelle .karte.klein .karte-name {
