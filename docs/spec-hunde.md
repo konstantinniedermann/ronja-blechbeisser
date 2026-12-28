@@ -601,7 +601,7 @@ Spec §11 verlangt je Akt eine zweite Variante. Ein **Gebiet** legt Hintergründ
 - «Vorhut des Werks» beendet den Lauf mit Sieg genau wie «Das Werk».
 
 ### Neue Maschinen (11)
-Kraft und Schaden wie in Spec §8, vor Verstärkung der Gruppe. Bei Schneekanone und Seilwinde stehen die Zahlen, die man in Akt 3 sieht, wie bei Laufband und Presse.
+Kraft und Schaden wie in Spec §8, vor Verstärkung der Gruppe. Bei Schneekanone und Seilwinde stehen die Zahlen bei Stärke 1.6, wie bei Laufband und Presse.
 
 | id | Name | Kraft | Handlungen der Reihe nach | Die Frage dahinter |
 |---|---|---|---|---|
@@ -637,13 +637,14 @@ Kraft und Schaden wie in Spec §8, vor Verstärkung der Gruppe. Bei Schneekanone
 ### Neue Gruppen (39)
 Stärke in Klammern, ohne Angabe 1. Versatz heisst: Gleiche Maschinen beginnen an verschiedenen Stellen.
 
-| Gebiet | leicht (3) | normal (6) | hart (3) | Boss |
-|---|---|---|---|---|
-| Wald | einHolzspalter: Holzspalter · laubMitToaster: Toaster, Laubbläser · zweiLaubblaeser: 2 Laubbläser (0.75, Versatz) | holzUndLaub: Holzspalter, Laubbläser · spalterMitToastern: 2 Toaster, Holzspalter · laubMitDrohne: Laubbläser, Drohne · waldwaesche: Waschmaschine, Laubbläser · dreiImLaub: 2 Toaster, Laubbläser · unterholz: Tumbler, Holzspalter (0.9) | hartHolzplatz: 2 Holzspalter (Versatz) · hartLichtung: Mähroboter, Toaster (0.9) · hartGeblaese: 2 Laubbläser, Drohne (Versatz) | bossHaecksler |
-| Bach | einHochdruck: Hochdruckreiniger · siederMitToastern: 2 Toaster, Tauchsieder (1.1) · siederMitDrohne: Tauchsieder, Drohne (1.1) | waschplatz: Hochdruckreiniger, Tauchsieder · zweiSieder: 2 Tauchsieder (Versatz) · bachwaesche: Waschmaschine, Tauchsieder (1.3) · abwasser: Geschirrspüler, Tauchsieder · hochdruckMitToastern: 2 Toaster, Hochdruckreiniger (1.1) · treibholz: Holzspalter, Laubbläser, Drohne (1.2) | hartKesselwagen: Hochdruckreiniger, Boiler · hartEisbach: Kühlschrank, Drohne (0.7) · hartSiedepunkt: 3 Tauchsieder (Versatz) | bossPumpe |
-| Pass | schneeMitToaster: Schneekanone, Toaster (1.6) · windeMitDrohne: Drohne, Seilwinde (1.6) · schneeUndLaub: Laubbläser, Schneekanone (1.6) | bergstation: Schneekanone, Seilwinde (1.6) · lastenzug: Presse, Seilwinde (1.6) · luftpost: 2 Drohnen, Seilwinde (1.6, Versatz) · dauerschnee: 2 Schneekanonen (1.6, Versatz) · holzfaeller: 2 Holzspalter, Laubbläser (1.6, Versatz) · schmelzwasser: Hochdruckreiniger, Tauchsieder (1.35) | hartSteinschlag: Holzspalter, Presse (1.6) · hartWintersturm: Mähroboter, Schneekanone (1.6) · hartGipfel: Kühlschrank, Seilwinde (1.35) | bossVorhut |
+| Gebiet | normal (9) | hart (3) | Boss |
+|---|---|---|---|
+| Wald | einHolzspalter: Holzspalter · laubMitToaster: Toaster, Laubbläser · zweiLaubblaeser: 2 Laubbläser (0.8, Versatz) · holzUndLaub: Holzspalter, Laubbläser · spalterMitToastern: 2 Toaster, Holzspalter · laubMitDrohne: Laubbläser, Drohne · waldwaesche: Waschmaschine, Laubbläser (0.8) · dreiImLaub: 2 Toaster, Laubbläser · unterholz: Tumbler, Holzspalter (0.8) | hartHolzplatz: 2 Holzspalter (0.8, Versatz) · hartLichtung: Mähroboter, Toaster (0.8) · hartGeblaese: 2 Laubbläser, Drohne (0.75, Versatz) | bossHaecksler (1.15) |
+| Bach | einHochdruck: Hochdruckreiniger (0.7) · siederMitToastern: 2 Toaster, Tauchsieder (0.55) · siederMitDrohne: Tauchsieder, Drohne (0.65) · waschplatz: Hochdruckreiniger, Tauchsieder (0.57) · zweiSieder: 2 Tauchsieder (0.6, Versatz) · bachwaesche: Waschmaschine, Tauchsieder (0.8) · abwasser: Geschirrspüler, Tauchsieder (0.6) · hochdruckMitToastern: 2 Toaster, Hochdruckreiniger (0.78) · treibholz: Holzspalter, Laubbläser, Drohne (0.83) | hartKesselwagen: Hochdruckreiniger, Boiler (0.6) · hartEisbach: Kühlschrank, Drohne (0.6) · hartSiedepunkt: 3 Tauchsieder (0.6, Versatz) | bossPumpe |
+| Pass | schneeMitToaster: Schneekanone, Toaster (1.2) · windeMitDrohne: Drohne, Seilwinde (1.3) · schneeUndLaub: Laubbläser, Schneekanone (1.05) · bergstation: Schneekanone, Seilwinde · lastenzug: Presse, Seilwinde (1.2) · luftpost: 2 Drohnen, Seilwinde (1.3, Versatz) · dauerschnee: 2 Schneekanonen (0.7, Versatz) · holzfaeller: 2 Holzspalter, Laubbläser (1.05, Versatz) · schmelzwasser: Hochdruckreiniger, Tauchsieder (0.8) | hartSteinschlag: Holzspalter, Presse (1.5) · hartWintersturm: Mähroboter, Schneekanone · hartGipfel: Kühlschrank, Seilwinde (0.9) | bossVorhut |
 
-- Stärke unter 1 senkt nur die Kraft, nicht den Schaden. Das kann `maschinenSchaden` schon.
+- Die Stärke gilt ganz für die Kraft und zur Hälfte für den Schaden, auch unter 1.
+- In welcher Reihe eine Gruppe vorkommt, entscheidet ihr gemessener Wert (`docs/spec.md` §8).
 - Bei der Prüfung, dass keine Gruppe doppelt vorkommt, zählt das Gebiet mit.
 
 ## 10. Modi

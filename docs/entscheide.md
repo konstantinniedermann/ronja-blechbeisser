@@ -11,7 +11,7 @@ Je Zeile ein Entscheid während der Umsetzung. Grundsätzliches steht in `docs/a
 - Je Spielweise ist eine seltene Karte von Anfang an offen, sonst gäbe es vor dem ersten Paket nie eine.
 - Ein Spur-Kampf steht als `spur.kampf` im Zustand, damit er Speichern und Laden übersteht.
 - Auch zwei Spuren folgen sich auf dem Weg nie. Was sich hinter einer Spur verbirgt, zählt dabei nicht mit: Man sieht es vorher nicht.
-- Verstärkte Gruppen in Akt 3 haben ×1.6 Kraft und ×1.3 Schaden, Kühlschrank und Küche ×1.35 und rund ×1.18. Gleich viel Schaden bei mehr Kraft wäre nur länger, nicht schwerer.
+- Jede Gruppe hat eine eigene Stärke. Für den Schaden gilt der halbe Zuschlag: Gleich viel Schaden bei mehr Kraft wäre nur länger, nicht schwerer.
 - Die angezeigte Absicht rechnet mit, was Maschinen weiter links im selben Zug vorher tun.
 - «Schwanzjagd» ist Verbraucht und «Freudentanz» kostet immer 1: Beide zogen sich sonst gegenseitig ohne Ende, und ein Deck, das immer gewinnt, wäre laut Spec ein Misserfolg.
 - Drei Karten, der Ölfleck und neun Relikte haben neue Wirkungen: Die alten entsprachen samt Zahlen bekannten Inhalten aus Slay the Spire. Übernommen wird nur das Prinzip.
@@ -52,3 +52,13 @@ Regeln und Spielwerte sind gleich geblieben, darum gibt es keine neuen Balance-L
 - Bei offener Lesekarte verschwindet die Hinweisblase. Was dann zu tun ist, steht über den Maschinen.
 - Der Satz zur Zielwahl verdeckt so lange die Relikte, aber nie eine Absicht.
 - Die Vorschau am Zugende rechnet mit derselben Regel wie der Gegnerzug, auf einer Kopie. Eine zweite Rechnung würde irgendwann abweichen.
+
+## Gegner nach gemessener Schwierigkeit
+Warum gemessen und nicht geschätzt wird, steht in ADR 0002.
+
+- Unter Stärke 1 sinkt auch der Schaden, zur Hälfte wie darüber. Sonst müssten manche Gruppen auf ein Drittel ihrer Kraft hinunter, und ihre Muster kämen nicht mehr zum Zug.
+- Die umsichtige Spielerin spielt je Deck dreimal, der Suchbot einmal. Sie streut mehr und rechnet viel schneller; im Wert zählen beide gleich viel.
+- Was offensichtlich nirgends passt, sortiert ein grober Lauf nur mit der Spielerin aus. In der Tabelle stehen nur genau gemessene Werte.
+- Im Endlos haben Gruppen aus Akt 1 und 2 eigene Werte, gemessen mit Decks aus Akt 3 und dem festen Zuschlag ihres Gebiets.
+- Bei einer Spur, die zum Kampf führt, steht nur noch «Kampf». Wer kommt, hängt von der Reihe ab, und versprochene Maschinen müssten sonst auch kommen, wenn sie dort zu schwer sind.
+- Fällt eine Maschine mitten im eigenen Angriff an «Struppig» aus, zeigt ihre Absicht nur die Treffer, die noch kommen.

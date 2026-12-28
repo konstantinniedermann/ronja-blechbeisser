@@ -1,5 +1,7 @@
 # Balance
 
+**Die Zahlen auf dieser Seite sind von vor der Auswahl nach Schwierigkeit (ADR 0002) und gelten nicht mehr.** Akt 2 und 3 sind seither leichter. Neu gemessen wird, wenn Karten und Relikte feststehen.
+
 Stand vom 26. Dezember 2026. **Die Feinabstimmung ist bewusst abgebrochen.** Die Zahlen unten sagen, was gemessen ist und was offen bleibt.
 
 Zwei Massstäbe:
@@ -14,6 +16,15 @@ make balance                                                                  # 
 node tools/balance.mjs --neigung spielerinnen --laeufe 1500 --reihe N1        # nur die Spielerinnen
 node tools/balance.mjs --neigung bot --laeufe 375 --reihe N1 --frei alles     # Suchbot mit allen Freischaltungen
 node tools/balance.mjs --neigung bot --laeufe 375 --reihe N1 --stufe 1 --kurz # eine Stufe
+```
+
+Wie schwer ein einzelner Kampf ist, misst ein eigenes Werkzeug. Es schreibt `src/daten/varianten.ts` und muss neu laufen, sobald sich Karten, Relikte, Maschinen, Gruppen, Attribute oder Bots ändern:
+
+```sh
+make schwierigkeit                                # neu messen und Tabelle schreiben, rund eine Viertelstunde
+node tools/schwierigkeit.mjs --ohne               # nur die Gruppen ohne Attribute, schreibt nichts
+node tools/schwierigkeit.mjs --pruefe --serie B   # Tabelle mit anderen Seeds nachmessen, schreibt nichts
+node tools/schwierigkeit.mjs --laeufe 2000        # was die Auswahl je Reihe bringt, ohne Kämpfe
 ```
 
 `--laeufe` gilt je Neigung, jede hat eigene Seeds. `make balance` prüft auf Stufe 0: Akt 1 der Spielerinnen, Sieg der Umsichtigen (ohne Freischaltungen) und des Suchbots, Spielweisen, Lauflänge, den Anteil jedes Bosses an den Niederlagen und die Karten. Es meldet **nicht**: das Ziel aus Spec §13.4 für den Suchbot in Akt 1, dass Stufe 1 und 3 kaum schwerer sind, und wie schwer Akt 2 für die Spielerinnen ist.

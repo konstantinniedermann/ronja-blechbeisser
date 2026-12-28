@@ -155,14 +155,31 @@ Feste oder leicht zufällige Muster, die man lernen kann, nie dreimal dieselbe H
 | 2 | Geschirrspüler | 88 | beginnt mit 20 Schutz, der nicht verfällt; wirft Schrauben ins Deck |
 | 2 | Boiler | 92 | 18 Schaden; platzt beim k.o.: 14 Schaden, wenn er unter Druck steht (sichtbar angezeigt) |
 | 2 | Backofen | 100 | legt Ölflecke, danach 9 Schaden je Ölfleck im Kampf |
-| 2 | dazu Maschinen aus Akt 1 | ×1.1 bis ×1.3 | in gemischten Gruppen; die Mikrowelle gibt anderen 8 Schutz |
+| 2 | dazu Maschinen aus Akt 1 | | in gemischten Gruppen; die Mikrowelle gibt anderen 8 Schutz |
 | 2 hart | Kühlschrank | 130 | Eisfach: erste Karte jedes Zugs kostet +1; wirft 2 Toaster aus |
 | 2 Boss | Die Kehrmaschine | 390 | saugt jede 3. Runde 2 Handkarten ein, sie kommen zurück, wenn sie 12 Schaden nimmt; ruft Toaster und bekommt dabei 3 Biss |
-| 3 | verstärkte Fassungen und neue Gruppen | ×1.6 | dazu Laufband (109, beschleunigt andere) und Presse (160, droht zwei Runden, dann 44); Kühlschrank und Küche ×1.35 |
+| 3 | verstärkte Fassungen und neue Gruppen | bis ×1.9 | dazu Laufband (109, beschleunigt andere) und Presse (160, droht zwei Runden, dann 44), beides bei Stärke 1.6 |
 | 3 hart | Doppelschicht (Backofen und Boiler) | 2× 100 | stirbt einer, bekommt der andere 5 Biss |
 | 3 Boss | Das Werk | 450 | beginnt sanft und wird immer stärker: Phase 1 Schild (10 Schutz je Runde), Phase 2 wirft Maschinen aus, Phase 3 ohne Schutz, 5 Biss mehr je Runde |
 
 Laufband und Presse sind neue Modelle; bis sie stehen, kommen in Akt 3 nur verstärkte Fassungen vor.
+
+Die Zahlen gelten bei Stärke 1. Jede Gruppe hat eine eigene Stärke (`staerke` in `src/daten/gruppen.ts`): Sie gilt ganz für die Kraft und zur Hälfte für den Schaden, über wie unter 1.
+
+**Attribute.** Maschinen tragen bis zu zwei Attribute im Namen («verbeulter, stumpfer Toaster»). Sie schwächen, stärken oder helfen den anderen. Die Liste steht in `src/daten/attribute.ts`. Bosse und gerufene Maschinen haben keine.
+
+**Wie schwer ein Kampf ist,** gibt die Stelle im Lauf vor. Gemessen wird der mittlere Verlust in Prozent der vollen Kraft, eine Niederlage zählt 100 (ADR 0002). Ziele, dazwischen eine gerade Linie:
+
+| | Reihe 1 | 4 | 8 | hart, Reihe 4 → 8 | Boss |
+|---|---|---|---|---|---|
+| Akt 1 | 5 | 12 | 18 | 24 → 32 | 45 |
+| Akt 2 | 14 | 20 | 26 | 34 → 42 | 55 |
+| Akt 3 | 22 | 28 | 34 | 42 → 50 | 65 |
+
+- Es kommen nur gemessene Fassungen vor, die höchstens 15 % (mindestens 2 Punkte) vom Ziel abweichen. Zuerst wird die Gruppe gewählt, nichts Gesehenes, solange es Neues gibt, dann ihre Fassung.
+- 60 bis 75 % der gewöhnlichen Kämpfe haben Attribute, am Anfang weniger. Früh überwiegt Schwächendes, spät Stärkendes.
+- Eine Spur, aus der ein Kampf wird, bringt die Gruppe aus ihrer Geschichte, wenn sie zur Reihe passt, sonst eine mit derselben Maschine, sonst eine beliebige passende.
+- Im Endlos gelten die Ziele von Akt 3, der Zuschlag kommt obendrauf. Stufen und Eigene Regeln ebenso.
 **Stufen (Etappe 1: 0 bis 5, Etappe 2: bis 10):** Jede gewonnene Stufe öffnet die nächste. 1 mehr harte Kämpfe und alle Maschinen ausser den Bossen +10 % Schaden, 2 Gegner +4 % Kraft, 3 Bosse +10 % Schaden, 4 Schlafen heilt 15 %, 5 Start mit einem Fluch; 6 bis 10 legt Etappe 2 fest.
 
 ## 9. Bedienung und Bild
