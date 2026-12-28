@@ -6,7 +6,7 @@ const VORHUT_TIPP = 'Drei auf einmal. Fällt eine aus, werden die anderen wüten
 const VORHUT: Partial<MaschineDef> = { wennAndereFaellt: [setz('biss', 3)] }
 
 export const PASS: readonly MaschineDef[] = [
-  // Schneekanone und Seilwinde treten nur in verstärkten Gruppen auf. Die Zahlen hier sind die, die man dort sieht.
+  // Schneekanone und Seilwinde: Die Zahlen hier gelten bei Stärke 1.6 der Gruppe.
   maschine(
     'schneekanone',
     'Schneekanone',

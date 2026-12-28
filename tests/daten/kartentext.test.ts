@@ -253,10 +253,10 @@ describe('Zahlen', () => {
     expect(alsText(zustandstext('druck', 1))).toBe('Fällt er jetzt aus, platzt er und macht dir 14 Schaden.')
     const p = probe({ gruppe: 'kesselhaus' })
     expect(alsText(absichttext(p.l, p.g0.nr))).toBe(
-      'Druck aufbauen: setzt sich unter Druck (platzt beim Ausfallen: 18 Schaden).',
+      'Druck aufbauen: setzt sich unter Druck (platzt beim Ausfallen: 13 Schaden).',
     )
-    expect(alsText(zustandstext('druck', 1, p.l, p.g0.nr))).toContain('18 Schaden')
-    expect(begriff('druck', p.l, p.g0.nr).text).toContain('18 Schaden')
+    expect(alsText(zustandstext('druck', 1, p.l, p.g0.nr))).toContain('13 Schaden')
+    expect(begriff('druck', p.l, p.g0.nr).text).toContain('13 Schaden')
   })
 
   it('«den anderen» steht nur da, solange eine andere Maschine steht', () => {

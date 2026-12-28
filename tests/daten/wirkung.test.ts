@@ -696,16 +696,11 @@ describe('Spuren', () => {
     }
     const fluch = /^Fluch «(.*)»$/.exec(m)
     if (fluch) return expect(neueKarten.map((k) => KARTEN[k.id]!.name)).toEqual([fluch[1]])
-    const kampf = /^Kampf gegen (.*)$/.exec(m)
-    if (kampf) {
+    if (m === 'Kampf') {
+      // Wer kommt, richtet sich nach der Reihe (tests/sim/begegnung.test.ts).
       const los = tu(neu, { art: 'weiter' }).lauf
       expect(los.phase).toBe('kampf')
-      const wer = los.kampf!.gegner.map((g) => MASCHINEN[g.id]!.name)
-      const genannt = kampf[1]!.split(' und ').flatMap((x) => {
-        const [, mal, name] = /^(?:(\d+) )?(.*)$/.exec(x)!
-        return Array<string>(Number(mal ?? 1)).fill(name!)
-      })
-      return expect(wer).toEqual(genannt)
+      return expect(GRUPPEN[los.kampf!.gruppe]!.art).toBe('normal')
     }
     throw new Error(`«${angabe}» nicht verstanden`)
   }

@@ -1,7 +1,7 @@
 // Passen die Inhalte zusammen? Verweise, Bilder, Mengen, Sprache
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { AKT1 } from '../../src/daten/maschinen/akt1.ts'
 import { WALD } from '../../src/daten/maschinen/wald.ts'
 import {
@@ -218,8 +218,7 @@ describe('Mengen', () => {
   it('je Gebiet genug Gruppen, jede mit 1 bis 4 Maschinen und einem Angriff', () => {
     for (const { id, akt, haken } of Object.values(GEBIETE)) {
       const hier = gruppen.filter((g) => g.akt === akt && g.gebiet === (haken ? id : undefined))
-      expect(hier.filter((g) => g.leicht).length).toBeGreaterThanOrEqual(3)
-      expect(hier.filter((g) => g.art === 'normal' && !g.leicht).length).toBeGreaterThanOrEqual(6)
+      expect(hier.filter((g) => g.art === 'normal').length).toBeGreaterThanOrEqual(9)
       expect(hier.filter((g) => g.art === 'hart')).toHaveLength(3)
       expect(hier.filter((g) => g.art === 'boss')).toHaveLength(1)
     }
@@ -487,12 +486,11 @@ describe('Maschinen', () => {
     }
   })
 
-  it('Laufband und Presse nur verstärkt, mit den Zahlen aus der Spec', () => {
-    for (const g of gruppen)
-      if (g.maschinen.some((id) => ['laufband', 'presse'].includes(id)))
-        expect(g.staerke, g.id).toBe(VERSTAERKT)
+  it('Laufband und Presse: bei Stärke 1.6 stehen die Zahlen aus der Spec da', () => {
     const l = neuerLauf({ seed: 'WERK', held: 'ronja', stufe: 0, frei: [] })
-    starteKampf(l, 'presswerk', [])
+    GRUPPEN.presswerkSpec = { ...GRUPPEN.presswerk!, id: 'presswerkSpec', staerke: VERSTAERKT }
+    onTestFinished(() => void delete GRUPPEN.presswerkSpec)
+    starteKampf(l, 'presswerkSpec', [])
     const g = l.kampf!.gegner
     expect(g.map((x) => x.maxKraft)).toEqual([160, 109])
     g[0]!.absicht = { zug: 'runter' }

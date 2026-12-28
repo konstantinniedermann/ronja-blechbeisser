@@ -33,9 +33,9 @@ export function maschine(
   }
 }
 
-/** `staerke` der verstärkten Gruppen in Akt 3 */
+/** Bezugsgrösse für kraftImWerk und hauImWerk */
 export const VERSTAERKT = 1.6
-// Maschinen, die nur in verstärkten Gruppen auftreten, stehen in den Dateien mit den Zahlen, die man dort sieht.
+// Einige Maschinen aus Akt 3 stehen in den Dateien mit den Zahlen, die bei dieser Stärke gelten.
 export const kraftImWerk = (n: number) => Math.round(n / VERSTAERKT)
 
 export const folge = (...zuege: string[]): Muster => ({ art: 'folge', zuege })

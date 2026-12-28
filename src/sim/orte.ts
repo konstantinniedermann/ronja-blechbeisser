@@ -1,5 +1,6 @@
 // Weg gehen, Lohn, Marktstand, Schlafplatz, Kiste, Spur.
-import { GEBIETE, SPUREN, karte, leckerli, relikt, spur } from '../daten/index.ts'
+import { GEBIETE, SPUREN, gruppe, karte, leckerli, relikt, spur } from '../daten/index.ts'
+import { type Begegnung, merke, reihum, waehleBegegnung } from './begegnung.ts'
 import { starteKampf } from './kampf.ts'
 import {
   RELIKT_ERSATZ,
@@ -29,7 +30,7 @@ import type {
   Ortsart,
   Ware,
 } from './typen.ts'
-import { baueWeg, merke, reihum, waehleGruppe } from './weg.ts'
+import { baueWeg } from './weg.ts'
 import { ganz, gewichtet, mische, waehleAus, wuerfel } from './zufall.ts'
 
 // ---------- Zahlen ----------
@@ -310,19 +311,19 @@ function option(l: Lauf, nr: number, e: Ereignis[]): void {
 }
 
 // ---------- Orte betreten und verlassen ----------
-function kaempfe(l: Lauf, gruppe: string, e: Ereignis[]): void {
+function kaempfe(l: Lauf, b: Begegnung, e: Ereignis[]): void {
   l.phase = 'kampf'
-  starteKampf(l, gruppe, e)
+  starteKampf(l, b.gruppe, e, b.attribute)
 }
 
 function betrete(l: Lauf, ort: Ortsart, e: Ereignis[]): void {
   switch (ort) {
     case 'kampf':
-      return kaempfe(l, waehleGruppe(l, 'normal'), e)
+      return kaempfe(l, waehleBegegnung(l, 'normal'), e)
     case 'hart':
-      return kaempfe(l, waehleGruppe(l, 'hart'), e)
+      return kaempfe(l, waehleBegegnung(l, 'hart'), e)
     case 'boss':
-      return kaempfe(l, l.weg.boss, e)
+      return kaempfe(l, { gruppe: l.weg.boss, attribute: [] }, e)
     case 'rast':
       l.rast = { getan: false }
       break
@@ -408,10 +409,8 @@ function weiter(l: Lauf, e: Ereignis[]): void {
   l.lohn = l.stand = l.kiste = l.spur = l.rast = null
   l.phase = 'weg'
   if (boss) naechsterAkt(l, e)
-  if (kampf !== undefined) {
-    merke(l.gesehen.gruppen, kampf)
-    kaempfe(l, kampf, e)
-  }
+  // Die Spur nennt, wovon sie erzählt; wer kommt, muss auch zu dieser Reihe passen.
+  if (kampf !== undefined) kaempfe(l, waehleBegegnung(l, gruppe(kampf).art, kampf), e)
 }
 
 // ---------- Leckerli ----------

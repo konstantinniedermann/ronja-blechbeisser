@@ -1,7 +1,8 @@
-// Wegkarte eines Akts und die Wahl der Gruppen.
-import { GEBIETE, GRUPPEN } from '../daten/index.ts'
-import type { Kampfart, Knoten, Lauf, Ortsart, Weg } from './typen.ts'
-import { ganz, gewichtet, mische, waehleAus, wuerfel } from './zufall.ts'
+// Wegkarte eines Akts.
+import { GEBIETE } from '../daten/index.ts'
+import { waehleBegegnung } from './begegnung.ts'
+import type { Knoten, Lauf, Ortsart, Weg } from './typen.ts'
+import { ganz, mische, waehleAus, wuerfel } from './zufall.ts'
 
 const REIHEN = 9
 const SPALTEN = 5
@@ -15,38 +16,6 @@ const ANTEILE: [Ortsart, number][] = [
   ['spur', 22],
 ]
 const HART_AB_STUFE_1 = 22
-/** So viele Kämpfe eines Akts sind leicht. */
-const LEICHTE_KAEMPFE = 3
-
-/** Was noch nicht dran war. Waren alle dran, geht es von vorn los, ohne das letzte. Verändert `gesehen`. */
-export function reihum<T extends { id: string }>(liste: T[], gesehen: string[]): T[] {
-  const neu = liste.filter((x) => !gesehen.includes(x.id))
-  if (neu.length > 0) return neu
-  const letztes = gesehen.findLast((id) => liste.some((x) => x.id === id))
-  const rest = liste.filter((x) => x.id !== letztes)
-  for (const x of rest) gesehen.splice(gesehen.indexOf(x.id), 1)
-  return rest.length > 0 ? rest : liste
-}
-export function merke(gesehen: string[], id: string): void {
-  if (gesehen.includes(id)) gesehen.splice(gesehen.indexOf(id), 1)
-  gesehen.push(id)
-}
-
-/** Gruppe für den nächsten Kampf dieser Art; gilt danach als gesehen. */
-export function waehleGruppe(l: Lauf, art: Kampfart): string {
-  const alle = Object.values(GRUPPEN).filter((g) => g.akt === l.akt && g.art === art && g.gebiet === l.gebiet)
-  if (alle.length === 0) throw new Error(`Keine Gruppe der Art «${art}» für Akt ${l.akt}`)
-  const leicht = l.zaehler.kaempfeImAkt < LEICHTE_KAEMPFE
-  const passend = art === 'normal' ? alle.filter((g) => !!g.leicht === leicht) : alle
-  const moeglich = reihum(passend.length > 0 ? passend : alle, l.gesehen.gruppen)
-  const { id } = gewichtet(
-    l,
-    'weg',
-    moeglich.map((g) => ({ id: g.id, gewicht: g.gewicht ?? 1 })),
-  )
-  merke(l.gesehen.gruppen, id)
-  return id
-}
 
 /** Vier bis sechs Pfade von unten nach oben. Ein Schritt geht höchstens eine Spalte zur Seite und kreuzt keinen anderen. */
 function legePfade(l: Lauf): Knoten[] {
@@ -129,5 +98,5 @@ export function baueWeg(l: Lauf): Weg {
   waehleGebiet(l)
   const knoten = legePfade(l)
   setzeOrte(l, knoten)
-  return { knoten, boss: waehleGruppe(l, 'boss') }
+  return { knoten, boss: waehleBegegnung(l, 'boss').gruppe }
 }

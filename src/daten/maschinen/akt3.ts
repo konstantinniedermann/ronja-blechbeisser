@@ -19,7 +19,7 @@ const SCHICHT: Partial<MaschineDef> = {
   wennAndereFaellt: [loese('bund'), setz('biss', 5)],
 }
 
-// Laufband und Presse treten nur in verstärkten Gruppen auf. Die Zahlen hier sind die, die man dort sieht.
+// Laufband und Presse: Die Zahlen hier gelten bei Stärke 1.6 der Gruppe.
 export const AKT3: readonly MaschineDef[] = [
   maschine(
     'laufband',

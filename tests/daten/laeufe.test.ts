@@ -2,6 +2,7 @@
 import { expect, it } from 'vitest'
 import { GRUPPEN, KARTEN, MASCHINEN, PAKETE, SPUREN } from '../../src/daten/index.ts'
 import { absichttext, alsText, kartentext, kurzzahl } from '../../src/daten/kartentext.ts'
+import { angebot } from '../../src/sim/begegnung.ts'
 import { starteKampf } from '../../src/sim/kampf.ts'
 import { erlaubt, neuerLauf, tu } from '../../src/sim/lauf.ts'
 import { type MitZufall, stroeme, waehleAus } from '../../src/sim/zufall.ts'
@@ -63,17 +64,21 @@ it('300 Zufallsläufe ohne Fehler, mit allen Gruppen, Maschinen und Spuren', () 
 
 it('der erste Kampf gelingt auch, wer Karten nur zufällig spielt', () => {
   const w = { zufall: stroeme('ERSTER') }
-  const leicht = Object.values(GRUPPEN).filter((g) => g.akt === 1 && g.leicht)
-  for (const g of leicht) {
+  const moeglich = [undefined, 'wald'].flatMap((gebiet) =>
+    angebot({ akt: 1, reihe: 1, ...(gebiet ? { gebiet } : {}) }, 'normal').flatMap(({ id, fassungen }) =>
+      fassungen.map(({ attribute }) => ({ id, attribute, name: `${id} ${JSON.stringify(attribute)}` })),
+    ),
+  )
+  for (const g of moeglich) {
     const verloren: number[] = []
     for (let i = 0; i < 100; i++) {
       let l = neuerLauf({ seed: `E${i}`, held: 'ronja', stufe: 0, frei: [] })
-      starteKampf(l, g.id, [])
+      starteKampf(l, g.id, [], g.attribute)
       while (l.phase === 'kampf') l = tu(l, zufallsbefehl(l, w)).lauf
-      expect(l.phase, `${g.id} ${i}`).toBe('lohn')
+      expect(l.phase, `${g.name} ${i}`).toBe('lohn')
       verloren.push(72 - l.kraft)
     }
-    expect(verloren.reduce((a, b) => a + b, 0) / 100, g.id).toBeLessThan(25)
+    expect(verloren.reduce((a, b) => a + b, 0) / 100, g.name).toBeLessThan(25)
   }
 })
 

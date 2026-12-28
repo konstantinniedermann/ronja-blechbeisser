@@ -351,13 +351,16 @@ export interface GruppeDef {
   versatz?: number[]
   /** Kommt nur in diesem Gebiet vor; fehlt es, im gewohnten Gebiet des Akts */
   gebiet?: string
-  /** Nur in den ersten drei Kämpfen des Akts */
-  leicht?: boolean
   gewicht?: number
   ort?: string
-  /** Kraft der Maschinen mal so viel (verstärkte Fassungen) */
+  /** Kraft der Maschinen mal so viel; für den Schaden gilt die Hälfte des Unterschieds zu 1. */
   staerke?: number
 }
+/** Schwierigkeitswert an den drei Messstellen eines Akts: Reihe 1, 4 und 8 */
+export type Messwerte = readonly [number, number, number]
+/** Fassung einer Gruppe: Attribute je Maschine («stumpf rostig|»: die erste zwei, die zweite keines), Werte im eigenen Akt
+ * und, bei Gruppen aus Akt 1 und 2, im Endlos. Nur gemessene Werte stehen da. */
+export type Variante = readonly [attribute: string, werte: Messwerte | null, imEndlos?: Messwerte]
 
 /** Schauplatz eines Akts. Ohne `haken` ist es der gewohnte, sonst muss es erst offen sein (`Lauf.gebiete`). */
 export interface GebietDef {

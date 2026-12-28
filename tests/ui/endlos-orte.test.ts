@@ -5,7 +5,7 @@ import { neuerLauf, tu, weiterHinauf } from '../../src/sim/lauf.ts'
 import { gebietVon } from '../../src/sim/orte.ts'
 import { aktNummer } from '../../src/sim/punkte.ts'
 import type { Kampf, Lauf } from '../../src/sim/typen.ts'
-import { waehleGruppe } from '../../src/sim/weg.ts'
+import { waehleBegegnung } from '../../src/sim/begegnung.ts'
 import { kampfort } from '../../src/ui/kampf/buehne.ts'
 import { aktmusik, aktort, akttext } from '../../src/ui/schirme/schirm.ts'
 import { ENDLOS } from '../../src/ui/texte.ts'
@@ -37,7 +37,7 @@ it('Karte, Kampf, Boss, Name und Musik gehören in jedem Akt ab 4 zum gelosten G
       SOLL[id as keyof typeof SOLL],
     )
     for (const art of ['normal', 'hart'] as const) {
-      const g = waehleGruppe(structuredClone(l), art)
+      const g = waehleBegegnung(structuredClone(l), art).gruppe
       expect(im(l, g), g).toBe(GRUPPEN[g]!.ort ?? aktort(l))
     }
     siege(l, 'boss')

@@ -2,10 +2,10 @@
 // Dazu die beiden Spielerinnen ohne Suche als feste Messlatte. Gleiche Argumente, gleiches Ergebnis: Jede Neigung hat
 // ihre eigenen, durchnummerierten Seeds (<reihe>-<neigung>-<nummer>), damit alle Läufe voneinander unabhängig sind.
 import { HELDEN } from '../src/daten/index.ts'
+import { zielwert } from '../src/daten/ziele.ts'
 import { parseArgs } from 'node:util'
-import { Worker } from 'node:worker_threads'
-import { availableParallelism } from 'node:os'
 import { vorratIds, zugabenVon } from './balance-lauf.mjs'
+import { HOECHSTENS_ARBEITER, rechne } from './pool.mjs'
 
 const NEIGUNGEN = ['frei', 'wirbel', 'decke', 'ruf']
 const SPIELERINNEN = ['einfach', 'umsichtig']
@@ -33,8 +33,7 @@ const zahl = (name, von, bis) => {
 }
 const LAEUFE = zahl('laeufe', 1, 100_000)
 const STUFE = zahl('stufe', 0, 10)
-// Höchstens 6, damit der Rechner bedienbar bleibt
-const ARBEITER = Math.min(zahl('arbeiter', 1, 6), Math.max(1, availableParallelism() - 1))
+const ARBEITER = zahl('arbeiter', 1, HOECHSTENS_ARBEITER)
 if (!HELDEN[o.held]) throw new Error(`--held: ${Object.keys(HELDEN).join(', ')}`)
 const VORRAT_IDS = vorratIds(o.held)
 const neigungen = GRUPPEN[o.neigung] ?? [o.neigung]
@@ -58,33 +57,6 @@ const auftraege = o.paare
 if (STUFE === 0 && o.frei !== 'nichts' && !o.paare && !o.zugabe && !o.vorrat)
   for (const neigung of neigungen.filter((n) => SPIELERINNEN.includes(n)))
     auftraege.push(...reihe({ neigung, frei: 'nichts', vergleich: true }, `-${neigung}`))
-const STAPEL = 10
-function rechne() {
-  const ergebnisse = []
-  let naechster = 0
-  return new Promise((gut, schlecht) => {
-    let offen = ARBEITER
-    for (let i = 0; i < ARBEITER; i++) {
-      const w = new Worker(new URL('./balance-arbeiter.mjs', import.meta.url))
-      const gib = () => {
-        if (naechster >= auftraege.length) {
-          w.terminate()
-          if (--offen === 0) gut(ergebnisse.flat())
-          return
-        }
-        const von = naechster
-        naechster += STAPEL
-        w.once('message', (r) => {
-          ergebnisse[von / STAPEL] = r
-          gib()
-        })
-        w.postMessage(auftraege.slice(von, von + STAPEL))
-      }
-      w.on('error', schlecht)
-      gib()
-    }
-  })
-}
 
 // ---------- Auswerten ----------
 const anteil = (n, von) => (von === 0 ? '   –  ' : `${((100 * n) / von).toFixed(1).padStart(5)} %`)
@@ -305,6 +277,22 @@ function zeigeLaeufe(gemessen) {
           .padStart(7)}  ${quote(k, (x) => x.tot)}`,
       )
     }
+    titel(
+      'Verlust in Prozent der vollen Kraft je Stelle, Niederlage = 100 (Ziel gilt für volle Kraft zu Beginn)',
+    )
+    console.log('Art     Akt Reihe  Kämpfe  Mittel  Ziel  mit Attributen')
+    const stellen = haeufigkeit(kaempfe, (k) => `${k.art.padEnd(8)}${k.akt}   ${`${k.reihe}`.padStart(2)}`)
+    for (const [s] of stellen.sort((a, b) => a[0].localeCompare(b[0]))) {
+      const k = kaempfe.filter((x) => `${x.art.padEnd(8)}${x.akt}   ${`${x.reihe}`.padStart(2)}` === s)
+      const { akt, reihe, art } = k[0]
+      console.log(
+        `${s}    ${`${k.length}`.padStart(6)}  ${mittel(k.map((x) => x.prozent))
+          .toFixed(1)
+          .padStart(
+            6,
+          )}  ${zielwert(akt, reihe, art).toFixed(1).padStart(4)}  ${quote(k, (x) => x.attribute > 0)}`,
+      )
+    }
     const erster = alle.map((r) => r.kaempfe[0])
     console.log(
       `Allererster Kampf: im Mittel ${mittel(erster.map((k) => k.verlust)).toFixed(1)} Kraft, verloren ${quote(erster, (k) => k.tot)}`,
@@ -322,7 +310,7 @@ function zeigeLaeufe(gemessen) {
 }
 
 const start = performance.now()
-const ergebnis = await rechne()
+const ergebnis = await rechne('./balance-arbeiter.mjs', auftraege, { arbeiter: ARBEITER, stapel: 10 })
 const sekunden = ((performance.now() - start) / 1000).toFixed(0)
 if (o.paare) zeigePaare(ergebnis)
 else if (o.zugabe) zeigeZugaben(ergebnis)

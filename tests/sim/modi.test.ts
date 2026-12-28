@@ -191,7 +191,8 @@ describe('Endlos', () => {
   })
   it('Stärke: Gruppe × Grund des Akts × 20 % je weiterem Akt, Schaden halb', () => {
     const von = (akt: number, endlos: number) => {
-      const id = Object.values(GRUPPEN).find((g) => g.akt === akt && g.art === 'boss')!.id
+      // Eine Gruppe ohne eigene Stärke, damit nur der Zuschlag des Endlos zu sehen ist
+      const id = Object.values(GRUPPEN).find((g) => g.akt === akt && g.art === 'boss' && !g.staerke)!.id
       return imKampf({ ...anfang(), akt, endlos }, id)
     }
     expect(maschinenKraft(von(1, 1), 'toaster', 100)).toBe(300)

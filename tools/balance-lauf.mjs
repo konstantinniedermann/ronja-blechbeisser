@@ -72,7 +72,15 @@ export function messe(auftrag) {
   const bot = auftrag.vorrat ? mitVorrat(spieler) : spieler
   const { lauf, befehle } = spieleZuEnde(start, bot, {
     sieh(vorher, b, nachher, ereignisse) {
-      if (!vorher.kampf && nachher.kampf) kampf = { kraft: vorher.kraft, gruppe: nachher.kampf.gruppe }
+      if (!vorher.kampf && nachher.kampf)
+        kampf = {
+          kraft: vorher.kraft,
+          gruppe: nachher.kampf.gruppe,
+          akt: nachher.akt,
+          reihe: nachher.reihe,
+          art: nachher.kampf.art,
+          attribute: nachher.kampf.gegner.reduce((n, g) => n + (g.attribute?.length ?? 0), 0),
+        }
       if (
         vorher.kampf &&
         nachher.kampf !== vorher.kampf &&
@@ -80,9 +88,11 @@ export function messe(auftrag) {
       ) {
         // Nach einem Boss ist die Kraft wieder voll: Dann zählt der Stand vor dem letzten Befehl.
         const boss = vorher.kampf.art === 'boss'
+        const verlust = kampf.kraft - (boss && nachher.phase !== 'niederlage' ? vorher.kraft : nachher.kraft)
         m.kaempfe.push({
-          gruppe: kampf.gruppe,
-          verlust: kampf.kraft - (boss && nachher.phase !== 'niederlage' ? vorher.kraft : nachher.kraft),
+          ...kampf,
+          verlust,
+          prozent: nachher.phase === 'niederlage' ? 100 : (100 * verlust) / vorher.maxKraft,
           runden: vorher.kampf.runde,
           tot: nachher.phase === 'niederlage',
         })

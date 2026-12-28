@@ -234,7 +234,7 @@ export const grabZuege = (l: Lauf): number => Math.max(1, GRAB_ZUEGE - regel(l, 
 
 // ---------- Maschinen ----------
 /** Endlos: So viel stärker sind Gruppen aus Akt 1, 2 und 3, und so viel kommt je weiterem Akt dazu. */
-const ENDLOS_GRUND = [3, 1.7, 1.25]
+export const ENDLOS_GRUND = [3, 1.7, 1.25]
 const ENDLOS_JE_AKT = 0.2
 /** Stärke der Gruppe, im Endlos samt Zuschlag */
 function staerkeVon(l: Lauf): number {
@@ -266,14 +266,15 @@ export function maschinenKraft(l: Lauf, id: string, grund: number, attribute?: s
   return faktor < 1 ? Math.max(1, kraft) : kraft
 }
 
-/** Grundschaden einer Maschine nach Verstärkung, Stufe und Attributen, vor Biss. Schwächende Attribute lassen mindestens 1
+/** Grundschaden einer Maschine nach Verstärkung, Stufe und Attributen, vor Biss. Von der Stärke der Gruppe gilt für den
+ * Schaden die Hälfte, nach oben wie nach unten. Schwächende Attribute lassen mindestens 1
  * übrig, ausser es war nie etwas da (Backofen ohne Ölflecke). */
 export function maschinenSchaden(l: Lauf, id: string, roh: number, attribute?: string[]): number {
   const grund = roh * mitSchalter(l, 'maschinenSchaden')
   const staerke = staerkeVon(l)
   const stufe = (l.stufe >= (istBoss(l, id) ? 3 : 1) ? 1.1 : 1) * (l.stufe >= 10 ? 1.1 : 1)
   const faktor = mitAttributen(attribute, 'schaden')
-  const schaden = Math.round(grund * (staerke > 1 ? 1 + (staerke - 1) / 2 : 1) * stufe * faktor)
+  const schaden = Math.round(grund * (1 + (staerke - 1) / 2) * stufe * faktor)
   return faktor < 1 && roh > 0 ? Math.max(1, schaden) : schaden
 }
 

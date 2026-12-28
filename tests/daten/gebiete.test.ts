@@ -1,6 +1,8 @@
 // Wald, Bach und Pass: Ortsregeln, Maschinen und Gruppen mit den Zahlen aus docs/spec-hunde.md §9
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { GRUPPENLISTE } from '../../src/daten/gruppen.ts'
 import { GEBIETE, GRUPPEN, gruppe, MASCHINEN } from '../../src/daten/index.ts'
+import { VERSTAERKT } from '../../src/daten/maschinen/bau.ts'
 import { absichttext, alsText, gebiettext } from '../../src/daten/kartentext.ts'
 import { starteKampf } from '../../src/sim/kampf.ts'
 import { neuerLauf, tu } from '../../src/sim/lauf.ts'
@@ -74,7 +76,18 @@ describe('Gebiete', () => {
   })
 })
 
-/** Name: Kraft, dann alle Handlungen im Kreis, in der Gruppe, in der man die Zahlen der Spec sieht */
+/** Stärke, bei der die Zahlen der Spec gelten: Schneekanone und Seilwinde stehen dort wie Laufband und Presse. */
+const BEZUG: Record<string, number> = { schneeMitToaster: VERSTAERKT, bergstation: VERSTAERKT }
+/** Kampf gegen diese Gruppe in der Stärke, bei der man die Zahlen der Spec sieht */
+function kampfNachSpec(id: string): Lauf {
+  const g = gruppe(id)
+  GRUPPEN[id] = { ...g, staerke: BEZUG[id] ?? 1 }
+  return kampf(id)
+}
+afterEach(() => {
+  for (const g of GRUPPENLISTE) GRUPPEN[g.id] = g
+})
+/** Name: Kraft, dann alle Handlungen im Kreis */
 const RUNDEN: [gruppe: string, stelle: number, kraft: [number, number], runden: number][] = [
   ['laubMitDrohne', 0, [34, 38], 4],
   ['einHolzspalter', 0, [48, 52], 4],
@@ -92,7 +105,7 @@ const RUNDEN: [gruppe: string, stelle: number, kraft: [number, number], runden: 
 describe('Maschinen', () => {
   it('Kraft und Handlungen der Reihe nach, mit den Zahlen aus der Spec', () => {
     const zeilen = RUNDEN.map(([id, stelle, [von, bis], runden]) => {
-      let l = kampf(id)
+      let l = kampfNachSpec(id)
       const { id: art, maxKraft } = gegner(l, stelle)
       expect(maxKraft, art).toBeGreaterThanOrEqual(von)
       expect(maxKraft, art).toBeLessThanOrEqual(bis)
@@ -214,7 +227,7 @@ it('39 neue Gruppen, wörtlich nach der Spec', () => {
           GEBIETE[ort]!.bilder[g.art === 'boss' ? 'boss' : 'kampf'],
         ])
         const mehr = [g.staerke ?? 1, ...(g.versatz ? [`Versatz ${g.versatz.join(' ')}`] : [])].join(', ')
-        return `${ort} ${g.leicht ? 'leicht' : g.art} ${g.id}: ${g.maschinen.join(', ')} (${mehr})`
+        return `${ort} ${g.art} ${g.id}: ${g.maschinen.join(', ')} (${mehr})`
       }),
   )
   expect(liste).toHaveLength(39)

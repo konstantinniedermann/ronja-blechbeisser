@@ -8,7 +8,8 @@ import { starteKampf } from '../../src/sim/kampf.ts'
 import { neuerLauf } from '../../src/sim/lauf.ts'
 import { nachSieg } from '../../src/sim/lohn.ts'
 import type { Lauf } from '../../src/sim/typen.ts'
-import { baueWeg, waehleGruppe } from '../../src/sim/weg.ts'
+import { waehleBegegnung } from '../../src/sim/begegnung.ts'
+import { baueWeg } from '../../src/sim/weg.ts'
 import { stroeme } from '../../src/sim/zufall.ts'
 import { aktmusik } from '../../src/ui/schirme/schirm.ts'
 import { pruefeLauf } from '../../src/ui/laufpruefung.ts'
@@ -26,7 +27,7 @@ it('jeder Akt lost sein eigenes offenes Gebiet, etwa in der Hälfte der Läufe',
       l.weg = baueWeg(l)
       expect([undefined, ort]).toContain(l.gebiet)
       if (l.gebiet) anzahl++
-      for (const g of [l.weg.boss, waehleGruppe(l, 'normal'), waehleGruppe(l, 'hart')])
+      for (const g of [l.weg.boss, waehleBegegnung(l, 'normal').gruppe, waehleBegegnung(l, 'hart').gruppe])
         expect(GRUPPEN[g]).toMatchObject({ akt: i + 1, ...(l.gebiet ? { gebiet: ort } : {}) })
       expect(pruefeLauf(l)).toBeNull()
     }

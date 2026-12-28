@@ -1,11 +1,11 @@
 .DEFAULT_GOAL := help
-.PHONY: help dev build test e2e abnahme schau lint format balance grafik handy
+.PHONY: help dev build test e2e abnahme schau lint format balance schwierigkeit grafik handy
 
 BLENDER := grafik/blender.sh
 ORDNER ?= test-results/schau
 
 help: ## Alle Befehle anzeigen
-	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-10s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
 dev: ## Entwicklungsserver starten
 	npm run dev
@@ -37,6 +37,9 @@ format: ## Code formatieren
 balance: ## Viele Läufe mit dem Suchbot auswerten (ARGS=…)
 	@test -f tools/balance.mjs || { echo "tools/balance.mjs gibt es noch nicht"; exit 1; }
 	node tools/balance.mjs $(ARGS)
+
+schwierigkeit: ## Alle Gegnergruppen messen und src/daten/varianten.ts neu schreiben (rund 15 min; ARGS=…)
+	node tools/schwierigkeit.mjs $(ARGS)
 
 grafik: ## Bilder neu rendern (dauert; TEILE="hunde maschinen orte titel icons")
 	for teil in $(or $(TEILE),hunde maschinen orte titel icons); do $(BLENDER) grafik/deck.py $$teil || exit 1; done

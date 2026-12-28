@@ -87,7 +87,7 @@ export function probeInhalt(): void {
   setze(
     GRUPPEN,
     [1, 2, 3].flatMap((akt) => [
-      ...mal(3, (i) => ({ id: `l${akt}${i}`, akt, art: 'normal' as const, maschinen: [], leicht: true })),
+      ...mal(3, (i) => ({ id: `l${akt}${i}`, akt, art: 'normal' as const, maschinen: [] })),
       ...mal(4, (i) => ({ id: `n${akt}${i}`, akt, art: 'normal' as const, maschinen: [] })),
       ...mal(2, (i) => ({ id: `h${akt}${i}`, akt, art: 'hart' as const, maschinen: [] })),
       ...mal(2, (i) => ({ id: `b${akt}${i}`, akt, art: 'boss' as const, maschinen: [] })),

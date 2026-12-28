@@ -1,9 +1,9 @@
 // Folgen am Weg in Worten.
 import type { Folge, Moeglichkeit, Seltenheit, Textzeile } from '../../sim/typen.ts'
-import { gruppe, karte as karteDef, leckerli, maschine, relikt } from '../index.ts'
+import { gruppe, karte as karteDef, leckerli, relikt } from '../index.ts'
 import { mitBegriffen } from './fachwoerter.ts'
 import { steigt } from './haken.ts'
-import { fest, gross, karten, marke, mehrzahl, reihe, stueck, zahlwort } from './zahlen.ts'
+import { fest, gross, karten, marke, mehrzahl, zahlwort } from './zahlen.ts'
 
 const SELTENHEIT: Record<Seltenheit, string> = {
   start: 'einfache ',
@@ -50,15 +50,9 @@ function folgensatz(f: Folge): string {
       return `${karten(fest(f.anzahl))} ${TAT[f.tat]}`
     case 'ausbauenZufall':
       return `${zahlwort(fest(f.anzahl), 'zufällige Karte', 'zufällige Karten')} ausbauen`
-    case 'kampf': {
-      const { maschinen, art } = gruppe(f.gruppe)
-      const ids = [...new Set(maschinen)]
-      const wer = ids.map((id) => {
-        const n = maschinen.filter((m) => m === id).length
-        return n === 1 ? maschine(id).name : stueck(fest(n), maschine(id))
-      })
-      return `${art === 'normal' ? 'Kampf' : 'harter Kampf'} gegen ${reihe(wer)}`
-    }
+    case 'kampf':
+      // Wer kommt, entscheidet erst die Auswahl nach Schwierigkeit (sim/begegnung.ts): keine Namen versprechen.
+      return gruppe(f.gruppe).art === 'normal' ? 'Kampf' : 'harter Kampf'
     case 'chance':
       return `${marke(fest(f.prozent))} % Chance: ${gross(folgenliste(f.dann))}. Sonst: ${gross(folgenliste(f.sonst))}`
   }

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { GRUPPEN } from '../../src/daten/index.ts'
-import type { Kampfart, Knoten, Ortsart, Weg } from '../../src/sim/typen.ts'
-import { baueWeg, waehleGruppe } from '../../src/sim/weg.ts'
+import type { Knoten, Ortsart, Weg } from '../../src/sim/typen.ts'
+import { baueWeg } from '../../src/sim/weg.ts'
 import { lauf, probeInhalt } from '../fixtures/orte.ts'
 
 vi.mock('../../src/sim/kampf.ts', () => import('../fixtures/kampf-attrappe.ts'))
@@ -95,31 +95,4 @@ it('gleicher Seed gibt den gleichen Weg, auch nach Speichern und Laden', () => {
   const b = JSON.parse(JSON.stringify(a)) as typeof a
   expect(lauf('X')).toEqual(a)
   expect(baueWeg(b)).toEqual(baueWeg(a))
-})
-
-describe('Gruppen', () => {
-  const zieh = (n: number, art: Kampfart, kaempfe: number, seed = 'G') => {
-    const l = lauf(seed)
-    l.zaehler.kaempfeImAkt = kaempfe
-    return Array.from({ length: n }, () => waehleGruppe(l, art))
-  }
-  it('sind in den ersten drei Kämpfen leicht, danach nicht mehr', () => {
-    expect(zieh(3, 'normal', 2).every((g) => GRUPPEN[g]!.leicht)).toBe(true)
-    expect(zieh(8, 'normal', 3).some((g) => GRUPPEN[g]!.leicht)).toBe(false)
-  })
-  it('kommen erst wieder, wenn alle dran waren, und nie zweimal nacheinander', () => {
-    for (let s = 0; s < 100; s++) {
-      const g = zieh(12, 'normal', 3, `g${s}`)
-      expect(new Set(g.slice(0, 4)).size).toBe(4)
-      for (let i = 1; i < g.length; i++) expect(g[i]).not.toBe(g[i - 1])
-    }
-  })
-  it('weichen aus, wenn es keine passenden gibt', () => {
-    const l = lauf()
-    l.akt = 4
-    expect(() => waehleGruppe(l, 'normal')).toThrow('Akt 4')
-    GRUPPEN.einzig = { id: 'einzig', akt: 4, art: 'normal', maschinen: [] }
-    expect([waehleGruppe(l, 'normal'), waehleGruppe(l, 'normal')]).toEqual(['einzig', 'einzig'])
-    delete GRUPPEN.einzig
-  })
 })
