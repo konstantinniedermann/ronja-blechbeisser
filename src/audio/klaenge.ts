@@ -198,9 +198,9 @@ const REZEPTE: Record<Klang, (s: number) => Ton[]> = {
     ...wau(0.65, 300),
   ],
   platzen: () => [
-    rausch(0, 0.45, 0.65, 'lowpass', 3000, 150),
-    ton(0, 0.35, 0.5, 'sine', 120, 35),
-    ...klonk(0.08, 0.25, 0.2, 370),
+    rausch(0, 0.45, 0.57, 'lowpass', 3000, 150),
+    ton(0, 0.35, 0.44, 'sine', 120, 35),
+    ...klonk(0.08, 0.25, 0.18, 370),
   ],
   einsaugen: () => [
     { ...rausch(0, 0.55, 0.4, 'bandpass', 250, 2000, 3), an: 0.4 },
