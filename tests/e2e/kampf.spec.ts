@@ -842,8 +842,12 @@ test.describe('Lesekarte', () => {
   test('ein Tipp auf ein Fachwort erklärt es, ohne zu spielen', async ({ kampf }) => {
     await kampf.oeffne({ hand: FUENF, gegner: ['waschmaschine'] })
     await kampf.tippe(1)
-    await kampf.lesekarte.locator('button.begriff').first().click()
+    const wort = kampf.lesekarte.locator('button.begriff').first()
+    const zeichen = (await wort.locator('img').getAttribute('src'))!
+    await wort.click()
     await expect(kampf.page.locator('.karte-erklaerung')).toBeVisible()
+    // Dasselbe Symbol steht auch bei der Erklärung.
+    await expect(kampf.page.locator('.karte-erklaerung strong img')).toHaveAttribute('src', zeichen)
     await kampf.page.locator('.karte-erklaerung').click()
     await expect(kampf.page.locator('.karte-erklaerung')).toBeHidden()
     await expect(kampf.lesekarte).toBeVisible()

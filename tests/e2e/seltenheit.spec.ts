@@ -1,4 +1,4 @@
-// Seltenheit und «+» auf einen Blick: Rahmen, Schild und Wort in Hand, Listen und Fenstern.
+// Seltenheit und «+» auf einen Blick: Rahmen, Schild in Hand, Listen und Fenstern.
 import { KARTEN, RELIKTE } from '../../src/daten/index.ts'
 import { KARTE, RELIKTTEXT, TITEL } from '../../src/ui/texte.ts'
 import { expect, test } from './muster.ts'
@@ -20,7 +20,11 @@ test('das Schild mit «+» steht genau auf ausgebauten Karten, klein und gross',
     await page.keyboard.press(String(i + 1))
     await expect(kampf.lesekarte).toHaveAttribute('data-karte', id)
     await expect(kampf.lesekarte.locator('.karte-schild')).toHaveCount(plus)
-    await expect(kampf.lesekarte.locator('.karte-leiste')).toContainText(KARTE.selten[selten])
+    // Die Seltenheit zeigt nur der Rand, die Vorlesehilfe nennt sie.
+    await expect(kampf.lesekarte).toHaveClass(new RegExp(`selten-${selten}\\b`))
+    await expect(kampf.lesekarte).toHaveAttribute('aria-label', new RegExp(`, ${KARTE.selten[selten]}$`))
+    await expect(kampf.lesekarte.locator('.karte-leiste')).toHaveText(KARTE.art[KARTEN[id]!.art])
+    await expect(kampf.karte(i).locator('.karte-symbol')).toHaveCount(0)
     await page.keyboard.press('Escape')
   }
 })

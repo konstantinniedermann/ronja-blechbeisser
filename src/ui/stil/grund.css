@@ -353,6 +353,8 @@ button.begriff {
   text-decoration-color: var(--licht-dunkel);
   cursor: pointer;
   display: inline-block;
+  /* Das Symbol bleibt neben seinem Wort. */
+  white-space: nowrap;
 }
 /* Tippfläche 44 Pixel hoch. Sie liegt unter allen Wörtern, damit sie der Zeile darüber nichts wegnimmt. */
 button.begriff::after {

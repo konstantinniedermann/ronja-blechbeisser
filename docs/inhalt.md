@@ -2,8 +2,8 @@
 Ergänzt Spec §5 bis §8, wo sie nur Beispiele nennt. Kennungen gelten für Daten und Bilddateien. Zahlen sind Startwerte.
 
 ## Bildnamen
-- Zustand `symbole/zustand_<id>`, Relikt `symbole/relikt_<id>`, Leckerli `symbole/leckerli_<id>`, Ort auf dem Weg `symbole/ort_<art>`, Absicht `symbole/absicht_<art>`, Anzeige `symbole/{kraft,schutz,puste,schwung,knochen,deck,ablage,nachziehen,verbraucht,menue,stern,krone,selten_klein,selten_mittel,selten_selten}`, Kartenart `symbole/art_<art>`.
-- Kartenbild: `karten/<hund>_<pose>`; Posen: biss bellen heulen wurf graben stampfen schuetteln lauf sprung fall pirouette sitz schmusen liegen wache. Rufkarten zeigen den gerufenen Hund. Das Zusatzsymbol ist ein Name aus `symbole/`.
+- Zustand `symbole/zustand_<id>`, Relikt `symbole/relikt_<id>`, Leckerli `symbole/leckerli_<id>`, Ort auf dem Weg `symbole/ort_<art>`, Absicht `symbole/absicht_<art>`, Anzeige `symbole/{kraft,schutz,puste,schwung,knochen,deck,ablage,nachziehen,verbraucht,menue,stern,krone}`, Kartenart `symbole/art_<art>`.
+- Kartenbild: `karten/<hund>_<pose>`; Posen: biss bellen heulen wurf graben stampfen schuetteln lauf sprung fall pirouette sitz schmusen liegen wache. Rufkarten zeigen den gerufenen Hund. Das Zusatzsymbol ist ein Name aus `symbole/`; es steht auf Schrott und Flüchen und auf den Miniaturen wartender Echos und vergrabener Karten.
 - Figuren: `figuren/ronja_{ruhe,ausholen,angriff,treffer,muede,dreh0..5}`, `figuren/<maschine>_{0,1,ko}`, beim Werk `werk_p{1,2,3}_{0,1}` und `werk_ko`.
 - Orte: `orte/<ort>`. Akt 1 garten und obst, Akt 2 markt und gassen, Akt 3 berg und hof (Boss: jeweils der zweite).
 - Maschinen: toaster waschmaschine drohne tumbler maehroboter mikrowelle schnitter geschirrspueler boiler backofen kuehlschrank kehrmaschine laufband presse werk. Weichen die Namen in `grafik/` ab, gelten beim Ausgeben diese hier.

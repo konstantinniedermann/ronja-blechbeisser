@@ -459,6 +459,10 @@ export const HILFE = {
   karten: 'Symbole auf den Karten',
   kartenText:
     'Oben links stehen die Kosten in Puste. Darunter das Wichtigste, was die Karte tut. Gestrichelt: nur unter einer Bedingung. «alle»: trifft jede Maschine. «je»: so viel für jede Einheit. Ein Plus: Es kommt noch etwas dazu.',
+  kartenRand: [
+    'Rechts steht die Art der Karte. Darunter, wenn es links nicht schon steht: die Eigenheit des Hundes, um die es geht.',
+    'Der Rand zeigt, wie selten die Karte ist: Dunkel sind Startkarten, Blech mit Nieten ist häufig, Silber seltener, Gold am seltensten. Grünes Schild mit Plus: ausgebaut.',
+  ],
   symbole: [
     ['nachziehen', 'Ziehen', 'So viele Karten kommen auf die Hand.'],
     ['ablage', 'Abwerfen', 'So viele Karten legst du von der Hand weg.'],

@@ -3,10 +3,11 @@
 import { BEGRIFFE } from '../../daten/kartentext.ts'
 import { aktNummer } from '../../sim/punkte.ts'
 import type { Lauf } from '../../sim/typen.ts'
-import { symbol, zustandssymbol } from '../bild.ts'
+import { symbol } from '../bild.ts'
 import { el, knopf } from '../dom.ts'
 import { hinweisGesehen } from '../fortschritt.ts'
 import { attributzeichen } from '../kampf/attribute.ts'
+import { begriffssymbol } from '../kartenzeichen.ts'
 import { HILFE, KAMPF, SCHIRMTIPPS } from '../texte.ts'
 import type { App } from './schirm.ts'
 
@@ -62,9 +63,10 @@ export function hinweisTafel(app: App, ...ids: Schirmtipp[]): HTMLElement | null
 
 const zeile = (bild: string, name: string, text: string) =>
   el('div', 'zeile', symbol(bild, 'zeilenbild'), el('span', '', name, el('small', '', text)))
-const wort = (id: string, bild: string) => {
+const wort = (id: string) => {
   const b = BEGRIFFE[id]
-  return b ? zeile(bild, b.name, b.text) : null
+  const bild = begriffssymbol(id)
+  return b && bild ? zeile(bild, b.name, b.text) : null
 }
 
 export function hilfeFenster(app: App): void {
@@ -79,19 +81,20 @@ export function hilfeFenster(app: App): void {
         ...HILFE.zielText.map((t) => el('p', '', t)),
         el('h3', '', HILFE.zug),
         ...HILFE.zugText.map((t) => el('p', '', t)),
-        wort('kraft', 'kraft'),
-        wort('puste', 'puste'),
-        wort('schutz', 'schutz'),
+        wort('kraft'),
+        wort('puste'),
+        wort('schutz'),
         zeile('nachziehen', KAMPF.stapel.zug, HILFE.stapel),
         el('h3', '', HILFE.karten),
         el('p', '', HILFE.kartenText),
-        wort('angriff', 'art_angriff'),
-        wort('trick', 'art_trick'),
-        wort('talent', 'art_talent'),
+        ...HILFE.kartenRand.map((t) => el('p', '', t)),
+        wort('angriff'),
+        wort('trick'),
+        wort('talent'),
         ...HILFE.symbole.map(([bild, name, text]) => zeile(bild, name, text)),
-        wort('verbraucht', 'verbraucht'),
-        wort('schrott', 'art_schrott'),
-        wort('fluch', 'art_fluch'),
+        wort('verbraucht'),
+        wort('schrott'),
+        wort('fluch'),
         el('h3', '', HILFE.absichten),
         ...HILFE.absichtListe.map(([bild, text]) =>
           el('div', 'zeile', symbol(`absicht_${bild}`, 'zeilenbild'), el('span', '', text)),
@@ -103,18 +106,18 @@ export function hilfeFenster(app: App): void {
         el('h3', '', HILFE.zustaende),
         el('p', '', HILFE.zustaendeText),
         ...['matt', 'markiert', 'zerzaust', 'biss', 'flink', 'struppig', 'erholung', 'decke', 'blech'].map(
-          (z) => wort(z, zustandssymbol(z)),
+          wort,
         ),
         el('h3', '', HILFE.hunde),
-        wort('schwung', 'schwung'),
-        wort('inFahrt', 'schwung'),
-        wort('pirouette', 'pirouette'),
-        wort('rempeln', 'wucht'),
-        wort('ball', 'ball'),
-        wort('kurzschluss', 'gewitter'),
-        wort('schwelle', 'flocke'),
-        wort('echo', 'echo'),
-        wort('vergraben', 'huegel'),
+        wort('schwung'),
+        wort('inFahrt'),
+        wort('pirouette'),
+        wort('rempeln'),
+        wort('ball'),
+        wort('kurzschluss'),
+        wort('schwelle'),
+        wort('echo'),
+        wort('vergraben'),
         el('h3', '', HILFE.danach),
         ...HILFE.danachText.map((t) => el('p', '', t)),
       ),

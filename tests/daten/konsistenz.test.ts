@@ -347,7 +347,7 @@ describe('Bilder', () => {
   const HUNDE = 'ronja gaius hera yuki ivy ava tschiggi'.split(' ')
   const ANZEIGE =
     'kraft schutz puste schwung knochen deck ablage nachziehen verbraucht menue stern krone ' +
-    'selten_klein selten_mittel selten_selten art_angriff art_trick art_talent art_schrott art_fluch'
+    'art_angriff art_trick art_talent art_schrott art_fluch'
   const DAZU =
     'pirouette wucht rudelruf schall rudel stampfer mauer handschuh baelle nase schaufel gewitter seife flocke betaeubt zahn'
   /** Zustände aus docs/inhalt.md, die ein Bild haben */

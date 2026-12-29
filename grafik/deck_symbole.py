@@ -820,16 +820,6 @@ def menue():
         kiste((0, 0, z), (0.52, 0.08, 0.1), stoff("#fff0d0", schatten=0.85), rund=0.035, linie=L)
 
 
-def selten_klein():
-    kugel((0, 0, 0), (0.2, 0.06, 0.2), stoff("#b8c0c8"), linie=L)
-    glanz(-0.06, 0.07, 0.025, 0.05, 45, -0.08)
-
-
-def selten_mittel():
-    form([(0, 0.3), (0.23, 0), (0, -0.3), (-0.23, 0)], "#3fa8f0", rund=0.02)
-    belag([(0, 0.19), (0.0, -0.19), (-0.145, 0)], "#a4dcff", y=-0.05)
-
-
 def art_angriff():
     """Krallenspur."""
     for i in (-1, 0, 1):
@@ -903,7 +893,6 @@ SYMBOLE = {
     # Anzeige
     "kraft": herz, "schutz": schutz, "puste": puste, "schwung": schwung, "knochen": S.knochen_symbol, "deck": deck, "ablage": ablage,
     "nachziehen": nachziehen, "verbraucht": verbraucht, "menue": menue, "stern": S.stern, "krone": S.krone,
-    "selten_klein": selten_klein, "selten_mittel": selten_mittel, "selten_selten": S.stern,
     # Kartenarten
     "art_angriff": art_angriff, "art_trick": art_trick, "art_talent": art_talent, "art_schrott": art_schrott, "art_fluch": art_fluch,
     # Zusatzzeichen auf Kartenbildern

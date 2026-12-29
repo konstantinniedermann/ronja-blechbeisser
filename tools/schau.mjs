@@ -762,6 +762,29 @@ const KAEMPFE = {
     },
     true,
   ],
+  eigenheit: [
+    {
+      held: 'gaius',
+      hand: ['schulterstoss', 'tuerEindruecken+', 'uebergewicht', 'anlehnen'],
+      gegner: ['toaster'],
+    },
+    taste('1'),
+  ],
+  'eigenheit-wort': [
+    { held: 'gaius', hand: ['schulterstoss', 'imWegStehen'], gegner: ['toaster'] },
+    async (page) => {
+      await page.keyboard.press('1')
+      await page.locator('button.begriff').first().click()
+    },
+  ],
+  'eigenheit-yuki': [
+    {
+      held: 'yuki',
+      hand: ['kabelsalat', 'nasserLappen', 'aufwischen+', 'glatt', 'nassePfote'],
+      gegner: ['toaster'],
+    },
+    taste('2'),
+  ],
   gaius: [{ held: 'gaius', hand: ['pRempler', 'ducken'], gegner: ['waschmaschine'], schutz: 16 }],
   hera: [{ held: 'hera', ...BAELLE }],
   'hera-fenster': [{ held: 'hera', ...BAELLE }, (page) => page.locator('.k-zeichen').click()],

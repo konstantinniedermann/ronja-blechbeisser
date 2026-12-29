@@ -199,19 +199,13 @@ button.karte {
   object-fit: contain;
   object-position: center bottom;
 }
+/* Schrott und Flüche: Das Ding ist die Hauptsache, der Hund steht daneben. */
 .karte-symbol {
   position: absolute;
-  top: 4%;
-  right: 4%;
-  width: 34%;
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5));
-}
-/* Schrott und Flüche: Das Ding ist die Hauptsache, der Hund steht daneben. */
-.art-schrott .karte-symbol,
-.art-fluch .karte-symbol {
   top: 12%;
   right: 8%;
   width: 52%;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5));
 }
 .art-schrott .karte-hund,
 .art-fluch .karte-hund {
@@ -306,9 +300,9 @@ button.karte {
   border-radius: calc(var(--breite) * 0.05) calc(var(--breite) * 0.05) 0 0;
 }
 .klein .karte-hund {
-  inset: 16% 0 0 3%;
-  width: 86%;
-  height: 84%;
+  inset: 8% 0 0 3%;
+  width: 94%;
+  height: 92%;
 }
 .klein .karte-name {
   display: grid;
@@ -475,11 +469,6 @@ button.karte {
 .gross .karte-bild {
   border: 2px solid var(--umriss);
 }
-.gross .karte-symbol {
-  top: 6%;
-  right: 4%;
-  width: 24%;
-}
 .karte-leiste {
   display: flex;
   align-items: center;
@@ -519,6 +508,13 @@ button.karte {
 }
 .karte-text .begriff {
   pointer-events: auto;
+}
+.begriff-symbol {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.1em;
+  vertical-align: -0.24em;
 }
 .karte-text .zahl {
   font-size: 1.08em;

@@ -8,9 +8,10 @@ import {
   type Wirkung,
   wirkungen,
 } from '../daten/kartentext.ts'
-import type { Kartenart, KarteDef, Lauf, Seltenheit, Textzeile } from '../sim/typen.ts'
-import { bild, kartenbild, symbol, zustandssymbol } from './bild.ts'
+import type { Kartenart, KarteDef, Lauf, Textzeile } from '../sim/typen.ts'
+import { bild, kartenbild, symbol } from './bild.ts'
 import { el, type Kind } from './dom.ts'
+import { begriffssymbol, eigenheitssymbole, wirkungssymbol } from './kartenzeichen.ts'
 import { KARTE, TRENNUNG } from './texte.ts'
 
 export interface Kartenwahl {
@@ -24,32 +25,6 @@ export interface Kartenwahl {
   kosten?: number | null
 }
 
-/** Symbol je Wirkung; die Hilfe erklärt dieselben. */
-export const WIRKUNGSSYMBOL: Record<Exclude<Wirkung['art'], 'zustand'>, string> = {
-  schaden: 'art_angriff',
-  schutz: 'schutz',
-  ziehen: 'nachziehen',
-  puste: 'puste',
-  heilen: 'kraft',
-  schwung: 'schwung',
-  selbstschaden: 'kraft',
-  pirouette: 'pirouette',
-  rempler: 'wucht',
-  holen: 'baelle',
-  hallen: 'echo',
-  ausbuddeln: 'schaufel',
-  karte: 'deck',
-  schrott: 'art_schrott',
-  echo: 'echo',
-  ball: 'ball',
-  verbraucht: 'verbraucht',
-  abwerfen: 'ablage',
-  verbrauchen: 'verbraucht',
-  aufDieHand: 'nase',
-  ausbauen: 'stern',
-  vergraben: 'huegel',
-}
-
 /** Zahl; weicht sie vom Grundwert ab, mit Farbe und Pfeil. `weniger` ist besser bei Kosten. */
 export function zahl(wert: number, basis: number, weniger = false): HTMLElement {
   const mehr = wert > basis
@@ -57,7 +32,13 @@ export function zahl(wert: number, basis: number, weniger = false): HTMLElement 
   return el('span', klasse, wert)
 }
 
-/** Eine Textzeile. Mit `beiBegriff` sind Fachwörter Knöpfe, sonst nur unterstrichen. */
+/** Das Symbol vor einem Fachwort, im Text wie in seiner Erklärung */
+export const begriffsbild = (id: string): HTMLElement | null => {
+  const name = begriffssymbol(id)
+  return name ? symbol(name, 'begriff-symbol') : null
+}
+
+/** Eine Textzeile. Mit `beiBegriff` sind Fachwörter Knöpfe mit ihrem Symbol, sonst nur unterstrichen. */
 export function textzeile(zeile: Textzeile, beiBegriff?: (id: string, wort: HTMLElement) => void): Kind[] {
   // Ein Doppelpunkt oder Punkt gehört zum Fachwort davor und darf nicht allein in die nächste Zeile rutschen.
   const zeichenNach = (i: number) => {
@@ -73,7 +54,7 @@ export function textzeile(zeile: Textzeile, beiBegriff?: (id: string, wort: HTML
       return zeile[i - 1]?.art === 'begriff' ? t.text.slice(zeichenNach(i).length) : t.text
     if (t.art === 'zahl') return zahl(t.wert, t.basis)
     if (!beiBegriff) return mitZeichen(el('span', 'begriff', t.text), i)
-    const wort = el('button', { klasse: 'begriff', attr: { type: 'button' } }, t.text)
+    const wort = el('button', { klasse: 'begriff', attr: { type: 'button' } }, begriffsbild(t.id), t.text)
     wort.addEventListener('click', (e) => {
       e.stopPropagation()
       beiBegriff(t.id, wort)
@@ -116,12 +97,15 @@ function kostenmarke(d: KarteDef, jetzt: number | null | undefined): HTMLElement
   return el('span', 'karte-kosten', zahl(kosten, d.kosten ?? kosten, true))
 }
 
+/** Der Hund. Nur bei Schrott und Flüchen kommt ein Ding dazu, dort ist es die Hauptsache. */
 function malerei(d: KarteDef): HTMLElement {
   return el(
     'span',
     'karte-bild',
     bild(kartenbild(d), 'karte-hund'),
-    d.bild.symbol ? symbol(d.bild.symbol, 'karte-symbol') : null,
+    d.bild.symbol && (d.art === 'schrott' || d.art === 'fluch')
+      ? symbol(d.bild.symbol, 'karte-symbol')
+      : null,
   )
 }
 
@@ -170,7 +154,6 @@ function namensschild(d: KarteDef, plus: boolean): HTMLElement {
 }
 
 const zeichen = (art: Kartenart) => symbol(`art_${art}`, 'karte-art')
-const seltenheit = (s: Seltenheit) => (s === 'start' ? null : symbol(`selten_${s}`, 'karte-selten'))
 
 /** Grünes Schild mit «+». Gezeichnet in karte.css; der Name daneben sagt es der Vorlesehilfe. */
 const ausbauschild = (plus: boolean) =>
@@ -182,7 +165,7 @@ function wirkungsmarke(w: Wirkung, haupt: boolean): HTMLElement {
   return el(
     'span',
     `karte-wirkung${haupt ? ' karte-haupt' : ''}${w.bedingt ? ' bedingt' : ''}`,
-    symbol(w.art === 'zustand' ? zustandssymbol(w.z ?? '') : WIRKUNGSSYMBOL[w.art]),
+    symbol(wirkungssymbol(w)),
     n && n.mal > 1 && !n.je ? `${n.mal}×` : null,
     n ? vor : null,
     n ? zahl(n.wert, n.basis) : null,
@@ -212,7 +195,12 @@ export function kleineKarte(o: Kartenwahl & { tipp?: (e: MouseEvent) => void }):
     ausbauschild(o.karte.plus),
     kostenmarke(d, o.kosten),
     wirkungsreihe(kann),
-    el('span', 'karte-zeichen', zeichen(d.art), seltenheit(d.selten)),
+    el(
+      'span',
+      'karte-zeichen',
+      zeichen(d.art),
+      ...eigenheitssymbole(d, o.karte.plus, kann).map((name) => symbol(name, 'karte-eigenheit')),
+    ),
   ]
   if (!o.tipp) return el('div', { ...angaben, attr: { ...angaben.attr, role: 'img' } }, ...teile)
   return el('button', { ...angaben, attr: { ...angaben.attr, type: 'button' }, tipp: o.tipp }, ...teile)
@@ -235,14 +223,15 @@ export function grosseKarte(o: Kartenwahl): HTMLElement {
   })
   const erklaere = (id: string) => {
     const b = begriff(id, o.lauf)
-    erklaerung.replaceChildren(el('strong', {}, b.name), ' ', b.text)
+    erklaerung.replaceChildren(el('strong', {}, begriffsbild(id), b.name), ' ', b.text)
     erklaerung.hidden = false
   }
   return el(
     'article',
     {
       klasse: kartenklassen(d, o.karte, 'gross'),
-      sagt: kartenname(o.karte),
+      // Wie selten sie ist, sieht man sonst nur am Rand.
+      sagt: `${kartenname(o.karte)}, ${KARTE.selten[d.selten]}`,
       attr: { 'data-karte': d.id, 'data-nr': o.karte.nr },
     },
     el(
@@ -250,13 +239,7 @@ export function grosseKarte(o: Kartenwahl): HTMLElement {
       'karte-flaeche',
       el('div', 'karte-kopf', namensschild(d, plus)),
       malerei(d),
-      el(
-        'div',
-        'karte-leiste',
-        zeichen(d.art),
-        `${KARTE.art[d.art]}, ${KARTE.selten[d.selten]}`,
-        seltenheit(d.selten),
-      ),
+      el('div', 'karte-leiste', zeichen(d.art), KARTE.art[d.art]),
       el('div', 'karte-text auf-papier', ...zeilen(o).map((z) => el('p', {}, ...textzeile(z, erklaere)))),
       erklaerung,
     ),

@@ -4,7 +4,7 @@ import { begriff, gebiettext, leckerlitext, relikttext } from '../../daten/karte
 import type { GebietDef, Textzeile } from '../../sim/typen.ts'
 import { symbol } from '../bild.ts'
 import { el, knopf, type Kind } from '../dom.ts'
-import { grosseKarte, kartenname, textzeile } from '../karte.ts'
+import { begriffsbild, grosseKarte, kartenname, textzeile } from '../karte.ts'
 import { reliktbild } from '../relikt.ts'
 import { DECK, fuerHund, LECKERLITEXT, ORTSREGEL, RELIKTTEXT } from '../texte.ts'
 import { ausbaubar, darf, hundename, type Deckkarte } from './logik.ts'
@@ -38,7 +38,7 @@ function fussVon(handlungen: Handlung[], zu: () => void): { gruende: Kind[]; kno
 
 export function begriffFenster(app: App, id: string): void {
   const b = begriff(id)
-  app.fenster({ titel: b.name, inhalt: [el('p', '', b.text)] })
+  app.fenster({ titel: b.name, inhalt: [el('p', '', begriffsbild(id), b.text)] })
 }
 
 /** Lesekarte im Fenster. `vergleich` stellt die ausgebaute Fassung daneben. */
