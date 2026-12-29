@@ -16,7 +16,7 @@ build: ## Spiel nach dist/ bauen
 test: ## Schnelle Tests (Regeln, Daten, Werkzeuge)
 	npm test
 
-e2e: ## Bauen und im Browser prüfen (Chromium ganz, WebKit das Wichtigste; BLECH_ALLES=1 beides ganz, ARGS="start.spec.ts", BLECH_PORT=…, BLECH_URL=…)
+e2e: ## Bauen und im Browser prüfen (Chromium ohne ganze Läufe, WebKit das Wichtigste; BLECH_ALLES=1 beides ganz, ARGS="start.spec.ts", BLECH_PORT=…, BLECH_URL=…)
 	npm run e2e -- $(ARGS)
 
 abnahme: ## Alles streng: Lint, Tests, Bau, Browser, Veröffentlichung

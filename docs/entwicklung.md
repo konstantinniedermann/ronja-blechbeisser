@@ -97,7 +97,7 @@ Techstack: [ADR 0001](adr/0001-techstack.md). Alles Kleinere: [entscheide.md](en
 | Was | Befehl |
 |---|---|
 | Regeln, Inhalte, Speicher | `make test` |
-| Browser: Chromium ganz, WebKit das Wichtigste | `make e2e`, einzeln `make e2e ARGS="kampf.spec.ts"`, beide ganz mit `BLECH_ALLES=1` |
+| Browser: Chromium ohne `laeufe.spec.ts`, WebKit das Wichtigste | `make e2e`, einzeln `make e2e ARGS="kampf.spec.ts"`, ganze Läufe `make e2e ARGS="laeufe.spec.ts"`, beide ganz mit `BLECH_ALLES=1` |
 | Alles, streng, beide Browser ganz; einmal vor dem Veröffentlichen | `make abnahme` |
 | Veröffentlichte Seite | `BLECH_URL=https://konstantinniedermann.github.io/ronja-blechbeisser/ make e2e ARGS="start.spec.ts zusammenspiel.spec.ts offline.spec.ts"` |
 | Bilder aller Schirme zum Ansehen | `make schau`, einzeln `make schau FILTER="lohn 360"` |
@@ -107,7 +107,7 @@ Techstack: [ADR 0001](adr/0001-techstack.md). Alles Kleinere: [entscheide.md](en
 - `BLECH_PORT` trennt parallele Läufe, `BLECH_URL` prüft eine veröffentlichte Seite, `BLECH_BROWSER=webkit` gilt für die Bilder.
 - `?test` in der Adresse öffnet `window.__blech`: Lauf setzen, Kampf entscheiden. Er benutzt einen eigenen Speicherbereich.
 - `tests/muster/` ist eine Seite für einzelne Kämpfe mit fester Hand. Sie wird nie ausgeliefert. Mehrere Kämpfe in einem Test: einmal `oeffne`, dann `wechsle`.
-- Ganze Läufe sind mit Abstand das Teuerste (4 bis 8 Minuten je Browser). Jeder Hund spielt darum genau einen gewöhnlichen: Ronja in `zusammenspiel.spec.ts`, die anderen in `laeufe.spec.ts`, Ava dort als Anfang des Endlos-Laufs. Dazu kommen Tageslauf und Eigene Regeln. Neue Prüfungen kommen in einen bestehenden Lauf.
+- Ganze Läufe sind mit Abstand das Teuerste (4 bis 8 Minuten je Browser). Jeder Hund spielt darum genau einen gewöhnlichen: Ronja in `zusammenspiel.spec.ts`, die anderen in `laeufe.spec.ts`, Ava dort als Anfang des Endlos-Laufs. Dazu kommen Tageslauf und Eigene Regeln. Neue Prüfungen kommen in einen bestehenden Lauf. `laeufe.spec.ts` läuft nur bei `make abnahme` oder wenn sie genannt ist; im Alltag bleibt Ronjas Lauf. Wer am Ablauf eines ganzen Laufs etwas ändert, ruft sie selbst auf.
 - Viele Kampftests messen Zeiten. Auf einem ausgelasteten Rechner können sie rot werden, ohne dass am Spiel etwas falsch ist: zuerst allein wiederholen, dann urteilen.
 - Ist `CI` gesetzt, gelten für die Unit-Tests weitere Zeitgrenzen und ein tieferes Mindesttempo (`tools/grenzen.ts`); übersprungen wird auch dort nichts.
 

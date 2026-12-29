@@ -4,9 +4,12 @@ import { defineConfig, devices } from '@playwright/test'
 const port = Number(process.env.BLECH_PORT ?? 4173)
 const extern = process.env.BLECH_URL?.replace(/\/*$/, '/')
 const url = extern ?? `http://localhost:${port}/ronja-blechbeisser/`
-// Im Alltag prüft Chromium alles und WebKit nur, was dort erfahrungsgemäss anders ist oder jeden Lauf trägt.
+// Im Alltag prüft Chromium alles ausser den ganzen Läufen und WebKit nur, was dort erfahrungsgemäss anders ist oder jeden Lauf trägt.
 // BLECH_ALLES=1 (in `make abnahme`) prüft beides ganz, ebenso ein Lauf gegen die veröffentlichte Seite.
 const alles = Boolean(process.env.BLECH_ALLES ?? extern)
+// Die ganzen Läufe brauchen mehr als die Hälfte der Zeit. Im Alltag laufen sie nur, wenn sie genannt sind (tools/e2e.mjs).
+const LAEUFE = /\/laeufe\.spec\.ts$/
+const mitLaeufen = alles || Boolean(process.env.BLECH_LAEUFE)
 const WEBKIT = /\/(abnahme|attribute|fenster|offline|seltenheit|start|zusammenspiel)\.spec\.ts$/
 const handy = { viewport: { width: 390, height: 844 }, hasTouch: true }
 
@@ -28,7 +31,11 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], ...handy } },
+    {
+      name: 'chromium',
+      ...(mitLaeufen ? {} : { testIgnore: LAEUFE }),
+      use: { ...devices['Desktop Chrome'], ...handy },
+    },
     {
       name: 'webkit',
       ...(alles ? {} : { testMatch: WEBKIT }),
