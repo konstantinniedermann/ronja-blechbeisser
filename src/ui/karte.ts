@@ -11,7 +11,7 @@ import {
 import type { Kartenart, KarteDef, Lauf, Textzeile } from '../sim/typen.ts'
 import { bild, kartenbild, symbol } from './bild.ts'
 import { el, type Kind } from './dom.ts'
-import { begriffssymbol, eigenheitssymbole, wirkungssymbol } from './kartenzeichen.ts'
+import { begriffssymbol, randzeichen, wirkungssymbol } from './kartenzeichen.ts'
 import { KARTE, TRENNUNG } from './texte.ts'
 
 export interface Kartenwahl {
@@ -50,6 +50,8 @@ export function textzeile(zeile: Textzeile, beiBegriff?: (id: string, wort: HTML
     return danach ? el('span', 'beisammen', wort, danach) : wort
   }
   return zeile.map((t, i) => {
+    // Die Zahl gehört zum Fachwort dahinter: «3 Schwung» bricht nicht um.
+    if (t.art === 'text' && t.text === ' ' && zeile[i - 1]?.art === 'zahl') return '\u00a0'
     if (t.art === 'text')
       return zeile[i - 1]?.art === 'begriff' ? t.text.slice(zeichenNach(i).length) : t.text
     if (t.art === 'zahl') return zahl(t.wert, t.basis)
@@ -174,9 +176,17 @@ function wirkungsmarke(w: Wirkung, haupt: boolean): HTMLElement {
     w.alle ? el('small', {}, KARTE.alle) : null,
   )
 }
-/** Bis zu drei Wirkungen untereinander, die wichtigste zuoberst */
-const wirkungsreihe = (alle: Wirkung[]): HTMLElement | null =>
-  alle.length === 0 ? null : el('span', 'karte-wirkungen', ...alle.map((w, i) => wirkungsmarke(w, i === 0)))
+/** Untereinander die Wirkungen, die wichtigste zuoberst, dann die Eigenheit, um die es sonst noch geht */
+function wirkungsreihe(d: KarteDef, plus: boolean, alle: Wirkung[]): HTMLElement | null {
+  const { wirkungen: kann, eigenheiten } = randzeichen(d, plus, alle)
+  if (kann.length + eigenheiten.length === 0) return null
+  return el(
+    'span',
+    'karte-wirkungen',
+    ...kann.map((w, i) => wirkungsmarke(w, i === 0)),
+    ...eigenheiten.map((name) => el('span', 'karte-wirkung eigenheit', symbol(name))),
+  )
+}
 
 /**
  * Handkarte und Listenkarte: Kosten, Bild, Name, Wirkungen. Mit `tipp` ein Knopf, sonst ein `div`. Ist sie gerade nicht
@@ -194,13 +204,8 @@ export function kleineKarte(o: Kartenwahl & { tipp?: (e: MouseEvent) => void }):
     el('span', 'karte-flaeche', malerei(d), namensschild(d, o.karte.plus)),
     ausbauschild(o.karte.plus),
     kostenmarke(d, o.kosten),
-    wirkungsreihe(kann),
-    el(
-      'span',
-      'karte-zeichen',
-      zeichen(d.art),
-      ...eigenheitssymbole(d, o.karte.plus, kann).map((name) => symbol(name, 'karte-eigenheit')),
-    ),
+    wirkungsreihe(d, o.karte.plus, kann),
+    el('span', 'karte-zeichen', zeichen(d.art)),
   ]
   if (!o.tipp) return el('div', { ...angaben, attr: { ...angaben.attr, role: 'img' } }, ...teile)
   return el('button', { ...angaben, attr: { ...angaben.attr, type: 'button' }, tipp: o.tipp }, ...teile)

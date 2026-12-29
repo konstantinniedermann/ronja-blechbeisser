@@ -376,6 +376,10 @@ button.karte {
 .karte-wirkung:has(> img:last-child) {
   padding-right: 0.15em;
 }
+/* Mit dieser Eigenheit hat die Karte zu tun, eine eigene Wirkungsmarke hat sie dafür nicht: hell statt dunkel */
+.karte-wirkung.eigenheit {
+  background: var(--papier);
+}
 /* Gilt nur unter einer Bedingung, die gerade nicht erfüllt ist */
 .karte-wirkung.bedingt {
   border-style: dashed;

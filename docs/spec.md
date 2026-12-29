@@ -207,7 +207,7 @@ Die Zeichen stehen für Symbole aus `public/assets/symbole/`.
 - Hand bis 10 Karten: ab 6 enger, die gewählte schiebt die anderen zur Seite. Tippflächen mindestens 44 CSS-Pixel.
 - Computer: Spielfeld in der Mitte, höchstens 520 breit; Maus, Tasten 1 bis 0, E für Zugende, Escape. Handy quer: Hinweis zum Drehen. Prüfgrössen 360 × 640, 390 × 844, 430 × 932, 1280 × 800.
 - **Fenster:** Die Seite steht fest und rollt nie. Nur lange Listen rollen, in ihrem Rahmen.
-- **Kleine Karten** zeigen bis zu drei Wirkungen als Symbol mit Zahl, automatisch aus den Bausteinen. Gestrichelt: nur unter einer Bedingung. Ein Plus: Es gibt noch mehr. Rechts steht die Kartenart und darunter die Eigenheit des Hundes (Rempeln, Echo, Nass …), wenn der Text davon spricht und sie links fehlt.
+- **Kleine Karten** zeigen bis zu drei Wirkungen als Symbol mit Zahl, automatisch aus den Bausteinen. Gestrichelt: nur unter einer Bedingung. Ein Plus: Es gibt noch mehr. Spricht der Text von einer Eigenheit des Hundes (Rempeln, Echo, Nass …), die unter den Wirkungen fehlt, steht ihr Symbol auf hellem Grund darunter; bei drei Wirkungen weicht ihm die letzte. Alles steht links, weil im Fächer nur dieser Rand sichtbar bleibt. Rechts steht die Kartenart.
 - **Wort und Symbol:** Fachwörter mit Symbol tragen es auch im Text der grossen Karte und in ihrer Erklärung. Die Zuordnung steht nur in `src/ui/kartenzeichen.ts`.
 - **Ziel wählen:** Fehlt einer gewählten Karte oder einem Leckerli das Ziel, tragen die Maschinen Zielmarken, und ein Satz sagt, was zu tippen ist, bis es geschieht.
 - **Was das Zugende kostet:** Über «Zug beenden» steht die Kraft, die verloren geht. Schutz der gewählten Karte ist abgezogen. Rot und pochend: Der Hund schliefe ein. Was vom Zufall abhängt, zählt nicht mit.

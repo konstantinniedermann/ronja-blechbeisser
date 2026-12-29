@@ -145,6 +145,29 @@ for (const [width, height] of [
     expect(fehler).toEqual([])
   })
 
+test('das Zeichen der Eigenheit bleibt in der vollen Hand auf jeder Karte sichtbar', async ({ kampf }) => {
+  const { page } = kampf
+  await page.setViewportSize({ width: 360, height: 640 })
+  const funken = ['kabelsalat', 'nasserLappen', 'aufwischen+', 'glatt', 'funkenschlag']
+  for (const hand of [funken, [...funken, ...funken]]) {
+    await kampf.oeffne({ held: 'yuki', hand, gegner: ['waschmaschine'] })
+    await kampf.ruhe()
+    const oben = await page.locator('.k-hand .karte').evaluateAll((karten) =>
+      karten.map((k) => {
+        const r = k.querySelector('.eigenheit img')!.getBoundingClientRect()
+        return [0.1, 0.5, 0.9].every((x) =>
+          k.contains(
+            document
+              .elementsFromPoint(r.left + r.width * x, r.top + r.height / 2)
+              .find((e) => e.closest('.k-hand .karte')) ?? null,
+          ),
+        )
+      }),
+    )
+    expect(oben).toEqual(hand.map(() => true))
+  }
+})
+
 const ALLE = Object.values(RELIKTE)
 const JE_STUFE = ['tennisball', 'discokugel', 'goldzahn']
 

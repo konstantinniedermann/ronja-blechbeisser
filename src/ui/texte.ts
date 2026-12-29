@@ -460,7 +460,7 @@ export const HILFE = {
   kartenText:
     'Oben links stehen die Kosten in Puste. Darunter das Wichtigste, was die Karte tut. Gestrichelt: nur unter einer Bedingung. «alle»: trifft jede Maschine. «je»: so viel für jede Einheit. Ein Plus: Es kommt noch etwas dazu.',
   kartenRand: [
-    'Rechts steht die Art der Karte. Darunter, wenn es links nicht schon steht: die Eigenheit des Hundes, um die es geht.',
+    'Ein Symbol auf hellem Grund: Mit dieser Eigenheit des Hundes hat die Karte zu tun. Rechts steht die Art der Karte.',
     'Der Rand zeigt, wie selten die Karte ist: Dunkel sind Startkarten, Blech mit Nieten ist häufig, Silber seltener, Gold am seltensten. Grünes Schild mit Plus: ausgebaut.',
   ],
   symbole: [

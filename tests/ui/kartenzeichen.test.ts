@@ -3,33 +3,34 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { KARTEN, ZUSTAENDE } from '../../src/daten/index.ts'
-import { wirkungen } from '../../src/daten/kartentext.ts'
+import { wirkungen, WIRKUNGEN_HOECHSTENS } from '../../src/daten/kartentext.ts'
 import { symbolpfad } from '../../src/ui/bild.ts'
 import {
   begriffssymbol,
   EIGENHEITEN,
-  eigenheitssymbole,
   kartenworte,
+  randzeichen,
   wirkungssymbol,
 } from '../../src/ui/kartenzeichen.ts'
 
 const symbole = (id: string, plus = false) => {
   const d = KARTEN[id]!
-  const links = wirkungen(d, plus)
-  return { links: links.map(wirkungssymbol), rechts: eigenheitssymbole(d, plus, links) }
+  const r = randzeichen(d, plus, wirkungen(d, plus))
+  return { kann: r.wirkungen.map(wirkungssymbol), dazu: r.eigenheiten }
 }
 
 describe('Eigenheiten der Hunde auf der kleinen Karte', () => {
-  it('jede Karte, deren Text davon spricht, trägt das Zeichen genau auf einer Seite', () => {
+  it('jede Karte, deren Text davon spricht, trägt das Zeichen genau einmal', () => {
     for (const { id } of Object.values(KARTEN))
       for (const plus of [false, true]) {
-        const { links, rechts } = symbole(id, plus)
+        const { kann, dazu } = symbole(id, plus)
+        expect(kann.length + dazu.length, id).toBeLessThanOrEqual(WIRKUNGEN_HOECHSTENS)
         const worte = kartenworte(KARTEN[id]!, plus)
         for (const reihe of EIGENHEITEN) {
           const zeichen = reihe.map(begriffssymbol)
           const da = (s: string[]) => s.some((x) => zeichen.includes(x))
           const gemeint = reihe.some((w) => worte.has(w))
-          expect(da(links) !== da(rechts), `${id}${plus ? '+' : ''}: ${reihe[0]}`).toBe(gemeint)
+          expect(da(kann) !== da(dazu), `${id}${plus ? '+' : ''}: ${reihe[0]}`).toBe(gemeint)
         }
       }
   })
@@ -38,15 +39,17 @@ describe('Eigenheiten der Hunde auf der kleinen Karte', () => {
       for (const plus of [false, true])
         for (const wort of ['rempeln', 'entladen', 'kurzschluss', 'echo'])
           if (kartenworte(KARTEN[id]!, plus).has(wort)) {
-            const { links, rechts } = symbole(id, plus)
-            expect([...links, ...rechts], `${id}: ${wort}`).toContain(begriffssymbol(wort))
+            const { kann, dazu } = symbole(id, plus)
+            expect([...kann, ...dazu], `${id}: ${wort}`).toContain(begriffssymbol(wort))
           }
   })
   it('Beispiele', () => {
-    expect(symbole('schulterstoss')).toEqual({ links: ['art_angriff', 'wucht'], rechts: [] })
-    expect(symbole('uebergewicht').rechts).toEqual(['wucht'])
-    expect(symbole('refrain').rechts).toEqual(['echo'])
-    expect(symbole('schnapper').rechts).toEqual([])
+    expect(symbole('schulterstoss')).toEqual({ kann: ['art_angriff', 'wucht'], dazu: [] })
+    expect(symbole('uebergewicht').dazu).toEqual(['wucht'])
+    expect(symbole('refrain').dazu).toEqual(['echo'])
+    expect(symbole('schwerpunkt').dazu).toEqual(['mauer'])
+    expect(symbole('ueberschlag')).toEqual({ kann: ['art_angriff', 'puste'], dazu: ['schwung'] })
+    expect(symbole('schnapper').dazu).toEqual([])
   })
 })
 
